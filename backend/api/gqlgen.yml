@@ -27,3 +27,6 @@ models:
       - github.com/99designs/gqlgen/graphql.Int
       - github.com/99designs/gqlgen/graphql.Int64
       - github.com/99designs/gqlgen/graphql.Int32
+  JSON:
+    model:
+      - github.com/darrenmuliawan/setia-monorepo/backend/api/graph/model.JSON

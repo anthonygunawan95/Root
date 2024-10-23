@@ -127,21 +127,6 @@ CREATE TYPE public.payment_status AS ENUM (
 ALTER TYPE public.payment_status OWNER TO postgres;
 
 --
--- Name: product_type; Type: TYPE; Schema: public; Owner: postgres
---
-
-CREATE TYPE public.product_type AS ENUM (
-    'calendar',
-    'course',
-    'chat',
-    'qa',
-    'content'
-);
-
-
-ALTER TYPE public.product_type OWNER TO postgres;
-
---
 -- Name: user_role; Type: TYPE; Schema: public; Owner: postgres
 --
 

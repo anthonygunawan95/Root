@@ -4,6 +4,38 @@
     timeout_seconds: 60
     customization: {}
   permissions:
+    - role: public
+      definition:
+        schema: |
+          schema {
+            query: Query
+          }
+          scalar DateTime
+          scalar JSON
+          type Product {
+            createdAt: DateTime!
+            description: String
+            id: ID!
+            isActive: Boolean
+            metadata: JSON
+            name: String!
+            price: Float!
+            storeID: ID!
+            type: ProductType!
+            updatedAt: DateTime!
+          }
+          type Query {
+            ping: String!
+            product(ID: String!): Product!
+            products(storeID: String!): [Product!]!
+          }
+          enum ProductType {
+            calendar
+            chat
+            content
+            course
+            qa
+          }
     - role: user
       definition:
         schema: |

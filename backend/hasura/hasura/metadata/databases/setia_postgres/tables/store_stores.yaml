@@ -1,3 +1,43 @@
 table:
   name: stores
   schema: store
+object_relationships:
+  - name: user
+    using:
+      foreign_key_constraint_on: creatorID
+array_relationships:
+  - name: calendar_slots
+    using:
+      foreign_key_constraint_on:
+        column: productID
+        table:
+          name: calendar_slots
+          schema: content
+  - name: course_details
+    using:
+      foreign_key_constraint_on:
+        column: productID
+        table:
+          name: course_details
+          schema: content
+  - name: products
+    using:
+      foreign_key_constraint_on:
+        column: storeID
+        table:
+          name: products
+          schema: store
+  - name: store_metrics
+    using:
+      foreign_key_constraint_on:
+        column: storeID
+        table:
+          name: store_metrics
+          schema: analytics
+  - name: subscriptions
+    using:
+      foreign_key_constraint_on:
+        column: storeID
+        table:
+          name: subscriptions
+          schema: payments

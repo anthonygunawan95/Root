@@ -14,6 +14,7 @@ type Mutation {
     type: ProductType!
     metadata: JSON
     isActive: Boolean
+    imageURL: String
   ): Boolean!
   updateProduct(
     ID: String!
@@ -23,6 +24,7 @@ type Mutation {
     type: ProductType
     metadata: JSON
     isActive: Boolean
+    imageURL: String
   ): Boolean!
   deleteProduct(ID: String!): Boolean!
 }

@@ -6,7 +6,9 @@ package graph
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"log"
 
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/auth"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/graph/model"
@@ -27,28 +29,86 @@ func (r *mutationResolver) CreateStore(ctx context.Context, name string, descrip
 }
 
 // CreateProduct is the resolver for the createProduct field.
-func (r *mutationResolver) CreateProduct(ctx context.Context, storeID string, name string, description *string, price float64, typeArg model.ProductType, metadata *string, isActive *bool) (bool, error) {
+func (r *mutationResolver) CreateProduct(ctx context.Context, storeID string, name string, description *string, price float64, typeArg model.ProductType, metadata model.JSON, isActive *bool, imageURL *string) (bool, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return false, err
 	}
 
-	isOwner, err := r.store.IsOwner(ctx, u.ID)
+	// check ownership
+	isOwner, err := r.store.IsOwner(ctx, storeID, u.ID)
+	if err != nil {
+		return false, err
+	}
 	if !isOwner {
 		return false, fmt.Errorf("user is not an owner")
 	}
 
-	return false, nil
+	// convert JSON to string
+	metadataBytes, err := json.Marshal(metadata)
+	if err != nil {
+		return false, err
+	}
+	err = r.store.CreateProduct(ctx, storeID, name, *description, price, typeArg.String(), metadataBytes, *imageURL)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
 }
 
 // UpdateProduct is the resolver for the updateProduct field.
-func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *string, description *string, price *float64, typeArg *model.ProductType, metadata *string, isActive *bool) (bool, error) {
-	panic(fmt.Errorf("not implemented: UpdateProduct - updateProduct"))
+func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *string, description *string, price *float64, typeArg *model.ProductType, metadata model.JSON, isActive *bool, imageURL *string) (bool, error) {
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// check ownership
+	isOwner, err := r.store.IsProductOwner(ctx, id, u.ID)
+	if err != nil {
+		return false, err
+	}
+	if !isOwner {
+		return false, fmt.Errorf("user is not an owner")
+	}
+
+	// convert JSON to string
+	metadataBytes, err := json.Marshal(metadata)
+	if err != nil {
+		return false, err
+	}
+	err = r.store.UpdateProduct(ctx, id, *name, *description, *price, metadataBytes, *imageURL)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
 }
 
 // DeleteProduct is the resolver for the deleteProduct field.
 func (r *mutationResolver) DeleteProduct(ctx context.Context, id string) (bool, error) {
-	panic(fmt.Errorf("not implemented: DeleteProduct - deleteProduct"))
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// check ownership
+	isOwner, err := r.store.IsProductOwner(ctx, id, u.ID)
+	if err != nil {
+		return false, err
+	}
+	if !isOwner {
+		return false, fmt.Errorf("user is not an owner")
+	}
+
+	// delete
+	err = r.store.DeleteProduct(ctx, id)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
 }
 
 // Ping is the resolver for the ping field.
@@ -58,7 +118,38 @@ func (r *queryResolver) Ping(ctx context.Context) (string, error) {
 
 // Products is the resolver for the products field.
 func (r *queryResolver) Products(ctx context.Context, storeID string) ([]*model.Product, error) {
-	panic(fmt.Errorf("not implemented: Products - products"))
+	p, err := r.store.GetProducts(ctx, storeID)
+	if err != nil {
+		return nil, err
+	}
+
+	var products []*model.Product
+	for _, v := range p {
+		// convert price to float64.
+		pf, err := v.Price.Float64Value()
+		if err != nil {
+			return nil, err
+		}
+
+		// metadata
+		var metadata model.JSON
+		if err := json.Unmarshal(v.Metadata, &metadata); err != nil {
+			log.Printf("failed to parse metadata: %v", err)
+			metadata = model.JSON{}
+		}
+		products = append(products, &model.Product{
+			ID:          UUIDToString(v.ID),
+			Name:        v.Name,
+			Description: &v.Description.String,
+			Price:       pf.Float64,
+			Type:        model.ProductType(v.Type),
+			Metadata:    metadata,
+			IsActive:    &v.IsActive.Bool,
+			CreatedAt:   TimestampToString(v.CreatedAt),
+			UpdatedAt:   TimestampToString(v.UpdatedAt),
+		})
+	}
+	return products, nil
 }
 
 // Product is the resolver for the product field.

@@ -8,11 +8,13 @@ import (
 	"log/slog"
 	"runtime/debug"
 	"strings"
+	"time"
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/store"
 	"github.com/darrenmuliawan/setia-monorepo/backend/db/dbtype"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 )
 
@@ -68,4 +70,8 @@ func New(store *store.Store, logger *slog.Logger) *handler.Server {
 
 func UUIDToString(uuid dbtype.UUID) string {
 	return fmt.Sprintf("%x-%x-%x-%x-%x", uuid.Bytes[0:4], uuid.Bytes[4:6], uuid.Bytes[6:8], uuid.Bytes[8:10], uuid.Bytes[10:16])
+}
+
+func TimestampToString(value pgtype.Timestamptz) string {
+	return value.Time.Format(time.RFC3339)
 }

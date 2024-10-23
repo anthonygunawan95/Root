@@ -1,0 +1,5 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- DROP type if exists public."product_type";
+-- DROP TYPE IF EXISTS store."productType";
+-- DROP TYPE IF EXISTS payments."paymentStatus";

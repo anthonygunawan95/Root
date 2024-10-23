@@ -85,13 +85,21 @@ func (s *Store) GetProduct(ctx context.Context, id string) (*db.StoreProduct, er
 }
 
 // Add product
-func (s *Store) CreateProduct(ctx context.Context, params db.CreateProductParams) error {
-	sl := s.logger.With("store_id", params.StoreID)
+func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, description string, price float64, productType string, metadata []byte, imageURL string) error {
+	sl := s.logger.With("store_id", storeID)
 
 	defer sl.Info("create product")
 
 	// create product in the database.
-	err := s.db.CreateProduct(ctx, params)
+	err := s.db.CreateProduct(ctx, db.CreateProductParams{
+		StoreID:     dbtype.New(storeID).UUID(),
+		Name:        name,
+		Description: dbtype.New(description).Text(),
+		Price:       dbtype.New(price).Numeric(),
+		Type:        db.StoreProductType(productType),
+		Metadata:    metadata,
+		ImageURL:    dbtype.New(imageURL).Text(),
+	})
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to create product: %v", err))
 		return err
@@ -101,13 +109,20 @@ func (s *Store) CreateProduct(ctx context.Context, params db.CreateProductParams
 }
 
 // Update product
-func (s *Store) UpdateProduct(ctx context.Context, params db.UpdateProductParams) error {
-	sl := s.logger.With("product_id", params.ID)
+func (s *Store) UpdateProduct(ctx context.Context, id string, name string, description string, price float64, metadata []byte, imageURL string) error {
+	sl := s.logger.With("product_id", id)
 
 	defer sl.Info("update product")
 
 	// update product in the database.
-	err := s.db.UpdateProduct(ctx, params)
+	err := s.db.UpdateProduct(ctx, db.UpdateProductParams{
+		ID:          dbtype.New(id).UUID(),
+		Name:        name,
+		Description: dbtype.New(description).Text(),
+		Price:       dbtype.New(price).Numeric(),
+		Metadata:    metadata,
+		ImageURL:    dbtype.New(imageURL).Text(),
+	})
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to update product: %v", err))
 		return err
@@ -133,13 +148,28 @@ func (s *Store) DeleteProduct(ctx context.Context, id string) error {
 }
 
 // Is owner
-func (s *Store) IsOwner(ctx context.Context, userID string) (bool, error) {
-	store, err := s.db.GetStore(ctx, dbtype.New(userID).UUID())
+func (s *Store) IsOwner(ctx context.Context, storeID string, userID string) (bool, error) {
+	store, err := s.db.GetStore(ctx, dbtype.New(storeID).UUID())
 	if err != nil {
 		return false, err
 	}
 
 	return store.CreatorID == dbtype.New(userID).UUID(), nil
+}
+
+// Is product owner
+func (s *Store) IsProductOwner(ctx context.Context, productID string, userID string) (bool, error) {
+	product, err := s.GetProduct(ctx, productID)
+	if err != nil {
+		return false, err
+	}
+
+	// get store
+	return s.IsOwner(ctx, s.UUIDToString(product.StoreID), userID)
+}
+
+func (s *Store) UUIDToString(uuid dbtype.UUID) string {
+	return fmt.Sprintf("%x-%x-%x-%x-%x", uuid.Bytes[0:4], uuid.Bytes[4:6], uuid.Bytes[6:8], uuid.Bytes[8:10], uuid.Bytes[10:16])
 }
 
 func New(db DB, logger *slog.Logger) *Store {

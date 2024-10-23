@@ -18,7 +18,7 @@ type Product struct {
 	Description *string     `json:"description,omitempty"`
 	Price       float64     `json:"price"`
 	Type        ProductType `json:"type"`
-	Metadata    *string     `json:"metadata,omitempty"`
+	Metadata    JSON        `json:"metadata,omitempty"`
 	IsActive    *bool       `json:"isActive,omitempty"`
 	CreatedAt   string      `json:"createdAt"`
 	UpdatedAt   string      `json:"updatedAt"`
