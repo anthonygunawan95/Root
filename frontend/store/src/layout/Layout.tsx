@@ -1,11 +1,12 @@
+import { Container } from "@setia/ui";
 import { Outlet } from "react-router-dom";
 
 export const Layout = () => {
   return (
     <div className="min-h-screen bg-black w-screen">
-      <main>
+      <Container className="h-full p-6" maxWidth="mobile">
         <Outlet />
-      </main>
+      </Container>
     </div>
   );
 };

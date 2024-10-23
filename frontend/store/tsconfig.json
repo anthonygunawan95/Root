@@ -19,7 +19,8 @@
     "paths": {
       "@/*": ["src/*"],
       "@/state": ["src/state"],
-      "@/state/*": ["src/state/*"]
+      "@/state/*": ["src/state/*"],
+      "@setia/ui": ["../ui"]
     }
   },
   "include": ["src"],

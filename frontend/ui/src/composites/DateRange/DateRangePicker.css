@@ -1,0 +1,20 @@
+/* Date Range Picker */
+.rdp-day_selected {
+	/* background-color: #8b61fe !important; */
+	background-color: #12c7ff !important;
+}
+
+.rdp-day_selected:hover {
+	/* background-color: #5d39c0 !important; */
+	background-color: #12c7ff !important;
+}
+
+.rdp-day:hover {
+	/* background-color: #5d39c0 !important; */
+	background-color: #12c7ff !important;
+}
+
+.rdp-button:hover:not([disabled]) {
+	/* background-color: #5d39c0 !important; */
+	background-color: #12c7ff !important;
+}

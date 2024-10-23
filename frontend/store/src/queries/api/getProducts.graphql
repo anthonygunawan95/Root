@@ -1,0 +1,15 @@
+fragment Product on Product {
+  id
+  name
+  description
+  price
+  type
+  metadata
+  isActive
+}
+
+query products($storeID: String!) {
+  products(storeID: $storeID) {
+    ...Product
+  }
+}
