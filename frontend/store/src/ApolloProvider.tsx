@@ -21,10 +21,11 @@ if (process.env.NODE_ENV === "development") {
 
 // HTTP Link
 const httpLink = new HttpLink({
-  uri: process.env.VITE_GRAPHQL_URL
-    ? process.env.VITE_GRAPHQL_URL
+  uri: import.meta.env.VITE_GRAPHQL_URL
+    ? import.meta.env.VITE_GRAPHQL_URL
     : "http://localhost:8080/v1/graphql",
 });
+console.log("process.env.VITE_GRAPHQL_URL: ", import.meta.env.VITE_GRAPHQL_URL);
 
 // WebSocket Link
 const wsLink = new GraphQLWsLink(
