@@ -1,0 +1,12 @@
+type Query {
+  ping: String!
+}
+
+type Mutation {
+  createStore(name: String!): Store!
+}
+
+type Store {
+  id: ID!
+  name: String!
+}

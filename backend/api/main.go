@@ -1,28 +1,128 @@
 package main
 
 import (
+	"context"
+	"flag"
+	"fmt"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
+	"strconv"
+
+	"github.com/darrenmuliawan/setia-monorepo/backend/api/auth"
+	"github.com/darrenmuliawan/setia-monorepo/backend/api/graph"
+	"github.com/darrenmuliawan/setia-monorepo/backend/api/store"
+	"github.com/darrenmuliawan/setia-monorepo/backend/db"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/linden/httplog"
+	"github.com/rs/cors"
 )
 
-func main() {
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
+var (
+	// hasura.
+	HasuraURL   string
+	JWTSecret   string
+	PostgresURL string
 
+	// port.
+	Port int
+
+	// logging.
+	LogMode string
+)
+
+func init() {
+	// hasura.
+	flag.StringVar(&HasuraURL, "hasura-url", "http://localhost:8080/v1/graphql", "our Hasura instance.")
+	flag.StringVar(&PostgresURL, "postgres-url", "postgres://postgres:postgres@localhost:5433/postgres", "the database we store our users in.")
+	flag.StringVar(&JWTSecret, "jwt-secret", "0f987876650b4a085e64594fae9219e7781b17506bec02489ad061fba8cb22db", "our JWT secret.")
+
+	// port.
+	flag.IntVar(&Port, "port", 9999, "")
+
+	// logging.
+	flag.StringVar(&LogMode, "log-mode", "text", "either json or text")
+	flag.Parse()
+
+	log.SetFlags(0)
+	log.SetPrefix("api: ")
+
+	port := os.Getenv("PORT")
+
+	if port != "" {
+		var err error
+
+		Port, err = strconv.Atoi(port)
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
+}
+
+func main() {
+	ctx := context.Background()
+
+	pool, err := pgxpool.New(ctx, PostgresURL)
+	if err != nil {
+		log.Fatal(err)
+	}
 	// Initialize router
-	router := http.NewServeMux()
+	mux := http.NewServeMux()
 
 	// Add ping
-	router.HandleFunc("/ping", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/ping", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("pong"))
 	})
 
-	log.Printf("Server starting on port %s", port)
-	if err := http.ListenAndServe(":"+port, router); err != nil {
-		log.Fatalf("Server failed to start: %v", err)
+	var sh slog.Handler
+
+	// create the log handler.
+	if LogMode == "json" {
+		// use JSON formatted logging.
+		sh = slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{})
+	} else {
+		// fallback to text formatted logging.
+		sh = slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{})
+	}
+
+	// create a new logger.
+	sl := slog.New(sh)
+
+	// auth middleware
+	authMw := auth.Middleware{
+		Secret: JWTSecret,
+	}
+
+	// store
+	s := store.New(db.NewPGX[store.DB](pool), sl)
+
+	// register the graphQL handler
+	srv := graph.New(
+		s,
+		sl.WithGroup("graphQL"),
+	)
+	http.Handle("/query", srv)
+	mux.Handle("/graphql", authMw.Handler(srv))
+
+	logger := httplog.NewLogger(sl)
+
+	log.Printf("listening on :%d\n", Port)
+
+	middleware := cors.New(cors.Options{
+		// allow every origin.
+		AllowOriginFunc: func(origin string) bool {
+			return true
+		},
+		// make sure the `Authorization` is kept.
+		AllowCredentials: true,
+		// allow all headers.
+		AllowedHeaders: []string{"*"},
+	})
+
+	err = http.ListenAndServe(fmt.Sprintf(":%d", Port), logger.Handler(middleware.Handler(mux)))
+	if err != nil {
+		log.Fatal(err)
 	}
 }
