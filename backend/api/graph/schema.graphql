@@ -1,12 +1,59 @@
 type Query {
   ping: String!
+  products(storeID: String!): [Product!]!
+  product(ID: String!): Product!
 }
 
 type Mutation {
-  createStore(name: String!): Store!
+  createStore(name: String!, description: String): Boolean!
+  createProduct(
+    storeID: String!
+    name: String!
+    description: String
+    price: Float!
+    type: ProductType!
+    metadata: JSON
+    isActive: Boolean
+  ): Boolean!
+  updateProduct(
+    ID: String!
+    name: String
+    description: String
+    price: Float
+    type: ProductType
+    metadata: JSON
+    isActive: Boolean
+  ): Boolean!
+  deleteProduct(ID: String!): Boolean!
 }
 
 type Store {
   id: ID!
   name: String!
+}
+
+type Product {
+  id: ID!
+  storeID: ID!
+  name: String!
+  description: String
+  price: Float!
+  type: ProductType!
+  metadata: JSON
+  isActive: Boolean
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum UserRole {
+  creator
+  user
+}
+
+enum ProductType {
+  calendar
+  course
+  chat
+  qa
+  content
 }

@@ -12,7 +12,7 @@ import (
 )
 
 const getOAuthUser = `-- name: GetOAuthUser :one
-SELECT "ID", email
+SELECT "ID", email, "fullName", "phoneNumber", role, "createdAt", "updatedAt"
 FROM oauth.users
 WHERE "ID" = $1
 `
@@ -21,6 +21,14 @@ WHERE "ID" = $1
 func (q *Queries) GetOAuthUser(ctx context.Context, id pgtype.UUID) (OauthUser, error) {
 	row := q.db.QueryRow(ctx, getOAuthUser, id)
 	var i OauthUser
-	err := row.Scan(&i.ID, &i.Email)
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.FullName,
+		&i.PhoneNumber,
+		&i.Role,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
 	return i, err
 }

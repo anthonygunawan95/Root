@@ -5,8 +5,312 @@
 package db
 
 import (
+	"database/sql/driver"
+	"fmt"
+
 	"github.com/jackc/pgx/v5/pgtype"
 )
+
+type OauthUserrole string
+
+const (
+	OauthUserroleCreator OauthUserrole = "creator"
+	OauthUserroleUser    OauthUserrole = "user"
+)
+
+func (e *OauthUserrole) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = OauthUserrole(s)
+	case string:
+		*e = OauthUserrole(s)
+	default:
+		return fmt.Errorf("unsupported scan type for OauthUserrole: %T", src)
+	}
+	return nil
+}
+
+type NullOauthUserrole struct {
+	OauthUserrole OauthUserrole
+	Valid         bool // Valid is true if OauthUserrole is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullOauthUserrole) Scan(value interface{}) error {
+	if value == nil {
+		ns.OauthUserrole, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.OauthUserrole.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullOauthUserrole) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.OauthUserrole), nil
+}
+
+type PaymentStatus string
+
+const (
+	PaymentStatusPending    PaymentStatus = "pending"
+	PaymentStatusProcessing PaymentStatus = "processing"
+	PaymentStatusCompleted  PaymentStatus = "completed"
+	PaymentStatusFailed     PaymentStatus = "failed"
+	PaymentStatusRefunded   PaymentStatus = "refunded"
+)
+
+func (e *PaymentStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = PaymentStatus(s)
+	case string:
+		*e = PaymentStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for PaymentStatus: %T", src)
+	}
+	return nil
+}
+
+type NullPaymentStatus struct {
+	PaymentStatus PaymentStatus
+	Valid         bool // Valid is true if PaymentStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullPaymentStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.PaymentStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.PaymentStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullPaymentStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.PaymentStatus), nil
+}
+
+type PaymentsPaymentStatus string
+
+const (
+	PaymentsPaymentStatusPending    PaymentsPaymentStatus = "pending"
+	PaymentsPaymentStatusProcessing PaymentsPaymentStatus = "processing"
+	PaymentsPaymentStatusCompleted  PaymentsPaymentStatus = "completed"
+	PaymentsPaymentStatusFailed     PaymentsPaymentStatus = "failed"
+	PaymentsPaymentStatusRefunded   PaymentsPaymentStatus = "refunded"
+)
+
+func (e *PaymentsPaymentStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = PaymentsPaymentStatus(s)
+	case string:
+		*e = PaymentsPaymentStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for PaymentsPaymentStatus: %T", src)
+	}
+	return nil
+}
+
+type NullPaymentsPaymentStatus struct {
+	PaymentsPaymentStatus PaymentsPaymentStatus
+	Valid                 bool // Valid is true if PaymentsPaymentStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullPaymentsPaymentStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.PaymentsPaymentStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.PaymentsPaymentStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullPaymentsPaymentStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.PaymentsPaymentStatus), nil
+}
+
+type ProductType string
+
+const (
+	ProductTypeCalendar ProductType = "calendar"
+	ProductTypeCourse   ProductType = "course"
+	ProductTypeChat     ProductType = "chat"
+	ProductTypeQa       ProductType = "qa"
+	ProductTypeContent  ProductType = "content"
+)
+
+func (e *ProductType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = ProductType(s)
+	case string:
+		*e = ProductType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for ProductType: %T", src)
+	}
+	return nil
+}
+
+type NullProductType struct {
+	ProductType ProductType
+	Valid       bool // Valid is true if ProductType is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullProductType) Scan(value interface{}) error {
+	if value == nil {
+		ns.ProductType, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.ProductType.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullProductType) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.ProductType), nil
+}
+
+type StoreProductType string
+
+const (
+	StoreProductTypeCalendar StoreProductType = "calendar"
+	StoreProductTypeCourse   StoreProductType = "course"
+	StoreProductTypeChat     StoreProductType = "chat"
+	StoreProductTypeQa       StoreProductType = "qa"
+	StoreProductTypeContent  StoreProductType = "content"
+)
+
+func (e *StoreProductType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = StoreProductType(s)
+	case string:
+		*e = StoreProductType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for StoreProductType: %T", src)
+	}
+	return nil
+}
+
+type NullStoreProductType struct {
+	StoreProductType StoreProductType
+	Valid            bool // Valid is true if StoreProductType is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullStoreProductType) Scan(value interface{}) error {
+	if value == nil {
+		ns.StoreProductType, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.StoreProductType.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullStoreProductType) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.StoreProductType), nil
+}
+
+type UserRole string
+
+const (
+	UserRoleCreator UserRole = "creator"
+	UserRoleUser    UserRole = "user"
+)
+
+func (e *UserRole) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = UserRole(s)
+	case string:
+		*e = UserRole(s)
+	default:
+		return fmt.Errorf("unsupported scan type for UserRole: %T", src)
+	}
+	return nil
+}
+
+type NullUserRole struct {
+	UserRole UserRole
+	Valid    bool // Valid is true if UserRole is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullUserRole) Scan(value interface{}) error {
+	if value == nil {
+		ns.UserRole, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.UserRole.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullUserRole) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.UserRole), nil
+}
+
+type AnalyticsStoreMetric struct {
+	ID      pgtype.UUID
+	StoreID pgtype.UUID
+	Date    pgtype.Date
+	Views   pgtype.Int4
+	Orders  pgtype.Int4
+	Revenue pgtype.Numeric
+	Metrics []byte
+}
+
+type ContentCalendarSlot struct {
+	ID             pgtype.UUID
+	ProductID      pgtype.UUID
+	StartTime      pgtype.Timestamptz
+	EndTime        pgtype.Timestamptz
+	IsBooked       pgtype.Bool
+	ZoomMeetingID  pgtype.Text
+	ZoomMeetingURL pgtype.Text
+}
+
+type ContentCourseDetail struct {
+	ID          pgtype.UUID
+	ProductID   pgtype.UUID
+	Title       string
+	Description pgtype.Text
+	Duration    pgtype.Int4
+	Level       pgtype.Text
+}
+
+type ContentCourseSection struct {
+	ID         pgtype.UUID
+	CourseID   pgtype.UUID
+	Title      string
+	ContentURL pgtype.Text
+	OrderIndex int32
+}
 
 type HdbCatalogHdbActionLog struct {
 	ID                 pgtype.UUID
@@ -85,7 +389,74 @@ type HdbCatalogHdbVersion struct {
 	ConsoleState []byte
 }
 
+type OauthAccess struct {
+	ID            pgtype.UUID
+	UserID        pgtype.UUID
+	Authenticated bool
+}
+
 type OauthUser struct {
-	ID    pgtype.UUID
-	Email string
+	ID          pgtype.UUID
+	Email       string
+	FullName    string
+	PhoneNumber string
+	Role        NullUserRole
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
+}
+
+type PaymentsOrder struct {
+	ID              pgtype.UUID
+	UserID          pgtype.UUID
+	ProductID       pgtype.UUID
+	CalendarSlotID  pgtype.UUID
+	Amount          pgtype.Numeric
+	PaymentProvider string
+	PaymentStatus   PaymentsPaymentStatus
+	PaymentDetails  []byte
+	CreatedAt       pgtype.Timestamptz
+}
+
+type PaymentsSubscription struct {
+	ID        pgtype.UUID
+	UserID    pgtype.UUID
+	StoreID   pgtype.UUID
+	StartDate pgtype.Timestamptz
+	EndDate   pgtype.Timestamptz
+	Status    string
+}
+
+type PaymentsWithdrawal struct {
+	ID          pgtype.UUID
+	CreatorID   pgtype.UUID
+	Amount      pgtype.Numeric
+	Status      string
+	BankAccount []byte
+	CreatedAt   pgtype.Timestamptz
+}
+
+type StoreProduct struct {
+	ID          pgtype.UUID
+	StoreID     pgtype.UUID
+	Name        string
+	Description pgtype.Text
+	Price       pgtype.Numeric
+	Type        StoreProductType
+	Metadata    []byte
+	IsActive    pgtype.Bool
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
+	ImageURL    pgtype.Text
+}
+
+type StoreStore struct {
+	ID          pgtype.UUID
+	CreatorID   pgtype.UUID
+	Name        string
+	Description pgtype.Text
+	Slug        string
+	Settings    []byte
+	IsActive    pgtype.Bool
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
 }

@@ -1,1 +1,81 @@
-[]
+- name: API
+  definition:
+    url: '{{API_URL}}/graphql'
+    timeout_seconds: 60
+    customization: {}
+  permissions:
+    - role: user
+      definition:
+        schema: |
+          schema {
+            query: Query
+          }
+          scalar DateTime
+          scalar JSON
+          type Product {
+            createdAt: DateTime!
+            description: String
+            id: ID!
+            isActive: Boolean
+            metadata: JSON
+            name: String!
+            price: Float!
+            storeID: ID!
+            type: ProductType!
+            updatedAt: DateTime!
+          }
+          type Query {
+            ping: String!
+            product(ID: String!): Product!
+            products(storeID: String!): [Product!]!
+          }
+          enum ProductType {
+            calendar
+            chat
+            content
+            course
+            qa
+          }
+    - role: creator
+      definition:
+        schema: |
+          schema {
+            query: Query
+            mutation: Mutation
+          }
+          scalar DateTime
+          scalar JSON
+          type Mutation {
+            createProduct(storeID: String!, name: String!, description: String, price: Float!, type: ProductType!, metadata: JSON, isActive: Boolean): Boolean!
+            createStore(name: String!, description: String): Boolean!
+            deleteProduct(ID: String!): Boolean!
+            updateProduct(ID: String!, name: String, description: String, price: Float, type: ProductType, metadata: JSON, isActive: Boolean): Boolean!
+          }
+          type Product {
+            createdAt: DateTime!
+            description: String
+            id: ID!
+            isActive: Boolean
+            metadata: JSON
+            name: String!
+            price: Float!
+            storeID: ID!
+            type: ProductType!
+            updatedAt: DateTime!
+          }
+          type Query {
+            ping: String!
+            product(ID: String!): Product!
+            products(storeID: String!): [Product!]!
+          }
+          type Store {
+            id: ID!
+            name: String!
+          }
+          enum ProductType {
+            calendar
+            chat
+            content
+            course
+            qa
+          }

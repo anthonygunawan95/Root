@@ -17,6 +17,24 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
+-- Name: analytics; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA analytics;
+
+
+ALTER SCHEMA analytics OWNER TO postgres;
+
+--
+-- Name: content; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA content;
+
+
+ALTER SCHEMA content OWNER TO postgres;
+
+--
 -- Name: hdb_catalog; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
@@ -35,6 +53,24 @@ CREATE SCHEMA oauth;
 ALTER SCHEMA oauth OWNER TO postgres;
 
 --
+-- Name: payments; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA payments;
+
+
+ALTER SCHEMA payments OWNER TO postgres;
+
+--
+-- Name: store; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA store;
+
+
+ALTER SCHEMA store OWNER TO postgres;
+
+--
 -- Name: pgcrypto; Type: EXTENSION; Schema: -; Owner: -
 --
 
@@ -49,6 +85,90 @@ COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions';
 
 
 --
+-- Name: userrole; Type: TYPE; Schema: oauth; Owner: postgres
+--
+
+CREATE TYPE oauth.userrole AS ENUM (
+    'creator',
+    'user'
+);
+
+
+ALTER TYPE oauth.userrole OWNER TO postgres;
+
+--
+-- Name: payment_status; Type: TYPE; Schema: payments; Owner: postgres
+--
+
+CREATE TYPE payments.payment_status AS ENUM (
+    'pending',
+    'processing',
+    'completed',
+    'failed',
+    'refunded'
+);
+
+
+ALTER TYPE payments.payment_status OWNER TO postgres;
+
+--
+-- Name: payment_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.payment_status AS ENUM (
+    'pending',
+    'processing',
+    'completed',
+    'failed',
+    'refunded'
+);
+
+
+ALTER TYPE public.payment_status OWNER TO postgres;
+
+--
+-- Name: product_type; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.product_type AS ENUM (
+    'calendar',
+    'course',
+    'chat',
+    'qa',
+    'content'
+);
+
+
+ALTER TYPE public.product_type OWNER TO postgres;
+
+--
+-- Name: user_role; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.user_role AS ENUM (
+    'creator',
+    'user'
+);
+
+
+ALTER TYPE public.user_role OWNER TO postgres;
+
+--
+-- Name: product_type; Type: TYPE; Schema: store; Owner: postgres
+--
+
+CREATE TYPE store.product_type AS ENUM (
+    'calendar',
+    'course',
+    'chat',
+    'qa',
+    'content'
+);
+
+
+ALTER TYPE store.product_type OWNER TO postgres;
+
+--
 -- Name: gen_hasura_uuid(); Type: FUNCTION; Schema: hdb_catalog; Owner: postgres
 --
 
@@ -59,9 +179,112 @@ CREATE FUNCTION hdb_catalog.gen_hasura_uuid() RETURNS uuid
 
 ALTER FUNCTION hdb_catalog.gen_hasura_uuid() OWNER TO postgres;
 
+--
+-- Name: set_current_timestamp_updated_at(); Type: FUNCTION; Schema: oauth; Owner: postgres
+--
+
+CREATE FUNCTION oauth.set_current_timestamp_updated_at() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+  _new record;
+BEGIN
+  _new := NEW;
+  _new."updated_at" = NOW();
+  RETURN _new;
+END;
+$$;
+
+
+ALTER FUNCTION oauth.set_current_timestamp_updated_at() OWNER TO postgres;
+
+--
+-- Name: set_current_timestamp_updatedAt(); Type: FUNCTION; Schema: store; Owner: postgres
+--
+
+CREATE FUNCTION store."set_current_timestamp_updatedAt"() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+  _new record;
+BEGIN
+  _new := NEW;
+  _new."updatedAt" = NOW();
+  RETURN _new;
+END;
+$$;
+
+
+ALTER FUNCTION store."set_current_timestamp_updatedAt"() OWNER TO postgres;
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
+
+--
+-- Name: store_metrics; Type: TABLE; Schema: analytics; Owner: postgres
+--
+
+CREATE TABLE analytics.store_metrics (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "storeID" uuid NOT NULL,
+    date date NOT NULL,
+    views integer DEFAULT 0,
+    orders integer DEFAULT 0,
+    revenue numeric(10,2) DEFAULT 0,
+    metrics jsonb DEFAULT '{}'::jsonb
+);
+
+
+ALTER TABLE analytics.store_metrics OWNER TO postgres;
+
+--
+-- Name: calendar_slots; Type: TABLE; Schema: content; Owner: postgres
+--
+
+CREATE TABLE content.calendar_slots (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "productID" uuid NOT NULL,
+    "startTime" timestamp with time zone NOT NULL,
+    "endTime" timestamp with time zone NOT NULL,
+    "isBooked" boolean DEFAULT false,
+    "zoomMeetingID" character varying(255),
+    "zoomMeetingURL" text
+);
+
+
+ALTER TABLE content.calendar_slots OWNER TO postgres;
+
+--
+-- Name: course_details; Type: TABLE; Schema: content; Owner: postgres
+--
+
+CREATE TABLE content.course_details (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "productID" uuid NOT NULL,
+    title character varying(255) NOT NULL,
+    description text,
+    duration integer,
+    level character varying(50)
+);
+
+
+ALTER TABLE content.course_details OWNER TO postgres;
+
+--
+-- Name: course_sections; Type: TABLE; Schema: content; Owner: postgres
+--
+
+CREATE TABLE content.course_sections (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "courseID" uuid NOT NULL,
+    title character varying(255) NOT NULL,
+    "contentURL" text,
+    "orderIndex" integer NOT NULL
+);
+
+
+ALTER TABLE content.course_sections OWNER TO postgres;
 
 --
 -- Name: hdb_action_log; Type: TABLE; Schema: hdb_catalog; Owner: postgres
@@ -201,16 +424,165 @@ CREATE TABLE hdb_catalog.hdb_version (
 ALTER TABLE hdb_catalog.hdb_version OWNER TO postgres;
 
 --
+-- Name: access; Type: TABLE; Schema: oauth; Owner: postgres
+--
+
+CREATE TABLE oauth.access (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userID" uuid NOT NULL,
+    authenticated boolean NOT NULL
+);
+
+
+ALTER TABLE oauth.access OWNER TO postgres;
+
+--
 -- Name: users; Type: TABLE; Schema: oauth; Owner: postgres
 --
 
 CREATE TABLE oauth.users (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
-    email character varying NOT NULL
+    email character varying NOT NULL,
+    "fullName" character varying NOT NULL,
+    "phoneNumber" character varying NOT NULL,
+    role public.user_role DEFAULT 'user'::public.user_role,
+    "createdAt" timestamp with time zone DEFAULT now(),
+    "updatedAt" timestamp with time zone DEFAULT now()
 );
 
 
 ALTER TABLE oauth.users OWNER TO postgres;
+
+--
+-- Name: orders; Type: TABLE; Schema: payments; Owner: postgres
+--
+
+CREATE TABLE payments.orders (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userID" uuid NOT NULL,
+    "productID" uuid NOT NULL,
+    "calendarSlotID" uuid,
+    amount numeric(10,2) NOT NULL,
+    "paymentProvider" character varying(50) NOT NULL,
+    "paymentStatus" payments.payment_status DEFAULT 'pending'::payments.payment_status NOT NULL,
+    "paymentDetails" jsonb DEFAULT '{}'::jsonb,
+    "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE payments.orders OWNER TO postgres;
+
+--
+-- Name: subscriptions; Type: TABLE; Schema: payments; Owner: postgres
+--
+
+CREATE TABLE payments.subscriptions (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userID" uuid NOT NULL,
+    "storeID" uuid NOT NULL,
+    "startDate" timestamp with time zone NOT NULL,
+    "endDate" timestamp with time zone,
+    status character varying(50) NOT NULL
+);
+
+
+ALTER TABLE payments.subscriptions OWNER TO postgres;
+
+--
+-- Name: withdrawals; Type: TABLE; Schema: payments; Owner: postgres
+--
+
+CREATE TABLE payments.withdrawals (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "creatorID" uuid NOT NULL,
+    amount numeric(10,2) NOT NULL,
+    status character varying(50) NOT NULL,
+    "bankAccount" jsonb NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE payments.withdrawals OWNER TO postgres;
+
+--
+-- Name: products; Type: TABLE; Schema: store; Owner: postgres
+--
+
+CREATE TABLE store.products (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "storeID" uuid NOT NULL,
+    name character varying(255) NOT NULL,
+    description text,
+    price numeric(10,2) NOT NULL,
+    type store.product_type NOT NULL,
+    metadata jsonb DEFAULT '{}'::jsonb,
+    "isActive" boolean DEFAULT true,
+    "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" timestamp with time zone DEFAULT now(),
+    "imageURL" text
+);
+
+
+ALTER TABLE store.products OWNER TO postgres;
+
+--
+-- Name: stores; Type: TABLE; Schema: store; Owner: postgres
+--
+
+CREATE TABLE store.stores (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "creatorID" uuid NOT NULL,
+    name character varying(255) NOT NULL,
+    description text,
+    slug character varying(255) NOT NULL,
+    settings jsonb DEFAULT '{}'::jsonb,
+    "isActive" boolean DEFAULT true,
+    "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" timestamp with time zone DEFAULT now()
+);
+
+
+ALTER TABLE store.stores OWNER TO postgres;
+
+--
+-- Name: store_metrics store_metrics_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.store_metrics
+    ADD CONSTRAINT store_metrics_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: store_metrics store_metrics_storeid_date_key; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.store_metrics
+    ADD CONSTRAINT store_metrics_storeid_date_key UNIQUE ("storeID", date);
+
+
+--
+-- Name: calendar_slots calendar_slots_pkey; Type: CONSTRAINT; Schema: content; Owner: postgres
+--
+
+ALTER TABLE ONLY content.calendar_slots
+    ADD CONSTRAINT calendar_slots_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: course_details course_details_pkey; Type: CONSTRAINT; Schema: content; Owner: postgres
+--
+
+ALTER TABLE ONLY content.course_details
+    ADD CONSTRAINT course_details_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: course_sections course_sections_pkey; Type: CONSTRAINT; Schema: content; Owner: postgres
+--
+
+ALTER TABLE ONLY content.course_sections
+    ADD CONSTRAINT course_sections_pkey PRIMARY KEY ("ID");
+
 
 --
 -- Name: hdb_action_log hdb_action_log_pkey; Type: CONSTRAINT; Schema: hdb_catalog; Owner: postgres
@@ -285,11 +657,75 @@ ALTER TABLE ONLY hdb_catalog.hdb_version
 
 
 --
+-- Name: access access_pkey; Type: CONSTRAINT; Schema: oauth; Owner: postgres
+--
+
+ALTER TABLE ONLY oauth.access
+    ADD CONSTRAINT access_pkey PRIMARY KEY ("ID");
+
+
+--
 -- Name: users users_pkey; Type: CONSTRAINT; Schema: oauth; Owner: postgres
 --
 
 ALTER TABLE ONLY oauth.users
     ADD CONSTRAINT users_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: orders orders_pkey; Type: CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.orders
+    ADD CONSTRAINT orders_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: subscriptions subscription_plans_pkey; Type: CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.subscriptions
+    ADD CONSTRAINT subscription_plans_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: subscriptions subscription_plans_userid_storeid_key; Type: CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.subscriptions
+    ADD CONSTRAINT subscription_plans_userid_storeid_key UNIQUE ("userID", "storeID");
+
+
+--
+-- Name: withdrawals withdrawal_requests_pkey; Type: CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.withdrawals
+    ADD CONSTRAINT withdrawal_requests_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: products products_pkey; Type: CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.products
+    ADD CONSTRAINT products_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: stores stores_pkey; Type: CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.stores
+    ADD CONSTRAINT stores_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: stores stores_slug_key; Type: CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.stores
+    ADD CONSTRAINT stores_slug_key UNIQUE (slug);
 
 
 --
@@ -328,6 +764,80 @@ CREATE UNIQUE INDEX hdb_version_one_row ON hdb_catalog.hdb_version USING btree (
 
 
 --
+-- Name: users set_oauth_users_updated_at; Type: TRIGGER; Schema: oauth; Owner: postgres
+--
+
+CREATE TRIGGER set_oauth_users_updated_at BEFORE UPDATE ON oauth.users FOR EACH ROW EXECUTE FUNCTION oauth.set_current_timestamp_updated_at();
+
+
+--
+-- Name: TRIGGER set_oauth_users_updated_at ON users; Type: COMMENT; Schema: oauth; Owner: postgres
+--
+
+COMMENT ON TRIGGER set_oauth_users_updated_at ON oauth.users IS 'trigger to set value of column "updated_at" to current timestamp on row update';
+
+
+--
+-- Name: products set_store_products_updatedAt; Type: TRIGGER; Schema: store; Owner: postgres
+--
+
+CREATE TRIGGER "set_store_products_updatedAt" BEFORE UPDATE ON store.products FOR EACH ROW EXECUTE FUNCTION store."set_current_timestamp_updatedAt"();
+
+
+--
+-- Name: TRIGGER "set_store_products_updatedAt" ON products; Type: COMMENT; Schema: store; Owner: postgres
+--
+
+COMMENT ON TRIGGER "set_store_products_updatedAt" ON store.products IS 'trigger to set value of column "updatedAt" to current timestamp on row update';
+
+
+--
+-- Name: stores set_store_stores_updatedAt; Type: TRIGGER; Schema: store; Owner: postgres
+--
+
+CREATE TRIGGER "set_store_stores_updatedAt" BEFORE UPDATE ON store.stores FOR EACH ROW EXECUTE FUNCTION store."set_current_timestamp_updatedAt"();
+
+
+--
+-- Name: TRIGGER "set_store_stores_updatedAt" ON stores; Type: COMMENT; Schema: store; Owner: postgres
+--
+
+COMMENT ON TRIGGER "set_store_stores_updatedAt" ON store.stores IS 'trigger to set value of column "updatedAt" to current timestamp on row update';
+
+
+--
+-- Name: store_metrics store_metrics_storeid_fkey; Type: FK CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.store_metrics
+    ADD CONSTRAINT store_metrics_storeid_fkey FOREIGN KEY ("storeID") REFERENCES store.stores("ID");
+
+
+--
+-- Name: calendar_slots calendar_slots_productid_fkey; Type: FK CONSTRAINT; Schema: content; Owner: postgres
+--
+
+ALTER TABLE ONLY content.calendar_slots
+    ADD CONSTRAINT calendar_slots_productid_fkey FOREIGN KEY ("productID") REFERENCES store.stores("ID");
+
+
+--
+-- Name: course_details course_details_productid_fkey; Type: FK CONSTRAINT; Schema: content; Owner: postgres
+--
+
+ALTER TABLE ONLY content.course_details
+    ADD CONSTRAINT course_details_productid_fkey FOREIGN KEY ("productID") REFERENCES store.stores("ID");
+
+
+--
+-- Name: course_sections course_sections_courseid_fkey; Type: FK CONSTRAINT; Schema: content; Owner: postgres
+--
+
+ALTER TABLE ONLY content.course_sections
+    ADD CONSTRAINT course_sections_courseid_fkey FOREIGN KEY ("courseID") REFERENCES content.course_details("ID");
+
+
+--
 -- Name: hdb_cron_event_invocation_logs hdb_cron_event_invocation_logs_event_id_fkey; Type: FK CONSTRAINT; Schema: hdb_catalog; Owner: postgres
 --
 
@@ -341,6 +851,78 @@ ALTER TABLE ONLY hdb_catalog.hdb_cron_event_invocation_logs
 
 ALTER TABLE ONLY hdb_catalog.hdb_scheduled_event_invocation_logs
     ADD CONSTRAINT hdb_scheduled_event_invocation_logs_event_id_fkey FOREIGN KEY (event_id) REFERENCES hdb_catalog.hdb_scheduled_events(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: access access_userID_fkey; Type: FK CONSTRAINT; Schema: oauth; Owner: postgres
+--
+
+ALTER TABLE ONLY oauth.access
+    ADD CONSTRAINT "access_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: orders orders_calendarslotid_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.orders
+    ADD CONSTRAINT orders_calendarslotid_fkey FOREIGN KEY ("calendarSlotID") REFERENCES content.calendar_slots("ID");
+
+
+--
+-- Name: orders orders_productid_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.orders
+    ADD CONSTRAINT orders_productid_fkey FOREIGN KEY ("productID") REFERENCES store.products("ID");
+
+
+--
+-- Name: orders orders_userid_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.orders
+    ADD CONSTRAINT orders_userid_fkey FOREIGN KEY ("userID") REFERENCES oauth.users("ID");
+
+
+--
+-- Name: subscriptions subscription_plans_storeid_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.subscriptions
+    ADD CONSTRAINT subscription_plans_storeid_fkey FOREIGN KEY ("storeID") REFERENCES store.stores("ID");
+
+
+--
+-- Name: subscriptions subscription_plans_userid_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.subscriptions
+    ADD CONSTRAINT subscription_plans_userid_fkey FOREIGN KEY ("userID") REFERENCES oauth.users("ID");
+
+
+--
+-- Name: withdrawals withdrawal_requests_creatorid_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.withdrawals
+    ADD CONSTRAINT withdrawal_requests_creatorid_fkey FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID");
+
+
+--
+-- Name: products products_storeid_fkey; Type: FK CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.products
+    ADD CONSTRAINT products_storeid_fkey FOREIGN KEY ("storeID") REFERENCES store.stores("ID");
+
+
+--
+-- Name: stores stores_creatorid_fkey; Type: FK CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.stores
+    ADD CONSTRAINT stores_creatorid_fkey FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID");
 
 
 --

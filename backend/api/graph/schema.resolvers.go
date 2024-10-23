@@ -8,17 +8,62 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/darrenmuliawan/setia-monorepo/backend/api/auth"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/graph/model"
 )
 
 // CreateStore is the resolver for the createStore field.
-func (r *mutationResolver) CreateStore(ctx context.Context, name string) (*model.Store, error) {
-	panic(fmt.Errorf("not implemented: CreateStore - createStore"))
+func (r *mutationResolver) CreateStore(ctx context.Context, name string, description *string) (bool, error) {
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	err = r.store.CreateStore(ctx, name, *description, u.ID)
+	if err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// CreateProduct is the resolver for the createProduct field.
+func (r *mutationResolver) CreateProduct(ctx context.Context, storeID string, name string, description *string, price float64, typeArg model.ProductType, metadata *string, isActive *bool) (bool, error) {
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	isOwner, err := r.store.IsOwner(ctx, u.ID)
+	if !isOwner {
+		return false, fmt.Errorf("user is not an owner")
+	}
+
+	return false, nil
+}
+
+// UpdateProduct is the resolver for the updateProduct field.
+func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *string, description *string, price *float64, typeArg *model.ProductType, metadata *string, isActive *bool) (bool, error) {
+	panic(fmt.Errorf("not implemented: UpdateProduct - updateProduct"))
+}
+
+// DeleteProduct is the resolver for the deleteProduct field.
+func (r *mutationResolver) DeleteProduct(ctx context.Context, id string) (bool, error) {
+	panic(fmt.Errorf("not implemented: DeleteProduct - deleteProduct"))
 }
 
 // Ping is the resolver for the ping field.
 func (r *queryResolver) Ping(ctx context.Context) (string, error) {
 	return "pong", nil
+}
+
+// Products is the resolver for the products field.
+func (r *queryResolver) Products(ctx context.Context, storeID string) ([]*model.Product, error) {
+	panic(fmt.Errorf("not implemented: Products - products"))
+}
+
+// Product is the resolver for the product field.
+func (r *queryResolver) Product(ctx context.Context, id string) (*model.Product, error) {
+	panic(fmt.Errorf("not implemented: Product - product"))
 }
 
 // Mutation returns MutationResolver implementation.

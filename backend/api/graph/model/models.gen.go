@@ -2,7 +2,26 @@
 
 package model
 
+import (
+	"fmt"
+	"io"
+	"strconv"
+)
+
 type Mutation struct {
+}
+
+type Product struct {
+	ID          string      `json:"id"`
+	StoreID     string      `json:"storeID"`
+	Name        string      `json:"name"`
+	Description *string     `json:"description,omitempty"`
+	Price       float64     `json:"price"`
+	Type        ProductType `json:"type"`
+	Metadata    *string     `json:"metadata,omitempty"`
+	IsActive    *bool       `json:"isActive,omitempty"`
+	CreatedAt   string      `json:"createdAt"`
+	UpdatedAt   string      `json:"updatedAt"`
 }
 
 type Query struct {
@@ -11,4 +30,92 @@ type Query struct {
 type Store struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
+}
+
+type ProductType string
+
+const (
+	ProductTypeCalendar ProductType = "calendar"
+	ProductTypeCourse   ProductType = "course"
+	ProductTypeChat     ProductType = "chat"
+	ProductTypeQa       ProductType = "qa"
+	ProductTypeContent  ProductType = "content"
+)
+
+var AllProductType = []ProductType{
+	ProductTypeCalendar,
+	ProductTypeCourse,
+	ProductTypeChat,
+	ProductTypeQa,
+	ProductTypeContent,
+}
+
+func (e ProductType) IsValid() bool {
+	switch e {
+	case ProductTypeCalendar, ProductTypeCourse, ProductTypeChat, ProductTypeQa, ProductTypeContent:
+		return true
+	}
+	return false
+}
+
+func (e ProductType) String() string {
+	return string(e)
+}
+
+func (e *ProductType) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ProductType(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ProductType", str)
+	}
+	return nil
+}
+
+func (e ProductType) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+type UserRole string
+
+const (
+	UserRoleCreator UserRole = "creator"
+	UserRoleUser    UserRole = "user"
+)
+
+var AllUserRole = []UserRole{
+	UserRoleCreator,
+	UserRoleUser,
+}
+
+func (e UserRole) IsValid() bool {
+	switch e {
+	case UserRoleCreator, UserRoleUser:
+		return true
+	}
+	return false
+}
+
+func (e UserRole) String() string {
+	return string(e)
+}
+
+func (e *UserRole) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = UserRole(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid UserRole", str)
+	}
+	return nil
+}
+
+func (e UserRole) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
 }

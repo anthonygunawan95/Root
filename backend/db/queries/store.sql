@@ -1,0 +1,31 @@
+-- store
+-- name: GetStore :one
+SELECT * FROM store.stores WHERE "ID" = $1;
+
+-- name: CreateStore :exec
+INSERT INTO store.stores
+    ("creatorID", name, description, slug, settings)
+VALUES
+    ($1, $2, $3, $4, $5)
+RETURNING *;
+
+-- name: GetProducts :many
+SELECT * FROM store.products WHERE "storeID" = $1;
+
+-- name: GetProduct :one
+SELECT * FROM store.products WHERE "ID" = $1;
+
+-- name: CreateProduct :exec
+INSERT INTO store.products
+    ("storeID", name, description, price, type, metadata, "imageURL")
+VALUES ($1, $2, $3, $4, $5, $6, $7)
+RETURNING *;
+
+-- name: UpdateProduct :exec
+UPDATE store.products
+SET name = $2, description = $3, price = $4, metadata = $5, "imageURL" = $6
+WHERE "ID" = $1
+RETURNING *;
+
+-- name: DeleteProduct :exec
+DELETE FROM store.products WHERE "ID" = $1;
