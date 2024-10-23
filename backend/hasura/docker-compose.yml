@@ -1,0 +1,41 @@
+version: "3.6"
+services:
+  setia-postgres:
+    image: postgres:13
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    container_name: setia_postgres
+    volumes:
+      - setia_db_data:/var/lib/postgresql/data
+
+  setia-graphql-engine:
+    image: hasura/graphql-engine:v2.22.0.cli-migrations-v3
+    ports:
+      - "8181:8080"
+    container_name: setia_graphql-engine
+    depends_on:
+      - "setia-postgres"
+    restart: always
+    volumes:
+      - ./hasura/migrations:/hasura-migrations
+      - ./hasura/metadata:/hasura-metadata
+    environment:
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:postgres@setia_postgres:5432/postgres
+      HASURA_GRAPHQL_METADATA_DATABASE_URL: postgres://postgres:postgres@setia_postgres:5432/postgres
+      HASURA_GRAPHQL_ENABLE_CONSOLE: "true"
+      HASURA_GRAPHQL_DEV_MODE: "true"
+      HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup, http-log, webhook-log, websocket-log, query-log
+      HASURA_GRAPHQL_ENABLE_TELEMETRY: "false"
+      HASURA_GRAPHQL_JWT_SECRET: '{"type":"HS256","key":"dbe2c5ed62bf2677ebaa32a5e48df6d44b2dbb8b5be9e09b3194be26205b4396"}'
+      HASURA_GRAPHQL_ADMIN_SECRET: "hasura-admin-secret"
+      HASURA_GRAPHQL_UNAUTHORIZED_ROLE: "public"
+      WORKERS_URL: "http://host.docker.internal:8787"
+      NHOST_WEBHOOK_SECRET: "nhost-webhook-secret"
+      HASURA_GRAPHQL_ENABLE_REMOTE_SCHEMA_PERMISSIONS: "true"
+      API_URL: "http://host.docker.internal:9999"
+
+volumes:
+  setia_db_data:
