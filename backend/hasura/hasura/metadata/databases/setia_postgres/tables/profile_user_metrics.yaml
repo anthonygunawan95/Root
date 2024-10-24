@@ -1,0 +1,3 @@
+table:
+  name: user_metrics
+  schema: profile

@@ -1,0 +1,10 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- CREATE TABLE profile.user_metrics (
+--     userID UUID PRIMARY KEY REFERENCES oauth.users("ID") ON DELETE CASCADE,
+--     followersCount INTEGER DEFAULT 0,
+--     followingCount INTEGER DEFAULT 0,
+--     postsCount INTEGER DEFAULT 0,
+--     lastActivityAt TIMESTAMP WITH TIME ZONE,
+--     updatedAt TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+-- );
