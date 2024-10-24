@@ -8,8 +8,8 @@ fragment Product on Product {
   isActive
 }
 
-query products($storeID: String!) {
-  products(storeID: $storeID) {
+query products($slug: String!) {
+  products(slug: $slug) {
     ...Product
   }
 }

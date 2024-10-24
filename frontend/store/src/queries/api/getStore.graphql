@@ -1,0 +1,15 @@
+fragment Store on Store {
+  id
+  creatorID
+  name
+  description
+  slug
+  settings
+  isActive
+}
+
+query store($slug: String!) {
+  store(slug: $slug) {
+    ...Store
+  }
+}

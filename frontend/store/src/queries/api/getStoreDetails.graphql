@@ -1,0 +1,31 @@
+query storeDetails($slug: String_comparison_exp!) {
+  store_stores(where: { slug: $slug }) {
+    products {
+      description
+      imageURL
+      isActive
+      name
+      price
+    }
+    name
+    isActive
+    description
+    user {
+      fullName
+      email
+      user_profile {
+        avatarURL
+        bannerURL
+        bio
+        website
+      }
+      social_links {
+        isVerified
+        platform
+        url
+        username
+        isActive
+      }
+    }
+  }
+}

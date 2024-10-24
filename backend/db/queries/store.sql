@@ -1,6 +1,6 @@
 -- store
 -- name: GetStore :one
-SELECT * FROM store.stores WHERE "ID" = $1;
+SELECT * FROM store.stores WHERE "slug" = $1;
 
 -- name: CreateStore :exec
 INSERT INTO store.stores

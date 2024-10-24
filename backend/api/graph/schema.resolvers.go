@@ -29,14 +29,14 @@ func (r *mutationResolver) CreateStore(ctx context.Context, name string, descrip
 }
 
 // CreateProduct is the resolver for the createProduct field.
-func (r *mutationResolver) CreateProduct(ctx context.Context, storeID string, name string, description *string, price float64, typeArg model.ProductType, metadata model.JSON, isActive *bool, imageURL *string) (bool, error) {
+func (r *mutationResolver) CreateProduct(ctx context.Context, slug string, name string, description *string, price float64, typeArg model.ProductType, metadata model.JSON, isActive *bool, imageURL *string) (bool, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return false, err
 	}
 
 	// check ownership
-	isOwner, err := r.store.IsOwner(ctx, storeID, u.ID)
+	isOwner, err := r.store.IsOwner(ctx, slug, u.ID)
 	if err != nil {
 		return false, err
 	}
@@ -49,7 +49,7 @@ func (r *mutationResolver) CreateProduct(ctx context.Context, storeID string, na
 	if err != nil {
 		return false, err
 	}
-	err = r.store.CreateProduct(ctx, storeID, name, *description, price, typeArg.String(), metadataBytes, *imageURL)
+	err = r.store.CreateProduct(ctx, slug, name, *description, price, typeArg.String(), metadataBytes, *imageURL)
 	if err != nil {
 		return false, err
 	}
@@ -117,8 +117,8 @@ func (r *queryResolver) Ping(ctx context.Context) (string, error) {
 }
 
 // Products is the resolver for the products field.
-func (r *queryResolver) Products(ctx context.Context, storeID string) ([]*model.Product, error) {
-	p, err := r.store.GetProducts(ctx, storeID)
+func (r *queryResolver) Products(ctx context.Context, slug string) ([]*model.Product, error) {
+	p, err := r.store.GetProducts(ctx, slug)
 	if err != nil {
 		return nil, err
 	}
@@ -142,7 +142,7 @@ func (r *queryResolver) Products(ctx context.Context, storeID string) ([]*model.
 			Name:        v.Name,
 			Description: &v.Description.String,
 			Price:       pf.Float64,
-			Type:        model.ProductType(v.Type),
+			Type:        model.ProductType(v.Type.ProductType),
 			Metadata:    metadata,
 			IsActive:    &v.IsActive.Bool,
 			CreatedAt:   TimestampToString(v.CreatedAt),
@@ -155,6 +155,25 @@ func (r *queryResolver) Products(ctx context.Context, storeID string) ([]*model.
 // Product is the resolver for the product field.
 func (r *queryResolver) Product(ctx context.Context, id string) (*model.Product, error) {
 	panic(fmt.Errorf("not implemented: Product - product"))
+}
+
+// Store is the resolver for the store field.
+func (r *queryResolver) Store(ctx context.Context, slug string) (*model.Store, error) {
+	s, err := r.store.GetStore(ctx, slug)
+	if err != nil {
+		return nil, err
+	}
+
+	return &model.Store{
+		ID:          UUIDToString(s.ID),
+		Name:        s.Name,
+		Description: &s.Description.String,
+		Slug:        s.Slug,
+		CreatorID:   UUIDToString(s.CreatorID),
+		CreatedAt:   TimestampToString(s.CreatedAt),
+		UpdatedAt:   TimestampToString(s.UpdatedAt),
+		IsActive:    &s.IsActive.Bool,
+	}, nil
 }
 
 // Mutation returns MutationResolver implementation.

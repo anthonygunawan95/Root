@@ -18,13 +18,28 @@ type Store struct {
 type DB interface {
 	db.TxCreator[DB]
 
-	GetStore(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
+	GetStore(ctx context.Context, slug string) (db.StoreStore, error)
 	CreateStore(ctx context.Context, params db.CreateStoreParams) error
 	GetProducts(ctx context.Context, storeID dbtype.UUID) ([]db.StoreProduct, error)
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
 	CreateProduct(ctx context.Context, params db.CreateProductParams) error
 	UpdateProduct(ctx context.Context, params db.UpdateProductParams) error
 	DeleteProduct(ctx context.Context, id dbtype.UUID) error
+}
+
+// Get store
+func (s *Store) GetStore(ctx context.Context, slug string) (*db.StoreStore, error) {
+	sl := s.logger.With("slug", slug)
+
+	defer sl.Info("get store")
+
+	// get store from the database.
+	store, err := s.db.GetStore(ctx, slug)
+	if err != nil {
+		*sl = *sl.With("error", fmt.Sprintf("failed to get store: %v", err))
+		return nil, err
+	}
+	return &store, nil
 }
 
 // Create store
@@ -53,13 +68,20 @@ func (s *Store) nameToSlug(name string) string {
 }
 
 // Get products
-func (s *Store) GetProducts(ctx context.Context, storeID string) ([]db.StoreProduct, error) {
-	sl := s.logger.With("store_id", storeID)
+func (s *Store) GetProducts(ctx context.Context, slug string) ([]db.StoreProduct, error) {
+	sl := s.logger.With("slug", slug)
 
 	defer sl.Info("get products")
 
+	// get store by slug
+	store, err := s.db.GetStore(ctx, slug)
+	if err != nil {
+		*sl = *sl.With("error", fmt.Sprintf("failed to get store: %v", err))
+		return nil, err
+	}
+
 	// get products from the database.
-	products, err := s.db.GetProducts(context.Background(), dbtype.New(storeID).UUID())
+	products, err := s.db.GetProducts(context.Background(), store.ID)
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to get products: %v", err))
 		return nil, err
@@ -96,9 +118,11 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 		Name:        name,
 		Description: dbtype.New(description).Text(),
 		Price:       dbtype.New(price).Numeric(),
-		Type:        db.StoreProductType(productType),
-		Metadata:    metadata,
-		ImageURL:    dbtype.New(imageURL).Text(),
+		Type: db.NullProductType{
+			ProductType: db.ProductType(productType),
+		},
+		Metadata: metadata,
+		ImageURL: dbtype.New(imageURL).Text(),
 	})
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to create product: %v", err))
@@ -148,8 +172,8 @@ func (s *Store) DeleteProduct(ctx context.Context, id string) error {
 }
 
 // Is owner
-func (s *Store) IsOwner(ctx context.Context, storeID string, userID string) (bool, error) {
-	store, err := s.db.GetStore(ctx, dbtype.New(storeID).UUID())
+func (s *Store) IsOwner(ctx context.Context, slug string, userID string) (bool, error) {
+	store, err := s.db.GetStore(ctx, slug)
 	if err != nil {
 		return false, err
 	}

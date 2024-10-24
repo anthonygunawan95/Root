@@ -28,8 +28,15 @@ type Query struct {
 }
 
 type Store struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID          string  `json:"id"`
+	CreatorID   string  `json:"creatorID"`
+	Name        string  `json:"name"`
+	Description *string `json:"description,omitempty"`
+	Slug        string  `json:"slug"`
+	Settings    JSON    `json:"settings,omitempty"`
+	IsActive    *bool   `json:"isActive,omitempty"`
+	CreatedAt   string  `json:"createdAt"`
+	UpdatedAt   string  `json:"updatedAt"`
 }
 
 type ProductType string

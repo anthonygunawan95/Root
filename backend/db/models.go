@@ -435,18 +435,52 @@ type PaymentsWithdrawal struct {
 	CreatedAt   pgtype.Timestamptz
 }
 
+type ProfileSocialLink struct {
+	ID         pgtype.UUID
+	UserID     pgtype.UUID
+	Platform   string
+	Username   string
+	Url        pgtype.Text
+	IsVerified pgtype.Bool
+	CreatedAt  pgtype.Timestamptz
+	UpdatedAt  pgtype.Timestamptz
+}
+
+type ProfileUserMetric struct {
+	UserID         pgtype.UUID
+	FollowersCount pgtype.Int4
+	FollowingCount pgtype.Int4
+	LastActivityAt pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+}
+
+type ProfileUserProfile struct {
+	ID          pgtype.UUID
+	UserID      pgtype.UUID
+	Bio         pgtype.Text
+	Location    pgtype.Text
+	Website     pgtype.Text
+	AvatarURL   pgtype.Text
+	BannerURL   pgtype.Text
+	PhoneNumber pgtype.Text
+	Birthdate   pgtype.Date
+	Gender      pgtype.Text
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
+}
+
 type StoreProduct struct {
 	ID          pgtype.UUID
 	StoreID     pgtype.UUID
 	Name        string
 	Description pgtype.Text
 	Price       pgtype.Numeric
-	Type        StoreProductType
 	Metadata    []byte
 	IsActive    pgtype.Bool
 	CreatedAt   pgtype.Timestamptz
 	UpdatedAt   pgtype.Timestamptz
 	ImageURL    pgtype.Text
+	Type        NullProductType
 }
 
 type StoreStore struct {

@@ -1,13 +1,14 @@
 type Query {
   ping: String!
-  products(storeID: String!): [Product!]!
+  products(slug: String!): [Product!]!
   product(ID: String!): Product!
+  store(slug: String!): Store!
 }
 
 type Mutation {
   createStore(name: String!, description: String): Boolean!
   createProduct(
-    storeID: String!
+    slug: String!
     name: String!
     description: String
     price: Float!
@@ -31,7 +32,14 @@ type Mutation {
 
 type Store {
   id: ID!
+  creatorID: ID!
   name: String!
+  description: String
+  slug: String!
+  settings: JSON
+  isActive: Boolean
+  createdAt: DateTime!
+  updatedAt: DateTime!
 }
 
 type Product {

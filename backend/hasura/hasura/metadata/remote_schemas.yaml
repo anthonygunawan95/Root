@@ -27,7 +27,7 @@
           type Query {
             ping: String!
             product(ID: String!): Product!
-            products(storeID: String!): [Product!]!
+            products(slug: String!): [Product!]!
           }
           enum ProductType {
             calendar
@@ -59,7 +59,7 @@
           type Query {
             ping: String!
             product(ID: String!): Product!
-            products(storeID: String!): [Product!]!
+            products(slug: String!): [Product!]!
           }
           enum ProductType {
             calendar
@@ -78,7 +78,7 @@
           scalar DateTime
           scalar JSON
           type Mutation {
-            createProduct(storeID: String!, name: String!, description: String, price: Float!, type: ProductType!, metadata: JSON, isActive: Boolean): Boolean!
+            createProduct(slug: String!, name: String!, description: String, price: Float!, type: ProductType!, metadata: JSON, isActive: Boolean): Boolean!
             createStore(name: String!, description: String): Boolean!
             deleteProduct(ID: String!): Boolean!
             updateProduct(ID: String!, name: String, description: String, price: Float, type: ProductType, metadata: JSON, isActive: Boolean): Boolean!
@@ -98,7 +98,7 @@
           type Query {
             ping: String!
             product(ID: String!): Product!
-            products(storeID: String!): [Product!]!
+            products(slug: String!): [Product!]!
           }
           type Store {
             id: ID!

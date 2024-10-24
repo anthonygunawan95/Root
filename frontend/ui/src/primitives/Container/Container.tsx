@@ -10,7 +10,7 @@ const containerVariants = {
   md: tw`max-w-4xl`,
   lg: tw`max-w-6xl`,
   xl: tw`max-w-7xl`,
-  mobile: tw`max-w-[430px]`,
+  mobile: tw`max-w-[500px]`,
   full: tw`max-w-none`,
 };
 

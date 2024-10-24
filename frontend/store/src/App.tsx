@@ -9,7 +9,7 @@ export const App = () => {
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
-            <Route path="/store/:storeID" element={<StorePage />} />
+            <Route path="/store/:slug" element={<StorePage />} />
           </Route>
         </Routes>
       </BrowserRouter>

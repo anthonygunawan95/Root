@@ -62,6 +62,15 @@ CREATE SCHEMA payments;
 ALTER SCHEMA payments OWNER TO postgres;
 
 --
+-- Name: profile; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA profile;
+
+
+ALTER SCHEMA profile OWNER TO postgres;
+
+--
 -- Name: store; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
@@ -125,6 +134,21 @@ CREATE TYPE public.payment_status AS ENUM (
 
 
 ALTER TYPE public.payment_status OWNER TO postgres;
+
+--
+-- Name: product_type; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.product_type AS ENUM (
+    'calendar',
+    'course',
+    'chat',
+    'qa',
+    'content'
+);
+
+
+ALTER TYPE public.product_type OWNER TO postgres;
 
 --
 -- Name: user_role; Type: TYPE; Schema: public; Owner: postgres
@@ -490,6 +514,61 @@ CREATE TABLE payments.withdrawals (
 ALTER TABLE payments.withdrawals OWNER TO postgres;
 
 --
+-- Name: social_links; Type: TABLE; Schema: profile; Owner: postgres
+--
+
+CREATE TABLE profile.social_links (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userID" uuid NOT NULL,
+    platform character varying(50) NOT NULL,
+    username character varying(255) NOT NULL,
+    url character varying(255),
+    "isVerified" boolean DEFAULT false,
+    "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE profile.social_links OWNER TO postgres;
+
+--
+-- Name: user_metrics; Type: TABLE; Schema: profile; Owner: postgres
+--
+
+CREATE TABLE profile.user_metrics (
+    "userID" uuid NOT NULL,
+    "followersCount" integer DEFAULT 0,
+    "followingCount" integer DEFAULT 0,
+    "lastActivityAt" timestamp with time zone,
+    "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE profile.user_metrics OWNER TO postgres;
+
+--
+-- Name: user_profiles; Type: TABLE; Schema: profile; Owner: postgres
+--
+
+CREATE TABLE profile.user_profiles (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userID" uuid NOT NULL,
+    bio text,
+    location character varying(255),
+    website character varying(255),
+    "avatarURL" character varying(255),
+    "bannerURL" character varying(255),
+    "phoneNumber" character varying(20),
+    birthdate date,
+    gender character varying(50),
+    "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE profile.user_profiles OWNER TO postgres;
+
+--
 -- Name: products; Type: TABLE; Schema: store; Owner: postgres
 --
 
@@ -499,12 +578,12 @@ CREATE TABLE store.products (
     name character varying(255) NOT NULL,
     description text,
     price numeric(10,2) NOT NULL,
-    type store.product_type NOT NULL,
     metadata jsonb DEFAULT '{}'::jsonb,
     "isActive" boolean DEFAULT true,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT now(),
-    "imageURL" text
+    "imageURL" text,
+    type public.product_type
 );
 
 
@@ -687,6 +766,46 @@ ALTER TABLE ONLY payments.subscriptions
 
 ALTER TABLE ONLY payments.withdrawals
     ADD CONSTRAINT withdrawal_requests_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: social_links social_links_pkey; Type: CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.social_links
+    ADD CONSTRAINT social_links_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: social_links social_links_userid_platform_key; Type: CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.social_links
+    ADD CONSTRAINT social_links_userid_platform_key UNIQUE ("userID", platform);
+
+
+--
+-- Name: user_metrics user_metrics_pkey; Type: CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.user_metrics
+    ADD CONSTRAINT user_metrics_pkey PRIMARY KEY ("userID");
+
+
+--
+-- Name: user_profiles user_profiles_pkey; Type: CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.user_profiles
+    ADD CONSTRAINT user_profiles_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: user_profiles user_profiles_userid_key; Type: CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.user_profiles
+    ADD CONSTRAINT user_profiles_userid_key UNIQUE ("userID");
 
 
 --
@@ -892,6 +1011,30 @@ ALTER TABLE ONLY payments.subscriptions
 
 ALTER TABLE ONLY payments.withdrawals
     ADD CONSTRAINT withdrawal_requests_creatorid_fkey FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID");
+
+
+--
+-- Name: social_links social_links_userid_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.social_links
+    ADD CONSTRAINT social_links_userid_fkey FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON DELETE CASCADE;
+
+
+--
+-- Name: user_metrics user_metrics_userid_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.user_metrics
+    ADD CONSTRAINT user_metrics_userid_fkey FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON DELETE CASCADE;
+
+
+--
+-- Name: user_profiles user_profiles_userid_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.user_profiles
+    ADD CONSTRAINT user_profiles_userid_fkey FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON DELETE CASCADE;
 
 
 --

@@ -1,3 +1,68 @@
 table:
   name: users
   schema: oauth
+object_relationships:
+  - name: user_metric
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: user_metrics
+          schema: profile
+  - name: user_profile
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: user_profiles
+          schema: profile
+array_relationships:
+  - name: accesses
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: access
+          schema: oauth
+  - name: orders
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: orders
+          schema: payments
+  - name: social_links
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: social_links
+          schema: profile
+  - name: stores
+    using:
+      foreign_key_constraint_on:
+        column: creatorID
+        table:
+          name: stores
+          schema: store
+  - name: subscriptions
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: subscriptions
+          schema: payments
+  - name: withdrawals
+    using:
+      foreign_key_constraint_on:
+        column: creatorID
+        table:
+          name: withdrawals
+          schema: payments
+select_permissions:
+  - role: public
+    permission:
+      columns:
+        - email
+        - fullName
+      filter: {}

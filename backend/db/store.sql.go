@@ -15,7 +15,7 @@ const createProduct = `-- name: CreateProduct :exec
 INSERT INTO store.products
     ("storeID", name, description, price, type, metadata, "imageURL")
 VALUES ($1, $2, $3, $4, $5, $6, $7)
-RETURNING "ID", "storeID", name, description, price, type, metadata, "isActive", "createdAt", "updatedAt", "imageURL"
+RETURNING "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type
 `
 
 type CreateProductParams struct {
@@ -23,7 +23,7 @@ type CreateProductParams struct {
 	Name        string
 	Description pgtype.Text
 	Price       pgtype.Numeric
-	Type        StoreProductType
+	Type        NullProductType
 	Metadata    []byte
 	ImageURL    pgtype.Text
 }
@@ -78,7 +78,7 @@ func (q *Queries) DeleteProduct(ctx context.Context, id pgtype.UUID) error {
 }
 
 const getProduct = `-- name: GetProduct :one
-SELECT "ID", "storeID", name, description, price, type, metadata, "isActive", "createdAt", "updatedAt", "imageURL" FROM store.products WHERE "ID" = $1
+SELECT "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type FROM store.products WHERE "ID" = $1
 `
 
 func (q *Queries) GetProduct(ctx context.Context, id pgtype.UUID) (StoreProduct, error) {
@@ -90,18 +90,18 @@ func (q *Queries) GetProduct(ctx context.Context, id pgtype.UUID) (StoreProduct,
 		&i.Name,
 		&i.Description,
 		&i.Price,
-		&i.Type,
 		&i.Metadata,
 		&i.IsActive,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.ImageURL,
+		&i.Type,
 	)
 	return i, err
 }
 
 const getProducts = `-- name: GetProducts :many
-SELECT "ID", "storeID", name, description, price, type, metadata, "isActive", "createdAt", "updatedAt", "imageURL" FROM store.products WHERE "storeID" = $1
+SELECT "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type FROM store.products WHERE "storeID" = $1
 `
 
 func (q *Queries) GetProducts(ctx context.Context, storeid pgtype.UUID) ([]StoreProduct, error) {
@@ -119,12 +119,12 @@ func (q *Queries) GetProducts(ctx context.Context, storeid pgtype.UUID) ([]Store
 			&i.Name,
 			&i.Description,
 			&i.Price,
-			&i.Type,
 			&i.Metadata,
 			&i.IsActive,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.ImageURL,
+			&i.Type,
 		); err != nil {
 			return nil, err
 		}
@@ -137,12 +137,12 @@ func (q *Queries) GetProducts(ctx context.Context, storeid pgtype.UUID) ([]Store
 }
 
 const getStore = `-- name: GetStore :one
-SELECT "ID", "creatorID", name, description, slug, settings, "isActive", "createdAt", "updatedAt" FROM store.stores WHERE "ID" = $1
+SELECT "ID", "creatorID", name, description, slug, settings, "isActive", "createdAt", "updatedAt" FROM store.stores WHERE "slug" = $1
 `
 
 // store
-func (q *Queries) GetStore(ctx context.Context, id pgtype.UUID) (StoreStore, error) {
-	row := q.db.QueryRow(ctx, getStore, id)
+func (q *Queries) GetStore(ctx context.Context, slug string) (StoreStore, error) {
+	row := q.db.QueryRow(ctx, getStore, slug)
 	var i StoreStore
 	err := row.Scan(
 		&i.ID,
@@ -162,7 +162,7 @@ const updateProduct = `-- name: UpdateProduct :exec
 UPDATE store.products
 SET name = $2, description = $3, price = $4, metadata = $5, "imageURL" = $6
 WHERE "ID" = $1
-RETURNING "ID", "storeID", name, description, price, type, metadata, "isActive", "createdAt", "updatedAt", "imageURL"
+RETURNING "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type
 `
 
 type UpdateProductParams struct {
