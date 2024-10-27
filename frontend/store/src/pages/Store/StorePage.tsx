@@ -65,7 +65,7 @@ export const StorePage = () => {
   };
 
   return (
-    <div className="h-screen bg-gradient-to-br from-slate-300 to-slate-400 w-full overflow-auto">
+    <div className="h-full bg-gradient-to-br from-slate-300 to-slate-400 w-full overflow-x-hidden">
       <div className="flex flex-col items-center justify-center gap-2 w-full bg-opacity-50 py-6">
         {store?.user.user_profile?.avatarURL && (
           <img

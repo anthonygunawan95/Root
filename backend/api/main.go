@@ -119,6 +119,8 @@ func main() {
 		AllowCredentials: true,
 		// allow all headers.
 		AllowedHeaders: []string{"*"},
+		AllowedOrigins: []string{"https://setia-store.pages.dev"},
+		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 	})
 
 	err = http.ListenAndServe(fmt.Sprintf(":%d", Port), logger.Handler(middleware.Handler(mux)))

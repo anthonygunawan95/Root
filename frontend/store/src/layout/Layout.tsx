@@ -3,8 +3,8 @@ import { Outlet } from "react-router-dom";
 
 export const Layout = () => {
   return (
-    <div className="min-h-screen bg-black w-screen">
-      <Container className="h-full p-0" maxWidth="mobile">
+    <div className="">
+      <Container className="min-h-screen p-0" maxWidth="mobile">
         <Outlet />
       </Container>
     </div>

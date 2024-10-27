@@ -25,10 +25,6 @@ const httpLink = new HttpLink({
     ? import.meta.env.VITE_GRAPHQL_URL
     : "http://localhost:8080/v1/graphql",
 });
-console.log(
-  "import.meta.env.VITE_GRAPHQL_URL: ",
-  import.meta.env.VITE_GRAPHQL_URL
-);
 
 // WebSocket Link
 const wsLink = new GraphQLWsLink(
