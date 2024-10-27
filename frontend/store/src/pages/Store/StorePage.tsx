@@ -9,6 +9,14 @@ import {
   WebsiteLogo,
   YoutubeLogo,
 } from "@/components";
+import { useMemo } from "react";
+import {
+  AcademicCapIcon,
+  CalendarDaysIcon,
+  ChatBubbleLeftRightIcon,
+  LockClosedIcon,
+  QuestionMarkCircleIcon,
+} from "@heroicons/react/24/outline";
 
 export const StorePage = () => {
   const { store, storeLoading, storeError } = useStore();
@@ -35,9 +43,37 @@ export const StorePage = () => {
     }
   };
 
+  // sort products
+  const sortedProducts = useMemo(() => {
+    if (!store?.products) return [];
+    return [...store.products].sort((a, b) => a.index - b.index);
+  }, [store?.products]);
+
+  // render product type logo
+  const renderProductTypeLogo = (type: string) => {
+    if (type === "calendar") {
+      return <CalendarDaysIcon className="h-12 w-12" />;
+    } else if (type === "qa") {
+      return <QuestionMarkCircleIcon className="h-12 w-12" />;
+    } else if (type === "chat") {
+      return <ChatBubbleLeftRightIcon className="h-12 w-12" />;
+    } else if (type === "content") {
+      return <LockClosedIcon className="h-12 w-12" />;
+    } else if (type === "course") {
+      return <AcademicCapIcon className="h-12 w-12" />;
+    }
+  };
+
   return (
-    <div className="h-screen overflow-auto bg-white p-6 w-full">
-      <div className="flex flex-col items-center justify-center gap-2">
+    <div className="h-screen bg-gradient-to-br from-slate-300 to-slate-400 w-full overflow-auto">
+      <div className="flex flex-col items-center justify-center gap-2 w-full bg-opacity-50 py-6">
+        {store?.user.user_profile?.avatarURL && (
+          <img
+            src={store?.user.user_profile?.avatarURL}
+            alt="avatar"
+            className="w-16 h-16 rounded-full"
+          />
+        )}
         <p className="text-black font-bold text-3xl">{store?.user.fullName}</p>
         <div className="flex flex-row items-center justify-center gap-1">
           {store?.user.social_links.map((link) => (
@@ -57,8 +93,46 @@ export const StorePage = () => {
           ))}
         </div>
       </div>
-      <p className="text-white">TESSSSSSSSSSSSSTTTT</p>
-      <Button>Test</Button>
+      <div className="flex flex-col gap-4 pt-0 p-6">
+        {sortedProducts?.map((product) => (
+          <div
+            key={`${store?.user.fullName}-${product.name}`}
+            className="flex flex-col gap-4 w-full bg-white p-4 rounded-lg"
+          >
+            <div className="flex flex-row gap-4">
+              {product.imageURL ? (
+                <div>
+                  <img
+                    src={product.imageURL}
+                    alt={product.name}
+                    className="w-16 h-16 min-w-16 min-h-16 rounded-lg object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="h-16 w-16 min-w-16 min-h-16 flex items-center justify-center">
+                  {renderProductTypeLogo(product.type)}
+                </div>
+              )}
+              <div className="flex flex-col">
+                <p className="text-black font-bold">{product.name}</p>
+                <p className="text-neutral-700 text-sm">
+                  {product.description}
+                </p>
+              </div>
+            </div>
+            <Button
+              className={classNames(
+                "bg-black text-white uppercase",
+                "hover:bg-white hover:text-black",
+                product.ctaText ? "" : "hidden"
+              )}
+              size="lg"
+            >
+              {product.ctaText}
+            </Button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };

@@ -4131,7 +4131,7 @@ export type Profile_Social_Links = {
   __typename?: 'profile_social_links';
   ID: Scalars['uuid']['output'];
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
-  isActive?: Maybe<Scalars['Boolean']['output']>;
+  isActive: Scalars['Boolean']['output'];
   isVerified?: Maybe<Scalars['Boolean']['output']>;
   platform: Scalars['String']['output'];
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
@@ -5382,8 +5382,10 @@ export type Store_Products = {
   __typename?: 'store_products';
   ID: Scalars['uuid']['output'];
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  ctaText?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   imageURL?: Maybe<Scalars['String']['output']>;
+  index: Scalars['Int']['output'];
   isActive?: Maybe<Scalars['Boolean']['output']>;
   metadata?: Maybe<Scalars['jsonb']['output']>;
   name: Scalars['String']['output'];
@@ -5512,11 +5514,13 @@ export type Store_Products_Arr_Rel_Insert_Input = {
 /** aggregate avg on columns */
 export type Store_Products_Avg_Fields = {
   __typename?: 'store_products_avg_fields';
+  index?: Maybe<Scalars['Float']['output']>;
   price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by avg() on columns of table "store.products" */
 export type Store_Products_Avg_Order_By = {
+  index?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
 };
 
@@ -5527,8 +5531,10 @@ export type Store_Products_Bool_Exp = {
   _not?: InputMaybe<Store_Products_Bool_Exp>;
   _or?: InputMaybe<Array<Store_Products_Bool_Exp>>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  ctaText?: InputMaybe<String_Comparison_Exp>;
   description?: InputMaybe<String_Comparison_Exp>;
   imageURL?: InputMaybe<String_Comparison_Exp>;
+  index?: InputMaybe<Int_Comparison_Exp>;
   isActive?: InputMaybe<Boolean_Comparison_Exp>;
   metadata?: InputMaybe<Jsonb_Comparison_Exp>;
   name?: InputMaybe<String_Comparison_Exp>;
@@ -5564,6 +5570,7 @@ export type Store_Products_Delete_Key_Input = {
 
 /** input type for incrementing numeric columns in table "store.products" */
 export type Store_Products_Inc_Input = {
+  index?: InputMaybe<Scalars['Int']['input']>;
   price?: InputMaybe<Scalars['numeric']['input']>;
 };
 
@@ -5571,8 +5578,10 @@ export type Store_Products_Inc_Input = {
 export type Store_Products_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
@@ -5589,8 +5598,10 @@ export type Store_Products_Max_Fields = {
   __typename?: 'store_products_max_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  ctaText?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   imageURL?: Maybe<Scalars['String']['output']>;
+  index?: Maybe<Scalars['Int']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   price?: Maybe<Scalars['numeric']['output']>;
   storeID?: Maybe<Scalars['uuid']['output']>;
@@ -5602,8 +5613,10 @@ export type Store_Products_Max_Fields = {
 export type Store_Products_Max_Order_By = {
   ID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
+  ctaText?: InputMaybe<Order_By>;
   description?: InputMaybe<Order_By>;
   imageURL?: InputMaybe<Order_By>;
+  index?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
@@ -5616,8 +5629,10 @@ export type Store_Products_Min_Fields = {
   __typename?: 'store_products_min_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  ctaText?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   imageURL?: Maybe<Scalars['String']['output']>;
+  index?: Maybe<Scalars['Int']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   price?: Maybe<Scalars['numeric']['output']>;
   storeID?: Maybe<Scalars['uuid']['output']>;
@@ -5629,8 +5644,10 @@ export type Store_Products_Min_Fields = {
 export type Store_Products_Min_Order_By = {
   ID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
+  ctaText?: InputMaybe<Order_By>;
   description?: InputMaybe<Order_By>;
   imageURL?: InputMaybe<Order_By>;
+  index?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
@@ -5658,8 +5675,10 @@ export type Store_Products_On_Conflict = {
 export type Store_Products_Order_By = {
   ID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
+  ctaText?: InputMaybe<Order_By>;
   description?: InputMaybe<Order_By>;
   imageURL?: InputMaybe<Order_By>;
+  index?: InputMaybe<Order_By>;
   isActive?: InputMaybe<Order_By>;
   metadata?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
@@ -5688,9 +5707,13 @@ export enum Store_Products_Select_Column {
   /** column name */
   CreatedAt = 'createdAt',
   /** column name */
+  CtaText = 'ctaText',
+  /** column name */
   Description = 'description',
   /** column name */
   ImageUrl = 'imageURL',
+  /** column name */
+  Index = 'index',
   /** column name */
   IsActive = 'isActive',
   /** column name */
@@ -5723,8 +5746,10 @@ export enum Store_Products_Select_Column_Store_Products_Aggregate_Bool_Exp_Bool_
 export type Store_Products_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
@@ -5737,33 +5762,39 @@ export type Store_Products_Set_Input = {
 /** aggregate stddev on columns */
 export type Store_Products_Stddev_Fields = {
   __typename?: 'store_products_stddev_fields';
+  index?: Maybe<Scalars['Float']['output']>;
   price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by stddev() on columns of table "store.products" */
 export type Store_Products_Stddev_Order_By = {
+  index?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
 };
 
 /** aggregate stddev_pop on columns */
 export type Store_Products_Stddev_Pop_Fields = {
   __typename?: 'store_products_stddev_pop_fields';
+  index?: Maybe<Scalars['Float']['output']>;
   price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by stddev_pop() on columns of table "store.products" */
 export type Store_Products_Stddev_Pop_Order_By = {
+  index?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
 };
 
 /** aggregate stddev_samp on columns */
 export type Store_Products_Stddev_Samp_Fields = {
   __typename?: 'store_products_stddev_samp_fields';
+  index?: Maybe<Scalars['Float']['output']>;
   price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by stddev_samp() on columns of table "store.products" */
 export type Store_Products_Stddev_Samp_Order_By = {
+  index?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
 };
 
@@ -5779,8 +5810,10 @@ export type Store_Products_Stream_Cursor_Input = {
 export type Store_Products_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
@@ -5793,11 +5826,13 @@ export type Store_Products_Stream_Cursor_Value_Input = {
 /** aggregate sum on columns */
 export type Store_Products_Sum_Fields = {
   __typename?: 'store_products_sum_fields';
+  index?: Maybe<Scalars['Int']['output']>;
   price?: Maybe<Scalars['numeric']['output']>;
 };
 
 /** order by sum() on columns of table "store.products" */
 export type Store_Products_Sum_Order_By = {
+  index?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
 };
 
@@ -5808,9 +5843,13 @@ export enum Store_Products_Update_Column {
   /** column name */
   CreatedAt = 'createdAt',
   /** column name */
+  CtaText = 'ctaText',
+  /** column name */
   Description = 'description',
   /** column name */
   ImageUrl = 'imageURL',
+  /** column name */
+  Index = 'index',
   /** column name */
   IsActive = 'isActive',
   /** column name */
@@ -5849,33 +5888,39 @@ export type Store_Products_Updates = {
 /** aggregate var_pop on columns */
 export type Store_Products_Var_Pop_Fields = {
   __typename?: 'store_products_var_pop_fields';
+  index?: Maybe<Scalars['Float']['output']>;
   price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by var_pop() on columns of table "store.products" */
 export type Store_Products_Var_Pop_Order_By = {
+  index?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
 };
 
 /** aggregate var_samp on columns */
 export type Store_Products_Var_Samp_Fields = {
   __typename?: 'store_products_var_samp_fields';
+  index?: Maybe<Scalars['Float']['output']>;
   price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by var_samp() on columns of table "store.products" */
 export type Store_Products_Var_Samp_Order_By = {
+  index?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
 };
 
 /** aggregate variance on columns */
 export type Store_Products_Variance_Fields = {
   __typename?: 'store_products_variance_fields';
+  index?: Maybe<Scalars['Float']['output']>;
   price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by variance() on columns of table "store.products" */
 export type Store_Products_Variance_Order_By = {
+  index?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
 };
 
@@ -6961,7 +7006,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, isActive?: boolean | null, description?: string | null, products: Array<{ __typename?: 'store_products', description?: string | null, imageURL?: string | null, isActive?: boolean | null, name: string, price: any }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified?: boolean | null, platform: string, url?: string | null, username: string, isActive?: boolean | null }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, isActive?: boolean | null, description?: string | null, products: Array<{ __typename?: 'store_products', description?: string | null, imageURL?: string | null, isActive?: boolean | null, name: string, price: any, ctaText?: string | null, index: number, type?: any | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified?: boolean | null, platform: string, url?: string | null, username: string, isActive: boolean }> } }> };
 
 export const ProductFragmentDoc = gql`
     fragment Product on Product {
@@ -7064,6 +7109,9 @@ export const StoreDetailsDocument = gql`
       isActive
       name
       price
+      ctaText
+      index
+      type
     }
     name
     isActive
