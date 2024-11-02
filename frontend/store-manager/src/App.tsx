@@ -1,6 +1,8 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ApolloProvider } from "./ApolloProvider";
 import { Layout } from "./layout/Layout";
+import StorePage from "./pages/Store/StorePage";
+import { ROUTES } from "./constants/routes";
 
 export const App = () => {
   return (
@@ -8,7 +10,15 @@ export const App = () => {
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
-            <Route path="/" element={<div>Home</div>} />
+            <Route path={ROUTES.HOME} element={<div>Home</div>} />
+            <Route path={ROUTES.STORE} element={<StorePage />} />
+            <Route
+              path={ROUTES.APPOINTMENTS}
+              element={<div>APPOINTMENTS</div>}
+            />
+            <Route path={ROUTES.INCOME} element={<div>INCOME</div>} />
+            <Route path={ROUTES.AUDIENCE} element={<div>AUDIENCE</div>} />
+            <Route path={ROUTES.ANALYTICS} element={<div>ANALYTICS</div>} />
           </Route>
         </Routes>
       </BrowserRouter>
