@@ -28,7 +28,7 @@ interface Props {
 }
 
 export const AddProductForm = (props: Props) => {
-  const { open, onOpenChange } = props;
+  const { open, onOpenChange, onSubmit } = props;
   const [formProduct, setFormProduct] = useState<Store_Products_Insert_Input>({
     name: "",
     price: 0,
@@ -38,6 +38,14 @@ export const AddProductForm = (props: Props) => {
     type: "calendar",
     // imageURL:"",
   });
+
+  const handleSaveAsDraft = () => {
+    onSubmit({ ...formProduct, isActive: false });
+  };
+
+  const handleSaveAndPublish = () => {
+    onSubmit({ ...formProduct, isActive: true });
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -144,7 +152,12 @@ export const AddProductForm = (props: Props) => {
             </Select>
           </div>
           <div className="col-span-2 w-full flex flex-col gap-2">
-            <Button variant="primary" width="full" size="xl">
+            <Button
+              variant="primary"
+              width="full"
+              size="xl"
+              onClick={handleSaveAndPublish}
+            >
               <p className="text-lg">Save and publish</p>
             </Button>
             <Button
@@ -152,6 +165,7 @@ export const AddProductForm = (props: Props) => {
               width="full"
               size="xl"
               className="rounded-md"
+              onClick={handleSaveAsDraft}
             >
               <p className={classNames("text-lg text-primary")}>
                 Save as draft
