@@ -67,13 +67,16 @@ export type Mutation = {
 
 
 export type MutationCreateProductArgs = {
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
+  isActive: Scalars['Boolean']['input'];
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
-  slug: Scalars['String']['input'];
+  storeID: Scalars['String']['input'];
   type: ProductType;
 };
 
@@ -91,13 +94,14 @@ export type MutationDeleteProductArgs = {
 
 export type MutationUpdateProductArgs = {
   ID: Scalars['String']['input'];
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
-  type?: InputMaybe<ProductType>;
 };
 
 
@@ -1739,13 +1743,16 @@ export type Mutation_Root = {
 
 /** mutation root */
 export type Mutation_RootCreateProductArgs = {
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
+  isActive: Scalars['Boolean']['input'];
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
-  slug: Scalars['String']['input'];
+  storeID: Scalars['String']['input'];
   type: ProductType;
 };
 
@@ -2130,13 +2137,14 @@ export type Mutation_RootInsert_Store_Stores_OneArgs = {
 /** mutation root */
 export type Mutation_RootUpdateProductArgs = {
   ID: Scalars['String']['input'];
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
-  type?: InputMaybe<ProductType>;
 };
 
 
@@ -7047,12 +7055,51 @@ export type Uuid_Comparison_Exp = {
   _nin?: InputMaybe<Array<Scalars['uuid']['input']>>;
 };
 
+export type CreateProductMutationVariables = Exact<{
+  isActive: Scalars['Boolean']['input'];
+  name: Scalars['String']['input'];
+  price: Scalars['Float']['input'];
+  storeId: Scalars['String']['input'];
+  type: ProductType;
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  imageUrl?: InputMaybe<Scalars['String']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
+  metadata?: InputMaybe<Scalars['JSON']['input']>;
+}>;
+
+
+export type CreateProductMutation = { __typename?: 'mutation_root', createProduct: boolean };
+
+export type DeleteProductMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+
+export type DeleteProductMutation = { __typename?: 'mutation_root', deleteProduct: boolean };
+
 export type StoreDetailsQueryVariables = Exact<{
   slug: String_Comparison_Exp;
 }>;
 
 
 export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive?: boolean | null, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+
+export type UpdateProductMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  imageUrl?: InputMaybe<Scalars['String']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  metadata?: InputMaybe<Scalars['JSON']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  price?: InputMaybe<Scalars['Float']['input']>;
+}>;
+
+
+export type UpdateProductMutation = { __typename?: 'mutation_root', updateProduct: boolean };
 
 export type UpdateStoreMutationVariables = Exact<{
   storeId: Scalars['String']['input'];
@@ -7068,6 +7115,90 @@ export type UpdateStoreMutationVariables = Exact<{
 export type UpdateStoreMutation = { __typename?: 'mutation_root', updateStore: boolean };
 
 
+export const CreateProductDocument = gql`
+    mutation CreateProduct($isActive: Boolean!, $name: String!, $price: Float!, $storeId: String!, $type: ProductType!, $ctaEnabled: Boolean, $ctaText: String, $description: String, $imageUrl: String, $index: Int, $metadata: JSON) {
+  createProduct(
+    isActive: $isActive
+    name: $name
+    price: $price
+    storeID: $storeId
+    type: $type
+    ctaEnabled: $ctaEnabled
+    ctaText: $ctaText
+    description: $description
+    imageURL: $imageUrl
+    index: $index
+    metadata: $metadata
+  )
+}
+    `;
+export type CreateProductMutationFn = Apollo.MutationFunction<CreateProductMutation, CreateProductMutationVariables>;
+
+/**
+ * __useCreateProductMutation__
+ *
+ * To run a mutation, you first call `useCreateProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateProductMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createProductMutation, { data, loading, error }] = useCreateProductMutation({
+ *   variables: {
+ *      isActive: // value for 'isActive'
+ *      name: // value for 'name'
+ *      price: // value for 'price'
+ *      storeId: // value for 'storeId'
+ *      type: // value for 'type'
+ *      ctaEnabled: // value for 'ctaEnabled'
+ *      ctaText: // value for 'ctaText'
+ *      description: // value for 'description'
+ *      imageUrl: // value for 'imageUrl'
+ *      index: // value for 'index'
+ *      metadata: // value for 'metadata'
+ *   },
+ * });
+ */
+export function useCreateProductMutation(baseOptions?: Apollo.MutationHookOptions<CreateProductMutation, CreateProductMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateProductMutation, CreateProductMutationVariables>(CreateProductDocument, options);
+      }
+export type CreateProductMutationHookResult = ReturnType<typeof useCreateProductMutation>;
+export type CreateProductMutationResult = Apollo.MutationResult<CreateProductMutation>;
+export type CreateProductMutationOptions = Apollo.BaseMutationOptions<CreateProductMutation, CreateProductMutationVariables>;
+export const DeleteProductDocument = gql`
+    mutation DeleteProduct($id: String!) {
+  deleteProduct(ID: $id)
+}
+    `;
+export type DeleteProductMutationFn = Apollo.MutationFunction<DeleteProductMutation, DeleteProductMutationVariables>;
+
+/**
+ * __useDeleteProductMutation__
+ *
+ * To run a mutation, you first call `useDeleteProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteProductMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteProductMutation, { data, loading, error }] = useDeleteProductMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useDeleteProductMutation(baseOptions?: Apollo.MutationHookOptions<DeleteProductMutation, DeleteProductMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeleteProductMutation, DeleteProductMutationVariables>(DeleteProductDocument, options);
+      }
+export type DeleteProductMutationHookResult = ReturnType<typeof useDeleteProductMutation>;
+export type DeleteProductMutationResult = Apollo.MutationResult<DeleteProductMutation>;
+export type DeleteProductMutationOptions = Apollo.BaseMutationOptions<DeleteProductMutation, DeleteProductMutationVariables>;
 export const StoreDetailsDocument = gql`
     query storeDetails($slug: String_comparison_exp!) {
   store_stores(where: {slug: $slug}) {
@@ -7138,6 +7269,55 @@ export function useStoreDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptio
 export type StoreDetailsQueryHookResult = ReturnType<typeof useStoreDetailsQuery>;
 export type StoreDetailsLazyQueryHookResult = ReturnType<typeof useStoreDetailsLazyQuery>;
 export type StoreDetailsQueryResult = Apollo.QueryResult<StoreDetailsQuery, StoreDetailsQueryVariables>;
+export const UpdateProductDocument = gql`
+    mutation UpdateProduct($id: String!, $ctaEnabled: Boolean, $ctaText: String, $description: String, $imageUrl: String, $isActive: Boolean, $metadata: JSON, $name: String, $price: Float) {
+  updateProduct(
+    ID: $id
+    ctaEnabled: $ctaEnabled
+    ctaText: $ctaText
+    description: $description
+    imageURL: $imageUrl
+    isActive: $isActive
+    metadata: $metadata
+    name: $name
+    price: $price
+  )
+}
+    `;
+export type UpdateProductMutationFn = Apollo.MutationFunction<UpdateProductMutation, UpdateProductMutationVariables>;
+
+/**
+ * __useUpdateProductMutation__
+ *
+ * To run a mutation, you first call `useUpdateProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateProductMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateProductMutation, { data, loading, error }] = useUpdateProductMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      ctaEnabled: // value for 'ctaEnabled'
+ *      ctaText: // value for 'ctaText'
+ *      description: // value for 'description'
+ *      imageUrl: // value for 'imageUrl'
+ *      isActive: // value for 'isActive'
+ *      metadata: // value for 'metadata'
+ *      name: // value for 'name'
+ *      price: // value for 'price'
+ *   },
+ * });
+ */
+export function useUpdateProductMutation(baseOptions?: Apollo.MutationHookOptions<UpdateProductMutation, UpdateProductMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateProductMutation, UpdateProductMutationVariables>(UpdateProductDocument, options);
+      }
+export type UpdateProductMutationHookResult = ReturnType<typeof useUpdateProductMutation>;
+export type UpdateProductMutationResult = Apollo.MutationResult<UpdateProductMutation>;
+export type UpdateProductMutationOptions = Apollo.BaseMutationOptions<UpdateProductMutation, UpdateProductMutationVariables>;
 export const UpdateStoreDocument = gql`
     mutation UpdateStore($storeId: String!, $description: String, $imageUrl: String, $isActive: Boolean, $name: String, $slug: String, $socials: SocialLinkInputs) {
   updateStore(

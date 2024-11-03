@@ -1,0 +1,3 @@
+mutation DeleteProduct($id: String!) {
+  deleteProduct(ID: $id)
+}

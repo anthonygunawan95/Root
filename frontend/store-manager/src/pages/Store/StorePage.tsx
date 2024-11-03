@@ -1,7 +1,12 @@
 import { ActionButton } from "@/components/ActionButton";
-import { useStore, useUpdateStoreProfile } from "@/hooks";
 import {
-  Product,
+  useCreateProduct,
+  useDeleteProduct,
+  useStore,
+  useUpdateProduct,
+  useUpdateStoreProfile,
+} from "@/hooks";
+import {
   Store_Products,
   Store_Products_Insert_Input,
   Store_Stores,
@@ -9,8 +14,6 @@ import {
 import {
   Bars3BottomLeftIcon,
   CheckIcon,
-  ClipboardDocumentListIcon,
-  ClipboardIcon,
   PencilIcon,
   SparklesIcon,
   Square2StackIcon,
@@ -19,13 +22,18 @@ import {
   ChatBubbleLeftRightIcon,
   LockClosedIcon,
   QuestionMarkCircleIcon,
-  EllipsisVerticalIcon,
   PlusIcon,
 } from "@heroicons/react/24/outline";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
   Button,
   classNames,
-  formatCurrency,
   formatLocaleCurrency,
   renderSocialIcon,
 } from "@setia/ui";
@@ -101,15 +109,38 @@ export default function StorePage() {
   };
 
   // add product
+  const { createProduct, createProductLoading } = useCreateProduct();
   const [isAddProductFormOpen, setIsAddProductFormOpen] = useState(false);
   const onClickAddProduct = () => {
     setIsAddProductFormOpen(true);
   };
-  const onSubmitAddProduct = (product: Store_Products_Insert_Input) => {
+  const onSubmitAddProduct = async (product: Store_Products_Insert_Input) => {
     console.log("add: ", product);
+
+    // create product
+    const lastProductIndex = store?.products.length || 0;
+    const success = await createProduct({
+      name: product.name || "",
+      storeID: store?.ID,
+      description: product.description || undefined,
+      price: product.price,
+      type: product.type,
+      metadata: product.metadata,
+      isActive: product.isActive || false,
+      imageURL: product.imageURL || undefined,
+      ctaEnabled: product.ctaEnabled || false,
+      ctaText: product.ctaText || undefined,
+      index: lastProductIndex + 1,
+    });
+
+    if (success) {
+      refetchStore();
+      setIsAddProductFormOpen(false);
+    }
   };
 
   // edit product
+  const { updateProduct, updateProductLoading } = useUpdateProduct();
   const [isEditProductFormOpen, setIsEditProductFormOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
   const onClickEditProduct = (product: Store_Products) => {
@@ -119,12 +150,45 @@ export default function StorePage() {
     setSelectedProduct(product);
     setIsEditProductFormOpen(true);
   };
+  const onSubmitEditProduct = async (product: Store_Products) => {
+    console.log("edit: ", product);
+
+    // edit product
+    const success = await updateProduct({
+      id: product.ID,
+      name: product.name,
+      description: product.description || undefined,
+      price: product.price,
+      isActive: product.isActive || undefined,
+      imageURL: product.imageURL || undefined,
+    });
+
+    if (success) {
+      setIsEditProductFormOpen(false);
+      refetchStore();
+    }
+  };
 
   // delete product
+  const { deleteProduct, deleteProductLoading } = useDeleteProduct();
+  const [isDeleteProductAlertOpen, setIsDeleteProductAlertOpen] =
+    useState(false);
   const onClickDeleteProduct = (product: Store_Products) => {
     console.log("delete: ", product);
 
     // open delete confirmation alert
+    setSelectedProduct(product);
+    setIsDeleteProductAlertOpen(true);
+  };
+  const onDeleteProduct = async (product: Store_Products) => {
+    console.log("delete: ", product);
+
+    // delete product
+    const success = await deleteProduct(product.ID);
+    if (success) {
+      setIsDeleteProductAlertOpen(false);
+      refetchStore();
+    }
   };
 
   if (!store) return null;
@@ -288,7 +352,40 @@ export default function StorePage() {
         open={isEditProductFormOpen}
         onOpenChange={(value: boolean) => setIsEditProductFormOpen(value)}
         product={selectedProduct}
+        loading={updateProductLoading}
+        onSubmit={onSubmitEditProduct}
       />
+
+      {/** Delete alert dialog */}
+      <AlertDialog
+        open={isDeleteProductAlertOpen}
+        onOpenChange={setIsDeleteProductAlertOpen}
+      >
+        <AlertDialogContent className="text-black">
+          <AlertDialogTitle className="text-black">
+            Delete Product
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-black">
+            Are you sure you want to delete this product? This action can't be
+            undone.
+          </AlertDialogDescription>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              disabled={deleteProductLoading}
+              className="bg-neutral-400"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleteProductLoading}
+              className="bg-red-600 text-white"
+              onClick={() => onDeleteProduct(selectedProduct)}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -8,24 +8,28 @@ type Query {
 type Mutation {
   createStore(name: String!, description: String): Boolean!
   createProduct(
-    slug: String!
     name: String!
+    storeID: String!
     description: String
     price: Float!
     type: ProductType!
     metadata: JSON
-    isActive: Boolean
+    isActive: Boolean!
     imageURL: String
+    ctaText: String
+    ctaEnabled: Boolean
+    index: Int
   ): Boolean!
   updateProduct(
     ID: String!
     name: String
     description: String
     price: Float
-    type: ProductType
     metadata: JSON
     isActive: Boolean
     imageURL: String
+    ctaText: String
+    ctaEnabled: Boolean
   ): Boolean!
   deleteProduct(ID: String!): Boolean!
 

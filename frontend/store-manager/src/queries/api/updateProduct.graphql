@@ -1,0 +1,23 @@
+mutation UpdateProduct(
+  $id: String!
+  $ctaEnabled: Boolean
+  $ctaText: String
+  $description: String
+  $imageUrl: String
+  $isActive: Boolean
+  $metadata: JSON
+  $name: String
+  $price: Float
+) {
+  updateProduct(
+    ID: $id
+    ctaEnabled: $ctaEnabled
+    ctaText: $ctaText
+    description: $description
+    imageURL: $imageUrl
+    isActive: $isActive
+    metadata: $metadata
+    name: $name
+    price: $price
+  )
+}

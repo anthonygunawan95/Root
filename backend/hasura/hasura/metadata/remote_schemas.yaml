@@ -14,6 +14,9 @@
           scalar DateTime
           scalar JSON
           type Mutation {
+            createProduct(name: String!, storeID: String!, description: String, price: Float!, type: ProductType!, metadata: JSON, isActive: Boolean!, imageURL: String, ctaText: String, ctaEnabled: Boolean, index: Int): Boolean!
+            deleteProduct(ID: String!): Boolean!
+            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
             updateStore(storeID: String!, slug: String, name: String, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
           }
           type Product {
@@ -64,7 +67,7 @@
             createProduct(slug: String!, name: String!, description: String, price: Float!, type: ProductType!, metadata: JSON, isActive: Boolean, imageURL: String): Boolean!
             createStore(name: String!, description: String): Boolean!
             deleteProduct(ID: String!): Boolean!
-            updateProduct(ID: String!, name: String, description: String, price: Float, type: ProductType, metadata: JSON, isActive: Boolean, imageURL: String): Boolean!
+            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String): Boolean!
             updateStore(storeID: String!, slug: String, name: String, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
           }
           type Product {
@@ -115,7 +118,7 @@
             createProduct(slug: String!, name: String!, description: String, price: Float!, type: ProductType!, metadata: JSON, isActive: Boolean): Boolean!
             createStore(name: String!, description: String): Boolean!
             deleteProduct(ID: String!): Boolean!
-            updateProduct(ID: String!, name: String, description: String, price: Float, type: ProductType, metadata: JSON, isActive: Boolean): Boolean!
+            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean): Boolean!
           }
           type Product {
             createdAt: DateTime!

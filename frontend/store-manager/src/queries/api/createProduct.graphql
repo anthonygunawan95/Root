@@ -1,0 +1,27 @@
+mutation CreateProduct(
+  $isActive: Boolean!
+  $name: String!
+  $price: Float!
+  $storeId: String!
+  $type: ProductType!
+  $ctaEnabled: Boolean
+  $ctaText: String
+  $description: String
+  $imageUrl: String
+  $index: Int
+  $metadata: JSON
+) {
+  createProduct(
+    isActive: $isActive
+    name: $name
+    price: $price
+    storeID: $storeId
+    type: $type
+    ctaEnabled: $ctaEnabled
+    ctaText: $ctaText
+    description: $description
+    imageURL: $imageUrl
+    index: $index
+    metadata: $metadata
+  )
+}

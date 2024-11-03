@@ -48,10 +48,10 @@ type DirectiveRoot struct {
 
 type ComplexityRoot struct {
 	Mutation struct {
-		CreateProduct func(childComplexity int, slug string, name string, description *string, price float64, typeArg model.ProductType, metadata model.JSON, isActive *bool, imageURL *string) int
+		CreateProduct func(childComplexity int, name string, storeID string, description *string, price float64, typeArg model.ProductType, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) int
 		CreateStore   func(childComplexity int, name string, description *string) int
 		DeleteProduct func(childComplexity int, id string) int
-		UpdateProduct func(childComplexity int, id string, name *string, description *string, price *float64, typeArg *model.ProductType, metadata model.JSON, isActive *bool, imageURL *string) int
+		UpdateProduct func(childComplexity int, id string, name *string, description *string, price *float64, metadata model.JSON, isActive *bool, imageURL *string, ctaText *string, ctaEnabled *bool) int
 		UpdateStore   func(childComplexity int, storeID string, slug *string, name *string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) int
 	}
 
@@ -90,8 +90,8 @@ type ComplexityRoot struct {
 
 type MutationResolver interface {
 	CreateStore(ctx context.Context, name string, description *string) (bool, error)
-	CreateProduct(ctx context.Context, slug string, name string, description *string, price float64, typeArg model.ProductType, metadata model.JSON, isActive *bool, imageURL *string) (bool, error)
-	UpdateProduct(ctx context.Context, id string, name *string, description *string, price *float64, typeArg *model.ProductType, metadata model.JSON, isActive *bool, imageURL *string) (bool, error)
+	CreateProduct(ctx context.Context, name string, storeID string, description *string, price float64, typeArg model.ProductType, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) (bool, error)
+	UpdateProduct(ctx context.Context, id string, name *string, description *string, price *float64, metadata model.JSON, isActive *bool, imageURL *string, ctaText *string, ctaEnabled *bool) (bool, error)
 	DeleteProduct(ctx context.Context, id string) (bool, error)
 	UpdateStore(ctx context.Context, storeID string, slug *string, name *string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) (bool, error)
 }
@@ -131,7 +131,7 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 			return 0, false
 		}
 
-		return e.complexity.Mutation.CreateProduct(childComplexity, args["slug"].(string), args["name"].(string), args["description"].(*string), args["price"].(float64), args["type"].(model.ProductType), args["metadata"].(model.JSON), args["isActive"].(*bool), args["imageURL"].(*string)), true
+		return e.complexity.Mutation.CreateProduct(childComplexity, args["name"].(string), args["storeID"].(string), args["description"].(*string), args["price"].(float64), args["type"].(model.ProductType), args["metadata"].(model.JSON), args["isActive"].(bool), args["imageURL"].(*string), args["ctaText"].(*string), args["ctaEnabled"].(*bool), args["index"].(*int)), true
 
 	case "Mutation.createStore":
 		if e.complexity.Mutation.CreateStore == nil {
@@ -167,7 +167,7 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 			return 0, false
 		}
 
-		return e.complexity.Mutation.UpdateProduct(childComplexity, args["ID"].(string), args["name"].(*string), args["description"].(*string), args["price"].(*float64), args["type"].(*model.ProductType), args["metadata"].(model.JSON), args["isActive"].(*bool), args["imageURL"].(*string)), true
+		return e.complexity.Mutation.UpdateProduct(childComplexity, args["ID"].(string), args["name"].(*string), args["description"].(*string), args["price"].(*float64), args["metadata"].(model.JSON), args["isActive"].(*bool), args["imageURL"].(*string), args["ctaText"].(*string), args["ctaEnabled"].(*bool)), true
 
 	case "Mutation.updateStore":
 		if e.complexity.Mutation.UpdateStore == nil {
@@ -487,16 +487,16 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 func (ec *executionContext) field_Mutation_createProduct_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
 	var err error
 	args := map[string]interface{}{}
-	arg0, err := ec.field_Mutation_createProduct_argsSlug(ctx, rawArgs)
+	arg0, err := ec.field_Mutation_createProduct_argsName(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
-	args["slug"] = arg0
-	arg1, err := ec.field_Mutation_createProduct_argsName(ctx, rawArgs)
+	args["name"] = arg0
+	arg1, err := ec.field_Mutation_createProduct_argsStoreID(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
-	args["name"] = arg1
+	args["storeID"] = arg1
 	arg2, err := ec.field_Mutation_createProduct_argsDescription(ctx, rawArgs)
 	if err != nil {
 		return nil, err
@@ -527,30 +527,23 @@ func (ec *executionContext) field_Mutation_createProduct_args(ctx context.Contex
 		return nil, err
 	}
 	args["imageURL"] = arg7
+	arg8, err := ec.field_Mutation_createProduct_argsCtaText(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["ctaText"] = arg8
+	arg9, err := ec.field_Mutation_createProduct_argsCtaEnabled(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["ctaEnabled"] = arg9
+	arg10, err := ec.field_Mutation_createProduct_argsIndex(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["index"] = arg10
 	return args, nil
 }
-func (ec *executionContext) field_Mutation_createProduct_argsSlug(
-	ctx context.Context,
-	rawArgs map[string]interface{},
-) (string, error) {
-	// We won't call the directive if the argument is null.
-	// Set call_argument_directives_with_null to true to call directives
-	// even if the argument is null.
-	_, ok := rawArgs["slug"]
-	if !ok {
-		var zeroVal string
-		return zeroVal, nil
-	}
-
-	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("slug"))
-	if tmp, ok := rawArgs["slug"]; ok {
-		return ec.unmarshalNString2string(ctx, tmp)
-	}
-
-	var zeroVal string
-	return zeroVal, nil
-}
-
 func (ec *executionContext) field_Mutation_createProduct_argsName(
 	ctx context.Context,
 	rawArgs map[string]interface{},
@@ -566,6 +559,28 @@ func (ec *executionContext) field_Mutation_createProduct_argsName(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
 	if tmp, ok := rawArgs["name"]; ok {
+		return ec.unmarshalNString2string(ctx, tmp)
+	}
+
+	var zeroVal string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_createProduct_argsStoreID(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (string, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["storeID"]
+	if !ok {
+		var zeroVal string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("storeID"))
+	if tmp, ok := rawArgs["storeID"]; ok {
 		return ec.unmarshalNString2string(ctx, tmp)
 	}
 
@@ -664,22 +679,22 @@ func (ec *executionContext) field_Mutation_createProduct_argsMetadata(
 func (ec *executionContext) field_Mutation_createProduct_argsIsActive(
 	ctx context.Context,
 	rawArgs map[string]interface{},
-) (*bool, error) {
+) (bool, error) {
 	// We won't call the directive if the argument is null.
 	// Set call_argument_directives_with_null to true to call directives
 	// even if the argument is null.
 	_, ok := rawArgs["isActive"]
 	if !ok {
-		var zeroVal *bool
+		var zeroVal bool
 		return zeroVal, nil
 	}
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("isActive"))
 	if tmp, ok := rawArgs["isActive"]; ok {
-		return ec.unmarshalOBoolean2ᚖbool(ctx, tmp)
+		return ec.unmarshalNBoolean2bool(ctx, tmp)
 	}
 
-	var zeroVal *bool
+	var zeroVal bool
 	return zeroVal, nil
 }
 
@@ -702,6 +717,72 @@ func (ec *executionContext) field_Mutation_createProduct_argsImageURL(
 	}
 
 	var zeroVal *string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_createProduct_argsCtaText(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (*string, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["ctaText"]
+	if !ok {
+		var zeroVal *string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("ctaText"))
+	if tmp, ok := rawArgs["ctaText"]; ok {
+		return ec.unmarshalOString2ᚖstring(ctx, tmp)
+	}
+
+	var zeroVal *string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_createProduct_argsCtaEnabled(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (*bool, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["ctaEnabled"]
+	if !ok {
+		var zeroVal *bool
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("ctaEnabled"))
+	if tmp, ok := rawArgs["ctaEnabled"]; ok {
+		return ec.unmarshalOBoolean2ᚖbool(ctx, tmp)
+	}
+
+	var zeroVal *bool
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_createProduct_argsIndex(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (*int, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["index"]
+	if !ok {
+		var zeroVal *int
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("index"))
+	if tmp, ok := rawArgs["index"]; ok {
+		return ec.unmarshalOInt2ᚖint(ctx, tmp)
+	}
+
+	var zeroVal *int
 	return zeroVal, nil
 }
 
@@ -819,26 +900,31 @@ func (ec *executionContext) field_Mutation_updateProduct_args(ctx context.Contex
 		return nil, err
 	}
 	args["price"] = arg3
-	arg4, err := ec.field_Mutation_updateProduct_argsType(ctx, rawArgs)
+	arg4, err := ec.field_Mutation_updateProduct_argsMetadata(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
-	args["type"] = arg4
-	arg5, err := ec.field_Mutation_updateProduct_argsMetadata(ctx, rawArgs)
+	args["metadata"] = arg4
+	arg5, err := ec.field_Mutation_updateProduct_argsIsActive(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
-	args["metadata"] = arg5
-	arg6, err := ec.field_Mutation_updateProduct_argsIsActive(ctx, rawArgs)
+	args["isActive"] = arg5
+	arg6, err := ec.field_Mutation_updateProduct_argsImageURL(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
-	args["isActive"] = arg6
-	arg7, err := ec.field_Mutation_updateProduct_argsImageURL(ctx, rawArgs)
+	args["imageURL"] = arg6
+	arg7, err := ec.field_Mutation_updateProduct_argsCtaText(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
-	args["imageURL"] = arg7
+	args["ctaText"] = arg7
+	arg8, err := ec.field_Mutation_updateProduct_argsCtaEnabled(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["ctaEnabled"] = arg8
 	return args, nil
 }
 func (ec *executionContext) field_Mutation_updateProduct_argsID(
@@ -929,28 +1015,6 @@ func (ec *executionContext) field_Mutation_updateProduct_argsPrice(
 	return zeroVal, nil
 }
 
-func (ec *executionContext) field_Mutation_updateProduct_argsType(
-	ctx context.Context,
-	rawArgs map[string]interface{},
-) (*model.ProductType, error) {
-	// We won't call the directive if the argument is null.
-	// Set call_argument_directives_with_null to true to call directives
-	// even if the argument is null.
-	_, ok := rawArgs["type"]
-	if !ok {
-		var zeroVal *model.ProductType
-		return zeroVal, nil
-	}
-
-	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("type"))
-	if tmp, ok := rawArgs["type"]; ok {
-		return ec.unmarshalOProductType2ᚖgithubᚗcomᚋdarrenmuliawanᚋsetiaᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductType(ctx, tmp)
-	}
-
-	var zeroVal *model.ProductType
-	return zeroVal, nil
-}
-
 func (ec *executionContext) field_Mutation_updateProduct_argsMetadata(
 	ctx context.Context,
 	rawArgs map[string]interface{},
@@ -1014,6 +1078,50 @@ func (ec *executionContext) field_Mutation_updateProduct_argsImageURL(
 	}
 
 	var zeroVal *string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_updateProduct_argsCtaText(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (*string, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["ctaText"]
+	if !ok {
+		var zeroVal *string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("ctaText"))
+	if tmp, ok := rawArgs["ctaText"]; ok {
+		return ec.unmarshalOString2ᚖstring(ctx, tmp)
+	}
+
+	var zeroVal *string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_updateProduct_argsCtaEnabled(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (*bool, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["ctaEnabled"]
+	if !ok {
+		var zeroVal *bool
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("ctaEnabled"))
+	if tmp, ok := rawArgs["ctaEnabled"]; ok {
+		return ec.unmarshalOBoolean2ᚖbool(ctx, tmp)
+	}
+
+	var zeroVal *bool
 	return zeroVal, nil
 }
 
@@ -1480,7 +1588,7 @@ func (ec *executionContext) _Mutation_createProduct(ctx context.Context, field g
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().CreateProduct(rctx, fc.Args["slug"].(string), fc.Args["name"].(string), fc.Args["description"].(*string), fc.Args["price"].(float64), fc.Args["type"].(model.ProductType), fc.Args["metadata"].(model.JSON), fc.Args["isActive"].(*bool), fc.Args["imageURL"].(*string))
+		return ec.resolvers.Mutation().CreateProduct(rctx, fc.Args["name"].(string), fc.Args["storeID"].(string), fc.Args["description"].(*string), fc.Args["price"].(float64), fc.Args["type"].(model.ProductType), fc.Args["metadata"].(model.JSON), fc.Args["isActive"].(bool), fc.Args["imageURL"].(*string), fc.Args["ctaText"].(*string), fc.Args["ctaEnabled"].(*bool), fc.Args["index"].(*int))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -1535,7 +1643,7 @@ func (ec *executionContext) _Mutation_updateProduct(ctx context.Context, field g
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().UpdateProduct(rctx, fc.Args["ID"].(string), fc.Args["name"].(*string), fc.Args["description"].(*string), fc.Args["price"].(*float64), fc.Args["type"].(*model.ProductType), fc.Args["metadata"].(model.JSON), fc.Args["isActive"].(*bool), fc.Args["imageURL"].(*string))
+		return ec.resolvers.Mutation().UpdateProduct(rctx, fc.Args["ID"].(string), fc.Args["name"].(*string), fc.Args["description"].(*string), fc.Args["price"].(*float64), fc.Args["metadata"].(model.JSON), fc.Args["isActive"].(*bool), fc.Args["imageURL"].(*string), fc.Args["ctaText"].(*string), fc.Args["ctaEnabled"].(*bool))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -5914,6 +6022,22 @@ func (ec *executionContext) marshalOFloat2ᚖfloat64(ctx context.Context, sel as
 	return graphql.WrapContextMarshaler(ctx, res)
 }
 
+func (ec *executionContext) unmarshalOInt2ᚖint(ctx context.Context, v interface{}) (*int, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := graphql.UnmarshalInt(v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOInt2ᚖint(ctx context.Context, sel ast.SelectionSet, v *int) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	res := graphql.MarshalInt(*v)
+	return res
+}
+
 func (ec *executionContext) unmarshalOJSON2githubᚗcomᚋdarrenmuliawanᚋsetiaᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx context.Context, v interface{}) (model.JSON, error) {
 	if v == nil {
 		return nil, nil
@@ -5924,22 +6048,6 @@ func (ec *executionContext) unmarshalOJSON2githubᚗcomᚋdarrenmuliawanᚋsetia
 }
 
 func (ec *executionContext) marshalOJSON2githubᚗcomᚋdarrenmuliawanᚋsetiaᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx context.Context, sel ast.SelectionSet, v model.JSON) graphql.Marshaler {
-	if v == nil {
-		return graphql.Null
-	}
-	return v
-}
-
-func (ec *executionContext) unmarshalOProductType2ᚖgithubᚗcomᚋdarrenmuliawanᚋsetiaᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductType(ctx context.Context, v interface{}) (*model.ProductType, error) {
-	if v == nil {
-		return nil, nil
-	}
-	var res = new(model.ProductType)
-	err := res.UnmarshalGQL(v)
-	return res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) marshalOProductType2ᚖgithubᚗcomᚋdarrenmuliawanᚋsetiaᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductType(ctx context.Context, sel ast.SelectionSet, v *model.ProductType) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}

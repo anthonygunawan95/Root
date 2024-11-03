@@ -16,10 +16,12 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   product: Store_Products;
+  onSubmit: (product: Store_Products) => void;
+  loading: boolean;
 }
 
 export const EditProductForm = (props: Props) => {
-  const { open, onOpenChange, product } = props;
+  const { open, onOpenChange, product, onSubmit, loading } = props;
   const [formProduct, setFormProduct] = useState(product);
   useEffect(() => {
     setFormProduct({ ...product });
@@ -41,7 +43,7 @@ export const EditProductForm = (props: Props) => {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="col-span-2">
-            <Button className="group h-auto !p-0 relative">
+            <Button className="group h-auto !p-0 relative" disabled={loading}>
               {formProduct.imageURL ? (
                 <img
                   src={formProduct.imageURL}
@@ -62,6 +64,7 @@ export const EditProductForm = (props: Props) => {
               onChange={(e) => {
                 setFormProduct({ ...formProduct, name: e.target.value });
               }}
+              disabled={loading}
             />
           </div>
           <div>
@@ -75,6 +78,7 @@ export const EditProductForm = (props: Props) => {
                   price: Number(e.target.value),
                 });
               }}
+              disabled={loading}
             />
           </div>
           <div>
@@ -88,7 +92,7 @@ export const EditProductForm = (props: Props) => {
                   ctaText: e.target.value,
                 });
               }}
-              disabled={!formProduct.ctaEnabled}
+              disabled={!formProduct.ctaEnabled || loading}
             />
           </div>
           <div>
@@ -100,6 +104,7 @@ export const EditProductForm = (props: Props) => {
                 onCheckedChange={(value: boolean) => {
                   setFormProduct({ ...formProduct, ctaEnabled: value });
                 }}
+                disabled={loading}
               />
             </div>
           </div>
@@ -112,11 +117,17 @@ export const EditProductForm = (props: Props) => {
               }}
               className="w-full py-3 px-4 bg-white focus:border-black rounded-md border border-neutral-300"
               rows={5}
+              disabled={loading}
             />
           </div>
           <div className="col-span-2 w-full flex flex-col gap-2">
             {!isActive && (
-              <Button variant="primary" width="full" size="lg">
+              <Button
+                variant="primary"
+                width="full"
+                size="lg"
+                disabled={loading}
+              >
                 <p className="text-lg">Save and publish</p>
               </Button>
             )}
@@ -125,6 +136,8 @@ export const EditProductForm = (props: Props) => {
               width="full"
               size="xl"
               className="rounded-md"
+              onClick={() => onSubmit(formProduct)}
+              disabled={loading}
             >
               <p
                 className={classNames(

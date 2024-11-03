@@ -29,14 +29,14 @@ func (r *mutationResolver) CreateStore(ctx context.Context, name string, descrip
 }
 
 // CreateProduct is the resolver for the createProduct field.
-func (r *mutationResolver) CreateProduct(ctx context.Context, slug string, name string, description *string, price float64, typeArg model.ProductType, metadata model.JSON, isActive *bool, imageURL *string) (bool, error) {
+func (r *mutationResolver) CreateProduct(ctx context.Context, name string, storeID string, description *string, price float64, typeArg model.ProductType, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) (bool, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return false, err
 	}
 
 	// check ownership
-	isOwner, err := r.store.IsOwner(ctx, slug, u.ID)
+	isOwner, err := r.store.IsOwner(ctx, storeID, u.ID)
 	if err != nil {
 		return false, err
 	}
@@ -49,7 +49,7 @@ func (r *mutationResolver) CreateProduct(ctx context.Context, slug string, name 
 	if err != nil {
 		return false, err
 	}
-	err = r.store.CreateProduct(ctx, slug, name, *description, price, typeArg.String(), metadataBytes, *imageURL)
+	err = r.store.CreateProduct(ctx, storeID, name, *description, price, typeArg.String(), metadataBytes, *imageURL)
 	if err != nil {
 		return false, err
 	}
@@ -58,7 +58,7 @@ func (r *mutationResolver) CreateProduct(ctx context.Context, slug string, name 
 }
 
 // UpdateProduct is the resolver for the updateProduct field.
-func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *string, description *string, price *float64, typeArg *model.ProductType, metadata model.JSON, isActive *bool, imageURL *string) (bool, error) {
+func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *string, description *string, price *float64, metadata model.JSON, isActive *bool, imageURL *string, ctaText *string, ctaEnabled *bool) (bool, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return false, err

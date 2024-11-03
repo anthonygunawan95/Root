@@ -211,8 +211,8 @@ func (s *Store) DeleteProduct(ctx context.Context, id string) error {
 }
 
 // Is owner
-func (s *Store) IsOwner(ctx context.Context, slug string, userID string) (bool, error) {
-	store, err := s.db.GetStore(ctx, slug)
+func (s *Store) IsOwner(ctx context.Context, storeID string, userID string) (bool, error) {
+	store, err := s.db.GetStoreByID(ctx, dbtype.New(storeID).UUID())
 	if err != nil {
 		return false, err
 	}
