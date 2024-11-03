@@ -1,7 +1,226 @@
+import { ActionButton } from "@/components/ActionButton";
+import { useStore } from "@/hooks";
+import { Product, Store_Products } from "@/queries/generated/graphql";
+import {
+  Bars3BottomLeftIcon,
+  CheckIcon,
+  ClipboardDocumentListIcon,
+  ClipboardIcon,
+  PencilIcon,
+  SparklesIcon,
+  Square2StackIcon,
+  AcademicCapIcon,
+  CalendarDaysIcon,
+  ChatBubbleLeftRightIcon,
+  LockClosedIcon,
+  QuestionMarkCircleIcon,
+  EllipsisVerticalIcon,
+  PlusIcon,
+} from "@heroicons/react/24/outline";
+import {
+  Button,
+  classNames,
+  formatCurrency,
+  formatLocaleCurrency,
+  renderSocialIcon,
+} from "@setia/ui";
+import { useState } from "react";
+import { EditProductForm } from "./EditProductForm";
+
 export default function StorePage() {
+  const storeSlug = "store-0";
+  const link = `https://setia-store.pages.dev/store/${storeSlug}`;
+
+  // copy
+  const [isCopied, setIsCopied] = useState(false);
+  const copyLink = () => {
+    setIsCopied(true);
+    navigator.clipboard.writeText(link);
+    setTimeout(() => {
+      setIsCopied(false);
+    }, 2000);
+  };
+
+  // store
+  const { store, storeError, storeLoading } = useStore();
+
+  // render product type logo
+  const renderProductTypeLogo = (type: string) => {
+    if (type === "calendar") {
+      return <CalendarDaysIcon className="h-12 w-12" />;
+    } else if (type === "qa") {
+      return <QuestionMarkCircleIcon className="h-12 w-12" />;
+    } else if (type === "chat") {
+      return <ChatBubbleLeftRightIcon className="h-12 w-12" />;
+    } else if (type === "content") {
+      return <LockClosedIcon className="h-12 w-12" />;
+    } else if (type === "course") {
+      return <AcademicCapIcon className="h-12 w-12" />;
+    }
+  };
+
+  // edit product
+  const [isEditProductFormOpen, setIsEditProductFormOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
+  const onClickEditProduct = (product: Store_Products) => {
+    console.log("edit: ", product);
+
+    // open edit product form
+    setSelectedProduct(product);
+    setIsEditProductFormOpen(true);
+  };
+
+  // delete product
+  const onClickDeleteProduct = (product: Store_Products) => {
+    console.log("delete: ", product);
+
+    // open delete confirmation alert
+  };
+
   return (
-    <div>
-      <h1>Store Page</h1>
+    <div className="h-full w-full">
+      {/** Header */}
+      <div className="py-4 px-6 w-full border-b border-neutral-200 flex flex-row items-center justify-between">
+        <h2 className="text-2xl font-bold text-foreground">My Store</h2>
+        <div className="flex flex-row items-center gap-4">
+          <a
+            href={link}
+            target="_blank"
+            className="text-primary hover:underline underline-offset-2"
+          >
+            {link}
+          </a>
+          <Button
+            variant="border"
+            className="!rounded-md border gap-1"
+            onClick={() => copyLink()}
+          >
+            {isCopied ? (
+              <CheckIcon className="w-5 h-5 text-primary" />
+            ) : (
+              <Square2StackIcon className="w-5 h-5 text-primary" />
+            )}
+            <p className="text-primary">{isCopied ? "Copied" : "Copy"}</p>
+          </Button>
+        </div>
+      </div>
+      <div className="p-6 flex flex-col gap-6 max-w-[1000px]">
+        {/** Section header */}
+        <div className="flex flex-row gap-4 mb-0">
+          <Button variant="border" className="gap-2" size="default">
+            <Bars3BottomLeftIcon className="w-5 h-5 text-primary" />
+            <p className="text-primary">Your products</p>
+          </Button>
+          <Button disabled className="gap-2">
+            <SparklesIcon className="w-5 h-5 text-foreground" />
+            <p className="text-foreground">Edit Design (Coming soon!)</p>
+          </Button>
+        </div>
+
+        {/** Store profile information */}
+        <div className="p-6 bg-white rounded-xl shadow-even flex flex-row gap-6">
+          <div>
+            <img
+              src={store?.user.user_profile?.avatarURL || ""}
+              className="h-28 w-28 rounded-lg"
+            />
+          </div>
+          <div className="flex flex-col justify-between">
+            <div>
+              <div className="flex flex-row items-center gap-2">
+                <p className="text-foreground font-bold text-2xl">
+                  {store?.user.fullName}
+                </p>
+                <Button className="!p-0">
+                  <PencilIcon className="w-4 h-4 text-neutral-600" />
+                </Button>
+              </div>
+              <p className="font-bold text-neutral-400">
+                @{store?.user.user_profile?.username}
+              </p>
+            </div>
+            <div className="flex flex-row gap-2 items-center mt-2">
+              {store?.user.social_links.map((link) => (
+                <div
+                  key={`${link.username}-${link.platform}`}
+                  className={classNames(
+                    "bg-primary-100 p-2 rounded-md hover:opacity-60 cursor-pointer",
+                    link.isActive ? "" : "hidden"
+                  )}
+                >
+                  <a
+                    href={link.url!}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-foreground transition-all h-4 w-4"
+                  >
+                    {renderSocialIcon(link.platform, "", 20)}
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/** Products section */}
+        {store?.products.map((product) => (
+          <div
+            key={product.name}
+            className="p-6 bg-white rounded-xl shadow-even flex flex-row items-center gap-4"
+          >
+            <div className="hover:cursor-grab flex items-center justify-center">
+              <img src={"2x3grid.svg"} className="h-4 " />
+            </div>
+            <div className="flex items-center justify-center">
+              {product.imageURL ? (
+                <img
+                  src={product.imageURL || ""}
+                  className="h-12 w-12 rounded-lg"
+                />
+              ) : (
+                renderProductTypeLogo(product.type)
+              )}
+            </div>
+            <div className="flex flex-col justify-center flex-1">
+              <p className="text-foreground font-bold text-lg">
+                {product.name}
+              </p>
+              <p className="text-primary">
+                {formatLocaleCurrency(product.price, "en-id", "idr")}
+              </p>
+            </div>
+            <div className="flex items-row gap-4">
+              {!product.isActive && (
+                <div className="rounded-lg py-1 px-4 flex items-center justify-center bg-neutral-200">
+                  <p className="text-neutral-500 text-sm">Draft</p>
+                </div>
+              )}
+              <ActionButton
+                onClickEdit={() => onClickEditProduct(product)}
+                onClickDelete={() => onClickDeleteProduct(product)}
+                isPublished={product.isActive || false}
+              />
+            </div>
+          </div>
+        ))}
+
+        {/** Add product button */}
+        <Button
+          variant="primary"
+          className="!rounded-lg flex items-center justify-center gap-2"
+          size="xl"
+        >
+          <PlusIcon className="w-6 h-6" strokeWidth={2} />
+          <p className="text-lg text-white font-bold">Add product</p>
+        </Button>
+      </div>
+
+      {/** Edit product form */}
+      <EditProductForm
+        open={isEditProductFormOpen}
+        onOpenChange={(value: boolean) => setIsEditProductFormOpen(value)}
+        product={selectedProduct}
+      />
     </div>
   );
 }

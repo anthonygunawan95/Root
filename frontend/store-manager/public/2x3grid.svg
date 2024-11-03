@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150">
+  <!-- First row -->
+  <circle cx="25" cy="25" r="5" fill="currentColor"/>
+  <circle cx="75" cy="25" r="5" fill="currentColor"/>
+  
+  <!-- Second row -->
+  <circle cx="25" cy="75" r="5" fill="currentColor"/>
+  <circle cx="75" cy="75" r="5" fill="currentColor"/>
+  
+  <!-- Third row -->
+  <circle cx="25" cy="125" r="5" fill="currentColor"/>
+  <circle cx="75" cy="125" r="5" fill="currentColor"/>
+</svg>

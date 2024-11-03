@@ -1,3 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+body {
+  --primary: #6356fe;
+  --background: #f9f9f9;
+}

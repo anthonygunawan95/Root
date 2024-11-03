@@ -15,3 +15,6 @@ export * from "./Pagination";
 export * from "./Table";
 export * from "./AlertDialog";
 export * from "./Checkbox";
+export * from "./Popover";
+export * from "./Switch";
+export * from "./Icon";

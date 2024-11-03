@@ -13,5 +13,6 @@ select_permissions:
         - bannerURL
         - bio
         - location
+        - username
         - website
       filter: {}

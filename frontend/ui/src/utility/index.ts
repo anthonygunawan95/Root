@@ -6,3 +6,5 @@ export * from "./getCountryName";
 export * from "./getCurrency";
 export * from "./formatDate";
 export * from "./exportToCSV";
+export * from "./renderSocialIcon";
+export * from "./renderProductTypeIcon";

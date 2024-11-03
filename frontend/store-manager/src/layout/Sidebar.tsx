@@ -16,7 +16,7 @@ export const Sidebar = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="w-64 h-screen bg-primary-100 text-white shadow-md">
+    <div className="w-64 min-w-64 h-screen bg-primary-100 text-white shadow-md fixed">
       <div className="flex flex-col h-full text-foreground">
         <div className="flex items-center justify-center h-16 font-bold">
           <h1 className="text-2xl">Store Manager</h1>

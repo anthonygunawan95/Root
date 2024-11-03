@@ -12,6 +12,12 @@ export default {
         foreground: {
           DEFAULT: "#051a51",
         },
+        background: {
+          DEFAULT: "var(--background)",
+        },
+      },
+      boxShadow: {
+        even: "0 2px 12px rgba(0, 0, 0, 0.12)",
       },
     },
   },
