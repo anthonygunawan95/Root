@@ -49,7 +49,7 @@ export default function StorePage() {
   };
 
   // store
-  const { store, storeError, storeLoading } = useStore();
+  const { store, storeError, storeLoading, refetchStore } = useStore();
 
   // render product type logo
   const renderProductTypeLogo = (type: string) => {
@@ -74,10 +74,10 @@ export default function StorePage() {
     setIsEditStoreFormOpen(true);
   };
   const onSubmitEditStore = async (store: Store_Stores) => {
-    console.log("edit: ", store);
+    // console.log("edit: ", store);
 
     // update store
-    const response = await updateStore({
+    const success = await updateStore({
       storeID: store.ID,
       description: store.description || undefined,
       imageUrl: store.user.user_profile?.avatarURL || undefined,
@@ -94,7 +94,10 @@ export default function StorePage() {
         })),
       },
     });
-    console.log("update store response: ", response);
+    if (success) {
+      setIsEditStoreFormOpen(false);
+      refetchStore();
+    }
   };
 
   // add product

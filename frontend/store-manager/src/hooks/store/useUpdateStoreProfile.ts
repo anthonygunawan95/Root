@@ -23,21 +23,24 @@ export const useUpdateStoreProfile = () => {
     slug?: string;
     socials?: SocialLinkInputs;
   }) => {
-    console.log("update store: ", storeID);
-    const response = await _updateStore({
-      variables: {
-        storeId: storeID,
-        description: description,
-        imageUrl: imageUrl,
-        isActive: isActive,
-        name: name,
-        slug: slug,
-        socials: socials,
-      },
-    });
+    try {
+      const response = await _updateStore({
+        variables: {
+          storeId: storeID,
+          description: description,
+          imageUrl: imageUrl,
+          isActive: isActive,
+          name: name,
+          slug: slug,
+          socials: socials,
+        },
+      });
 
-    console.log("update store response: ", response);
-    return response;
+      return response.data?.updateStore;
+    } catch (e) {
+      console.error("update store error: ", e);
+      return false;
+    }
   };
 
   return {

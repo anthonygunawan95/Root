@@ -21,6 +21,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   store: Store_Stores;
   onSubmit: (store: Store_Stores) => void;
+  loading: boolean;
 }
 
 interface SocialLinkInput {
@@ -29,7 +30,7 @@ interface SocialLinkInput {
   active: boolean;
 }
 export const EditStoreForm = (props: Props) => {
-  const { open, onOpenChange, store } = props;
+  const { open, onOpenChange, store, loading } = props;
   const [formStore, setFormStore] = useState(store);
   useEffect(() => {
     setFormStore({ ...store });
@@ -72,7 +73,7 @@ export const EditStoreForm = (props: Props) => {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="col-span-2">
-            <Button className="group h-auto !p-0 relative">
+            <Button className="group h-auto !p-0 relative" disabled={loading}>
               <div className="relative">
                 <img
                   src={formStore.user.user_profile?.avatarURL || ""}
@@ -91,6 +92,7 @@ export const EditStoreForm = (props: Props) => {
               onChange={(e) => {
                 setFormStore({ ...formStore, name: e.target.value });
               }}
+              disabled={loading}
             />
           </div>
           <div>
@@ -104,6 +106,7 @@ export const EditStoreForm = (props: Props) => {
                   slug: e.target.value,
                 });
               }}
+              disabled={loading}
             />
           </div>
           <div className="col-span-2 w-full">
@@ -115,6 +118,7 @@ export const EditStoreForm = (props: Props) => {
               }}
               className="w-full py-3 px-4 bg-white focus:border-black rounded-md border border-neutral-300"
               rows={5}
+              disabled={loading}
             />
           </div>
           <div className="col-span-2">
@@ -142,7 +146,7 @@ export const EditStoreForm = (props: Props) => {
               disabled={
                 !formStore.user.social_links.find(
                   (s) => s.platform === "instagram"
-                )?.isActive
+                )?.isActive || loading
               }
             />
             <Switch
@@ -161,6 +165,7 @@ export const EditStoreForm = (props: Props) => {
                   active: checked,
                 });
               }}
+              disabled={loading}
             />
           </div>
           <div className="col-span-2 flex flex-row justify-between gap-4 items-center w-full">
@@ -184,7 +189,7 @@ export const EditStoreForm = (props: Props) => {
               disabled={
                 !formStore.user.social_links.find(
                   (s) => s.platform === "tiktok"
-                )?.isActive
+                )?.isActive || loading
               }
             />
             <Switch
@@ -202,6 +207,7 @@ export const EditStoreForm = (props: Props) => {
                   active: checked,
                 });
               }}
+              disabled={loading}
             />
           </div>
           <div className="col-span-2 flex flex-row justify-between gap-4 items-center w-full">
@@ -226,7 +232,7 @@ export const EditStoreForm = (props: Props) => {
               disabled={
                 !formStore.user.social_links.find(
                   (s) => s.platform === "youtube"
-                )?.isActive
+                )?.isActive || loading
               }
             />
             <Switch
@@ -245,6 +251,7 @@ export const EditStoreForm = (props: Props) => {
                   active: checked,
                 });
               }}
+              disabled={loading}
             />
           </div>
           <div className="col-span-2 flex flex-row justify-between gap-4 items-center w-full">
@@ -269,7 +276,7 @@ export const EditStoreForm = (props: Props) => {
               disabled={
                 !formStore.user.social_links.find(
                   (s) => s.platform === "twitter"
-                )?.isActive
+                )?.isActive || loading
               }
             />
             <Switch
@@ -288,6 +295,7 @@ export const EditStoreForm = (props: Props) => {
                   active: checked,
                 });
               }}
+              disabled={loading}
             />
           </div>
           <div className="col-span-2 flex flex-row justify-between gap-4 items-center w-full">
@@ -312,7 +320,7 @@ export const EditStoreForm = (props: Props) => {
               disabled={
                 !formStore.user.social_links.find(
                   (s) => s.platform === "website"
-                )?.isActive
+                )?.isActive || loading
               }
             />
             <Switch
@@ -331,11 +339,18 @@ export const EditStoreForm = (props: Props) => {
                   active: checked,
                 });
               }}
+              disabled={loading}
             />
           </div>
           <div className="col-span-2 w-full flex flex-col gap-4">
             {!isActive && (
-              <Button variant="primary" width="full" size="lg">
+              <Button
+                variant="primary"
+                width="full"
+                size="lg"
+                disabled={loading}
+                loading={loading}
+              >
                 <p className="text-lg">Save and publish</p>
               </Button>
             )}
@@ -347,6 +362,8 @@ export const EditStoreForm = (props: Props) => {
               onClick={() => {
                 props.onSubmit(formStore);
               }}
+              disabled={loading}
+              loading={loading}
             >
               <p
                 className={classNames(
