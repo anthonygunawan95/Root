@@ -7,6 +7,9 @@ export default defineConfig({
     "process.env": process.env,
     "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV),
   },
+  build: {
+    outDir: "./build",
+  },
   resolve: {
     alias: {
       "@": "/src",

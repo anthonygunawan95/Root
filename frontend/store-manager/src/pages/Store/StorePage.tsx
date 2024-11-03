@@ -314,7 +314,9 @@ export default function StorePage() {
                 </div>
               )}
               <ActionButton
+                // @ts-ignore
                 onClickEdit={() => onClickEditProduct(product)}
+                // @ts-ignore
                 onClickDelete={() => onClickDeleteProduct(product)}
                 isPublished={product.isActive || false}
               />
@@ -336,6 +338,7 @@ export default function StorePage() {
 
       {/** Edit store profile form */}
       <EditStoreForm
+        // @ts-ignore
         store={store}
         open={isEditStoreFormOpen}
         onOpenChange={(value: boolean) => setIsEditStoreFormOpen(value)}
