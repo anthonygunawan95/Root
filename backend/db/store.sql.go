@@ -187,7 +187,7 @@ func (q *Queries) GetStoreByID(ctx context.Context, id pgtype.UUID) (StoreStore,
 
 const updateProduct = `-- name: UpdateProduct :exec
 UPDATE store.products
-SET name = $2, description = $3, price = $4, metadata = $5, "imageURL" = $6
+SET name = $2, description = $3, price = $4, metadata = $5, "imageURL" = $6, "isActive" = $7, "ctaText" = $8, "ctaEnabled" = $9
 WHERE "ID" = $1
 RETURNING "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled"
 `
@@ -199,6 +199,9 @@ type UpdateProductParams struct {
 	Price       pgtype.Numeric
 	Metadata    []byte
 	ImageURL    pgtype.Text
+	IsActive    bool
+	CtaText     pgtype.Text
+	CtaEnabled  bool
 }
 
 func (q *Queries) UpdateProduct(ctx context.Context, arg UpdateProductParams) error {
@@ -209,6 +212,9 @@ func (q *Queries) UpdateProduct(ctx context.Context, arg UpdateProductParams) er
 		arg.Price,
 		arg.Metadata,
 		arg.ImageURL,
+		arg.IsActive,
+		arg.CtaText,
+		arg.CtaEnabled,
 	)
 	return err
 }

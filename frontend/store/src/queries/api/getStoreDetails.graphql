@@ -7,6 +7,7 @@ query storeDetails($slug: String_comparison_exp!) {
       name
       price
       ctaText
+      ctaEnabled
       index
       type
     }

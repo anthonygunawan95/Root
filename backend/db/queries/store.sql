@@ -31,7 +31,7 @@ RETURNING *;
 
 -- name: UpdateProduct :exec
 UPDATE store.products
-SET name = $2, description = $3, price = $4, metadata = $5, "imageURL" = $6
+SET name = $2, description = $3, price = $4, metadata = $5, "imageURL" = $6, "isActive" = $7, "ctaText" = $8, "ctaEnabled" = $9
 WHERE "ID" = $1
 RETURNING *;
 

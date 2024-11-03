@@ -10,6 +10,8 @@ export const useUpdateProduct = () => {
     price,
     isActive,
     imageURL,
+    ctaEnabled,
+    ctaText,
   }: {
     id: string;
     name?: string;
@@ -17,6 +19,8 @@ export const useUpdateProduct = () => {
     price?: number;
     isActive?: boolean;
     imageURL?: string;
+    ctaEnabled?: boolean;
+    ctaText?: string;
   }) => {
     try {
       const response = await _updateProduct({
@@ -27,6 +31,8 @@ export const useUpdateProduct = () => {
           price: price,
           isActive: isActive,
           imageUrl: imageURL,
+          ctaEnabled: ctaEnabled,
+          ctaText: ctaText,
         },
       });
       const success = response.data?.updateProduct;

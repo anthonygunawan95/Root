@@ -65,7 +65,7 @@ export const StorePage = () => {
   };
 
   return (
-    <div className="h-full bg-gradient-to-br from-slate-300 to-slate-400 w-full overflow-x-hidden">
+    <div className="h-full min-h-screen bg-gradient-to-br from-slate-300 to-slate-400 w-full overflow-x-hidden">
       <div className="flex flex-col items-center justify-center gap-2 w-full bg-opacity-50 py-6">
         {store?.user.user_profile?.avatarURL && (
           <img
@@ -124,7 +124,7 @@ export const StorePage = () => {
               className={classNames(
                 "bg-black text-white uppercase",
                 "hover:bg-white hover:text-black",
-                product.ctaText ? "" : "hidden"
+                product.ctaEnabled ? "" : "hidden"
               )}
               size="lg"
             >

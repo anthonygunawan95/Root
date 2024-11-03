@@ -161,6 +161,8 @@ export default function StorePage() {
       price: product.price,
       isActive: product.isActive || undefined,
       imageURL: product.imageURL || undefined,
+      ctaEnabled: product.ctaEnabled || undefined,
+      ctaText: product.ctaText || undefined,
     });
 
     if (success) {

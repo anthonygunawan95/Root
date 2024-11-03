@@ -78,7 +78,37 @@ func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *s
 	if err != nil {
 		return false, err
 	}
-	err = r.store.UpdateProduct(ctx, id, *name, *description, *price, metadataBytes, *imageURL)
+	var (
+		nameVal        string
+		descriptionVal string
+		priceVal       float64
+		imageURLVal    string
+		isActiveVal    bool
+		ctaTextVal     string
+		ctaEnabledVal  bool
+	)
+	if name != nil {
+		nameVal = *name
+	}
+	if description != nil {
+		descriptionVal = *description
+	}
+	if price != nil {
+		priceVal = *price
+	}
+	if imageURL != nil {
+		imageURLVal = *imageURL
+	}
+	if isActive != nil {
+		isActiveVal = *isActive
+	}
+	if ctaText != nil {
+		ctaTextVal = *ctaText
+	}
+	if ctaEnabled != nil {
+		ctaEnabledVal = *ctaEnabled
+	}
+	err = r.store.UpdateProduct(ctx, id, nameVal, descriptionVal, priceVal, metadataBytes, imageURLVal, isActiveVal, ctaTextVal, ctaEnabledVal)
 	if err != nil {
 		return false, err
 	}
@@ -199,7 +229,7 @@ func (r *queryResolver) Products(ctx context.Context, slug string) ([]*model.Pro
 			Price:       pf.Float64,
 			Type:        model.ProductType(v.Type.ProductType),
 			Metadata:    metadata,
-			IsActive:    &v.IsActive.Bool,
+			IsActive:    &v.IsActive,
 			CreatedAt:   TimestampToString(v.CreatedAt),
 			UpdatedAt:   TimestampToString(v.UpdatedAt),
 		})

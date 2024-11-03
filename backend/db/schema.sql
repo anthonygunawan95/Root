@@ -581,7 +581,7 @@ CREATE TABLE store.products (
     description text,
     price numeric(10,2) NOT NULL,
     metadata jsonb DEFAULT '{}'::jsonb,
-    "isActive" boolean DEFAULT true,
+    "isActive" boolean DEFAULT true NOT NULL,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT now(),
     "imageURL" text,

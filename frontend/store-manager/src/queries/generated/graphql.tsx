@@ -5445,7 +5445,7 @@ export type Store_Products = {
   description?: Maybe<Scalars['String']['output']>;
   imageURL?: Maybe<Scalars['String']['output']>;
   index: Scalars['Int']['output'];
-  isActive?: Maybe<Scalars['Boolean']['output']>;
+  isActive: Scalars['Boolean']['output'];
   metadata?: Maybe<Scalars['jsonb']['output']>;
   name: Scalars['String']['output'];
   /** An array relationship */
@@ -7084,7 +7084,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive?: boolean | null, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
 export type UpdateProductMutationVariables = Exact<{
   id: Scalars['String']['input'];

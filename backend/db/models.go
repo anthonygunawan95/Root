@@ -478,7 +478,7 @@ type StoreProduct struct {
 	Description pgtype.Text
 	Price       pgtype.Numeric
 	Metadata    []byte
-	IsActive    pgtype.Bool
+	IsActive    bool
 	CreatedAt   pgtype.Timestamptz
 	UpdatedAt   pgtype.Timestamptz
 	ImageURL    pgtype.Text

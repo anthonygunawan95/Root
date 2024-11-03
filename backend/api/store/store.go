@@ -177,8 +177,8 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 }
 
 // Update product
-func (s *Store) UpdateProduct(ctx context.Context, id string, name string, description string, price float64, metadata []byte, imageURL string) error {
-	sl := s.logger.With("product_id", id)
+func (s *Store) UpdateProduct(ctx context.Context, id string, name string, description string, price float64, metadata []byte, imageURL string, isActive bool, ctaText string, ctaEnabled bool) error {
+	sl := s.logger.With("product_id", id, "name", name, "price", price, "image_url", imageURL, "metadata", metadata, "description", description, "isActive", isActive, "ctaText", ctaText, "ctaEnabled", ctaEnabled)
 
 	defer sl.Info("update product")
 
@@ -190,6 +190,9 @@ func (s *Store) UpdateProduct(ctx context.Context, id string, name string, descr
 		Price:       dbtype.New(price).Numeric(),
 		Metadata:    metadata,
 		ImageURL:    dbtype.New(imageURL).Text(),
+		IsActive:    isActive,
+		CtaText:     dbtype.New(ctaText).Text(),
+		CtaEnabled:  ctaEnabled,
 	})
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to update product: %v", err))

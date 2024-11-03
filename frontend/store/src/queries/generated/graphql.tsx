@@ -62,17 +62,21 @@ export type Mutation = {
   createStore: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   updateProduct: Scalars['Boolean']['output'];
+  updateStore: Scalars['Boolean']['output'];
 };
 
 
 export type MutationCreateProductArgs = {
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
+  isActive: Scalars['Boolean']['input'];
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
-  slug: Scalars['String']['input'];
+  storeID: Scalars['String']['input'];
   type: ProductType;
 };
 
@@ -90,13 +94,25 @@ export type MutationDeleteProductArgs = {
 
 export type MutationUpdateProductArgs = {
   ID: Scalars['String']['input'];
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
-  type?: InputMaybe<ProductType>;
+};
+
+
+export type MutationUpdateStoreArgs = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  imageURL?: InputMaybe<Scalars['String']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  socials?: InputMaybe<SocialLinkInputs>;
+  storeID: Scalars['String']['input'];
 };
 
 export type Product = {
@@ -142,6 +158,19 @@ export type QueryProductsArgs = {
 
 export type QueryStoreArgs = {
   slug: Scalars['String']['input'];
+};
+
+export type SocialLinkInput = {
+  id: Scalars['ID']['input'];
+  isActive: Scalars['Boolean']['input'];
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
+  platform: Scalars['String']['input'];
+  url: Scalars['String']['input'];
+  username: Scalars['String']['input'];
+};
+
+export type SocialLinkInputs = {
+  socials?: InputMaybe<Array<InputMaybe<SocialLinkInput>>>;
 };
 
 export type Store = {
@@ -1624,6 +1653,7 @@ export type Mutation_Root = {
   /** insert a single row into the table: "store.stores" */
   insert_store_stores_one?: Maybe<Store_Stores>;
   updateProduct: Scalars['Boolean']['output'];
+  updateStore: Scalars['Boolean']['output'];
   /** update data of the table: "analytics.store_metrics" */
   update_analytics_store_metrics?: Maybe<Analytics_Store_Metrics_Mutation_Response>;
   /** update single row of the table: "analytics.store_metrics" */
@@ -1713,13 +1743,16 @@ export type Mutation_Root = {
 
 /** mutation root */
 export type Mutation_RootCreateProductArgs = {
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
+  isActive: Scalars['Boolean']['input'];
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
-  slug: Scalars['String']['input'];
+  storeID: Scalars['String']['input'];
   type: ProductType;
 };
 
@@ -2104,13 +2137,26 @@ export type Mutation_RootInsert_Store_Stores_OneArgs = {
 /** mutation root */
 export type Mutation_RootUpdateProductArgs = {
   ID: Scalars['String']['input'];
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
-  type?: InputMaybe<ProductType>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateStoreArgs = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  imageURL?: InputMaybe<Scalars['String']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  socials?: InputMaybe<SocialLinkInputs>;
+  storeID: Scalars['String']['input'];
 };
 
 
@@ -4132,10 +4178,10 @@ export type Profile_Social_Links = {
   ID: Scalars['uuid']['output'];
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   isActive: Scalars['Boolean']['output'];
-  isVerified?: Maybe<Scalars['Boolean']['output']>;
+  isVerified: Scalars['Boolean']['output'];
   platform: Scalars['String']['output'];
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
-  url?: Maybe<Scalars['String']['output']>;
+  url: Scalars['String']['output'];
   /** An object relationship */
   user: Oauth_Users;
   userID: Scalars['uuid']['output'];
@@ -4696,6 +4742,7 @@ export type Profile_User_Profiles = {
   /** An object relationship */
   user: Oauth_Users;
   userID: Scalars['uuid']['output'];
+  username?: Maybe<Scalars['String']['output']>;
   website?: Maybe<Scalars['String']['output']>;
 };
 
@@ -4738,6 +4785,7 @@ export type Profile_User_Profiles_Bool_Exp = {
   updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   user?: InputMaybe<Oauth_Users_Bool_Exp>;
   userID?: InputMaybe<Uuid_Comparison_Exp>;
+  username?: InputMaybe<String_Comparison_Exp>;
   website?: InputMaybe<String_Comparison_Exp>;
 };
 
@@ -4763,6 +4811,7 @@ export type Profile_User_Profiles_Insert_Input = {
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   user?: InputMaybe<Oauth_Users_Obj_Rel_Insert_Input>;
   userID?: InputMaybe<Scalars['uuid']['input']>;
+  username?: InputMaybe<Scalars['String']['input']>;
   website?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -4780,6 +4829,7 @@ export type Profile_User_Profiles_Max_Fields = {
   phoneNumber?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   userID?: Maybe<Scalars['uuid']['output']>;
+  username?: Maybe<Scalars['String']['output']>;
   website?: Maybe<Scalars['String']['output']>;
 };
 
@@ -4797,6 +4847,7 @@ export type Profile_User_Profiles_Min_Fields = {
   phoneNumber?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   userID?: Maybe<Scalars['uuid']['output']>;
+  username?: Maybe<Scalars['String']['output']>;
   website?: Maybe<Scalars['String']['output']>;
 };
 
@@ -4837,6 +4888,7 @@ export type Profile_User_Profiles_Order_By = {
   updatedAt?: InputMaybe<Order_By>;
   user?: InputMaybe<Oauth_Users_Order_By>;
   userID?: InputMaybe<Order_By>;
+  username?: InputMaybe<Order_By>;
   website?: InputMaybe<Order_By>;
 };
 
@@ -4870,6 +4922,8 @@ export enum Profile_User_Profiles_Select_Column {
   /** column name */
   UserId = 'userID',
   /** column name */
+  Username = 'username',
+  /** column name */
   Website = 'website'
 }
 
@@ -4886,6 +4940,7 @@ export type Profile_User_Profiles_Set_Input = {
   phoneNumber?: InputMaybe<Scalars['String']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   userID?: InputMaybe<Scalars['uuid']['input']>;
+  username?: InputMaybe<Scalars['String']['input']>;
   website?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -4910,6 +4965,7 @@ export type Profile_User_Profiles_Stream_Cursor_Value_Input = {
   phoneNumber?: InputMaybe<Scalars['String']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   userID?: InputMaybe<Scalars['uuid']['input']>;
+  username?: InputMaybe<Scalars['String']['input']>;
   website?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -4937,6 +4993,8 @@ export enum Profile_User_Profiles_Update_Column {
   UpdatedAt = 'updatedAt',
   /** column name */
   UserId = 'userID',
+  /** column name */
+  Username = 'username',
   /** column name */
   Website = 'website'
 }
@@ -5382,6 +5440,7 @@ export type Store_Products = {
   __typename?: 'store_products';
   ID: Scalars['uuid']['output'];
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  ctaEnabled: Scalars['Boolean']['output'];
   ctaText?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   imageURL?: Maybe<Scalars['String']['output']>;
@@ -5531,6 +5590,7 @@ export type Store_Products_Bool_Exp = {
   _not?: InputMaybe<Store_Products_Bool_Exp>;
   _or?: InputMaybe<Array<Store_Products_Bool_Exp>>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  ctaEnabled?: InputMaybe<Boolean_Comparison_Exp>;
   ctaText?: InputMaybe<String_Comparison_Exp>;
   description?: InputMaybe<String_Comparison_Exp>;
   imageURL?: InputMaybe<String_Comparison_Exp>;
@@ -5578,6 +5638,7 @@ export type Store_Products_Inc_Input = {
 export type Store_Products_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
@@ -5675,6 +5736,7 @@ export type Store_Products_On_Conflict = {
 export type Store_Products_Order_By = {
   ID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
+  ctaEnabled?: InputMaybe<Order_By>;
   ctaText?: InputMaybe<Order_By>;
   description?: InputMaybe<Order_By>;
   imageURL?: InputMaybe<Order_By>;
@@ -5707,6 +5769,8 @@ export enum Store_Products_Select_Column {
   /** column name */
   CreatedAt = 'createdAt',
   /** column name */
+  CtaEnabled = 'ctaEnabled',
+  /** column name */
   CtaText = 'ctaText',
   /** column name */
   Description = 'description',
@@ -5733,11 +5797,15 @@ export enum Store_Products_Select_Column {
 /** select "store_products_aggregate_bool_exp_bool_and_arguments_columns" columns of table "store.products" */
 export enum Store_Products_Select_Column_Store_Products_Aggregate_Bool_Exp_Bool_And_Arguments_Columns {
   /** column name */
+  CtaEnabled = 'ctaEnabled',
+  /** column name */
   IsActive = 'isActive'
 }
 
 /** select "store_products_aggregate_bool_exp_bool_or_arguments_columns" columns of table "store.products" */
 export enum Store_Products_Select_Column_Store_Products_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns {
+  /** column name */
+  CtaEnabled = 'ctaEnabled',
   /** column name */
   IsActive = 'isActive'
 }
@@ -5746,6 +5814,7 @@ export enum Store_Products_Select_Column_Store_Products_Aggregate_Bool_Exp_Bool_
 export type Store_Products_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
@@ -5810,6 +5879,7 @@ export type Store_Products_Stream_Cursor_Input = {
 export type Store_Products_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
@@ -5842,6 +5912,8 @@ export enum Store_Products_Update_Column {
   Id = 'ID',
   /** column name */
   CreatedAt = 'createdAt',
+  /** column name */
+  CtaEnabled = 'ctaEnabled',
   /** column name */
   CtaText = 'ctaText',
   /** column name */
@@ -5939,7 +6011,7 @@ export type Store_Stores = {
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID: Scalars['uuid']['output'];
   description?: Maybe<Scalars['String']['output']>;
-  isActive?: Maybe<Scalars['Boolean']['output']>;
+  isActive: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   /** An array relationship */
   products: Array<Store_Products>;
@@ -7006,7 +7078,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, isActive?: boolean | null, description?: string | null, products: Array<{ __typename?: 'store_products', description?: string | null, imageURL?: string | null, isActive?: boolean | null, name: string, price: any, ctaText?: string | null, index: number, type?: any | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified?: boolean | null, platform: string, url?: string | null, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', description?: string | null, imageURL?: string | null, isActive?: boolean | null, name: string, price: any, ctaText?: string | null, ctaEnabled: boolean, index: number, type?: any | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
 export const ProductFragmentDoc = gql`
     fragment Product on Product {
@@ -7110,6 +7182,7 @@ export const StoreDetailsDocument = gql`
       name
       price
       ctaText
+      ctaEnabled
       index
       type
     }
