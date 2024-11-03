@@ -1,6 +1,10 @@
 import { ActionButton } from "@/components/ActionButton";
 import { useStore } from "@/hooks";
-import { Product, Store_Products } from "@/queries/generated/graphql";
+import {
+  Product,
+  Store_Products,
+  Store_Products_Insert_Input,
+} from "@/queries/generated/graphql";
 import {
   Bars3BottomLeftIcon,
   CheckIcon,
@@ -26,6 +30,7 @@ import {
 } from "@setia/ui";
 import { useState } from "react";
 import { EditProductForm } from "./EditProductForm";
+import { AddProductForm } from "./AddProductForm";
 
 export default function StorePage() {
   const storeSlug = "store-0";
@@ -57,6 +62,15 @@ export default function StorePage() {
     } else if (type === "course") {
       return <AcademicCapIcon className="h-12 w-12" />;
     }
+  };
+
+  // add product
+  const [isAddProductFormOpen, setIsAddProductFormOpen] = useState(false);
+  const onClickAddProduct = () => {
+    setIsAddProductFormOpen(true);
+  };
+  const onSubmitAddProduct = (product: Store_Products_Insert_Input) => {
+    console.log("add: ", product);
   };
 
   // edit product
@@ -209,11 +223,19 @@ export default function StorePage() {
           variant="primary"
           className="!rounded-lg flex items-center justify-center gap-2"
           size="xl"
+          onClick={onClickAddProduct}
         >
           <PlusIcon className="w-6 h-6" strokeWidth={2} />
           <p className="text-lg text-white font-bold">Add product</p>
         </Button>
       </div>
+
+      {/** Add product form */}
+      <AddProductForm
+        open={isAddProductFormOpen}
+        onOpenChange={(value: boolean) => setIsAddProductFormOpen(value)}
+        onSubmit={onSubmitAddProduct}
+      />
 
       {/** Edit product form */}
       <EditProductForm

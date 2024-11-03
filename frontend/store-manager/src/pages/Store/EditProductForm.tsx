@@ -24,9 +24,9 @@ export const EditProductForm = (props: Props) => {
   useEffect(() => {
     setFormProduct({ ...product });
   }, [product]);
-  const isActive = formProduct.isActive;
 
   if (!product) return null;
+  const isActive = formProduct.isActive;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -122,7 +122,7 @@ export const EditProductForm = (props: Props) => {
             <Button
               variant={!isActive ? "border" : "primary"}
               width="full"
-              size="lg"
+              size="xl"
               className="rounded-md"
             >
               <p
