@@ -12,7 +12,7 @@ type Mutation {
     storeID: String!
     description: String
     price: Float!
-    type: ProductType!
+    type: String!
     metadata: JSON
     isActive: Boolean!
     imageURL: String

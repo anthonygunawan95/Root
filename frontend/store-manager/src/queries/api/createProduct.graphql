@@ -3,7 +3,7 @@ mutation CreateProduct(
   $name: String!
   $price: Float!
   $storeId: String!
-  $type: ProductType!
+  $type: String!
   $ctaEnabled: Boolean
   $ctaText: String
   $description: String

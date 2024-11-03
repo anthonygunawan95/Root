@@ -25,8 +25,8 @@ SELECT * FROM store.products WHERE "ID" = $1;
 
 -- name: CreateProduct :exec
 INSERT INTO store.products
-    ("storeID", name, description, price, type, metadata, "imageURL")
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+    ("storeID", name, description, price, type, metadata, "imageURL", "isActive", "ctaText", "ctaEnabled")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 RETURNING *;
 
 -- name: UpdateProduct :exec

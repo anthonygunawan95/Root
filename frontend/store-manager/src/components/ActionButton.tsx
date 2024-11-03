@@ -37,7 +37,7 @@ export const ActionButton = (props: Props) => {
             <TrashIcon className="h-4 w-4" />
             <span>Delete</span>
           </Button>
-          {isPublished && (
+          {/* {isPublished && (
             <Button
               className="flex items-center gap-2 p-0 justify-start h-auto"
               onClick={onClickDelete}
@@ -45,7 +45,7 @@ export const ActionButton = (props: Props) => {
               <ArchiveBoxXMarkIcon className="h-4 w-4 text-red-600" />
               <span className="text-red-600">Unpublish</span>
             </Button>
-          )}
+          )} */}
         </div>
       </PopoverContent>
     </Popover>

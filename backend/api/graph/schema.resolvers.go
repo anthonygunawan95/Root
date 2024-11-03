@@ -29,7 +29,7 @@ func (r *mutationResolver) CreateStore(ctx context.Context, name string, descrip
 }
 
 // CreateProduct is the resolver for the createProduct field.
-func (r *mutationResolver) CreateProduct(ctx context.Context, name string, storeID string, description *string, price float64, typeArg model.ProductType, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) (bool, error) {
+func (r *mutationResolver) CreateProduct(ctx context.Context, name string, storeID string, description *string, price float64, typeArg string, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) (bool, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return false, err
@@ -49,7 +49,7 @@ func (r *mutationResolver) CreateProduct(ctx context.Context, name string, store
 	if err != nil {
 		return false, err
 	}
-	err = r.store.CreateProduct(ctx, storeID, name, *description, price, typeArg.String(), metadataBytes, nil)
+	err = r.store.CreateProduct(ctx, storeID, name, *description, price, typeArg, metadataBytes, nil, isActive, *ctaText, *ctaEnabled)
 	if err != nil {
 		return false, err
 	}

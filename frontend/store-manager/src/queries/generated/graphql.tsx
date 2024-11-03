@@ -77,7 +77,7 @@ export type MutationCreateProductArgs = {
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
   storeID: Scalars['String']['input'];
-  type: ProductType;
+  type: Scalars['String']['input'];
 };
 
 
@@ -1753,7 +1753,7 @@ export type Mutation_RootCreateProductArgs = {
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
   storeID: Scalars['String']['input'];
-  type: ProductType;
+  type: Scalars['String']['input'];
 };
 
 
@@ -7060,7 +7060,7 @@ export type CreateProductMutationVariables = Exact<{
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
   storeId: Scalars['String']['input'];
-  type: ProductType;
+  type: Scalars['String']['input'];
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
@@ -7116,7 +7116,7 @@ export type UpdateStoreMutation = { __typename?: 'mutation_root', updateStore: b
 
 
 export const CreateProductDocument = gql`
-    mutation CreateProduct($isActive: Boolean!, $name: String!, $price: Float!, $storeId: String!, $type: ProductType!, $ctaEnabled: Boolean, $ctaText: String, $description: String, $imageUrl: String, $index: Int, $metadata: JSON) {
+    mutation CreateProduct($isActive: Boolean!, $name: String!, $price: Float!, $storeId: String!, $type: String!, $ctaEnabled: Boolean, $ctaText: String, $description: String, $imageUrl: String, $index: Int, $metadata: JSON) {
   createProduct(
     isActive: $isActive
     name: $name

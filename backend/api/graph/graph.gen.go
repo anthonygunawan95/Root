@@ -48,7 +48,7 @@ type DirectiveRoot struct {
 
 type ComplexityRoot struct {
 	Mutation struct {
-		CreateProduct func(childComplexity int, name string, storeID string, description *string, price float64, typeArg model.ProductType, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) int
+		CreateProduct func(childComplexity int, name string, storeID string, description *string, price float64, typeArg string, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) int
 		CreateStore   func(childComplexity int, name string, description *string) int
 		DeleteProduct func(childComplexity int, id string) int
 		UpdateProduct func(childComplexity int, id string, name *string, description *string, price *float64, metadata model.JSON, isActive *bool, imageURL *string, ctaText *string, ctaEnabled *bool) int
@@ -90,7 +90,7 @@ type ComplexityRoot struct {
 
 type MutationResolver interface {
 	CreateStore(ctx context.Context, name string, description *string) (bool, error)
-	CreateProduct(ctx context.Context, name string, storeID string, description *string, price float64, typeArg model.ProductType, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) (bool, error)
+	CreateProduct(ctx context.Context, name string, storeID string, description *string, price float64, typeArg string, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) (bool, error)
 	UpdateProduct(ctx context.Context, id string, name *string, description *string, price *float64, metadata model.JSON, isActive *bool, imageURL *string, ctaText *string, ctaEnabled *bool) (bool, error)
 	DeleteProduct(ctx context.Context, id string) (bool, error)
 	UpdateStore(ctx context.Context, storeID string, slug *string, name *string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) (bool, error)
@@ -131,7 +131,7 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 			return 0, false
 		}
 
-		return e.complexity.Mutation.CreateProduct(childComplexity, args["name"].(string), args["storeID"].(string), args["description"].(*string), args["price"].(float64), args["type"].(model.ProductType), args["metadata"].(model.JSON), args["isActive"].(bool), args["imageURL"].(*string), args["ctaText"].(*string), args["ctaEnabled"].(*bool), args["index"].(*int)), true
+		return e.complexity.Mutation.CreateProduct(childComplexity, args["name"].(string), args["storeID"].(string), args["description"].(*string), args["price"].(float64), args["type"].(string), args["metadata"].(model.JSON), args["isActive"].(bool), args["imageURL"].(*string), args["ctaText"].(*string), args["ctaEnabled"].(*bool), args["index"].(*int)), true
 
 	case "Mutation.createStore":
 		if e.complexity.Mutation.CreateStore == nil {
@@ -635,22 +635,22 @@ func (ec *executionContext) field_Mutation_createProduct_argsPrice(
 func (ec *executionContext) field_Mutation_createProduct_argsType(
 	ctx context.Context,
 	rawArgs map[string]interface{},
-) (model.ProductType, error) {
+) (string, error) {
 	// We won't call the directive if the argument is null.
 	// Set call_argument_directives_with_null to true to call directives
 	// even if the argument is null.
 	_, ok := rawArgs["type"]
 	if !ok {
-		var zeroVal model.ProductType
+		var zeroVal string
 		return zeroVal, nil
 	}
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("type"))
 	if tmp, ok := rawArgs["type"]; ok {
-		return ec.unmarshalNProductType2githubᚗcomᚋdarrenmuliawanᚋsetiaᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductType(ctx, tmp)
+		return ec.unmarshalNString2string(ctx, tmp)
 	}
 
-	var zeroVal model.ProductType
+	var zeroVal string
 	return zeroVal, nil
 }
 
@@ -1588,7 +1588,7 @@ func (ec *executionContext) _Mutation_createProduct(ctx context.Context, field g
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().CreateProduct(rctx, fc.Args["name"].(string), fc.Args["storeID"].(string), fc.Args["description"].(*string), fc.Args["price"].(float64), fc.Args["type"].(model.ProductType), fc.Args["metadata"].(model.JSON), fc.Args["isActive"].(bool), fc.Args["imageURL"].(*string), fc.Args["ctaText"].(*string), fc.Args["ctaEnabled"].(*bool), fc.Args["index"].(*int))
+		return ec.resolvers.Mutation().CreateProduct(rctx, fc.Args["name"].(string), fc.Args["storeID"].(string), fc.Args["description"].(*string), fc.Args["price"].(float64), fc.Args["type"].(string), fc.Args["metadata"].(model.JSON), fc.Args["isActive"].(bool), fc.Args["imageURL"].(*string), fc.Args["ctaText"].(*string), fc.Args["ctaEnabled"].(*bool), fc.Args["index"].(*int))
 	})
 	if err != nil {
 		ec.Error(ctx, err)

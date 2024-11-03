@@ -13,8 +13,8 @@ import (
 
 const createProduct = `-- name: CreateProduct :exec
 INSERT INTO store.products
-    ("storeID", name, description, price, type, metadata, "imageURL")
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+    ("storeID", name, description, price, type, metadata, "imageURL", "isActive", "ctaText", "ctaEnabled")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 RETURNING "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled"
 `
 
@@ -26,6 +26,9 @@ type CreateProductParams struct {
 	Type        NullProductType
 	Metadata    []byte
 	ImageURL    pgtype.Text
+	IsActive    bool
+	CtaText     pgtype.Text
+	CtaEnabled  bool
 }
 
 func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) error {
@@ -37,6 +40,9 @@ func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) er
 		arg.Type,
 		arg.Metadata,
 		arg.ImageURL,
+		arg.IsActive,
+		arg.CtaText,
+		arg.CtaEnabled,
 	)
 	return err
 }

@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"fmt"
+	"log"
 	"log/slog"
 	"strings"
 
@@ -146,12 +147,13 @@ func (s *Store) GetProduct(ctx context.Context, id string) (*db.StoreProduct, er
 }
 
 // Add product
-func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, description string, price float64, productType string, metadata []byte, imageURL *string) error {
+func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, description string, price float64, productType string, metadata []byte, imageURL *string, isActive bool, ctaText string, ctaEnabled bool) error {
 	sl := s.logger.With("store_id", storeID)
 
 	defer sl.Info("create product")
 
 	// create product in the database.
+	log.Println("\n\nTESTING\n\n", productType)
 	params := db.CreateProductParams{
 		StoreID:     dbtype.New(storeID).UUID(),
 		Name:        name,
@@ -159,8 +161,13 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 		Price:       dbtype.New(price).Numeric(),
 		Type: db.NullProductType{
 			ProductType: db.ProductType(productType),
+			Valid:       true,
 		},
+		IsActive:   isActive,
+		CtaText:    dbtype.New(ctaText).Text(),
+		CtaEnabled: ctaEnabled,
 	}
+	log.Println("\n\nTESTING\n\n", params.Type, "\n\n")
 	if metadata != nil {
 		params.Metadata = metadata
 	}

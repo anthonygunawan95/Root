@@ -27,6 +27,10 @@ export const EditProductForm = (props: Props) => {
     setFormProduct({ ...product });
   }, [product]);
 
+  const handleSaveAndPublish = () => {
+    onSubmit({ ...formProduct, isActive: true });
+  };
+
   if (!product) return null;
   const isActive = formProduct.isActive;
 
@@ -125,8 +129,9 @@ export const EditProductForm = (props: Props) => {
               <Button
                 variant="primary"
                 width="full"
-                size="lg"
+                size="xl"
                 disabled={loading}
+                onClick={handleSaveAndPublish}
               >
                 <p className="text-lg">Save and publish</p>
               </Button>

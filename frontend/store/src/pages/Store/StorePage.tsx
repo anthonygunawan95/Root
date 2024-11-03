@@ -44,10 +44,11 @@ export const StorePage = () => {
   };
 
   // sort products
-  const sortedProducts = useMemo(() => {
+  var sortedProducts = useMemo(() => {
     if (!store?.products) return [];
     return [...store.products].sort((a, b) => a.index - b.index);
   }, [store?.products]);
+  sortedProducts = sortedProducts.filter((product) => product.isActive);
 
   // render product type logo
   const renderProductTypeLogo = (type: string) => {
