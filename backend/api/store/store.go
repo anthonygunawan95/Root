@@ -19,6 +19,8 @@ type DB interface {
 	db.TxCreator[DB]
 
 	GetStore(ctx context.Context, slug string) (db.StoreStore, error)
+	GetStoreByID(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
+	UpdateStore(ctx context.Context, params db.UpdateStoreParams) error
 	CreateStore(ctx context.Context, params db.CreateStoreParams) error
 	GetProducts(ctx context.Context, storeID dbtype.UUID) ([]db.StoreProduct, error)
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
@@ -40,6 +42,43 @@ func (s *Store) GetStore(ctx context.Context, slug string) (*db.StoreStore, erro
 		return nil, err
 	}
 	return &store, nil
+}
+
+// Get store by ID
+func (s *Store) GetStoreByID(ctx context.Context, id string) (*db.StoreStore, error) {
+	sl := s.logger.With("store_id", id)
+
+	defer sl.Info("get store by ID")
+
+	// get store from the database.
+	store, err := s.db.GetStoreByID(ctx, dbtype.New(id).UUID())
+	if err != nil {
+		*sl = *sl.With("error", fmt.Sprintf("failed to get store: %v", err))
+		return nil, err
+	}
+	return &store, nil
+}
+
+// Update store
+func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, name string, description string, isActive bool, imageURL string) error {
+	sl := s.logger.With("slug", slug)
+
+	defer sl.Info("update store")
+
+	// update store in the database.
+	err := s.db.UpdateStore(ctx, db.UpdateStoreParams{
+		ID:          dbtype.New(storeID).UUID(),
+		Slug:        slug,
+		Name:        name,
+		Description: dbtype.New(description).Text(),
+		IsActive:    isActive,
+	})
+	if err != nil {
+		*sl = *sl.With("error", fmt.Sprintf("failed to update store: %v", err))
+		return err
+	}
+
+	return nil
 }
 
 // Create store

@@ -522,10 +522,11 @@ CREATE TABLE profile.social_links (
     "userID" uuid NOT NULL,
     platform character varying(50) NOT NULL,
     username character varying(255) NOT NULL,
-    url character varying(255),
-    "isVerified" boolean DEFAULT false,
+    url character varying(255) NOT NULL,
+    "isVerified" boolean DEFAULT false NOT NULL,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+    "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    "isActive" boolean DEFAULT true NOT NULL
 );
 
 
@@ -562,7 +563,8 @@ CREATE TABLE profile.user_profiles (
     birthdate date,
     gender character varying(50),
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+    "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    username character varying
 );
 
 
@@ -583,7 +585,10 @@ CREATE TABLE store.products (
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT now(),
     "imageURL" text,
-    type public.product_type
+    type public.product_type,
+    "ctaText" text,
+    index integer DEFAULT 0 NOT NULL,
+    "ctaEnabled" boolean DEFAULT false NOT NULL
 );
 
 
@@ -600,7 +605,7 @@ CREATE TABLE store.stores (
     description text,
     slug character varying(255) NOT NULL,
     settings jsonb DEFAULT '{}'::jsonb,
-    "isActive" boolean DEFAULT true,
+    "isActive" boolean DEFAULT true NOT NULL,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT now()
 );

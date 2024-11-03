@@ -1,0 +1,19 @@
+mutation UpdateStore(
+  $storeId: String!
+  $description: String
+  $imageUrl: String
+  $isActive: Boolean
+  $name: String
+  $slug: String
+  $socials: SocialLinkInputs
+) {
+  updateStore(
+    storeID: $storeId
+    description: $description
+    imageURL: $imageUrl
+    isActive: $isActive
+    name: $name
+    slug: $slug
+    socials: $socials
+  )
+}

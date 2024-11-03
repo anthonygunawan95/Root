@@ -440,10 +440,11 @@ type ProfileSocialLink struct {
 	UserID     pgtype.UUID
 	Platform   string
 	Username   string
-	Url        pgtype.Text
-	IsVerified pgtype.Bool
+	Url        string
+	IsVerified bool
 	CreatedAt  pgtype.Timestamptz
 	UpdatedAt  pgtype.Timestamptz
+	IsActive   bool
 }
 
 type ProfileUserMetric struct {
@@ -467,6 +468,7 @@ type ProfileUserProfile struct {
 	Gender      pgtype.Text
 	CreatedAt   pgtype.Timestamptz
 	UpdatedAt   pgtype.Timestamptz
+	Username    pgtype.Text
 }
 
 type StoreProduct struct {
@@ -481,6 +483,9 @@ type StoreProduct struct {
 	UpdatedAt   pgtype.Timestamptz
 	ImageURL    pgtype.Text
 	Type        NullProductType
+	CtaText     pgtype.Text
+	Index       int32
+	CtaEnabled  bool
 }
 
 type StoreStore struct {
@@ -490,7 +495,7 @@ type StoreStore struct {
 	Description pgtype.Text
 	Slug        string
 	Settings    []byte
-	IsActive    pgtype.Bool
+	IsActive    bool
 	CreatedAt   pgtype.Timestamptz
 	UpdatedAt   pgtype.Timestamptz
 }

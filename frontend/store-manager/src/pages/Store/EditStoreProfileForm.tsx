@@ -20,6 +20,7 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   store: Store_Stores;
+  onSubmit: (store: Store_Stores) => void;
 }
 
 interface SocialLinkInput {
@@ -343,6 +344,9 @@ export const EditStoreForm = (props: Props) => {
               width="full"
               size="xl"
               className="rounded-md"
+              onClick={() => {
+                props.onSubmit(formStore);
+              }}
             >
               <p
                 className={classNames(

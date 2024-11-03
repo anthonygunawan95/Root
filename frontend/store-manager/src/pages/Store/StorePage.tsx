@@ -1,5 +1,5 @@
 import { ActionButton } from "@/components/ActionButton";
-import { useStore } from "@/hooks";
+import { useStore, useUpdateStoreProfile } from "@/hooks";
 import {
   Product,
   Store_Products,
@@ -67,12 +67,34 @@ export default function StorePage() {
   };
 
   // edit store
+  const { updateStore, updateStoreError, updateStoreLoading } =
+    useUpdateStoreProfile();
   const [isEditStoreFormOpen, setIsEditStoreFormOpen] = useState(false);
   const onClickEditStore = () => {
     setIsEditStoreFormOpen(true);
   };
-  const onSubmitEditStore = (store: Store_Stores) => {
+  const onSubmitEditStore = async (store: Store_Stores) => {
     console.log("edit: ", store);
+
+    // update store
+    const response = await updateStore({
+      storeID: store.ID,
+      description: store.description || undefined,
+      imageUrl: store.user.user_profile?.avatarURL || undefined,
+      isActive: store.isActive,
+      name: store.name,
+      slug: store.slug,
+      socials: {
+        socials: store.user.social_links.map((link) => ({
+          id: link.ID,
+          platform: link.platform,
+          url: link.url,
+          username: link.username,
+          isActive: link.isActive,
+        })),
+      },
+    });
+    console.log("update store response: ", response);
   };
 
   // add product
@@ -158,10 +180,7 @@ export default function StorePage() {
                 <p className="text-foreground font-bold text-2xl">
                   {store?.name}
                 </p>
-                <Button
-                  className="!p-0"
-                  onClick={() => setIsEditStoreFormOpen(true)}
-                >
+                <Button className="!p-0" onClick={onClickEditStore}>
                   <PencilIcon className="w-4 h-4 text-neutral-600" />
                 </Button>
               </div>
@@ -199,7 +218,7 @@ export default function StorePage() {
             className="p-6 bg-white rounded-xl shadow-even flex flex-row items-center gap-4"
           >
             <div className="hover:cursor-grab flex items-center justify-center">
-              <img src={"2x3grid.svg"} className="h-4 " />
+              <img src={"/2x3grid.svg"} className="h-4 " />
             </div>
             <div className="flex items-center justify-center">
               {product.imageURL ? (
@@ -251,6 +270,7 @@ export default function StorePage() {
         store={store}
         open={isEditStoreFormOpen}
         onOpenChange={(value: boolean) => setIsEditStoreFormOpen(value)}
+        onSubmit={onSubmitEditStore}
       />
 
       {/** Add product form */}

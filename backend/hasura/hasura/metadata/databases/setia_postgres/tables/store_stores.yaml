@@ -45,8 +45,60 @@ select_permissions:
   - role: public
     permission:
       columns:
+        - ID
         - description
         - isActive
         - name
         - slug
       filter: {}
+  - role: user
+    permission:
+      columns:
+        - isActive
+        - name
+        - slug
+        - settings
+        - description
+        - createdAt
+        - updatedAt
+        - creatorID
+        - ID
+      filter:
+        creatorID:
+          _eq: X-Hasura-User-Id
+      allow_aggregations: true
+update_permissions:
+  - role: public
+    permission:
+      columns:
+        - ID
+        - creatorID
+        - name
+        - description
+        - slug
+        - settings
+        - isActive
+        - createdAt
+        - updatedAt
+      filter:
+        creatorID:
+          _eq: X-Hasura-User-Id
+      check: null
+  - role: user
+    permission:
+      columns:
+        - isActive
+        - name
+        - slug
+        - settings
+        - description
+        - createdAt
+        - updatedAt
+        - creatorID
+        - ID
+      filter:
+        creatorID:
+          _eq: X-Hasura-User-Id
+      check:
+        creatorID:
+          _eq: X-Hasura-User-Id

@@ -62,6 +62,7 @@ export type Mutation = {
   createStore: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   updateProduct: Scalars['Boolean']['output'];
+  updateStore: Scalars['Boolean']['output'];
 };
 
 
@@ -97,6 +98,17 @@ export type MutationUpdateProductArgs = {
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
   type?: InputMaybe<ProductType>;
+};
+
+
+export type MutationUpdateStoreArgs = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  imageURL?: InputMaybe<Scalars['String']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  socials?: InputMaybe<SocialLinkInputs>;
+  storeID: Scalars['String']['input'];
 };
 
 export type Product = {
@@ -142,6 +154,19 @@ export type QueryProductsArgs = {
 
 export type QueryStoreArgs = {
   slug: Scalars['String']['input'];
+};
+
+export type SocialLinkInput = {
+  id: Scalars['ID']['input'];
+  isActive: Scalars['Boolean']['input'];
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
+  platform: Scalars['String']['input'];
+  url: Scalars['String']['input'];
+  username: Scalars['String']['input'];
+};
+
+export type SocialLinkInputs = {
+  socials?: InputMaybe<Array<InputMaybe<SocialLinkInput>>>;
 };
 
 export type Store = {
@@ -1624,6 +1649,7 @@ export type Mutation_Root = {
   /** insert a single row into the table: "store.stores" */
   insert_store_stores_one?: Maybe<Store_Stores>;
   updateProduct: Scalars['Boolean']['output'];
+  updateStore: Scalars['Boolean']['output'];
   /** update data of the table: "analytics.store_metrics" */
   update_analytics_store_metrics?: Maybe<Analytics_Store_Metrics_Mutation_Response>;
   /** update single row of the table: "analytics.store_metrics" */
@@ -2111,6 +2137,18 @@ export type Mutation_RootUpdateProductArgs = {
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
   type?: InputMaybe<ProductType>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateStoreArgs = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  imageURL?: InputMaybe<Scalars['String']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  socials?: InputMaybe<SocialLinkInputs>;
+  storeID: Scalars['String']['input'];
 };
 
 
@@ -4132,10 +4170,10 @@ export type Profile_Social_Links = {
   ID: Scalars['uuid']['output'];
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   isActive: Scalars['Boolean']['output'];
-  isVerified?: Maybe<Scalars['Boolean']['output']>;
+  isVerified: Scalars['Boolean']['output'];
   platform: Scalars['String']['output'];
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
-  url?: Maybe<Scalars['String']['output']>;
+  url: Scalars['String']['output'];
   /** An object relationship */
   user: Oauth_Users;
   userID: Scalars['uuid']['output'];
@@ -5965,7 +6003,7 @@ export type Store_Stores = {
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID: Scalars['uuid']['output'];
   description?: Maybe<Scalars['String']['output']>;
-  isActive?: Maybe<Scalars['Boolean']['output']>;
+  isActive: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   /** An array relationship */
   products: Array<Store_Products>;
@@ -7014,7 +7052,20 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, slug: string, isActive?: boolean | null, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive?: boolean | null, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified?: boolean | null, platform: string, url?: string | null, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive?: boolean | null, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+
+export type UpdateStoreMutationVariables = Exact<{
+  storeId: Scalars['String']['input'];
+  description?: InputMaybe<Scalars['String']['input']>;
+  imageUrl?: InputMaybe<Scalars['String']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  socials?: InputMaybe<SocialLinkInputs>;
+}>;
+
+
+export type UpdateStoreMutation = { __typename?: 'mutation_root', updateStore: boolean };
 
 
 export const StoreDetailsDocument = gql`
@@ -7032,6 +7083,7 @@ export const StoreDetailsDocument = gql`
       type
       ctaEnabled
     }
+    ID
     name
     slug
     isActive
@@ -7047,6 +7099,7 @@ export const StoreDetailsDocument = gql`
         username
       }
       social_links {
+        ID
         isVerified
         platform
         url
@@ -7085,3 +7138,48 @@ export function useStoreDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptio
 export type StoreDetailsQueryHookResult = ReturnType<typeof useStoreDetailsQuery>;
 export type StoreDetailsLazyQueryHookResult = ReturnType<typeof useStoreDetailsLazyQuery>;
 export type StoreDetailsQueryResult = Apollo.QueryResult<StoreDetailsQuery, StoreDetailsQueryVariables>;
+export const UpdateStoreDocument = gql`
+    mutation UpdateStore($storeId: String!, $description: String, $imageUrl: String, $isActive: Boolean, $name: String, $slug: String, $socials: SocialLinkInputs) {
+  updateStore(
+    storeID: $storeId
+    description: $description
+    imageURL: $imageUrl
+    isActive: $isActive
+    name: $name
+    slug: $slug
+    socials: $socials
+  )
+}
+    `;
+export type UpdateStoreMutationFn = Apollo.MutationFunction<UpdateStoreMutation, UpdateStoreMutationVariables>;
+
+/**
+ * __useUpdateStoreMutation__
+ *
+ * To run a mutation, you first call `useUpdateStoreMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateStoreMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateStoreMutation, { data, loading, error }] = useUpdateStoreMutation({
+ *   variables: {
+ *      storeId: // value for 'storeId'
+ *      description: // value for 'description'
+ *      imageUrl: // value for 'imageUrl'
+ *      isActive: // value for 'isActive'
+ *      name: // value for 'name'
+ *      slug: // value for 'slug'
+ *      socials: // value for 'socials'
+ *   },
+ * });
+ */
+export function useUpdateStoreMutation(baseOptions?: Apollo.MutationHookOptions<UpdateStoreMutation, UpdateStoreMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateStoreMutation, UpdateStoreMutationVariables>(UpdateStoreDocument, options);
+      }
+export type UpdateStoreMutationHookResult = ReturnType<typeof useUpdateStoreMutation>;
+export type UpdateStoreMutationResult = Apollo.MutationResult<UpdateStoreMutation>;
+export type UpdateStoreMutationOptions = Apollo.BaseMutationOptions<UpdateStoreMutation, UpdateStoreMutationVariables>;

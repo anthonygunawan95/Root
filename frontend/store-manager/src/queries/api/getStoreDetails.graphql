@@ -12,6 +12,7 @@ query storeDetails($slug: String_comparison_exp!) {
       type
       ctaEnabled
     }
+    ID
     name
     slug
     isActive
@@ -27,6 +28,7 @@ query storeDetails($slug: String_comparison_exp!) {
         username
       }
       social_links {
+        ID
         isVerified
         platform
         url

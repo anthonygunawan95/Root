@@ -12,6 +12,7 @@ import (
 
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/auth"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/graph"
+	"github.com/darrenmuliawan/setia-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/store"
 	"github.com/darrenmuliawan/setia-monorepo/backend/db"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -98,9 +99,13 @@ func main() {
 	// store
 	s := store.New(db.NewPGX[store.DB](pool), sl)
 
+	// social link
+	soc := social_link.New(db.NewPGX[social_link.DB](pool), sl)
+
 	// register the graphQL handler
 	srv := graph.New(
 		s,
+		soc,
 		sl.WithGroup("graphQL"),
 	)
 	http.Handle("/query", srv)

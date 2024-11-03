@@ -2,6 +2,14 @@
 -- name: GetStore :one
 SELECT * FROM store.stores WHERE "slug" = $1;
 
+-- name: GetStoreByID :one
+SELECT * FROM store.stores WHERE "ID" = $1;
+
+-- name: UpdateStore :exec
+UPDATE store.stores
+SET "name" = $2, "description" = $3, "slug" = $4, "isActive" = $5
+WHERE "ID" = $1;
+
 -- name: CreateStore :exec
 INSERT INTO store.stores
     ("creatorID", name, description, slug, settings)

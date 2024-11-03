@@ -27,6 +27,19 @@ type Product struct {
 type Query struct {
 }
 
+type SocialLinkInput struct {
+	ID         string `json:"id"`
+	IsVerified *bool  `json:"isVerified,omitempty"`
+	Platform   string `json:"platform"`
+	URL        string `json:"url"`
+	Username   string `json:"username"`
+	IsActive   bool   `json:"isActive"`
+}
+
+type SocialLinkInputs struct {
+	Socials []*SocialLinkInput `json:"socials,omitempty"`
+}
+
 type Store struct {
 	ID          string  `json:"id"`
 	CreatorID   string  `json:"creatorID"`

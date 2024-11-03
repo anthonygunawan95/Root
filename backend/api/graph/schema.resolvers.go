@@ -111,6 +111,61 @@ func (r *mutationResolver) DeleteProduct(ctx context.Context, id string) (bool, 
 	return true, nil
 }
 
+// UpdateStore is the resolver for the updateStore field.
+func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug *string, name *string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) (bool, error) {
+	// check if store exists
+	store, err := r.store.GetStoreByID(ctx, storeID)
+	if err != nil {
+		return false, err
+	}
+
+	// check if user is the owner
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+	if UUIDToString(store.CreatorID) != u.ID {
+		return false, fmt.Errorf("user is not the owner")
+	}
+
+	// update store
+	err = r.store.UpdateStore(ctx, storeID, *slug, *name, *description, *isActive, *imageURL)
+	if err != nil {
+		return false, err
+	}
+
+	// update social links
+	if socials != nil {
+		for _, s := range socials.Socials {
+			if s.ID == "" {
+				// create social link
+				err := r.social.CreateSocialLink(ctx, u.ID, s.Platform, s.Username, s.URL, false, s.IsActive)
+				if err != nil {
+					return false, err
+				}
+				continue
+			}
+
+			// get social link
+			sl, err := r.social.GetSocialLink(ctx, s.ID)
+			if err != nil {
+				return false, err
+			}
+			if UUIDToString(sl.UserID) != u.ID {
+				return false, fmt.Errorf("user is not the owner")
+			}
+
+			// update social link
+			err = r.social.UpdateSocialLink(ctx, s.ID, s.Platform, s.Username, s.URL, false, s.IsActive)
+			if err != nil {
+				return false, err
+			}
+		}
+	}
+
+	return true, nil
+}
+
 // Ping is the resolver for the ping field.
 func (r *queryResolver) Ping(ctx context.Context) (string, error) {
 	return "pong", nil
@@ -172,7 +227,7 @@ func (r *queryResolver) Store(ctx context.Context, slug string) (*model.Store, e
 		CreatorID:   UUIDToString(s.CreatorID),
 		CreatedAt:   TimestampToString(s.CreatedAt),
 		UpdatedAt:   TimestampToString(s.UpdatedAt),
-		IsActive:    &s.IsActive.Bool,
+		IsActive:    &s.IsActive,
 	}, nil
 }
 

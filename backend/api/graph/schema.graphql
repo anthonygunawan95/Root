@@ -28,6 +28,29 @@ type Mutation {
     imageURL: String
   ): Boolean!
   deleteProduct(ID: String!): Boolean!
+
+  updateStore(
+    storeID: String!
+    slug: String
+    name: String
+    description: String
+    isActive: Boolean
+    imageURL: String
+    socials: SocialLinkInputs
+  ): Boolean!
+}
+
+input SocialLinkInputs {
+  socials: [SocialLinkInput]
+}
+
+input SocialLinkInput {
+  id: ID!
+  isVerified: Boolean
+  platform: String!
+  url: String!
+  username: String!
+  isActive: Boolean!
 }
 
 type Store {

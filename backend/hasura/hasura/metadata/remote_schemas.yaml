@@ -9,9 +9,13 @@
         schema: |
           schema {
             query: Query
+            mutation: Mutation
           }
           scalar DateTime
           scalar JSON
+          type Mutation {
+            updateStore(storeID: String!, slug: String, name: String, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
+          }
           type Product {
             createdAt: DateTime!
             description: String
@@ -35,15 +39,34 @@
             content
             course
             qa
+          }
+          input SocialLinkInput {
+            id: ID!
+            isActive: Boolean!
+            isVerified: Boolean
+            platform: String!
+            url: String!
+            username: String!
+          }
+          input SocialLinkInputs {
+            socials: [SocialLinkInput]
           }
     - role: user
       definition:
         schema: |
           schema {
             query: Query
+            mutation: Mutation
           }
           scalar DateTime
           scalar JSON
+          type Mutation {
+            createProduct(slug: String!, name: String!, description: String, price: Float!, type: ProductType!, metadata: JSON, isActive: Boolean, imageURL: String): Boolean!
+            createStore(name: String!, description: String): Boolean!
+            deleteProduct(ID: String!): Boolean!
+            updateProduct(ID: String!, name: String, description: String, price: Float, type: ProductType, metadata: JSON, isActive: Boolean, imageURL: String): Boolean!
+            updateStore(storeID: String!, slug: String, name: String, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
+          }
           type Product {
             createdAt: DateTime!
             description: String
@@ -67,6 +90,17 @@
             content
             course
             qa
+          }
+          input SocialLinkInput {
+            id: ID!
+            isActive: Boolean!
+            isVerified: Boolean
+            platform: String!
+            url: String!
+            username: String!
+          }
+          input SocialLinkInputs {
+            socials: [SocialLinkInput]
           }
     - role: creator
       definition:

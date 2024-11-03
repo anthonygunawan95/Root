@@ -108,6 +108,10 @@ func (m *Middleware) userID(r *http.Request) (string, string, error) {
 	return us, rls, nil
 }
 
+func (m *Middleware) mockUserID(r *http.Request) (string, string, error) {
+	return "b916d9c8-f489-474b-87cf-f7962fe8200c", "creator", nil
+}
+
 func (m *Middleware) Handler(next http.Handler) http.HandlerFunc {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// get the IP address
@@ -117,7 +121,8 @@ func (m *Middleware) Handler(next http.Handler) http.HandlerFunc {
 		ctx := ContextWithIP(r.Context(), ip)
 
 		// parse user
-		ID, role, err := m.userID(r)
+		// ID, role, err := m.userID(r)
+		ID, role, err := m.mockUserID(r)
 		if err == nil {
 			u := &User{
 				ID:   ID,
