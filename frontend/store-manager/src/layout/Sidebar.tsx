@@ -16,10 +16,10 @@ export const Sidebar = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="w-64 min-w-64 h-screen bg-primary-100 text-white shadow-md fixed">
+    <div className="w-20 lg:w-64 lg:min-w-64 h-screen bg-primary-100 text-white shadow-md fixed z-50 transition-all duration-300">
       <div className="flex flex-col h-full text-foreground">
         <div className="flex items-center justify-center h-16 font-bold">
-          <h1 className="text-2xl">Store Manager</h1>
+          <h1 className="hidden lg:flex text-2xl">Store Manager</h1>
         </div>
         <div className="flex flex-col text-foreground gap-3 pr-6">
           <button
@@ -30,7 +30,7 @@ export const Sidebar = () => {
             )}
           >
             <HomeIcon className="w-6 h-6" strokeWidth={2} />
-            <p>Home</p>
+            <p className="hidden lg:flex">Home</p>
           </button>
           <button
             onClick={() => navigate(ROUTES.STORE)}
@@ -40,7 +40,7 @@ export const Sidebar = () => {
             )}
           >
             <ShoppingBagIcon className="w-6 h-6" strokeWidth={2} />
-            <p>My Store</p>
+            <p className="hidden lg:flex">My Store</p>
           </button>
           <button
             onClick={() => navigate(ROUTES.APPOINTMENTS)}
@@ -52,7 +52,7 @@ export const Sidebar = () => {
             )}
           >
             <CalendarDaysIcon className="w-6 h-6" strokeWidth={2} />
-            <p>Appointments</p>
+            <p className="hidden lg:flex">Appointments</p>
           </button>
           <button
             onClick={() => navigate(ROUTES.INCOME)}
@@ -64,7 +64,7 @@ export const Sidebar = () => {
             )}
           >
             <CurrencyDollarIcon className="w-6 h-6" strokeWidth={2} />
-            <p>Income</p>
+            <p className="hidden lg:flex">Income</p>
           </button>
           <button
             onClick={() => navigate(ROUTES.AUDIENCE)}
@@ -76,7 +76,7 @@ export const Sidebar = () => {
             )}
           >
             <UsersIcon className="w-6 h-6" strokeWidth={2} />
-            <p>Audience</p>
+            <p className="hidden lg:flex">Audience</p>
           </button>
           <button
             onClick={() => navigate(ROUTES.ANALYTICS)}
@@ -88,7 +88,7 @@ export const Sidebar = () => {
             )}
           >
             <ChartBarIcon className="w-6 h-6" strokeWidth={2} />
-            <p>Analytics</p>
+            <p className="hidden lg:flex">Analytics</p>
           </button>
         </div>
       </div>

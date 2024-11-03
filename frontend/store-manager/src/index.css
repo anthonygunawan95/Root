@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 body {
+  min-width: 1028px;
   --primary: #6356fe;
   --background: #f9f9f9;
 }

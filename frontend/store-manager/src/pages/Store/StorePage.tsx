@@ -4,6 +4,7 @@ import {
   Product,
   Store_Products,
   Store_Products_Insert_Input,
+  Store_Stores,
 } from "@/queries/generated/graphql";
 import {
   Bars3BottomLeftIcon,
@@ -31,6 +32,7 @@ import {
 import { useState } from "react";
 import { EditProductForm } from "./EditProductForm";
 import { AddProductForm } from "./AddProductForm";
+import { EditStoreForm } from "./EditStoreProfileForm";
 
 export default function StorePage() {
   const storeSlug = "store-0";
@@ -64,6 +66,15 @@ export default function StorePage() {
     }
   };
 
+  // edit store
+  const [isEditStoreFormOpen, setIsEditStoreFormOpen] = useState(false);
+  const onClickEditStore = () => {
+    setIsEditStoreFormOpen(true);
+  };
+  const onSubmitEditStore = (store: Store_Stores) => {
+    console.log("edit: ", store);
+  };
+
   // add product
   const [isAddProductFormOpen, setIsAddProductFormOpen] = useState(false);
   const onClickAddProduct = () => {
@@ -90,6 +101,8 @@ export default function StorePage() {
 
     // open delete confirmation alert
   };
+
+  if (!store) return null;
 
   return (
     <div className="h-full w-full">
@@ -143,9 +156,12 @@ export default function StorePage() {
             <div>
               <div className="flex flex-row items-center gap-2">
                 <p className="text-foreground font-bold text-2xl">
-                  {store?.user.fullName}
+                  {store?.name}
                 </p>
-                <Button className="!p-0">
+                <Button
+                  className="!p-0"
+                  onClick={() => setIsEditStoreFormOpen(true)}
+                >
                   <PencilIcon className="w-4 h-4 text-neutral-600" />
                 </Button>
               </div>
@@ -229,6 +245,13 @@ export default function StorePage() {
           <p className="text-lg text-white font-bold">Add product</p>
         </Button>
       </div>
+
+      {/** Edit store profile form */}
+      <EditStoreForm
+        store={store}
+        open={isEditStoreFormOpen}
+        onOpenChange={(value: boolean) => setIsEditStoreFormOpen(value)}
+      />
 
       {/** Add product form */}
       <AddProductForm

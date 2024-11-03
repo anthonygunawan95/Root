@@ -13,6 +13,7 @@ query storeDetails($slug: String_comparison_exp!) {
       ctaEnabled
     }
     name
+    slug
     isActive
     description
     user {

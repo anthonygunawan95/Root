@@ -56,6 +56,7 @@ export const AddProductForm = (props: Props) => {
               ) : (
                 renderProductTypeLogo(formProduct.type, "h-24 w-24")
               )}
+              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
               <EditIcon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 font-bold text-neutral-200 group-hover:opacity-100 opacity-0 z-10" />
             </Button>
           </div>
