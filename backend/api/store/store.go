@@ -146,13 +146,13 @@ func (s *Store) GetProduct(ctx context.Context, id string) (*db.StoreProduct, er
 }
 
 // Add product
-func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, description string, price float64, productType string, metadata []byte, imageURL string) error {
+func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, description string, price float64, productType string, metadata []byte, imageURL *string) error {
 	sl := s.logger.With("store_id", storeID)
 
 	defer sl.Info("create product")
 
 	// create product in the database.
-	err := s.db.CreateProduct(ctx, db.CreateProductParams{
+	params := db.CreateProductParams{
 		StoreID:     dbtype.New(storeID).UUID(),
 		Name:        name,
 		Description: dbtype.New(description).Text(),
@@ -160,9 +160,14 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 		Type: db.NullProductType{
 			ProductType: db.ProductType(productType),
 		},
-		Metadata: metadata,
-		ImageURL: dbtype.New(imageURL).Text(),
-	})
+	}
+	if metadata != nil {
+		params.Metadata = metadata
+	}
+	if imageURL != nil {
+		params.ImageURL = dbtype.New(*imageURL).Text()
+	}
+	err := s.db.CreateProduct(ctx, params)
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to create product: %v", err))
 		return err

@@ -64,7 +64,6 @@
           scalar DateTime
           scalar JSON
           type Mutation {
-            createProduct(slug: String!, name: String!, description: String, price: Float!, type: ProductType!, metadata: JSON, isActive: Boolean, imageURL: String): Boolean!
             createStore(name: String!, description: String): Boolean!
             deleteProduct(ID: String!): Boolean!
             updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String): Boolean!
@@ -115,7 +114,6 @@
           scalar DateTime
           scalar JSON
           type Mutation {
-            createProduct(slug: String!, name: String!, description: String, price: Float!, type: ProductType!, metadata: JSON, isActive: Boolean): Boolean!
             createStore(name: String!, description: String): Boolean!
             deleteProduct(ID: String!): Boolean!
             updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean): Boolean!
