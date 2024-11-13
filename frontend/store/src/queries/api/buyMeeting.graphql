@@ -1,0 +1,3 @@
+mutation BuyMeeting($productId: String!, $date: DateTime!) {
+  buyMeeting(productID: $productId, date: $date)
+}

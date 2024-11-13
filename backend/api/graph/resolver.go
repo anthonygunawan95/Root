@@ -12,6 +12,7 @@ import (
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/handler"
+	"github.com/darrenmuliawan/setia-monorepo/backend/api/calendar"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/store"
 	"github.com/darrenmuliawan/setia-monorepo/backend/db/dbtype"
@@ -19,10 +20,13 @@ import (
 	"github.com/vektah/gqlparser/v2/gqlerror"
 )
 
+const TimeFormat = "2006-01-02T15:04:05"
+
 type Resolver struct {
-	store  *store.Store
-	social *social_link.SocialLink
-	logger *slog.Logger
+	store    *store.Store
+	social   *social_link.SocialLink
+	calendar *calendar.Calendar
+	logger   *slog.Logger
 }
 
 var (
@@ -32,9 +36,9 @@ var (
 
 var SafeErrors = []error{}
 
-func New(store *store.Store, social_link *social_link.SocialLink, logger *slog.Logger) *handler.Server {
+func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, logger *slog.Logger) *handler.Server {
 	srv := handler.NewDefaultServer(NewExecutableSchema(Config{
-		Resolvers: &Resolver{store: store, social: social_link, logger: logger},
+		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, logger: logger},
 	}))
 
 	srv.SetErrorPresenter(func(ctx context.Context, err error) *gqlerror.Error {

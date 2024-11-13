@@ -2,10 +2,8 @@ package root_google
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"log/slog"
-	"time"
 
 	"github.com/darrenmuliawan/setia-monorepo/backend/db"
 	"golang.org/x/oauth2/google"
@@ -17,9 +15,11 @@ type Client struct {
 	db              DB
 	projectID       string
 	credKey         string
-	calendarService *calendar.Service
+	CalendarService CalendarService
 	logger          *slog.Logger
 }
+
+type CalendarService *calendar.Service
 
 type DB interface {
 	db.TxCreator[DB]
@@ -27,40 +27,41 @@ type DB interface {
 
 // Create Google Meet meeting
 func (c *Client) CreateMeeting(ctx context.Context, creatorEmail string, userEmail string) (string, error) {
-	event := &calendar.Event{
-		Summary: "Meeting",
-		Start: &calendar.EventDateTime{
-			DateTime: time.Now().Add(time.Minute * 5).Format(time.RFC3339),
-			TimeZone: "Asia/Jakarta",
-		},
-		End: &calendar.EventDateTime{
-			DateTime: time.Now().Add(time.Hour).Format(time.RFC3339),
-			TimeZone: "Asia/Jakarta",
-		},
-		ConferenceData: &calendar.ConferenceData{
-			CreateRequest: &calendar.CreateConferenceRequest{
-				RequestId: fmt.Sprintf("meet-%d", time.Now().UnixNano()),
-				ConferenceSolutionKey: &calendar.ConferenceSolutionKey{
-					Type: "hangoutsMeet",
-				},
-			},
-		},
-	}
+	return "google.com", nil
+	// event := &calendar.Event{
+	// 	Summary: "Meeting",
+	// 	Start: &calendar.EventDateTime{
+	// 		DateTime: time.Now().Add(time.Minute * 5).Format(time.RFC3339),
+	// 		TimeZone: "Asia/Jakarta",
+	// 	},
+	// 	End: &calendar.EventDateTime{
+	// 		DateTime: time.Now().Add(time.Hour).Format(time.RFC3339),
+	// 		TimeZone: "Asia/Jakarta",
+	// 	},
+	// 	ConferenceData: &calendar.ConferenceData{
+	// 		CreateRequest: &calendar.CreateConferenceRequest{
+	// 			RequestId: fmt.Sprintf("meet-%d", time.Now().UnixNano()),
+	// 			ConferenceSolutionKey: &calendar.ConferenceSolutionKey{
+	// 				Type: "hangoutsMeet",
+	// 			},
+	// 		},
+	// 	},
+	// }
 
-	// Create initial event
-	createdEvent, err := c.calendarService.Events.Insert("primary", event).
-		ConferenceDataVersion(1).
-		Do()
-	if err != nil {
-		return "", fmt.Errorf("failed to create event: %v", err)
-	}
+	// // Create initial event
+	// createdEvent, err := c.CalendarService.Events.Insert("primary", event).
+	// 	ConferenceDataVersion(1).
+	// 	Do()
+	// if err != nil {
+	// 	return "", fmt.Errorf("failed to create event: %v", err)
+	// }
 
-	meetLink := c.GetMeetLink(createdEvent)
-	if meetLink == "" {
-		return "", fmt.Errorf("no meet link generated")
-	}
+	// meetLink := c.GetMeetLink(createdEvent)
+	// if meetLink == "" {
+	// 	return "", fmt.Errorf("no meet link generated")
+	// }
 
-	return meetLink, nil
+	// return meetLink, nil
 }
 
 func (c *Client) GetMeetLink(event *calendar.Event) string {
@@ -103,10 +104,10 @@ func (c *Client) Init(ctx context.Context) error {
 		log.Fatalf("Failed to create calendar service: %v", err)
 		return err
 	}
-	c.calendarService = calendarService
+	c.CalendarService = calendarService
 
 	// Optional: Add a check to verify permissions
-	calendar, err := c.calendarService.Calendars.Get("primary").Do()
+	calendar, err := c.CalendarService.Calendars.Get("primary").Do()
 	if err != nil {
 		log.Printf("Warning - calendar access check failed: %v", err)
 	} else {

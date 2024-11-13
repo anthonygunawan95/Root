@@ -286,13 +286,12 @@ type AnalyticsStoreMetric struct {
 }
 
 type ContentCalendarSlot struct {
-	ID             pgtype.UUID
-	ProductID      pgtype.UUID
-	StartTime      pgtype.Timestamptz
-	EndTime        pgtype.Timestamptz
-	IsBooked       pgtype.Bool
-	ZoomMeetingID  pgtype.Text
-	ZoomMeetingURL pgtype.Text
+	ID            pgtype.UUID
+	ProductID     pgtype.UUID
+	StartTime     pgtype.Timestamptz
+	EndTime       pgtype.Timestamptz
+	IsBooked      bool
+	GoogleMeetURL pgtype.Text
 }
 
 type ContentCourseDetail struct {

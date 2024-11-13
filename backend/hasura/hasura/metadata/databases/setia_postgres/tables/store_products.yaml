@@ -18,13 +18,17 @@ select_permissions:
     permission:
       columns:
         - ID
+        - createdAt
         - ctaEnabled
         - ctaText
         - description
         - imageURL
         - index
         - isActive
+        - metadata
         - name
         - price
+        - storeID
         - type
+        - updatedAt
       filter: {}

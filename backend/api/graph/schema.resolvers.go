@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"time"
 
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/auth"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/graph/model"
@@ -191,6 +192,38 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 				return false, err
 			}
 		}
+	}
+
+	return true, nil
+}
+
+// BuyMeeting is the resolver for the buyMeeting field.
+func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, date string) (bool, error) {
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// check if product exists
+	product, err := r.store.GetProduct(ctx, productID)
+	if err != nil {
+		return false, err
+	}
+
+	// make sure product is "calendar" type
+	if model.ProductType(product.Type.ProductType) != model.ProductTypeCalendar {
+		return false, fmt.Errorf("product is not a calendar")
+	}
+
+	// book time
+	// parse date string to time.Time
+	parsedDate, err := time.Parse(TimeFormat, date)
+	if err != nil {
+		return false, fmt.Errorf("invalid date format: %v", err)
+	}
+	err = r.calendar.Book(ctx, u.ID, productID, parsedDate)
+	if err != nil {
+		return false, err
 	}
 
 	return true, nil

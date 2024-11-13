@@ -11,6 +11,7 @@ import (
 	"strconv"
 
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/auth"
+	"github.com/darrenmuliawan/setia-monorepo/backend/api/calendar"
 	root_google "github.com/darrenmuliawan/setia-monorepo/backend/api/google"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/graph"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/social_link"
@@ -108,11 +109,14 @@ func main() {
 	// google
 	g := root_google.New(db.NewPGX[root_google.DB](pool), GoogleProjectID, GoogleCredKey, sl)
 	g.Init(ctx)
-	mtg, err := g.CreateMeeting(ctx, "darrenmuliawan8@gmail.com", "darrenalexandermuliawan@gmail.com")
-	if err != nil {
-		log.Fatal(err)
-	}
-	log.Println("Meeting link:", mtg)
+	// mtg, err := g.CreateMeeting(ctx, "darrenmuliawan8@gmail.com", "darrenalexandermuliawan@gmail.com")
+	// if err != nil {
+	// 	log.Fatal(err)
+	// }
+	// log.Println("Meeting link:", mtg)
+
+	// calendar
+	c := calendar.New(db.NewPGX[calendar.DB](pool), g, sl)
 
 	// store
 	s := store.New(db.NewPGX[store.DB](pool), sl)
@@ -124,6 +128,7 @@ func main() {
 	srv := graph.New(
 		s,
 		soc,
+		c,
 		sl.WithGroup("graphQL"),
 	)
 	http.Handle("/query", srv)

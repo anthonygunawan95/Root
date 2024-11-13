@@ -256,9 +256,8 @@ CREATE TABLE content.calendar_slots (
     "productID" uuid NOT NULL,
     "startTime" timestamp with time zone NOT NULL,
     "endTime" timestamp with time zone NOT NULL,
-    "isBooked" boolean DEFAULT false,
-    "zoomMeetingID" character varying(255),
-    "zoomMeetingURL" text
+    "isBooked" boolean DEFAULT false NOT NULL,
+    "googleMeetURL" text
 );
 
 
@@ -920,6 +919,14 @@ COMMENT ON TRIGGER "set_store_stores_updatedAt" ON store.stores IS 'trigger to s
 
 ALTER TABLE ONLY analytics.store_metrics
     ADD CONSTRAINT store_metrics_storeid_fkey FOREIGN KEY ("storeID") REFERENCES store.stores("ID");
+
+
+--
+-- Name: calendar_slots calendar_slots_productID_fkey; Type: FK CONSTRAINT; Schema: content; Owner: postgres
+--
+
+ALTER TABLE ONLY content.calendar_slots
+    ADD CONSTRAINT "calendar_slots_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

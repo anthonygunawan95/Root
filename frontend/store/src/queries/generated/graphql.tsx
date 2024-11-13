@@ -58,11 +58,18 @@ export type Int_Comparison_Exp = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  buyMeeting: Scalars['Boolean']['output'];
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   updateProduct: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
+};
+
+
+export type MutationBuyMeetingArgs = {
+  date: Scalars['DateTime']['input'];
+  productID: Scalars['String']['input'];
 };
 
 
@@ -77,7 +84,7 @@ export type MutationCreateProductArgs = {
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
   storeID: Scalars['String']['input'];
-  type: ProductType;
+  type: Scalars['String']['input'];
 };
 
 
@@ -654,11 +661,10 @@ export type Content_Calendar_Slots = {
   __typename?: 'content_calendar_slots';
   ID: Scalars['uuid']['output'];
   endTime: Scalars['timestamptz']['output'];
-  isBooked?: Maybe<Scalars['Boolean']['output']>;
+  googleMeetURL?: Maybe<Scalars['String']['output']>;
+  isBooked: Scalars['Boolean']['output'];
   productID: Scalars['uuid']['output'];
   startTime: Scalars['timestamptz']['output'];
-  zoomMeetingID?: Maybe<Scalars['String']['output']>;
-  zoomMeetingURL?: Maybe<Scalars['String']['output']>;
 };
 
 /** aggregated selection of "content.calendar_slots" */
@@ -731,11 +737,10 @@ export type Content_Calendar_Slots_Bool_Exp = {
   _not?: InputMaybe<Content_Calendar_Slots_Bool_Exp>;
   _or?: InputMaybe<Array<Content_Calendar_Slots_Bool_Exp>>;
   endTime?: InputMaybe<Timestamptz_Comparison_Exp>;
+  googleMeetURL?: InputMaybe<String_Comparison_Exp>;
   isBooked?: InputMaybe<Boolean_Comparison_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
   startTime?: InputMaybe<Timestamptz_Comparison_Exp>;
-  zoomMeetingID?: InputMaybe<String_Comparison_Exp>;
-  zoomMeetingURL?: InputMaybe<String_Comparison_Exp>;
 };
 
 /** unique or primary key constraints on table "content.calendar_slots" */
@@ -748,11 +753,10 @@ export enum Content_Calendar_Slots_Constraint {
 export type Content_Calendar_Slots_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   endTime?: InputMaybe<Scalars['timestamptz']['input']>;
+  googleMeetURL?: InputMaybe<Scalars['String']['input']>;
   isBooked?: InputMaybe<Scalars['Boolean']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   startTime?: InputMaybe<Scalars['timestamptz']['input']>;
-  zoomMeetingID?: InputMaybe<Scalars['String']['input']>;
-  zoomMeetingURL?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** aggregate max on columns */
@@ -760,20 +764,18 @@ export type Content_Calendar_Slots_Max_Fields = {
   __typename?: 'content_calendar_slots_max_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
   endTime?: Maybe<Scalars['timestamptz']['output']>;
+  googleMeetURL?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   startTime?: Maybe<Scalars['timestamptz']['output']>;
-  zoomMeetingID?: Maybe<Scalars['String']['output']>;
-  zoomMeetingURL?: Maybe<Scalars['String']['output']>;
 };
 
 /** order by max() on columns of table "content.calendar_slots" */
 export type Content_Calendar_Slots_Max_Order_By = {
   ID?: InputMaybe<Order_By>;
   endTime?: InputMaybe<Order_By>;
+  googleMeetURL?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   startTime?: InputMaybe<Order_By>;
-  zoomMeetingID?: InputMaybe<Order_By>;
-  zoomMeetingURL?: InputMaybe<Order_By>;
 };
 
 /** aggregate min on columns */
@@ -781,20 +783,18 @@ export type Content_Calendar_Slots_Min_Fields = {
   __typename?: 'content_calendar_slots_min_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
   endTime?: Maybe<Scalars['timestamptz']['output']>;
+  googleMeetURL?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   startTime?: Maybe<Scalars['timestamptz']['output']>;
-  zoomMeetingID?: Maybe<Scalars['String']['output']>;
-  zoomMeetingURL?: Maybe<Scalars['String']['output']>;
 };
 
 /** order by min() on columns of table "content.calendar_slots" */
 export type Content_Calendar_Slots_Min_Order_By = {
   ID?: InputMaybe<Order_By>;
   endTime?: InputMaybe<Order_By>;
+  googleMeetURL?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   startTime?: InputMaybe<Order_By>;
-  zoomMeetingID?: InputMaybe<Order_By>;
-  zoomMeetingURL?: InputMaybe<Order_By>;
 };
 
 /** response of any mutation on the table "content.calendar_slots" */
@@ -817,11 +817,10 @@ export type Content_Calendar_Slots_On_Conflict = {
 export type Content_Calendar_Slots_Order_By = {
   ID?: InputMaybe<Order_By>;
   endTime?: InputMaybe<Order_By>;
+  googleMeetURL?: InputMaybe<Order_By>;
   isBooked?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   startTime?: InputMaybe<Order_By>;
-  zoomMeetingID?: InputMaybe<Order_By>;
-  zoomMeetingURL?: InputMaybe<Order_By>;
 };
 
 /** primary key columns input for table: content.calendar_slots */
@@ -836,15 +835,13 @@ export enum Content_Calendar_Slots_Select_Column {
   /** column name */
   EndTime = 'endTime',
   /** column name */
+  GoogleMeetUrl = 'googleMeetURL',
+  /** column name */
   IsBooked = 'isBooked',
   /** column name */
   ProductId = 'productID',
   /** column name */
-  StartTime = 'startTime',
-  /** column name */
-  ZoomMeetingId = 'zoomMeetingID',
-  /** column name */
-  ZoomMeetingUrl = 'zoomMeetingURL'
+  StartTime = 'startTime'
 }
 
 /** select "content_calendar_slots_aggregate_bool_exp_bool_and_arguments_columns" columns of table "content.calendar_slots" */
@@ -863,11 +860,10 @@ export enum Content_Calendar_Slots_Select_Column_Content_Calendar_Slots_Aggregat
 export type Content_Calendar_Slots_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   endTime?: InputMaybe<Scalars['timestamptz']['input']>;
+  googleMeetURL?: InputMaybe<Scalars['String']['input']>;
   isBooked?: InputMaybe<Scalars['Boolean']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   startTime?: InputMaybe<Scalars['timestamptz']['input']>;
-  zoomMeetingID?: InputMaybe<Scalars['String']['input']>;
-  zoomMeetingURL?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Streaming cursor of the table "content_calendar_slots" */
@@ -882,11 +878,10 @@ export type Content_Calendar_Slots_Stream_Cursor_Input = {
 export type Content_Calendar_Slots_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   endTime?: InputMaybe<Scalars['timestamptz']['input']>;
+  googleMeetURL?: InputMaybe<Scalars['String']['input']>;
   isBooked?: InputMaybe<Scalars['Boolean']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   startTime?: InputMaybe<Scalars['timestamptz']['input']>;
-  zoomMeetingID?: InputMaybe<Scalars['String']['input']>;
-  zoomMeetingURL?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** update columns of table "content.calendar_slots" */
@@ -896,15 +891,13 @@ export enum Content_Calendar_Slots_Update_Column {
   /** column name */
   EndTime = 'endTime',
   /** column name */
+  GoogleMeetUrl = 'googleMeetURL',
+  /** column name */
   IsBooked = 'isBooked',
   /** column name */
   ProductId = 'productID',
   /** column name */
-  StartTime = 'startTime',
-  /** column name */
-  ZoomMeetingId = 'zoomMeetingID',
-  /** column name */
-  ZoomMeetingUrl = 'zoomMeetingURL'
+  StartTime = 'startTime'
 }
 
 export type Content_Calendar_Slots_Updates = {
@@ -1537,6 +1530,7 @@ export type Jsonb_Comparison_Exp = {
 /** mutation root */
 export type Mutation_Root = {
   __typename?: 'mutation_root';
+  buyMeeting: Scalars['Boolean']['output'];
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
@@ -1742,6 +1736,13 @@ export type Mutation_Root = {
 
 
 /** mutation root */
+export type Mutation_RootBuyMeetingArgs = {
+  date: Scalars['DateTime']['input'];
+  productID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
 export type Mutation_RootCreateProductArgs = {
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
@@ -1753,7 +1754,7 @@ export type Mutation_RootCreateProductArgs = {
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
   storeID: Scalars['String']['input'];
-  type: ProductType;
+  type: Scalars['String']['input'];
 };
 
 
@@ -5445,7 +5446,7 @@ export type Store_Products = {
   description?: Maybe<Scalars['String']['output']>;
   imageURL?: Maybe<Scalars['String']['output']>;
   index: Scalars['Int']['output'];
-  isActive?: Maybe<Scalars['Boolean']['output']>;
+  isActive: Scalars['Boolean']['output'];
   metadata?: Maybe<Scalars['jsonb']['output']>;
   name: Scalars['String']['output'];
   /** An array relationship */
@@ -7055,6 +7056,14 @@ export type Uuid_Comparison_Exp = {
   _nin?: InputMaybe<Array<Scalars['uuid']['input']>>;
 };
 
+export type BuyMeetingMutationVariables = Exact<{
+  productId: Scalars['String']['input'];
+  date: Scalars['DateTime']['input'];
+}>;
+
+
+export type BuyMeetingMutation = { __typename?: 'mutation_root', buyMeeting: boolean };
+
 export type ProductFragment = { __typename?: 'Product', id: string, name: string, description?: string | null, price: number, type: ProductType, metadata?: any | null, isActive?: boolean | null };
 
 export type ProductsQueryVariables = Exact<{
@@ -7078,7 +7087,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', description?: string | null, imageURL?: string | null, isActive?: boolean | null, name: string, price: any, ctaText?: string | null, ctaEnabled: boolean, index: number, type?: any | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, ctaEnabled: boolean, index: number, type?: any | null, ID: any }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
 export const ProductFragmentDoc = gql`
     fragment Product on Product {
@@ -7102,6 +7111,38 @@ export const StoreFragmentDoc = gql`
   isActive
 }
     `;
+export const BuyMeetingDocument = gql`
+    mutation BuyMeeting($productId: String!, $date: DateTime!) {
+  buyMeeting(productID: $productId, date: $date)
+}
+    `;
+export type BuyMeetingMutationFn = Apollo.MutationFunction<BuyMeetingMutation, BuyMeetingMutationVariables>;
+
+/**
+ * __useBuyMeetingMutation__
+ *
+ * To run a mutation, you first call `useBuyMeetingMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useBuyMeetingMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [buyMeetingMutation, { data, loading, error }] = useBuyMeetingMutation({
+ *   variables: {
+ *      productId: // value for 'productId'
+ *      date: // value for 'date'
+ *   },
+ * });
+ */
+export function useBuyMeetingMutation(baseOptions?: Apollo.MutationHookOptions<BuyMeetingMutation, BuyMeetingMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<BuyMeetingMutation, BuyMeetingMutationVariables>(BuyMeetingDocument, options);
+      }
+export type BuyMeetingMutationHookResult = ReturnType<typeof useBuyMeetingMutation>;
+export type BuyMeetingMutationResult = Apollo.MutationResult<BuyMeetingMutation>;
+export type BuyMeetingMutationOptions = Apollo.BaseMutationOptions<BuyMeetingMutation, BuyMeetingMutationVariables>;
 export const ProductsDocument = gql`
     query products($slug: String!) {
   products(slug: $slug) {
@@ -7185,6 +7226,7 @@ export const StoreDetailsDocument = gql`
       ctaEnabled
       index
       type
+      ID
     }
     name
     isActive

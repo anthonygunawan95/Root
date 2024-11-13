@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom";
 import { Button, classNames } from "@setia/ui";
-import { useProducts, useStore } from "@/state";
+import { useProducts, useStore, useStoreState } from "@/state";
 import {
   EmailLogo,
   InstagramLogo,
@@ -17,12 +17,14 @@ import {
   LockClosedIcon,
   QuestionMarkCircleIcon,
 } from "@heroicons/react/24/outline";
+import { MeetingForm } from "./MeetingForm";
 
 export const StorePage = () => {
   const { store, storeLoading, storeError } = useStore();
   const { products, productsLoading, productsError } = useProducts();
-  console.log("products: ", products);
-  console.log("store: ", store);
+  // console.log("products: ", products);
+  // console.log("store: ", store);
+  const { setSelectedProduct, selectedProduct } = useStoreState();
 
   const color = "black";
   const height = 20;
@@ -128,12 +130,22 @@ export const StorePage = () => {
                 product.ctaEnabled ? "" : "hidden"
               )}
               size="lg"
+              onClick={() => setSelectedProduct(product as any)}
             >
               {product.ctaText}
             </Button>
           </div>
         ))}
       </div>
+
+      {selectedProduct && (
+        <div className="fixed inset-0">
+          <div className="fixed inset-0 bg-black/50 h-screen w-screen"></div>
+          <div className="bg-white p-6 rounded-t-xl z-10 fixed w-screen bottom-0">
+            <MeetingForm />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

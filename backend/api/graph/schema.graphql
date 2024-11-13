@@ -42,6 +42,8 @@ type Mutation {
     imageURL: String
     socials: SocialLinkInputs
   ): Boolean!
+
+  buyMeeting(productID: String!, date: DateTime!): Boolean!
 }
 
 input SocialLinkInputs {
