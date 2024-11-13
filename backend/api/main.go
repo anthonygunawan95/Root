@@ -11,6 +11,7 @@ import (
 	"strconv"
 
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/auth"
+	root_google "github.com/darrenmuliawan/setia-monorepo/backend/api/google"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/graph"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/store"
@@ -26,6 +27,10 @@ var (
 	JWTSecret   string
 	PostgresURL string
 
+	// google
+	GoogleProjectID string
+	GoogleCredKey   string
+
 	// port.
 	Port int
 
@@ -38,6 +43,10 @@ func init() {
 	flag.StringVar(&HasuraURL, "hasura-url", "http://localhost:8080/v1/graphql", "our Hasura instance.")
 	flag.StringVar(&PostgresURL, "postgres-url", "postgres://postgres:postgres@localhost:5433/postgres", "the database we store our users in.")
 	flag.StringVar(&JWTSecret, "jwt-secret", "0f987876650b4a085e64594fae9219e7781b17506bec02489ad061fba8cb22db", "our JWT secret.")
+
+	// google
+	flag.StringVar(&GoogleProjectID, "google-project-id", "your-project-id", "Google project ID")
+	flag.StringVar(&GoogleCredKey, "google-cred-key", "service-account-key", "Google service account key")
 
 	// port.
 	flag.IntVar(&Port, "port", 9999, "")
@@ -95,6 +104,15 @@ func main() {
 	authMw := auth.Middleware{
 		Secret: JWTSecret,
 	}
+
+	// google
+	g := root_google.New(db.NewPGX[root_google.DB](pool), GoogleProjectID, GoogleCredKey, sl)
+	g.Init(ctx)
+	mtg, err := g.CreateMeeting(ctx, "darrenmuliawan8@gmail.com", "darrenalexandermuliawan@gmail.com")
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Println("Meeting link:", mtg)
 
 	// store
 	s := store.New(db.NewPGX[store.DB](pool), sl)
