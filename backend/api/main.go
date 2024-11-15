@@ -31,7 +31,6 @@ var (
 	// google
 	GoogleProjectID string
 	GoogleCredKey   string
-	GoogleSecret    string
 
 	// port.
 	Port int
@@ -49,7 +48,6 @@ func init() {
 	// google
 	flag.StringVar(&GoogleProjectID, "google-project-id", "your-project-id", "Google project ID")
 	flag.StringVar(&GoogleCredKey, "google-cred-key", "service-account-key", "Google service account key")
-	flag.StringVar(&GoogleSecret, "google-secret", "google-secret", "Google secret")
 
 	// port.
 	flag.IntVar(&Port, "port", 9999, "")
@@ -109,7 +107,7 @@ func main() {
 	}
 
 	// google
-	g := root_google.New(db.NewPGX[root_google.DB](pool), GoogleProjectID, GoogleCredKey, GoogleSecret, sl)
+	g := root_google.New(db.NewPGX[root_google.DB](pool), GoogleProjectID, GoogleCredKey, sl)
 	err = g.Init(ctx)
 	if err != nil {
 		log.Fatal(err)

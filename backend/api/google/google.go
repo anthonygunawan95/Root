@@ -18,7 +18,6 @@ type Client struct {
 	db              DB
 	projectID       string
 	credKey         string
-	secret          string
 	CalendarService CalendarService
 	logger          *slog.Logger
 }
@@ -122,9 +121,6 @@ func (c *Client) Init(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("failed to get secret: %w", err)
 	}
-	// credJSON := c.secret
-	// log.Println("Init google client")
-	// log.Println("Secret: ", credJSON)
 
 	config, err := google.JWTConfigFromJSON([]byte(credJSON),
 		calendar.CalendarEventsScope,
@@ -149,12 +145,11 @@ func (c *Client) Init(ctx context.Context) error {
 	return nil
 }
 
-func New(db DB, projectID string, credKey string, secret string, logger *slog.Logger) *Client {
+func New(db DB, projectID string, credKey string, logger *slog.Logger) *Client {
 	return &Client{
 		db:        db,
 		projectID: projectID,
 		credKey:   credKey,
-		secret:    secret,
 		logger:    logger,
 	}
 }
