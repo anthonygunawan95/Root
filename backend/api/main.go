@@ -108,12 +108,10 @@ func main() {
 
 	// google
 	g := root_google.New(db.NewPGX[root_google.DB](pool), GoogleProjectID, GoogleCredKey, sl)
-	g.Init(ctx)
-	// mtg, err := g.CreateMeeting(ctx, "darrenmuliawan8@gmail.com", "darrenalexandermuliawan@gmail.com")
-	// if err != nil {
-	// 	log.Fatal(err)
-	// }
-	// log.Println("Meeting link:", mtg)
+	err = g.Init(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	// calendar
 	c := calendar.New(db.NewPGX[calendar.DB](pool), g, sl)

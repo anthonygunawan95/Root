@@ -6,10 +6,18 @@ import (
 
 	secretmanager "cloud.google.com/go/secretmanager/apiv1"
 	secretmanagerpb "cloud.google.com/go/secretmanager/apiv1/secretmanagerpb"
+	"golang.org/x/oauth2/google"
+	"google.golang.org/api/option"
 )
 
 func (c *Client) GetSecret(ctx context.Context, version string) (string, error) {
-	client, err := secretmanager.NewClient(ctx)
+	// Use ADC for authentication
+	credentials, err := google.FindDefaultCredentials(ctx, secretmanager.DefaultAuthScopes()...)
+	if err != nil {
+		return "", fmt.Errorf("failed to get credentials: %v", err)
+	}
+
+	client, err := secretmanager.NewClient(ctx, option.WithCredentials(credentials))
 	if err != nil {
 		return "", fmt.Errorf("failed to create secretmanager client: %v", err)
 	}
