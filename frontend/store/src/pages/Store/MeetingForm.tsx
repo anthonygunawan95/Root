@@ -22,6 +22,7 @@ export const MeetingForm = () => {
     try {
       if (selectedProduct) {
         const success = await buyMeeting({
+          // @ts-ignore
           productID: selectedProduct.ID,
           date: formProduct.date,
         });
