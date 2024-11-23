@@ -48,12 +48,13 @@ type DirectiveRoot struct {
 
 type ComplexityRoot struct {
 	Mutation struct {
-		BuyMeeting    func(childComplexity int, productID string, date string) int
-		CreateProduct func(childComplexity int, name string, storeID string, description *string, price float64, typeArg string, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) int
-		CreateStore   func(childComplexity int, name string, description *string) int
-		DeleteProduct func(childComplexity int, id string) int
-		UpdateProduct func(childComplexity int, id string, name *string, description *string, price *float64, metadata model.JSON, isActive *bool, imageURL *string, ctaText *string, ctaEnabled *bool) int
-		UpdateStore   func(childComplexity int, storeID string, slug *string, name *string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) int
+		BuyMeeting                 func(childComplexity int, productID string, date string) int
+		CreateProduct              func(childComplexity int, name string, storeID string, description *string, price float64, typeArg string, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) int
+		CreateStore                func(childComplexity int, name string, description *string) int
+		DeleteProduct              func(childComplexity int, id string) int
+		UpdateCalendarAvailability func(childComplexity int, productID string, rrulePattern string, slotDuration int) int
+		UpdateProduct              func(childComplexity int, id string, name *string, description *string, price *float64, metadata model.JSON, isActive *bool, imageURL *string, ctaText *string, ctaEnabled *bool) int
+		UpdateStore                func(childComplexity int, storeID string, slug *string, name *string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) int
 	}
 
 	Product struct {
@@ -96,6 +97,7 @@ type MutationResolver interface {
 	DeleteProduct(ctx context.Context, id string) (bool, error)
 	UpdateStore(ctx context.Context, storeID string, slug *string, name *string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) (bool, error)
 	BuyMeeting(ctx context.Context, productID string, date string) (bool, error)
+	UpdateCalendarAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) (bool, error)
 }
 type QueryResolver interface {
 	Ping(ctx context.Context) (string, error)
@@ -170,6 +172,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Mutation.DeleteProduct(childComplexity, args["ID"].(string)), true
+
+	case "Mutation.updateCalendarAvailability":
+		if e.complexity.Mutation.UpdateCalendarAvailability == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateCalendarAvailability_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.UpdateCalendarAvailability(childComplexity, args["productID"].(string), args["rrulePattern"].(string), args["slotDuration"].(int)), true
 
 	case "Mutation.updateProduct":
 		if e.complexity.Mutation.UpdateProduct == nil {
@@ -947,6 +961,92 @@ func (ec *executionContext) field_Mutation_deleteProduct_argsID(
 	}
 
 	var zeroVal string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_updateCalendarAvailability_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	arg0, err := ec.field_Mutation_updateCalendarAvailability_argsProductID(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["productID"] = arg0
+	arg1, err := ec.field_Mutation_updateCalendarAvailability_argsRrulePattern(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["rrulePattern"] = arg1
+	arg2, err := ec.field_Mutation_updateCalendarAvailability_argsSlotDuration(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["slotDuration"] = arg2
+	return args, nil
+}
+func (ec *executionContext) field_Mutation_updateCalendarAvailability_argsProductID(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (string, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["productID"]
+	if !ok {
+		var zeroVal string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("productID"))
+	if tmp, ok := rawArgs["productID"]; ok {
+		return ec.unmarshalNString2string(ctx, tmp)
+	}
+
+	var zeroVal string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_updateCalendarAvailability_argsRrulePattern(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (string, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["rrulePattern"]
+	if !ok {
+		var zeroVal string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("rrulePattern"))
+	if tmp, ok := rawArgs["rrulePattern"]; ok {
+		return ec.unmarshalNString2string(ctx, tmp)
+	}
+
+	var zeroVal string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_updateCalendarAvailability_argsSlotDuration(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (int, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["slotDuration"]
+	if !ok {
+		var zeroVal int
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("slotDuration"))
+	if tmp, ok := rawArgs["slotDuration"]; ok {
+		return ec.unmarshalNInt2int(ctx, tmp)
+	}
+
+	var zeroVal int
 	return zeroVal, nil
 }
 
@@ -1916,6 +2016,61 @@ func (ec *executionContext) fieldContext_Mutation_buyMeeting(ctx context.Context
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_buyMeeting_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateCalendarAvailability(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_updateCalendarAvailability(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().UpdateCalendarAvailability(rctx, fc.Args["productID"].(string), fc.Args["rrulePattern"].(string), fc.Args["slotDuration"].(int))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_updateCalendarAvailability(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateCalendarAvailability_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -5073,6 +5228,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "updateCalendarAvailability":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateCalendarAvailability(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -5757,6 +5919,21 @@ func (ec *executionContext) unmarshalNID2string(ctx context.Context, v interface
 
 func (ec *executionContext) marshalNID2string(ctx context.Context, sel ast.SelectionSet, v string) graphql.Marshaler {
 	res := graphql.MarshalID(v)
+	if res == graphql.Null {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+	}
+	return res
+}
+
+func (ec *executionContext) unmarshalNInt2int(ctx context.Context, v interface{}) (int, error) {
+	res, err := graphql.UnmarshalInt(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.SelectionSet, v int) graphql.Marshaler {
+	res := graphql.MarshalInt(v)
 	if res == graphql.Null {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")

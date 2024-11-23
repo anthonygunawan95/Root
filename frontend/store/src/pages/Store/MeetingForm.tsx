@@ -8,13 +8,15 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@setia/ui";
+import { addHours, format, parseISO } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
 import { useState } from "react";
 
 export const MeetingForm = () => {
   const { selectedProduct, setSelectedProduct } = useStoreState();
   const { buyMeeting, buyMeetingLoading } = useBuyMeeting();
   const [formProduct, setFormProduct] = useState({
-    date: "2024-12-01T09:00:00",
+    date: "2024-12-01T09:00:00Z07:00",
   });
   console.log("selected product", selectedProduct);
 
@@ -34,6 +36,19 @@ export const MeetingForm = () => {
       console.log(e);
     }
   };
+
+  const formatDateTime = (isoDate: string) => {
+    const date = parseISO(isoDate);
+    // const bangkokTime = addHours(date, 7); // Add 7 hours for GMT+7
+    const formatted = format(date, "MMMM do, yyyy 'at' h:mm a");
+    return formatted;
+  };
+
+  const dateOptions = [
+    "2024-12-01T09:00:00Z07:00",
+    "2024-12-01T10:00:00Z07:00",
+    "2024-12-01T11:00:00Z07:00",
+  ];
 
   return (
     <div className="flex flex-col gap-4">
@@ -60,17 +75,11 @@ export const MeetingForm = () => {
             }}
             disabled={buyMeetingLoading}
           >
-            <SelectTrigger>{formProduct.date}</SelectTrigger>
+            <SelectTrigger>{formatDateTime(formProduct.date)}</SelectTrigger>
             <SelectContent>
-              <SelectItem value="2024-12-01T09:00:00Z07:00">
-                1 Dec 2024, 9:00 AM
-              </SelectItem>
-              <SelectItem value="2024-12-01T10:00:00Z07:00">
-                1 Dec 2024, 10:00 AM
-              </SelectItem>
-              <SelectItem value="2024-12-01T11:00:00Z07:00">
-                1 Dec 2024, 11:00 AM
-              </SelectItem>
+              {dateOptions.map((date) => (
+                <SelectItem value={date}>{formatDateTime(date)}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>

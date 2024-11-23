@@ -44,6 +44,11 @@ type Mutation {
   ): Boolean!
 
   buyMeeting(productID: String!, date: DateTime!): Boolean!
+  updateCalendarAvailability(
+    productID: String!
+    rrulePattern: String!
+    slotDuration: Int!
+  ): Boolean!
 }
 
 input SocialLinkInputs {

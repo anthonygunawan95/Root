@@ -160,7 +160,7 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 	}
 
 	// update store
-	err = r.store.UpdateStore(ctx, storeID, *slug, *name, *description, *isActive, *imageURL)
+	err = r.store.UpdateStore(ctx, storeID, *slug, *name, description, *isActive, *imageURL)
 	if err != nil {
 		return false, err
 	}
@@ -222,6 +222,42 @@ func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, dat
 		return false, fmt.Errorf("invalid date format: %v", err)
 	}
 	err = r.calendar.Book(ctx, u.ID, productID, parsedDate)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
+}
+
+// UpdateCalendarAvailability is the resolver for the updateCalendarAvailability field.
+func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) (bool, error) {
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// check if product exists
+	product, err := r.store.GetProduct(ctx, productID)
+	if err != nil {
+		return false, err
+	}
+
+	// check if owner
+	isOwner, err := r.store.IsProductOwner(ctx, productID, u.ID)
+	if err != nil {
+		return false, err
+	}
+	if !isOwner {
+		return false, fmt.Errorf("user is not the owner")
+	}
+
+	// make sure product is "calendar" type
+	if model.ProductType(product.Type.ProductType) != model.ProductTypeCalendar {
+		return false, fmt.Errorf("product is not a calendar")
+	}
+
+	// update availability
+	err = r.calendar.UpdateAvailability(ctx, productID, rrulePattern, slotDuration)
 	if err != nil {
 		return false, err
 	}

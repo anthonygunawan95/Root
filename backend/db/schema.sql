@@ -26,6 +26,15 @@ CREATE SCHEMA analytics;
 ALTER SCHEMA analytics OWNER TO postgres;
 
 --
+-- Name: calendar; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA calendar;
+
+
+ALTER SCHEMA calendar OWNER TO postgres;
+
+--
 -- Name: content; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
@@ -246,6 +255,52 @@ CREATE TABLE analytics.store_metrics (
 
 
 ALTER TABLE analytics.store_metrics OWNER TO postgres;
+
+--
+-- Name: availability; Type: TABLE; Schema: calendar; Owner: postgres
+--
+
+CREATE TABLE calendar.availability (
+    "productID" uuid NOT NULL,
+    "rrulePattern" text NOT NULL,
+    "slotDuration" integer NOT NULL,
+    "createdAt" timestamp with time zone NOT NULL
+);
+
+
+ALTER TABLE calendar.availability OWNER TO postgres;
+
+--
+-- Name: bookings; Type: TABLE; Schema: calendar; Owner: postgres
+--
+
+CREATE TABLE calendar.bookings (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "productID" uuid NOT NULL,
+    "userID" uuid NOT NULL,
+    start timestamp with time zone NOT NULL,
+    "end" timestamp with time zone NOT NULL,
+    status character varying NOT NULL,
+    "createdAt" timestamp with time zone NOT NULL
+);
+
+
+ALTER TABLE calendar.bookings OWNER TO postgres;
+
+--
+-- Name: exceptions; Type: TABLE; Schema: calendar; Owner: postgres
+--
+
+CREATE TABLE calendar.exceptions (
+    "productID" uuid NOT NULL,
+    start timestamp with time zone NOT NULL,
+    "end" timestamp with time zone NOT NULL,
+    type character varying NOT NULL,
+    "createdAt" timestamp with time zone NOT NULL
+);
+
+
+ALTER TABLE calendar.exceptions OWNER TO postgres;
 
 --
 -- Name: calendar_slots; Type: TABLE; Schema: content; Owner: postgres
@@ -525,7 +580,7 @@ CREATE TABLE profile.social_links (
     "isVerified" boolean DEFAULT false NOT NULL,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    "isActive" boolean DEFAULT true NOT NULL
+    "isActive" boolean NOT NULL
 );
 
 
@@ -626,6 +681,30 @@ ALTER TABLE ONLY analytics.store_metrics
 
 ALTER TABLE ONLY analytics.store_metrics
     ADD CONSTRAINT store_metrics_storeid_date_key UNIQUE ("storeID", date);
+
+
+--
+-- Name: availability availability_pkey; Type: CONSTRAINT; Schema: calendar; Owner: postgres
+--
+
+ALTER TABLE ONLY calendar.availability
+    ADD CONSTRAINT availability_pkey PRIMARY KEY ("productID");
+
+
+--
+-- Name: bookings bookings_pkey; Type: CONSTRAINT; Schema: calendar; Owner: postgres
+--
+
+ALTER TABLE ONLY calendar.bookings
+    ADD CONSTRAINT bookings_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: exceptions exceptions_pkey; Type: CONSTRAINT; Schema: calendar; Owner: postgres
+--
+
+ALTER TABLE ONLY calendar.exceptions
+    ADD CONSTRAINT exceptions_pkey PRIMARY KEY ("productID");
 
 
 --
@@ -922,19 +1001,35 @@ ALTER TABLE ONLY analytics.store_metrics
 
 
 --
+-- Name: availability availability_productID_fkey; Type: FK CONSTRAINT; Schema: calendar; Owner: postgres
+--
+
+ALTER TABLE ONLY calendar.availability
+    ADD CONSTRAINT "availability_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: bookings bookings_productID_fkey; Type: FK CONSTRAINT; Schema: calendar; Owner: postgres
+--
+
+ALTER TABLE ONLY calendar.bookings
+    ADD CONSTRAINT "bookings_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: exceptions exceptions_productID_fkey; Type: FK CONSTRAINT; Schema: calendar; Owner: postgres
+--
+
+ALTER TABLE ONLY calendar.exceptions
+    ADD CONSTRAINT "exceptions_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
 -- Name: calendar_slots calendar_slots_productID_fkey; Type: FK CONSTRAINT; Schema: content; Owner: postgres
 --
 
 ALTER TABLE ONLY content.calendar_slots
     ADD CONSTRAINT "calendar_slots_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
-
-
---
--- Name: calendar_slots calendar_slots_productid_fkey; Type: FK CONSTRAINT; Schema: content; Owner: postgres
---
-
-ALTER TABLE ONLY content.calendar_slots
-    ADD CONSTRAINT calendar_slots_productid_fkey FOREIGN KEY ("productID") REFERENCES store.stores("ID");
 
 
 --

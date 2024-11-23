@@ -285,6 +285,31 @@ type AnalyticsStoreMetric struct {
 	Metrics []byte
 }
 
+type CalendarAvailability struct {
+	ProductID    pgtype.UUID
+	RrulePattern string
+	SlotDuration int32
+	CreatedAt    pgtype.Timestamptz
+}
+
+type CalendarBooking struct {
+	ID        pgtype.UUID
+	ProductID pgtype.UUID
+	UserID    pgtype.UUID
+	Start     pgtype.Timestamptz
+	End       pgtype.Timestamptz
+	Status    string
+	CreatedAt pgtype.Timestamptz
+}
+
+type CalendarException struct {
+	ProductID pgtype.UUID
+	Start     pgtype.Timestamptz
+	End       pgtype.Timestamptz
+	Type      string
+	CreatedAt pgtype.Timestamptz
+}
+
 type ContentCalendarSlot struct {
 	ID            pgtype.UUID
 	ProductID     pgtype.UUID

@@ -1,0 +1,11 @@
+mutation UpdateCalendarAvailability(
+  $productID: String!
+  $rrulePattern: String!
+  $slotDuration: Int!
+) {
+  updateCalendarAvailability(
+    productID: $productID
+    rrulePattern: $rrulePattern
+    slotDuration: $slotDuration
+  )
+}

@@ -58,11 +58,19 @@ export type Int_Comparison_Exp = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  buyMeeting: Scalars['Boolean']['output'];
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
+  updateCalendarAvailability: Scalars['Boolean']['output'];
   updateProduct: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
+};
+
+
+export type MutationBuyMeetingArgs = {
+  date: Scalars['DateTime']['input'];
+  productID: Scalars['String']['input'];
 };
 
 
@@ -89,6 +97,13 @@ export type MutationCreateStoreArgs = {
 
 export type MutationDeleteProductArgs = {
   ID: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateCalendarAvailabilityArgs = {
+  productID: Scalars['String']['input'];
+  rrulePattern: Scalars['String']['input'];
+  slotDuration: Scalars['Int']['input'];
 };
 
 
@@ -649,16 +664,607 @@ export type Analytics_Store_Metrics_Variance_Order_By = {
   views?: InputMaybe<Order_By>;
 };
 
+/** columns and relationships of "calendar.availability" */
+export type Calendar_Availability = {
+  __typename?: 'calendar_availability';
+  createdAt: Scalars['timestamptz']['output'];
+  productID: Scalars['uuid']['output'];
+  rrulePattern: Scalars['String']['output'];
+  slotDuration: Scalars['Int']['output'];
+};
+
+/** aggregated selection of "calendar.availability" */
+export type Calendar_Availability_Aggregate = {
+  __typename?: 'calendar_availability_aggregate';
+  aggregate?: Maybe<Calendar_Availability_Aggregate_Fields>;
+  nodes: Array<Calendar_Availability>;
+};
+
+/** aggregate fields of "calendar.availability" */
+export type Calendar_Availability_Aggregate_Fields = {
+  __typename?: 'calendar_availability_aggregate_fields';
+  avg?: Maybe<Calendar_Availability_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Calendar_Availability_Max_Fields>;
+  min?: Maybe<Calendar_Availability_Min_Fields>;
+  stddev?: Maybe<Calendar_Availability_Stddev_Fields>;
+  stddev_pop?: Maybe<Calendar_Availability_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Calendar_Availability_Stddev_Samp_Fields>;
+  sum?: Maybe<Calendar_Availability_Sum_Fields>;
+  var_pop?: Maybe<Calendar_Availability_Var_Pop_Fields>;
+  var_samp?: Maybe<Calendar_Availability_Var_Samp_Fields>;
+  variance?: Maybe<Calendar_Availability_Variance_Fields>;
+};
+
+
+/** aggregate fields of "calendar.availability" */
+export type Calendar_Availability_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Calendar_Availability_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Calendar_Availability_Avg_Fields = {
+  __typename?: 'calendar_availability_avg_fields';
+  slotDuration?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "calendar.availability". All fields are combined with a logical 'AND'. */
+export type Calendar_Availability_Bool_Exp = {
+  _and?: InputMaybe<Array<Calendar_Availability_Bool_Exp>>;
+  _not?: InputMaybe<Calendar_Availability_Bool_Exp>;
+  _or?: InputMaybe<Array<Calendar_Availability_Bool_Exp>>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  rrulePattern?: InputMaybe<String_Comparison_Exp>;
+  slotDuration?: InputMaybe<Int_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "calendar.availability" */
+export enum Calendar_Availability_Constraint {
+  /** unique or primary key constraint on columns "productID" */
+  AvailabilityPkey = 'availability_pkey'
+}
+
+/** input type for incrementing numeric columns in table "calendar.availability" */
+export type Calendar_Availability_Inc_Input = {
+  slotDuration?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "calendar.availability" */
+export type Calendar_Availability_Insert_Input = {
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  rrulePattern?: InputMaybe<Scalars['String']['input']>;
+  slotDuration?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** aggregate max on columns */
+export type Calendar_Availability_Max_Fields = {
+  __typename?: 'calendar_availability_max_fields';
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  rrulePattern?: Maybe<Scalars['String']['output']>;
+  slotDuration?: Maybe<Scalars['Int']['output']>;
+};
+
+/** aggregate min on columns */
+export type Calendar_Availability_Min_Fields = {
+  __typename?: 'calendar_availability_min_fields';
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  rrulePattern?: Maybe<Scalars['String']['output']>;
+  slotDuration?: Maybe<Scalars['Int']['output']>;
+};
+
+/** response of any mutation on the table "calendar.availability" */
+export type Calendar_Availability_Mutation_Response = {
+  __typename?: 'calendar_availability_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Calendar_Availability>;
+};
+
+/** input type for inserting object relation for remote table "calendar.availability" */
+export type Calendar_Availability_Obj_Rel_Insert_Input = {
+  data: Calendar_Availability_Insert_Input;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Calendar_Availability_On_Conflict>;
+};
+
+/** on_conflict condition type for table "calendar.availability" */
+export type Calendar_Availability_On_Conflict = {
+  constraint: Calendar_Availability_Constraint;
+  update_columns?: Array<Calendar_Availability_Update_Column>;
+  where?: InputMaybe<Calendar_Availability_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "calendar.availability". */
+export type Calendar_Availability_Order_By = {
+  createdAt?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  rrulePattern?: InputMaybe<Order_By>;
+  slotDuration?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: calendar.availability */
+export type Calendar_Availability_Pk_Columns_Input = {
+  productID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "calendar.availability" */
+export enum Calendar_Availability_Select_Column {
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  RrulePattern = 'rrulePattern',
+  /** column name */
+  SlotDuration = 'slotDuration'
+}
+
+/** input type for updating data in table "calendar.availability" */
+export type Calendar_Availability_Set_Input = {
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  rrulePattern?: InputMaybe<Scalars['String']['input']>;
+  slotDuration?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Calendar_Availability_Stddev_Fields = {
+  __typename?: 'calendar_availability_stddev_fields';
+  slotDuration?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Calendar_Availability_Stddev_Pop_Fields = {
+  __typename?: 'calendar_availability_stddev_pop_fields';
+  slotDuration?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Calendar_Availability_Stddev_Samp_Fields = {
+  __typename?: 'calendar_availability_stddev_samp_fields';
+  slotDuration?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "calendar_availability" */
+export type Calendar_Availability_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Calendar_Availability_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Calendar_Availability_Stream_Cursor_Value_Input = {
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  rrulePattern?: InputMaybe<Scalars['String']['input']>;
+  slotDuration?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Calendar_Availability_Sum_Fields = {
+  __typename?: 'calendar_availability_sum_fields';
+  slotDuration?: Maybe<Scalars['Int']['output']>;
+};
+
+/** update columns of table "calendar.availability" */
+export enum Calendar_Availability_Update_Column {
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  RrulePattern = 'rrulePattern',
+  /** column name */
+  SlotDuration = 'slotDuration'
+}
+
+export type Calendar_Availability_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Calendar_Availability_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Calendar_Availability_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Calendar_Availability_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Calendar_Availability_Var_Pop_Fields = {
+  __typename?: 'calendar_availability_var_pop_fields';
+  slotDuration?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Calendar_Availability_Var_Samp_Fields = {
+  __typename?: 'calendar_availability_var_samp_fields';
+  slotDuration?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Calendar_Availability_Variance_Fields = {
+  __typename?: 'calendar_availability_variance_fields';
+  slotDuration?: Maybe<Scalars['Float']['output']>;
+};
+
+/** columns and relationships of "calendar.bookings" */
+export type Calendar_Bookings = {
+  __typename?: 'calendar_bookings';
+  ID: Scalars['uuid']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  end: Scalars['timestamptz']['output'];
+  productID: Scalars['uuid']['output'];
+  start: Scalars['timestamptz']['output'];
+  status: Scalars['String']['output'];
+  userID: Scalars['uuid']['output'];
+};
+
+/** aggregated selection of "calendar.bookings" */
+export type Calendar_Bookings_Aggregate = {
+  __typename?: 'calendar_bookings_aggregate';
+  aggregate?: Maybe<Calendar_Bookings_Aggregate_Fields>;
+  nodes: Array<Calendar_Bookings>;
+};
+
+/** aggregate fields of "calendar.bookings" */
+export type Calendar_Bookings_Aggregate_Fields = {
+  __typename?: 'calendar_bookings_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Calendar_Bookings_Max_Fields>;
+  min?: Maybe<Calendar_Bookings_Min_Fields>;
+};
+
+
+/** aggregate fields of "calendar.bookings" */
+export type Calendar_Bookings_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Calendar_Bookings_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "calendar.bookings". All fields are combined with a logical 'AND'. */
+export type Calendar_Bookings_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Calendar_Bookings_Bool_Exp>>;
+  _not?: InputMaybe<Calendar_Bookings_Bool_Exp>;
+  _or?: InputMaybe<Array<Calendar_Bookings_Bool_Exp>>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  end?: InputMaybe<Timestamptz_Comparison_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  start?: InputMaybe<Timestamptz_Comparison_Exp>;
+  status?: InputMaybe<String_Comparison_Exp>;
+  userID?: InputMaybe<Uuid_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "calendar.bookings" */
+export enum Calendar_Bookings_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  BookingsPkey = 'bookings_pkey'
+}
+
+/** input type for inserting data into table "calendar.bookings" */
+export type Calendar_Bookings_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  end?: InputMaybe<Scalars['timestamptz']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  start?: InputMaybe<Scalars['timestamptz']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  userID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** aggregate max on columns */
+export type Calendar_Bookings_Max_Fields = {
+  __typename?: 'calendar_bookings_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  end?: Maybe<Scalars['timestamptz']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  start?: Maybe<Scalars['timestamptz']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  userID?: Maybe<Scalars['uuid']['output']>;
+};
+
+/** aggregate min on columns */
+export type Calendar_Bookings_Min_Fields = {
+  __typename?: 'calendar_bookings_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  end?: Maybe<Scalars['timestamptz']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  start?: Maybe<Scalars['timestamptz']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  userID?: Maybe<Scalars['uuid']['output']>;
+};
+
+/** response of any mutation on the table "calendar.bookings" */
+export type Calendar_Bookings_Mutation_Response = {
+  __typename?: 'calendar_bookings_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Calendar_Bookings>;
+};
+
+/** on_conflict condition type for table "calendar.bookings" */
+export type Calendar_Bookings_On_Conflict = {
+  constraint: Calendar_Bookings_Constraint;
+  update_columns?: Array<Calendar_Bookings_Update_Column>;
+  where?: InputMaybe<Calendar_Bookings_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "calendar.bookings". */
+export type Calendar_Bookings_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  end?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  start?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: calendar.bookings */
+export type Calendar_Bookings_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "calendar.bookings" */
+export enum Calendar_Bookings_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  End = 'end',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  Start = 'start',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  UserId = 'userID'
+}
+
+/** input type for updating data in table "calendar.bookings" */
+export type Calendar_Bookings_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  end?: InputMaybe<Scalars['timestamptz']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  start?: InputMaybe<Scalars['timestamptz']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  userID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** Streaming cursor of the table "calendar_bookings" */
+export type Calendar_Bookings_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Calendar_Bookings_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Calendar_Bookings_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  end?: InputMaybe<Scalars['timestamptz']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  start?: InputMaybe<Scalars['timestamptz']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  userID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** update columns of table "calendar.bookings" */
+export enum Calendar_Bookings_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  End = 'end',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  Start = 'start',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  UserId = 'userID'
+}
+
+export type Calendar_Bookings_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Calendar_Bookings_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Calendar_Bookings_Bool_Exp;
+};
+
+/** columns and relationships of "calendar.exceptions" */
+export type Calendar_Exceptions = {
+  __typename?: 'calendar_exceptions';
+  createdAt: Scalars['timestamptz']['output'];
+  end: Scalars['timestamptz']['output'];
+  productID: Scalars['uuid']['output'];
+  start: Scalars['timestamptz']['output'];
+  type: Scalars['String']['output'];
+};
+
+/** aggregated selection of "calendar.exceptions" */
+export type Calendar_Exceptions_Aggregate = {
+  __typename?: 'calendar_exceptions_aggregate';
+  aggregate?: Maybe<Calendar_Exceptions_Aggregate_Fields>;
+  nodes: Array<Calendar_Exceptions>;
+};
+
+/** aggregate fields of "calendar.exceptions" */
+export type Calendar_Exceptions_Aggregate_Fields = {
+  __typename?: 'calendar_exceptions_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Calendar_Exceptions_Max_Fields>;
+  min?: Maybe<Calendar_Exceptions_Min_Fields>;
+};
+
+
+/** aggregate fields of "calendar.exceptions" */
+export type Calendar_Exceptions_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Calendar_Exceptions_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "calendar.exceptions". All fields are combined with a logical 'AND'. */
+export type Calendar_Exceptions_Bool_Exp = {
+  _and?: InputMaybe<Array<Calendar_Exceptions_Bool_Exp>>;
+  _not?: InputMaybe<Calendar_Exceptions_Bool_Exp>;
+  _or?: InputMaybe<Array<Calendar_Exceptions_Bool_Exp>>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  end?: InputMaybe<Timestamptz_Comparison_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  start?: InputMaybe<Timestamptz_Comparison_Exp>;
+  type?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "calendar.exceptions" */
+export enum Calendar_Exceptions_Constraint {
+  /** unique or primary key constraint on columns "productID" */
+  ExceptionsPkey = 'exceptions_pkey'
+}
+
+/** input type for inserting data into table "calendar.exceptions" */
+export type Calendar_Exceptions_Insert_Input = {
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  end?: InputMaybe<Scalars['timestamptz']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  start?: InputMaybe<Scalars['timestamptz']['input']>;
+  type?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Calendar_Exceptions_Max_Fields = {
+  __typename?: 'calendar_exceptions_max_fields';
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  end?: Maybe<Scalars['timestamptz']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  start?: Maybe<Scalars['timestamptz']['output']>;
+  type?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Calendar_Exceptions_Min_Fields = {
+  __typename?: 'calendar_exceptions_min_fields';
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  end?: Maybe<Scalars['timestamptz']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  start?: Maybe<Scalars['timestamptz']['output']>;
+  type?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "calendar.exceptions" */
+export type Calendar_Exceptions_Mutation_Response = {
+  __typename?: 'calendar_exceptions_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Calendar_Exceptions>;
+};
+
+/** on_conflict condition type for table "calendar.exceptions" */
+export type Calendar_Exceptions_On_Conflict = {
+  constraint: Calendar_Exceptions_Constraint;
+  update_columns?: Array<Calendar_Exceptions_Update_Column>;
+  where?: InputMaybe<Calendar_Exceptions_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "calendar.exceptions". */
+export type Calendar_Exceptions_Order_By = {
+  createdAt?: InputMaybe<Order_By>;
+  end?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  start?: InputMaybe<Order_By>;
+  type?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: calendar.exceptions */
+export type Calendar_Exceptions_Pk_Columns_Input = {
+  productID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "calendar.exceptions" */
+export enum Calendar_Exceptions_Select_Column {
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  End = 'end',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  Start = 'start',
+  /** column name */
+  Type = 'type'
+}
+
+/** input type for updating data in table "calendar.exceptions" */
+export type Calendar_Exceptions_Set_Input = {
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  end?: InputMaybe<Scalars['timestamptz']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  start?: InputMaybe<Scalars['timestamptz']['input']>;
+  type?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "calendar_exceptions" */
+export type Calendar_Exceptions_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Calendar_Exceptions_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Calendar_Exceptions_Stream_Cursor_Value_Input = {
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  end?: InputMaybe<Scalars['timestamptz']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  start?: InputMaybe<Scalars['timestamptz']['input']>;
+  type?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "calendar.exceptions" */
+export enum Calendar_Exceptions_Update_Column {
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  End = 'end',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  Start = 'start',
+  /** column name */
+  Type = 'type'
+}
+
+export type Calendar_Exceptions_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Calendar_Exceptions_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Calendar_Exceptions_Bool_Exp;
+};
+
 /** columns and relationships of "content.calendar_slots" */
 export type Content_Calendar_Slots = {
   __typename?: 'content_calendar_slots';
   ID: Scalars['uuid']['output'];
   endTime: Scalars['timestamptz']['output'];
-  isBooked?: Maybe<Scalars['Boolean']['output']>;
+  googleMeetURL?: Maybe<Scalars['String']['output']>;
+  isBooked: Scalars['Boolean']['output'];
   productID: Scalars['uuid']['output'];
   startTime: Scalars['timestamptz']['output'];
-  zoomMeetingID?: Maybe<Scalars['String']['output']>;
-  zoomMeetingURL?: Maybe<Scalars['String']['output']>;
 };
 
 /** aggregated selection of "content.calendar_slots" */
@@ -666,33 +1272,6 @@ export type Content_Calendar_Slots_Aggregate = {
   __typename?: 'content_calendar_slots_aggregate';
   aggregate?: Maybe<Content_Calendar_Slots_Aggregate_Fields>;
   nodes: Array<Content_Calendar_Slots>;
-};
-
-export type Content_Calendar_Slots_Aggregate_Bool_Exp = {
-  bool_and?: InputMaybe<Content_Calendar_Slots_Aggregate_Bool_Exp_Bool_And>;
-  bool_or?: InputMaybe<Content_Calendar_Slots_Aggregate_Bool_Exp_Bool_Or>;
-  count?: InputMaybe<Content_Calendar_Slots_Aggregate_Bool_Exp_Count>;
-};
-
-export type Content_Calendar_Slots_Aggregate_Bool_Exp_Bool_And = {
-  arguments: Content_Calendar_Slots_Select_Column_Content_Calendar_Slots_Aggregate_Bool_Exp_Bool_And_Arguments_Columns;
-  distinct?: InputMaybe<Scalars['Boolean']['input']>;
-  filter?: InputMaybe<Content_Calendar_Slots_Bool_Exp>;
-  predicate: Boolean_Comparison_Exp;
-};
-
-export type Content_Calendar_Slots_Aggregate_Bool_Exp_Bool_Or = {
-  arguments: Content_Calendar_Slots_Select_Column_Content_Calendar_Slots_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns;
-  distinct?: InputMaybe<Scalars['Boolean']['input']>;
-  filter?: InputMaybe<Content_Calendar_Slots_Bool_Exp>;
-  predicate: Boolean_Comparison_Exp;
-};
-
-export type Content_Calendar_Slots_Aggregate_Bool_Exp_Count = {
-  arguments?: InputMaybe<Array<Content_Calendar_Slots_Select_Column>>;
-  distinct?: InputMaybe<Scalars['Boolean']['input']>;
-  filter?: InputMaybe<Content_Calendar_Slots_Bool_Exp>;
-  predicate: Int_Comparison_Exp;
 };
 
 /** aggregate fields of "content.calendar_slots" */
@@ -710,20 +1289,6 @@ export type Content_Calendar_Slots_Aggregate_FieldsCountArgs = {
   distinct?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
-/** order by aggregate values of table "content.calendar_slots" */
-export type Content_Calendar_Slots_Aggregate_Order_By = {
-  count?: InputMaybe<Order_By>;
-  max?: InputMaybe<Content_Calendar_Slots_Max_Order_By>;
-  min?: InputMaybe<Content_Calendar_Slots_Min_Order_By>;
-};
-
-/** input type for inserting array relation for remote table "content.calendar_slots" */
-export type Content_Calendar_Slots_Arr_Rel_Insert_Input = {
-  data: Array<Content_Calendar_Slots_Insert_Input>;
-  /** upsert condition */
-  on_conflict?: InputMaybe<Content_Calendar_Slots_On_Conflict>;
-};
-
 /** Boolean expression to filter rows from the table "content.calendar_slots". All fields are combined with a logical 'AND'. */
 export type Content_Calendar_Slots_Bool_Exp = {
   ID?: InputMaybe<Uuid_Comparison_Exp>;
@@ -731,11 +1296,10 @@ export type Content_Calendar_Slots_Bool_Exp = {
   _not?: InputMaybe<Content_Calendar_Slots_Bool_Exp>;
   _or?: InputMaybe<Array<Content_Calendar_Slots_Bool_Exp>>;
   endTime?: InputMaybe<Timestamptz_Comparison_Exp>;
+  googleMeetURL?: InputMaybe<String_Comparison_Exp>;
   isBooked?: InputMaybe<Boolean_Comparison_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
   startTime?: InputMaybe<Timestamptz_Comparison_Exp>;
-  zoomMeetingID?: InputMaybe<String_Comparison_Exp>;
-  zoomMeetingURL?: InputMaybe<String_Comparison_Exp>;
 };
 
 /** unique or primary key constraints on table "content.calendar_slots" */
@@ -748,11 +1312,10 @@ export enum Content_Calendar_Slots_Constraint {
 export type Content_Calendar_Slots_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   endTime?: InputMaybe<Scalars['timestamptz']['input']>;
+  googleMeetURL?: InputMaybe<Scalars['String']['input']>;
   isBooked?: InputMaybe<Scalars['Boolean']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   startTime?: InputMaybe<Scalars['timestamptz']['input']>;
-  zoomMeetingID?: InputMaybe<Scalars['String']['input']>;
-  zoomMeetingURL?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** aggregate max on columns */
@@ -760,20 +1323,9 @@ export type Content_Calendar_Slots_Max_Fields = {
   __typename?: 'content_calendar_slots_max_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
   endTime?: Maybe<Scalars['timestamptz']['output']>;
+  googleMeetURL?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   startTime?: Maybe<Scalars['timestamptz']['output']>;
-  zoomMeetingID?: Maybe<Scalars['String']['output']>;
-  zoomMeetingURL?: Maybe<Scalars['String']['output']>;
-};
-
-/** order by max() on columns of table "content.calendar_slots" */
-export type Content_Calendar_Slots_Max_Order_By = {
-  ID?: InputMaybe<Order_By>;
-  endTime?: InputMaybe<Order_By>;
-  productID?: InputMaybe<Order_By>;
-  startTime?: InputMaybe<Order_By>;
-  zoomMeetingID?: InputMaybe<Order_By>;
-  zoomMeetingURL?: InputMaybe<Order_By>;
 };
 
 /** aggregate min on columns */
@@ -781,20 +1333,9 @@ export type Content_Calendar_Slots_Min_Fields = {
   __typename?: 'content_calendar_slots_min_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
   endTime?: Maybe<Scalars['timestamptz']['output']>;
+  googleMeetURL?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   startTime?: Maybe<Scalars['timestamptz']['output']>;
-  zoomMeetingID?: Maybe<Scalars['String']['output']>;
-  zoomMeetingURL?: Maybe<Scalars['String']['output']>;
-};
-
-/** order by min() on columns of table "content.calendar_slots" */
-export type Content_Calendar_Slots_Min_Order_By = {
-  ID?: InputMaybe<Order_By>;
-  endTime?: InputMaybe<Order_By>;
-  productID?: InputMaybe<Order_By>;
-  startTime?: InputMaybe<Order_By>;
-  zoomMeetingID?: InputMaybe<Order_By>;
-  zoomMeetingURL?: InputMaybe<Order_By>;
 };
 
 /** response of any mutation on the table "content.calendar_slots" */
@@ -817,11 +1358,10 @@ export type Content_Calendar_Slots_On_Conflict = {
 export type Content_Calendar_Slots_Order_By = {
   ID?: InputMaybe<Order_By>;
   endTime?: InputMaybe<Order_By>;
+  googleMeetURL?: InputMaybe<Order_By>;
   isBooked?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   startTime?: InputMaybe<Order_By>;
-  zoomMeetingID?: InputMaybe<Order_By>;
-  zoomMeetingURL?: InputMaybe<Order_By>;
 };
 
 /** primary key columns input for table: content.calendar_slots */
@@ -836,38 +1376,23 @@ export enum Content_Calendar_Slots_Select_Column {
   /** column name */
   EndTime = 'endTime',
   /** column name */
+  GoogleMeetUrl = 'googleMeetURL',
+  /** column name */
   IsBooked = 'isBooked',
   /** column name */
   ProductId = 'productID',
   /** column name */
-  StartTime = 'startTime',
-  /** column name */
-  ZoomMeetingId = 'zoomMeetingID',
-  /** column name */
-  ZoomMeetingUrl = 'zoomMeetingURL'
-}
-
-/** select "content_calendar_slots_aggregate_bool_exp_bool_and_arguments_columns" columns of table "content.calendar_slots" */
-export enum Content_Calendar_Slots_Select_Column_Content_Calendar_Slots_Aggregate_Bool_Exp_Bool_And_Arguments_Columns {
-  /** column name */
-  IsBooked = 'isBooked'
-}
-
-/** select "content_calendar_slots_aggregate_bool_exp_bool_or_arguments_columns" columns of table "content.calendar_slots" */
-export enum Content_Calendar_Slots_Select_Column_Content_Calendar_Slots_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns {
-  /** column name */
-  IsBooked = 'isBooked'
+  StartTime = 'startTime'
 }
 
 /** input type for updating data in table "content.calendar_slots" */
 export type Content_Calendar_Slots_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   endTime?: InputMaybe<Scalars['timestamptz']['input']>;
+  googleMeetURL?: InputMaybe<Scalars['String']['input']>;
   isBooked?: InputMaybe<Scalars['Boolean']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   startTime?: InputMaybe<Scalars['timestamptz']['input']>;
-  zoomMeetingID?: InputMaybe<Scalars['String']['input']>;
-  zoomMeetingURL?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Streaming cursor of the table "content_calendar_slots" */
@@ -882,11 +1407,10 @@ export type Content_Calendar_Slots_Stream_Cursor_Input = {
 export type Content_Calendar_Slots_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   endTime?: InputMaybe<Scalars['timestamptz']['input']>;
+  googleMeetURL?: InputMaybe<Scalars['String']['input']>;
   isBooked?: InputMaybe<Scalars['Boolean']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   startTime?: InputMaybe<Scalars['timestamptz']['input']>;
-  zoomMeetingID?: InputMaybe<Scalars['String']['input']>;
-  zoomMeetingURL?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** update columns of table "content.calendar_slots" */
@@ -896,15 +1420,13 @@ export enum Content_Calendar_Slots_Update_Column {
   /** column name */
   EndTime = 'endTime',
   /** column name */
+  GoogleMeetUrl = 'googleMeetURL',
+  /** column name */
   IsBooked = 'isBooked',
   /** column name */
   ProductId = 'productID',
   /** column name */
-  StartTime = 'startTime',
-  /** column name */
-  ZoomMeetingId = 'zoomMeetingID',
-  /** column name */
-  ZoomMeetingUrl = 'zoomMeetingURL'
+  StartTime = 'startTime'
 }
 
 export type Content_Calendar_Slots_Updates = {
@@ -1537,6 +2059,7 @@ export type Jsonb_Comparison_Exp = {
 /** mutation root */
 export type Mutation_Root = {
   __typename?: 'mutation_root';
+  buyMeeting: Scalars['Boolean']['output'];
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
@@ -1544,6 +2067,18 @@ export type Mutation_Root = {
   delete_analytics_store_metrics?: Maybe<Analytics_Store_Metrics_Mutation_Response>;
   /** delete single row from the table: "analytics.store_metrics" */
   delete_analytics_store_metrics_by_pk?: Maybe<Analytics_Store_Metrics>;
+  /** delete data from the table: "calendar.availability" */
+  delete_calendar_availability?: Maybe<Calendar_Availability_Mutation_Response>;
+  /** delete single row from the table: "calendar.availability" */
+  delete_calendar_availability_by_pk?: Maybe<Calendar_Availability>;
+  /** delete data from the table: "calendar.bookings" */
+  delete_calendar_bookings?: Maybe<Calendar_Bookings_Mutation_Response>;
+  /** delete single row from the table: "calendar.bookings" */
+  delete_calendar_bookings_by_pk?: Maybe<Calendar_Bookings>;
+  /** delete data from the table: "calendar.exceptions" */
+  delete_calendar_exceptions?: Maybe<Calendar_Exceptions_Mutation_Response>;
+  /** delete single row from the table: "calendar.exceptions" */
+  delete_calendar_exceptions_by_pk?: Maybe<Calendar_Exceptions>;
   /** delete data from the table: "content.calendar_slots" */
   delete_content_calendar_slots?: Maybe<Content_Calendar_Slots_Mutation_Response>;
   /** delete single row from the table: "content.calendar_slots" */
@@ -1600,6 +2135,18 @@ export type Mutation_Root = {
   insert_analytics_store_metrics?: Maybe<Analytics_Store_Metrics_Mutation_Response>;
   /** insert a single row into the table: "analytics.store_metrics" */
   insert_analytics_store_metrics_one?: Maybe<Analytics_Store_Metrics>;
+  /** insert data into the table: "calendar.availability" */
+  insert_calendar_availability?: Maybe<Calendar_Availability_Mutation_Response>;
+  /** insert a single row into the table: "calendar.availability" */
+  insert_calendar_availability_one?: Maybe<Calendar_Availability>;
+  /** insert data into the table: "calendar.bookings" */
+  insert_calendar_bookings?: Maybe<Calendar_Bookings_Mutation_Response>;
+  /** insert a single row into the table: "calendar.bookings" */
+  insert_calendar_bookings_one?: Maybe<Calendar_Bookings>;
+  /** insert data into the table: "calendar.exceptions" */
+  insert_calendar_exceptions?: Maybe<Calendar_Exceptions_Mutation_Response>;
+  /** insert a single row into the table: "calendar.exceptions" */
+  insert_calendar_exceptions_one?: Maybe<Calendar_Exceptions>;
   /** insert data into the table: "content.calendar_slots" */
   insert_content_calendar_slots?: Maybe<Content_Calendar_Slots_Mutation_Response>;
   /** insert a single row into the table: "content.calendar_slots" */
@@ -1652,6 +2199,7 @@ export type Mutation_Root = {
   insert_store_stores?: Maybe<Store_Stores_Mutation_Response>;
   /** insert a single row into the table: "store.stores" */
   insert_store_stores_one?: Maybe<Store_Stores>;
+  updateCalendarAvailability: Scalars['Boolean']['output'];
   updateProduct: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
   /** update data of the table: "analytics.store_metrics" */
@@ -1660,6 +2208,24 @@ export type Mutation_Root = {
   update_analytics_store_metrics_by_pk?: Maybe<Analytics_Store_Metrics>;
   /** update multiples rows of table: "analytics.store_metrics" */
   update_analytics_store_metrics_many?: Maybe<Array<Maybe<Analytics_Store_Metrics_Mutation_Response>>>;
+  /** update data of the table: "calendar.availability" */
+  update_calendar_availability?: Maybe<Calendar_Availability_Mutation_Response>;
+  /** update single row of the table: "calendar.availability" */
+  update_calendar_availability_by_pk?: Maybe<Calendar_Availability>;
+  /** update multiples rows of table: "calendar.availability" */
+  update_calendar_availability_many?: Maybe<Array<Maybe<Calendar_Availability_Mutation_Response>>>;
+  /** update data of the table: "calendar.bookings" */
+  update_calendar_bookings?: Maybe<Calendar_Bookings_Mutation_Response>;
+  /** update single row of the table: "calendar.bookings" */
+  update_calendar_bookings_by_pk?: Maybe<Calendar_Bookings>;
+  /** update multiples rows of table: "calendar.bookings" */
+  update_calendar_bookings_many?: Maybe<Array<Maybe<Calendar_Bookings_Mutation_Response>>>;
+  /** update data of the table: "calendar.exceptions" */
+  update_calendar_exceptions?: Maybe<Calendar_Exceptions_Mutation_Response>;
+  /** update single row of the table: "calendar.exceptions" */
+  update_calendar_exceptions_by_pk?: Maybe<Calendar_Exceptions>;
+  /** update multiples rows of table: "calendar.exceptions" */
+  update_calendar_exceptions_many?: Maybe<Array<Maybe<Calendar_Exceptions_Mutation_Response>>>;
   /** update data of the table: "content.calendar_slots" */
   update_content_calendar_slots?: Maybe<Content_Calendar_Slots_Mutation_Response>;
   /** update single row of the table: "content.calendar_slots" */
@@ -1742,6 +2308,13 @@ export type Mutation_Root = {
 
 
 /** mutation root */
+export type Mutation_RootBuyMeetingArgs = {
+  date: Scalars['DateTime']['input'];
+  productID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
 export type Mutation_RootCreateProductArgs = {
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
@@ -1779,6 +2352,42 @@ export type Mutation_RootDelete_Analytics_Store_MetricsArgs = {
 /** mutation root */
 export type Mutation_RootDelete_Analytics_Store_Metrics_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Calendar_AvailabilityArgs = {
+  where: Calendar_Availability_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Calendar_Availability_By_PkArgs = {
+  productID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Calendar_BookingsArgs = {
+  where: Calendar_Bookings_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Calendar_Bookings_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Calendar_ExceptionsArgs = {
+  where: Calendar_Exceptions_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Calendar_Exceptions_By_PkArgs = {
+  productID: Scalars['uuid']['input'];
 };
 
 
@@ -1949,6 +2558,48 @@ export type Mutation_RootInsert_Analytics_Store_MetricsArgs = {
 export type Mutation_RootInsert_Analytics_Store_Metrics_OneArgs = {
   object: Analytics_Store_Metrics_Insert_Input;
   on_conflict?: InputMaybe<Analytics_Store_Metrics_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Calendar_AvailabilityArgs = {
+  objects: Array<Calendar_Availability_Insert_Input>;
+  on_conflict?: InputMaybe<Calendar_Availability_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Calendar_Availability_OneArgs = {
+  object: Calendar_Availability_Insert_Input;
+  on_conflict?: InputMaybe<Calendar_Availability_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Calendar_BookingsArgs = {
+  objects: Array<Calendar_Bookings_Insert_Input>;
+  on_conflict?: InputMaybe<Calendar_Bookings_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Calendar_Bookings_OneArgs = {
+  object: Calendar_Bookings_Insert_Input;
+  on_conflict?: InputMaybe<Calendar_Bookings_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Calendar_ExceptionsArgs = {
+  objects: Array<Calendar_Exceptions_Insert_Input>;
+  on_conflict?: InputMaybe<Calendar_Exceptions_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Calendar_Exceptions_OneArgs = {
+  object: Calendar_Exceptions_Insert_Input;
+  on_conflict?: InputMaybe<Calendar_Exceptions_On_Conflict>;
 };
 
 
@@ -2135,6 +2786,14 @@ export type Mutation_RootInsert_Store_Stores_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdateCalendarAvailabilityArgs = {
+  productID: Scalars['String']['input'];
+  rrulePattern: Scalars['String']['input'];
+  slotDuration: Scalars['Int']['input'];
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdateProductArgs = {
   ID: Scalars['String']['input'];
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
@@ -2189,6 +2848,68 @@ export type Mutation_RootUpdate_Analytics_Store_Metrics_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Analytics_Store_Metrics_ManyArgs = {
   updates: Array<Analytics_Store_Metrics_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Calendar_AvailabilityArgs = {
+  _inc?: InputMaybe<Calendar_Availability_Inc_Input>;
+  _set?: InputMaybe<Calendar_Availability_Set_Input>;
+  where: Calendar_Availability_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Calendar_Availability_By_PkArgs = {
+  _inc?: InputMaybe<Calendar_Availability_Inc_Input>;
+  _set?: InputMaybe<Calendar_Availability_Set_Input>;
+  pk_columns: Calendar_Availability_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Calendar_Availability_ManyArgs = {
+  updates: Array<Calendar_Availability_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Calendar_BookingsArgs = {
+  _set?: InputMaybe<Calendar_Bookings_Set_Input>;
+  where: Calendar_Bookings_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Calendar_Bookings_By_PkArgs = {
+  _set?: InputMaybe<Calendar_Bookings_Set_Input>;
+  pk_columns: Calendar_Bookings_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Calendar_Bookings_ManyArgs = {
+  updates: Array<Calendar_Bookings_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Calendar_ExceptionsArgs = {
+  _set?: InputMaybe<Calendar_Exceptions_Set_Input>;
+  where: Calendar_Exceptions_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Calendar_Exceptions_By_PkArgs = {
+  _set?: InputMaybe<Calendar_Exceptions_Set_Input>;
+  pk_columns: Calendar_Exceptions_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Calendar_Exceptions_ManyArgs = {
+  updates: Array<Calendar_Exceptions_Updates>;
 };
 
 
@@ -5014,6 +5735,24 @@ export type Query_Root = {
   analytics_store_metrics_aggregate: Analytics_Store_Metrics_Aggregate;
   /** fetch data from the table: "analytics.store_metrics" using primary key columns */
   analytics_store_metrics_by_pk?: Maybe<Analytics_Store_Metrics>;
+  /** fetch data from the table: "calendar.availability" */
+  calendar_availability: Array<Calendar_Availability>;
+  /** fetch aggregated fields from the table: "calendar.availability" */
+  calendar_availability_aggregate: Calendar_Availability_Aggregate;
+  /** fetch data from the table: "calendar.availability" using primary key columns */
+  calendar_availability_by_pk?: Maybe<Calendar_Availability>;
+  /** fetch data from the table: "calendar.bookings" */
+  calendar_bookings: Array<Calendar_Bookings>;
+  /** fetch aggregated fields from the table: "calendar.bookings" */
+  calendar_bookings_aggregate: Calendar_Bookings_Aggregate;
+  /** fetch data from the table: "calendar.bookings" using primary key columns */
+  calendar_bookings_by_pk?: Maybe<Calendar_Bookings>;
+  /** fetch data from the table: "calendar.exceptions" */
+  calendar_exceptions: Array<Calendar_Exceptions>;
+  /** fetch aggregated fields from the table: "calendar.exceptions" */
+  calendar_exceptions_aggregate: Calendar_Exceptions_Aggregate;
+  /** fetch data from the table: "calendar.exceptions" using primary key columns */
+  calendar_exceptions_by_pk?: Maybe<Calendar_Exceptions>;
   /** fetch data from the table: "content.calendar_slots" */
   content_calendar_slots: Array<Content_Calendar_Slots>;
   /** fetch aggregated fields from the table: "content.calendar_slots" */
@@ -5119,6 +5858,75 @@ export type Query_RootAnalytics_Store_Metrics_AggregateArgs = {
 
 export type Query_RootAnalytics_Store_Metrics_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootCalendar_AvailabilityArgs = {
+  distinct_on?: InputMaybe<Array<Calendar_Availability_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Calendar_Availability_Order_By>>;
+  where?: InputMaybe<Calendar_Availability_Bool_Exp>;
+};
+
+
+export type Query_RootCalendar_Availability_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Calendar_Availability_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Calendar_Availability_Order_By>>;
+  where?: InputMaybe<Calendar_Availability_Bool_Exp>;
+};
+
+
+export type Query_RootCalendar_Availability_By_PkArgs = {
+  productID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootCalendar_BookingsArgs = {
+  distinct_on?: InputMaybe<Array<Calendar_Bookings_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Calendar_Bookings_Order_By>>;
+  where?: InputMaybe<Calendar_Bookings_Bool_Exp>;
+};
+
+
+export type Query_RootCalendar_Bookings_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Calendar_Bookings_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Calendar_Bookings_Order_By>>;
+  where?: InputMaybe<Calendar_Bookings_Bool_Exp>;
+};
+
+
+export type Query_RootCalendar_Bookings_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootCalendar_ExceptionsArgs = {
+  distinct_on?: InputMaybe<Array<Calendar_Exceptions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Calendar_Exceptions_Order_By>>;
+  where?: InputMaybe<Calendar_Exceptions_Bool_Exp>;
+};
+
+
+export type Query_RootCalendar_Exceptions_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Calendar_Exceptions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Calendar_Exceptions_Order_By>>;
+  where?: InputMaybe<Calendar_Exceptions_Bool_Exp>;
+};
+
+
+export type Query_RootCalendar_Exceptions_By_PkArgs = {
+  productID: Scalars['uuid']['input'];
 };
 
 
@@ -5439,6 +6247,8 @@ export type Query_RootStore_Stores_By_PkArgs = {
 export type Store_Products = {
   __typename?: 'store_products';
   ID: Scalars['uuid']['output'];
+  /** An object relationship */
+  availability?: Maybe<Calendar_Availability>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   ctaEnabled: Scalars['Boolean']['output'];
   ctaText?: Maybe<Scalars['String']['output']>;
@@ -5589,6 +6399,7 @@ export type Store_Products_Bool_Exp = {
   _and?: InputMaybe<Array<Store_Products_Bool_Exp>>;
   _not?: InputMaybe<Store_Products_Bool_Exp>;
   _or?: InputMaybe<Array<Store_Products_Bool_Exp>>;
+  availability?: InputMaybe<Calendar_Availability_Bool_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   ctaEnabled?: InputMaybe<Boolean_Comparison_Exp>;
   ctaText?: InputMaybe<String_Comparison_Exp>;
@@ -5637,6 +6448,7 @@ export type Store_Products_Inc_Input = {
 /** input type for inserting data into table "store.products" */
 export type Store_Products_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  availability?: InputMaybe<Calendar_Availability_Obj_Rel_Insert_Input>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
@@ -5735,6 +6547,7 @@ export type Store_Products_On_Conflict = {
 /** Ordering options when selecting data from "store.products". */
 export type Store_Products_Order_By = {
   ID?: InputMaybe<Order_By>;
+  availability?: InputMaybe<Calendar_Availability_Order_By>;
   createdAt?: InputMaybe<Order_By>;
   ctaEnabled?: InputMaybe<Order_By>;
   ctaText?: InputMaybe<Order_By>;
@@ -6001,10 +6814,6 @@ export type Store_Stores = {
   __typename?: 'store_stores';
   ID: Scalars['uuid']['output'];
   /** An array relationship */
-  calendar_slots: Array<Content_Calendar_Slots>;
-  /** An aggregate relationship */
-  calendar_slots_aggregate: Content_Calendar_Slots_Aggregate;
-  /** An array relationship */
   course_details: Array<Content_Course_Details>;
   /** An aggregate relationship */
   course_details_aggregate: Content_Course_Details_Aggregate;
@@ -6030,26 +6839,6 @@ export type Store_Stores = {
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   /** An object relationship */
   user: Oauth_Users;
-};
-
-
-/** columns and relationships of "store.stores" */
-export type Store_StoresCalendar_SlotsArgs = {
-  distinct_on?: InputMaybe<Array<Content_Calendar_Slots_Select_Column>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
-  order_by?: InputMaybe<Array<Content_Calendar_Slots_Order_By>>;
-  where?: InputMaybe<Content_Calendar_Slots_Bool_Exp>;
-};
-
-
-/** columns and relationships of "store.stores" */
-export type Store_StoresCalendar_Slots_AggregateArgs = {
-  distinct_on?: InputMaybe<Array<Content_Calendar_Slots_Select_Column>>;
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
-  order_by?: InputMaybe<Array<Content_Calendar_Slots_Order_By>>;
-  where?: InputMaybe<Content_Calendar_Slots_Bool_Exp>;
 };
 
 
@@ -6212,8 +7001,6 @@ export type Store_Stores_Bool_Exp = {
   _and?: InputMaybe<Array<Store_Stores_Bool_Exp>>;
   _not?: InputMaybe<Store_Stores_Bool_Exp>;
   _or?: InputMaybe<Array<Store_Stores_Bool_Exp>>;
-  calendar_slots?: InputMaybe<Content_Calendar_Slots_Bool_Exp>;
-  calendar_slots_aggregate?: InputMaybe<Content_Calendar_Slots_Aggregate_Bool_Exp>;
   course_details?: InputMaybe<Content_Course_Details_Bool_Exp>;
   course_details_aggregate?: InputMaybe<Content_Course_Details_Aggregate_Bool_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
@@ -6259,7 +7046,6 @@ export type Store_Stores_Delete_Key_Input = {
 /** input type for inserting data into table "store.stores" */
 export type Store_Stores_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
-  calendar_slots?: InputMaybe<Content_Calendar_Slots_Arr_Rel_Insert_Input>;
   course_details?: InputMaybe<Content_Course_Details_Arr_Rel_Insert_Input>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['uuid']['input']>;
@@ -6347,7 +7133,6 @@ export type Store_Stores_On_Conflict = {
 /** Ordering options when selecting data from "store.stores". */
 export type Store_Stores_Order_By = {
   ID?: InputMaybe<Order_By>;
-  calendar_slots_aggregate?: InputMaybe<Content_Calendar_Slots_Aggregate_Order_By>;
   course_details_aggregate?: InputMaybe<Content_Course_Details_Aggregate_Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
@@ -6490,6 +7275,30 @@ export type Subscription_Root = {
   analytics_store_metrics_by_pk?: Maybe<Analytics_Store_Metrics>;
   /** fetch data from the table in a streaming manner: "analytics.store_metrics" */
   analytics_store_metrics_stream: Array<Analytics_Store_Metrics>;
+  /** fetch data from the table: "calendar.availability" */
+  calendar_availability: Array<Calendar_Availability>;
+  /** fetch aggregated fields from the table: "calendar.availability" */
+  calendar_availability_aggregate: Calendar_Availability_Aggregate;
+  /** fetch data from the table: "calendar.availability" using primary key columns */
+  calendar_availability_by_pk?: Maybe<Calendar_Availability>;
+  /** fetch data from the table in a streaming manner: "calendar.availability" */
+  calendar_availability_stream: Array<Calendar_Availability>;
+  /** fetch data from the table: "calendar.bookings" */
+  calendar_bookings: Array<Calendar_Bookings>;
+  /** fetch aggregated fields from the table: "calendar.bookings" */
+  calendar_bookings_aggregate: Calendar_Bookings_Aggregate;
+  /** fetch data from the table: "calendar.bookings" using primary key columns */
+  calendar_bookings_by_pk?: Maybe<Calendar_Bookings>;
+  /** fetch data from the table in a streaming manner: "calendar.bookings" */
+  calendar_bookings_stream: Array<Calendar_Bookings>;
+  /** fetch data from the table: "calendar.exceptions" */
+  calendar_exceptions: Array<Calendar_Exceptions>;
+  /** fetch aggregated fields from the table: "calendar.exceptions" */
+  calendar_exceptions_aggregate: Calendar_Exceptions_Aggregate;
+  /** fetch data from the table: "calendar.exceptions" using primary key columns */
+  calendar_exceptions_by_pk?: Maybe<Calendar_Exceptions>;
+  /** fetch data from the table in a streaming manner: "calendar.exceptions" */
+  calendar_exceptions_stream: Array<Calendar_Exceptions>;
   /** fetch data from the table: "content.calendar_slots" */
   content_calendar_slots: Array<Content_Calendar_Slots>;
   /** fetch aggregated fields from the table: "content.calendar_slots" */
@@ -6624,6 +7433,96 @@ export type Subscription_RootAnalytics_Store_Metrics_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Analytics_Store_Metrics_Stream_Cursor_Input>>;
   where?: InputMaybe<Analytics_Store_Metrics_Bool_Exp>;
+};
+
+
+export type Subscription_RootCalendar_AvailabilityArgs = {
+  distinct_on?: InputMaybe<Array<Calendar_Availability_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Calendar_Availability_Order_By>>;
+  where?: InputMaybe<Calendar_Availability_Bool_Exp>;
+};
+
+
+export type Subscription_RootCalendar_Availability_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Calendar_Availability_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Calendar_Availability_Order_By>>;
+  where?: InputMaybe<Calendar_Availability_Bool_Exp>;
+};
+
+
+export type Subscription_RootCalendar_Availability_By_PkArgs = {
+  productID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootCalendar_Availability_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Calendar_Availability_Stream_Cursor_Input>>;
+  where?: InputMaybe<Calendar_Availability_Bool_Exp>;
+};
+
+
+export type Subscription_RootCalendar_BookingsArgs = {
+  distinct_on?: InputMaybe<Array<Calendar_Bookings_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Calendar_Bookings_Order_By>>;
+  where?: InputMaybe<Calendar_Bookings_Bool_Exp>;
+};
+
+
+export type Subscription_RootCalendar_Bookings_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Calendar_Bookings_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Calendar_Bookings_Order_By>>;
+  where?: InputMaybe<Calendar_Bookings_Bool_Exp>;
+};
+
+
+export type Subscription_RootCalendar_Bookings_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootCalendar_Bookings_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Calendar_Bookings_Stream_Cursor_Input>>;
+  where?: InputMaybe<Calendar_Bookings_Bool_Exp>;
+};
+
+
+export type Subscription_RootCalendar_ExceptionsArgs = {
+  distinct_on?: InputMaybe<Array<Calendar_Exceptions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Calendar_Exceptions_Order_By>>;
+  where?: InputMaybe<Calendar_Exceptions_Bool_Exp>;
+};
+
+
+export type Subscription_RootCalendar_Exceptions_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Calendar_Exceptions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Calendar_Exceptions_Order_By>>;
+  where?: InputMaybe<Calendar_Exceptions_Bool_Exp>;
+};
+
+
+export type Subscription_RootCalendar_Exceptions_By_PkArgs = {
+  productID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootCalendar_Exceptions_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Calendar_Exceptions_Stream_Cursor_Input>>;
+  where?: InputMaybe<Calendar_Exceptions_Bool_Exp>;
 };
 
 
@@ -7084,7 +7983,16 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+
+export type UpdateCalendarAvailabilityMutationVariables = Exact<{
+  productID: Scalars['String']['input'];
+  rrulePattern: Scalars['String']['input'];
+  slotDuration: Scalars['Int']['input'];
+}>;
+
+
+export type UpdateCalendarAvailabilityMutation = { __typename?: 'mutation_root', updateCalendarAvailability: boolean };
 
 export type UpdateProductMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -7213,6 +8121,12 @@ export const StoreDetailsDocument = gql`
       index
       type
       ctaEnabled
+      availability {
+        createdAt
+        productID
+        rrulePattern
+        slotDuration
+      }
     }
     ID
     name
@@ -7269,6 +8183,43 @@ export function useStoreDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptio
 export type StoreDetailsQueryHookResult = ReturnType<typeof useStoreDetailsQuery>;
 export type StoreDetailsLazyQueryHookResult = ReturnType<typeof useStoreDetailsLazyQuery>;
 export type StoreDetailsQueryResult = Apollo.QueryResult<StoreDetailsQuery, StoreDetailsQueryVariables>;
+export const UpdateCalendarAvailabilityDocument = gql`
+    mutation UpdateCalendarAvailability($productID: String!, $rrulePattern: String!, $slotDuration: Int!) {
+  updateCalendarAvailability(
+    productID: $productID
+    rrulePattern: $rrulePattern
+    slotDuration: $slotDuration
+  )
+}
+    `;
+export type UpdateCalendarAvailabilityMutationFn = Apollo.MutationFunction<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>;
+
+/**
+ * __useUpdateCalendarAvailabilityMutation__
+ *
+ * To run a mutation, you first call `useUpdateCalendarAvailabilityMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateCalendarAvailabilityMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateCalendarAvailabilityMutation, { data, loading, error }] = useUpdateCalendarAvailabilityMutation({
+ *   variables: {
+ *      productID: // value for 'productID'
+ *      rrulePattern: // value for 'rrulePattern'
+ *      slotDuration: // value for 'slotDuration'
+ *   },
+ * });
+ */
+export function useUpdateCalendarAvailabilityMutation(baseOptions?: Apollo.MutationHookOptions<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>(UpdateCalendarAvailabilityDocument, options);
+      }
+export type UpdateCalendarAvailabilityMutationHookResult = ReturnType<typeof useUpdateCalendarAvailabilityMutation>;
+export type UpdateCalendarAvailabilityMutationResult = Apollo.MutationResult<UpdateCalendarAvailabilityMutation>;
+export type UpdateCalendarAvailabilityMutationOptions = Apollo.BaseMutationOptions<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>;
 export const UpdateProductDocument = gql`
     mutation UpdateProduct($id: String!, $ctaEnabled: Boolean, $ctaText: String, $description: String, $imageUrl: String, $isActive: Boolean, $metadata: JSON, $name: String, $price: Float) {
   updateProduct(

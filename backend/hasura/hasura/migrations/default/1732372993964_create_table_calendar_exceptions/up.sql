@@ -1,0 +1,1 @@
+CREATE TABLE "calendar"."exceptions" ("productID" uuid NOT NULL, "start" timestamptz NOT NULL, "end" timestamptz NOT NULL, "type" varchar NOT NULL, "createdAt" timestamptz NOT NULL, PRIMARY KEY ("productID") , FOREIGN KEY ("productID") REFERENCES "store"."products"("ID") ON UPDATE restrict ON DELETE restrict);

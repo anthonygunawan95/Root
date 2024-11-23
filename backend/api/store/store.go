@@ -61,19 +61,23 @@ func (s *Store) GetStoreByID(ctx context.Context, id string) (*db.StoreStore, er
 }
 
 // Update store
-func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, name string, description string, isActive bool, imageURL string) error {
+func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive bool, imageURL string) error {
 	sl := s.logger.With("slug", slug)
 
 	defer sl.Info("update store")
 
 	// update store in the database.
-	err := s.db.UpdateStore(ctx, db.UpdateStoreParams{
-		ID:          dbtype.New(storeID).UUID(),
-		Slug:        slug,
-		Name:        name,
-		Description: dbtype.New(description).Text(),
-		IsActive:    isActive,
-	})
+	params := db.UpdateStoreParams{
+		ID:       dbtype.New(storeID).UUID(),
+		Slug:     slug,
+		Name:     name,
+		IsActive: isActive,
+	}
+	if description != nil {
+		params.Description = dbtype.New(*description).Text()
+	}
+
+	err := s.db.UpdateStore(ctx, params)
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to update store: %v", err))
 		return err

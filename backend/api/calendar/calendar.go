@@ -23,6 +23,11 @@ type DB interface {
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
 	GetStoreByID(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
 	CreateCalendarSlots(ctx context.Context, params db.CreateCalendarSlotsParams) error
+	GetCalendarAvailability(ctx context.Context, productID dbtype.UUID) (db.CalendarAvailability, error)
+	UpdateCalendarAvailability(ctx context.Context, params db.UpdateCalendarAvailabilityParams) (db.CalendarAvailability, error)
+	CreateCalendarAvailability(ctx context.Context, params db.CreateCalendarAvailabilityParams) (db.CalendarAvailability, error)
+	GetCalendarBookings(ctx context.Context, productID dbtype.UUID) ([]db.CalendarBooking, error)
+	CreateCalendarBooking(ctx context.Context, params db.CreateCalendarBookingParams) (db.CalendarBooking, error)
 }
 
 // Book calendar
@@ -85,6 +90,42 @@ func (c *Calendar) Book(ctx context.Context, userID string, productID string, da
 func (c *Calendar) CheckAvailability(ctx context.Context, creatorID dbtype.UUID, date time.Time) (bool, error) {
 	// TODO: Use Google Calendar API to check creator's availability
 	return true, nil
+}
+
+// Get availability
+func (c *Calendar) GetAvailability(ctx context.Context, productID string) (*db.CalendarAvailability, error) {
+	logger := c.logger.With("productID", productID)
+
+	defer logger.Info("get calendar availability")
+
+	// get calendar availability
+	availability, err := c.db.GetCalendarAvailability(ctx, dbtype.New(productID).UUID())
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return nil, err
+	}
+
+	return &availability, nil
+}
+
+// Update availability
+func (c *Calendar) UpdateAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) error {
+	logger := c.logger.With("product_id", productID, "rrule_pattern", rrulePattern, "slot_duration", slotDuration)
+
+	defer logger.Info("update calendar availability")
+
+	// update calendar availability
+	_, err := c.db.UpdateCalendarAvailability(ctx, db.UpdateCalendarAvailabilityParams{
+		ProductID:    dbtype.New(productID).UUID(),
+		RrulePattern: rrulePattern,
+		SlotDuration: int32(slotDuration),
+	})
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
+
+	return nil
 }
 
 func New(db DB, google *root_google.Client, logger *slog.Logger) *Calendar {

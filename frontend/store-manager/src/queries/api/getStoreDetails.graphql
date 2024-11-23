@@ -11,6 +11,12 @@ query storeDetails($slug: String_comparison_exp!) {
       index
       type
       ctaEnabled
+      availability {
+        createdAt
+        productID
+        rrulePattern
+        slotDuration
+      }
     }
     ID
     name

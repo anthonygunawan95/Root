@@ -15,4 +15,4 @@ RUN go mod download
 RUN go build -o api
 
 # run api.
-ENTRYPOINT /api/api --postgres-url=$POSTGRES_URL --jwt-secret=$JWT_SECRET --hasura-url=$HASURA_URL --port=8080 --log-mode=json --google-project-id=$GOOGLE_PROJECT_ID --google-cred-key=$GOOGLE_CRED_KEY --google-secret=$GOOGLE_SECRET
+ENTRYPOINT /api/api --postgres-url=$POSTGRES_URL --jwt-secret=$JWT_SECRET --hasura-url=$HASURA_URL --port=8080 --log-mode=json --google-project-id=$GOOGLE_PROJECT_ID --google-cred-key=$GOOGLE_CRED_KEY

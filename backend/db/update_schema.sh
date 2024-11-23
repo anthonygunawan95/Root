@@ -2,7 +2,7 @@
 
 # Specify the desired image and container name
 IMAGE="postgres:13"
-NAME="setia_postgres"
+NAME="postgres"
 
 # Find the container ID based on image and name
 CONTAINER_ID=$(docker ps --filter "ancestor=$IMAGE" --filter "name=$NAME" --format "{{.ID}}" | head -n 1)

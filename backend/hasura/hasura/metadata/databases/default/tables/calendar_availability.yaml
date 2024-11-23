@@ -1,0 +1,12 @@
+table:
+  name: availability
+  schema: calendar
+select_permissions:
+  - role: public
+    permission:
+      columns:
+        - slotDuration
+        - rrulePattern
+        - createdAt
+        - productID
+      filter: {}

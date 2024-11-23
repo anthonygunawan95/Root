@@ -1,0 +1,2 @@
+CREATE TABLE "calendar"."bookings" ("ID" uuid NOT NULL DEFAULT gen_random_uuid(), "productID" uuid NOT NULL, "userID" uuid NOT NULL, "start" timestamptz NOT NULL, "end" timestamptz NOT NULL, "status" varchar NOT NULL, "createdAt" timestamptz NOT NULL, PRIMARY KEY ("ID") , FOREIGN KEY ("productID") REFERENCES "store"."products"("ID") ON UPDATE restrict ON DELETE restrict, UNIQUE ("ID"));
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

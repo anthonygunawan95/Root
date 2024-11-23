@@ -109,7 +109,7 @@ func (m *Middleware) userID(r *http.Request) (string, string, error) {
 }
 
 func (m *Middleware) mockUserID(r *http.Request) (string, string, error) {
-	return "b916d9c8-f489-474b-87cf-f7962fe8200c", "creator", nil
+	return "fca1c052-efeb-4dcb-8bed-942fa2130b26", "creator", nil
 }
 
 func (m *Middleware) Handler(next http.Handler) http.HandlerFunc {

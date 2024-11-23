@@ -38,9 +38,10 @@ import {
   renderSocialIcon,
 } from "@setia/ui";
 import { useState } from "react";
-import { EditProductForm } from "./EditProductForm";
+import { EditProductForm, ProductForm } from "./EditProductForm";
 import { AddProductForm } from "./AddProductForm";
 import { EditStoreForm } from "./EditStoreProfileForm";
+import { useUpdateCalendarAvailability } from "@/hooks/store/useUpdateCalendarAvailability";
 
 export default function StorePage() {
   const storeSlug = "store-0";
@@ -150,7 +151,8 @@ export default function StorePage() {
     setSelectedProduct(product);
     setIsEditProductFormOpen(true);
   };
-  const onSubmitEditProduct = async (product: Store_Products) => {
+  const { updateCalendarAvailability } = useUpdateCalendarAvailability();
+  const onSubmitEditProduct = async (product: ProductForm) => {
     console.log("edit: ", product);
 
     // edit product
@@ -164,6 +166,15 @@ export default function StorePage() {
       ctaEnabled: product.ctaEnabled || undefined,
       ctaText: product.ctaText || undefined,
     });
+
+    // calendar
+    if (product.type === "calendar") {
+      updateCalendarAvailability({
+        productID: product.ID,
+        rrulePattern: product.rrule || "",
+        slotDuration: product.duration || 0,
+      });
+    }
 
     if (success) {
       setIsEditProductFormOpen(false);

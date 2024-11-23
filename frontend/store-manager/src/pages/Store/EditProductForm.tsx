@@ -6,9 +6,15 @@ import {
   DialogTitle,
   EditIcon,
   Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
   Switch,
   classNames,
   renderProductTypeLogo,
+  MultiSelect,
+  parseRRule,
 } from "@setia/ui";
 import { useEffect, useState } from "react";
 
@@ -16,8 +22,13 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   product: Store_Products;
-  onSubmit: (product: Store_Products) => void;
+  onSubmit: (product: ProductForm) => void;
   loading: boolean;
+}
+
+export interface ProductForm extends Store_Products {
+  rrule: string;
+  duration: number;
 }
 
 export const EditProductForm = (props: Props) => {
@@ -25,11 +36,202 @@ export const EditProductForm = (props: Props) => {
   const [formProduct, setFormProduct] = useState(product);
   useEffect(() => {
     setFormProduct({ ...product });
+
+    // parse RRule
+    if (product && product.availability) {
+      const parsed = parseRRule(product.availability?.rrulePattern || "");
+      if (parsed.byDay) {
+        setDays(parsed.byDay);
+      }
+      const from = parsed.byHour ? parsed.byHour[0] : 8;
+      const to = parsed.byHour
+        ? parsed.byHour[parsed.byHour.length - 1] + 1
+        : 17;
+      const duration = 60 - (parsed.byMinute ? parsed.byMinute[0] : 0);
+      setFrom(`${from}:00`);
+      setTo(`${to}:00`);
+      setDuration(duration === 15 ? "15m" : duration === 30 ? "30m" : "1h");
+    }
   }, [product]);
 
-  const handleSaveAndPublish = () => {
-    onSubmit({ ...formProduct, isActive: true });
+  const generateRRule = (
+    days: string[],
+    duration: string,
+    from: string,
+    to: string
+  ) => {
+    // create rrule
+    // iterate through days and convert Monday to MO, Tuesday to TU, etc
+    const convertedDays = days.map((day) => {
+      switch (day) {
+        case "Monday":
+          return "MO";
+        case "Tuesday":
+          return "TU";
+        case "Wednesday":
+          return "WE";
+        case "Thursday":
+          return "TH";
+        case "Friday":
+          return "FR";
+        case "Saturday":
+          return "SA";
+        case "Sunday":
+          return "SU";
+        default:
+          return "MO";
+      }
+    });
+    const daysString = convertedDays.join(",");
+
+    // create byHour based on from and to
+    const fromParts = from.split(":");
+    const toParts = to.split(":");
+    const byHourFrom = fromParts[0];
+    const byHourTo = toParts[0];
+    var byHour = "";
+    for (let i = parseInt(byHourFrom); i < parseInt(byHourTo); i++) {
+      byHour += `${i}`;
+      if (i < parseInt(byHourTo) - 1) {
+        byHour += ",";
+      }
+    }
+
+    // create byMinute based on duration
+    var numDuration = 30;
+    if (duration === "15m") {
+      numDuration = 15;
+    } else if (duration === "30m") {
+      numDuration = 30;
+    } else if (duration === "1h") {
+      numDuration = 60;
+    }
+    var byMinute;
+    if (numDuration === 15) {
+      byMinute = "0,15,30,45";
+    } else if (numDuration === 30) {
+      byMinute = "0,30";
+    } else if (numDuration === 60) {
+      byMinute = "0";
+    }
+    const rrule = `FREQ=WEEKLY;BYDAY=${daysString};BYHOUR=${byHour};BYMINUTE=${byMinute};`;
+    return rrule;
   };
+
+  const handleSaveAndPublish = () => {
+    // check if all required fields are filled
+    if (!formProduct.name || !formProduct.price) {
+      return;
+    }
+    if (days.length === 0) {
+      return;
+    }
+    // Convert time strings to comparable numbers
+    const fromParts = from.split(":");
+    const toParts = to.split(":");
+    const fromValue =
+      parseInt(fromParts[0]) * 60 + parseInt(fromParts[1] || "0");
+    const toValue = parseInt(toParts[0]) * 60 + parseInt(toParts[1] || "0");
+
+    if (fromValue >= toValue) {
+      return;
+    }
+
+    var numDuration = 30;
+    if (duration === "15m") {
+      numDuration = 15;
+    } else if (duration === "30m") {
+      numDuration = 30;
+    } else if (duration === "1h") {
+      numDuration = 60;
+    }
+    const rrule = generateRRule(days, duration, from, to);
+    console.log("rrule: ", rrule);
+
+    onSubmit({
+      ...formProduct,
+      isActive: true,
+      duration: numDuration,
+      rrule: rrule,
+    });
+  };
+
+  const handleSubmit = () => {
+    var numDuration = 30;
+    if (duration === "15m") {
+      numDuration = 15;
+    } else if (duration === "30m") {
+      numDuration = 30;
+    } else if (duration === "1h") {
+      numDuration = 60;
+    }
+    const rrule = generateRRule(days, duration, from, to);
+    console.log("rrule: ", rrule);
+
+    onSubmit({
+      ...formProduct,
+      duration: numDuration,
+      rrule: rrule,
+    });
+  };
+
+  // availability
+  const [days, setDays] = useState<string[]>([
+    "MO",
+    "TU",
+    "WE",
+    "TH",
+    "FR",
+    "SA",
+    "SU",
+  ]);
+  const DURATIONS = ["15m", "30m", "1h"];
+  const [duration, setDuration] = useState<string>(DURATIONS[2]);
+  const renderDuration = (duration: string) => {
+    switch (duration) {
+      case "15m":
+        return "15 minutes";
+      case "30m":
+        return "30 minutes";
+      case "1h":
+        return "1 hour";
+      default:
+        return "30 minutes";
+    }
+  };
+  const [fromOptions, setFromOptions] = useState<string[]>([]);
+  const [from, setFrom] = useState<string>("8:00");
+  const [toOptions, setToOptions] = useState<string[]>([]);
+  const [to, setTo] = useState<string>("17:00");
+  useEffect(() => {
+    // set from options
+    const fromOptions = [];
+    const toOptions = [];
+    for (let i = 0; i < 24; i++) {
+      fromOptions.push(`${i}:00`);
+      toOptions.push(`${i}:00`);
+
+      if (duration === "15m") {
+        fromOptions.push(`${i}:15`);
+        fromOptions.push(`${i}:30`);
+        fromOptions.push(`${i}:45`);
+        toOptions.push(`${i}:15`);
+        toOptions.push(`${i}:30`);
+        toOptions.push(`${i}:45`);
+      } else if (duration === "30m") {
+        fromOptions.push(`${i}:30`);
+        toOptions.push(`${i}:30`);
+      }
+    }
+    setFromOptions(fromOptions);
+    setToOptions(toOptions);
+    if (!fromOptions.includes(from)) {
+      setFrom(fromOptions[0]);
+    }
+    if (!toOptions.includes(to)) {
+      setFrom(toOptions[0]);
+    }
+  }, [duration]);
 
   if (!product) return null;
   const isActive = formProduct.isActive;
@@ -124,6 +326,73 @@ export const EditProductForm = (props: Props) => {
               disabled={loading}
             />
           </div>
+          <div className="col-span-2 w-full">
+            <p className="text-lg font-bold">Your availability</p>
+          </div>
+          <div className="col-span-2 w-full">
+            <p className="text-base mb-1">Day of the week</p>
+            <MultiSelect
+              options={[
+                { label: "Monday", value: "MO" },
+                { label: "Tuesday", value: "TU" },
+                { label: "Wednesday", value: "WE" },
+                { label: "Thursday", value: "TH" },
+                { label: "Friday", value: "FR" },
+                { label: "Saturday", value: "SA" },
+                { label: "Sunday", value: "SU" },
+              ]}
+              value={days}
+              onChange={(value) => {
+                setDays(value);
+              }}
+              placeholder="Select days of the week"
+              size="lg"
+            />
+          </div>
+          <div className="col-span-2">
+            <p className="text-base mb-1">Duration</p>
+            <Select
+              value={duration}
+              onValueChange={setDuration}
+              size="lg"
+              width="full"
+            >
+              <SelectTrigger>{renderDuration(duration)}</SelectTrigger>
+              <SelectContent>
+                {DURATIONS.map((duration) => (
+                  <SelectItem key={duration} value={duration}>
+                    {renderDuration(duration)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <p className="text-base mb-1">From</p>
+            <Select value={from} onValueChange={setFrom} size="lg" width="full">
+              <SelectTrigger>{from}</SelectTrigger>
+              <SelectContent>
+                {fromOptions.map((from) => (
+                  <SelectItem key={from} value={from}>
+                    {from}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <p className="text-base mb-1">To</p>
+            <Select value={to} onValueChange={setTo} size="lg" width="full">
+              <SelectTrigger>{to}</SelectTrigger>
+              <SelectContent>
+                {toOptions.map((to) => (
+                  <SelectItem key={to} value={to}>
+                    {to}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="col-span-2 w-full flex flex-col gap-2">
             {!isActive && (
               <Button
@@ -141,7 +410,7 @@ export const EditProductForm = (props: Props) => {
               width="full"
               size="xl"
               className="rounded-md"
-              onClick={() => onSubmit(formProduct)}
+              onClick={handleSubmit}
               disabled={loading}
             >
               <p

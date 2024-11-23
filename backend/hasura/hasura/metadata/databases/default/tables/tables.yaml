@@ -1,4 +1,7 @@
 - "!include analytics_store_metrics.yaml"
+- "!include calendar_availability.yaml"
+- "!include calendar_bookings.yaml"
+- "!include calendar_exceptions.yaml"
 - "!include content_calendar_slots.yaml"
 - "!include content_course_details.yaml"
 - "!include content_course_sections.yaml"
