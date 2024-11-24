@@ -27,7 +27,7 @@ export const MeetingForm = () => {
     date: null,
     timeslot: "",
     formattedDate: "",
-    email: "darrenmuliawan8@gmail.com",
+    email: "",
   });
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<{
     label: string;
@@ -178,7 +178,11 @@ export const MeetingForm = () => {
           variant="primary"
           width="full"
           size="lg"
-          disabled={buyMeetingLoading || formProduct.date === null}
+          disabled={
+            buyMeetingLoading ||
+            formProduct.date === null ||
+            formProduct.email === ""
+          }
           loading={buyMeetingLoading}
           onClick={() => onSubmit()}
         >
