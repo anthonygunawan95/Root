@@ -43,7 +43,7 @@ type Mutation {
     socials: SocialLinkInputs
   ): Boolean!
 
-  buyMeeting(productID: String!, date: DateTime!): Boolean!
+  buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
   updateCalendarAvailability(
     productID: String!
     rrulePattern: String!

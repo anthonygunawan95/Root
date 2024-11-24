@@ -1,32 +1,58 @@
+import { DatePicker } from "@/components";
 import { useBuyMeeting, useStoreState } from "@/state";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import {
   Button,
   formatCurrency,
+  Input,
+  parseRRule,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
 } from "@setia/ui";
 import { addHours, format, parseISO } from "date-fns";
-import { toZonedTime } from "date-fns-tz";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+interface MeetingForm {
+  date: Date | null;
+  formattedDate: string;
+  timeslot: string;
+  email: string;
+}
 export const MeetingForm = () => {
   const { selectedProduct, setSelectedProduct } = useStoreState();
   const { buyMeeting, buyMeetingLoading } = useBuyMeeting();
-  const [formProduct, setFormProduct] = useState({
-    date: "2024-12-01T09:00:00Z07:00",
+  const [formProduct, setFormProduct] = useState<MeetingForm>({
+    date: null,
+    timeslot: "",
+    formattedDate: "",
+    email: "darrenmuliawan8@gmail.com",
   });
-  console.log("selected product", selectedProduct);
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<{
+    label: string;
+    value: string;
+  }>({
+    label: "",
+    value: "",
+  });
+  const [timeSlotOptions, setTimeSlotOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
 
   const onSubmit = async () => {
     try {
-      if (selectedProduct) {
+      if (selectedProduct && formProduct.date) {
+        formProduct.timeslot = selectedTimeSlot.value;
+        formProduct.formattedDate = formatDateForBackend(
+          formProduct.date!,
+          formProduct.timeslot
+        );
+        console.log("formProduct: ", formProduct);
         const success = await buyMeeting({
-          // @ts-ignore
           productID: selectedProduct.ID,
-          date: formProduct.date,
+          date: formProduct.formattedDate,
+          email: formProduct.email,
         });
         if (success) {
           setSelectedProduct(null);
@@ -37,18 +63,46 @@ export const MeetingForm = () => {
     }
   };
 
-  const formatDateTime = (isoDate: string) => {
-    const date = parseISO(isoDate);
-    // const bangkokTime = addHours(date, 7); // Add 7 hours for GMT+7
-    const formatted = format(date, "MMMM do, yyyy 'at' h:mm a");
-    return formatted;
+  const formatDateForBackend = (date: Date, timeSlot: string) => {
+    console.log("date: ", date, "timeslot: ", timeSlot);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}T${timeSlot}:00`;
   };
 
-  const dateOptions = [
-    "2024-12-01T09:00:00Z07:00",
-    "2024-12-01T10:00:00Z07:00",
-    "2024-12-01T11:00:00Z07:00",
-  ];
+  useEffect(() => {
+    if (selectedProduct) {
+      convertRRuleToTimeSlots(selectedProduct.availability?.rrulePattern || "");
+    }
+  }, [selectedProduct]);
+
+  const convertRRuleToTimeSlots = (rrule: string) => {
+    const byMinute = parseRRule(rrule).byMinute;
+    const byHour = parseRRule(rrule).byHour;
+    console.log("byMinute: ", byMinute);
+    console.log("byHour: ", byHour);
+
+    if (!byMinute || !byHour) return;
+
+    const timeSlots = [];
+    // generate options
+    for (let i = 0; i < byHour?.length; i++) {
+      for (let j = 0; j < byMinute?.length; j++) {
+        const isAm = byHour[i] < 12;
+        const hour = byHour[i] <= 12 ? byHour[i] : byHour[i] - 12;
+        const minute = byMinute[j] < 10 ? `0${byMinute[j]}` : byMinute[j];
+        const timeSlot = {
+          label: `${hour}:${minute} ${isAm ? "AM" : "PM"}`,
+          value: `${byHour[i]}:${minute}`,
+        };
+        timeSlots.push(timeSlot);
+      }
+    }
+    setTimeSlotOptions(timeSlots);
+    setSelectedTimeSlot(timeSlots[0]);
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -64,24 +118,57 @@ export const MeetingForm = () => {
       </div>
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <p className="text-base">Date</p>
+          <DatePicker
+            rrule={selectedProduct?.availability?.rrulePattern || ""}
+            selectedDate={formProduct.date}
+            setSelectedDate={(date: Date | null) =>
+              setFormProduct({
+                ...formProduct,
+                date: date,
+              })
+            }
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <p className="text-base">Time Slot (WIB Timezone)</p>
           <Select
             size="lg"
             width="full"
-            value={formProduct.date}
+            value={selectedTimeSlot.value}
             onValueChange={(value) => {
-              console.log("value: ", value);
-              setFormProduct({ ...formProduct, date: value });
+              const timeSlot = timeSlotOptions.find(
+                (time) => time.value === value
+              );
+              if (!timeSlot) return;
+              setSelectedTimeSlot(timeSlot);
             }}
-            disabled={buyMeetingLoading}
+            disabled={
+              buyMeetingLoading ||
+              timeSlotOptions.length === 0 ||
+              formProduct.date === null
+            }
           >
-            <SelectTrigger>{formatDateTime(formProduct.date)}</SelectTrigger>
+            <SelectTrigger>{selectedTimeSlot.label}</SelectTrigger>
             <SelectContent>
-              {dateOptions.map((date) => (
-                <SelectItem value={date}>{formatDateTime(date)}</SelectItem>
+              {timeSlotOptions.map((time) => (
+                <SelectItem value={time.value}>{time.label}</SelectItem>
               ))}
             </SelectContent>
           </Select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <p className="text-base">Email</p>
+          <Input
+            type="email"
+            value={formProduct.email}
+            onChange={(e) =>
+              setFormProduct({ ...formProduct, email: e.target.value })
+            }
+            disabled={buyMeetingLoading}
+            placeholder="Enter your email"
+            width="full"
+            inputSize="lg"
+          />
         </div>
         <div className="flex flex-row items-center justify-between font-bold">
           <p>Price</p>
@@ -91,7 +178,7 @@ export const MeetingForm = () => {
           variant="primary"
           width="full"
           size="lg"
-          disabled={buyMeetingLoading}
+          disabled={buyMeetingLoading || formProduct.date === null}
           loading={buyMeetingLoading}
           onClick={() => onSubmit()}
         >

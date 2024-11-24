@@ -6,15 +6,19 @@ export const useBuyMeeting = () => {
   const buyMeeting = async ({
     productID,
     date,
+    email,
   }: {
     productID: string;
     date: string;
+    email: string;
   }) => {
+    console.log("buyMeeting: ", productID, date);
     try {
       const resp = await _buyMeeting({
         variables: {
           productId: productID,
           date: date,
+          email: email,
         },
       });
       const success = resp.data?.buyMeeting;

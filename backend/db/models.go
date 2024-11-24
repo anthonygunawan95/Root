@@ -293,13 +293,15 @@ type CalendarAvailability struct {
 }
 
 type CalendarBooking struct {
-	ID        pgtype.UUID
-	ProductID pgtype.UUID
-	UserID    pgtype.UUID
-	Start     pgtype.Timestamptz
-	End       pgtype.Timestamptz
-	Status    string
-	CreatedAt pgtype.Timestamptz
+	ID            pgtype.UUID
+	ProductID     pgtype.UUID
+	UserID        pgtype.UUID
+	Start         pgtype.Timestamptz
+	End           pgtype.Timestamptz
+	Status        string
+	CreatedAt     pgtype.Timestamptz
+	GoogleMeetURL pgtype.Text
+	UserEmail     string
 }
 
 type CalendarException struct {

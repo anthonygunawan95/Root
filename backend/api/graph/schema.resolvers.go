@@ -198,11 +198,12 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 }
 
 // BuyMeeting is the resolver for the buyMeeting field.
-func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, date string) (bool, error) {
-	u, err := auth.UserFromContext(ctx)
-	if err != nil {
-		return false, err
-	}
+func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, date string, email string) (bool, error) {
+	// no need auth?
+	// _, err := auth.UserFromContext(ctx)
+	// if err != nil {
+	// 	return false, err
+	// }
 
 	// check if product exists
 	product, err := r.store.GetProduct(ctx, productID)
@@ -221,7 +222,7 @@ func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, dat
 	if err != nil {
 		return false, fmt.Errorf("invalid date format: %v", err)
 	}
-	err = r.calendar.Book(ctx, u.ID, productID, parsedDate)
+	err = r.calendar.Book(ctx, email, productID, parsedDate)
 	if err != nil {
 		return false, err
 	}

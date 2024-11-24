@@ -36,17 +36,19 @@ func (q *Queries) CreateCalendarAvailability(ctx context.Context, arg CreateCale
 }
 
 const createCalendarBooking = `-- name: CreateCalendarBooking :one
-INSERT INTO calendar.bookings ("productID", "userID", "start", "end", "status")
-VALUES ($1, $2, $3, $4, $5)
-RETURNING "ID", "productID", "userID", start, "end", status, "createdAt"
+INSERT INTO calendar.bookings ("productID", "userID", "start", "end", "status", "googleMeetURL", "userEmail")
+VALUES ($1, $2, $3, $4, $5, $6, $7)
+RETURNING "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail"
 `
 
 type CreateCalendarBookingParams struct {
-	ProductID pgtype.UUID
-	UserID    pgtype.UUID
-	Start     pgtype.Timestamptz
-	End       pgtype.Timestamptz
-	Status    string
+	ProductID     pgtype.UUID
+	UserID        pgtype.UUID
+	Start         pgtype.Timestamptz
+	End           pgtype.Timestamptz
+	Status        string
+	GoogleMeetURL pgtype.Text
+	UserEmail     string
 }
 
 func (q *Queries) CreateCalendarBooking(ctx context.Context, arg CreateCalendarBookingParams) (CalendarBooking, error) {
@@ -56,6 +58,8 @@ func (q *Queries) CreateCalendarBooking(ctx context.Context, arg CreateCalendarB
 		arg.Start,
 		arg.End,
 		arg.Status,
+		arg.GoogleMeetURL,
+		arg.UserEmail,
 	)
 	var i CalendarBooking
 	err := row.Scan(
@@ -66,6 +70,8 @@ func (q *Queries) CreateCalendarBooking(ctx context.Context, arg CreateCalendarB
 		&i.End,
 		&i.Status,
 		&i.CreatedAt,
+		&i.GoogleMeetURL,
+		&i.UserEmail,
 	)
 	return i, err
 }
@@ -90,7 +96,7 @@ func (q *Queries) GetCalendarAvailability(ctx context.Context, productid pgtype.
 }
 
 const getCalendarBookings = `-- name: GetCalendarBookings :many
-SELECT "ID", "productID", "userID", start, "end", status, "createdAt"
+SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail"
 FROM calendar.bookings
 WHERE "productID" = $1
 `
@@ -112,6 +118,8 @@ func (q *Queries) GetCalendarBookings(ctx context.Context, productid pgtype.UUID
 			&i.End,
 			&i.Status,
 			&i.CreatedAt,
+			&i.GoogleMeetURL,
+			&i.UserEmail,
 		); err != nil {
 			return nil, err
 		}

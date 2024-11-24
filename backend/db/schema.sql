@@ -264,7 +264,7 @@ CREATE TABLE calendar.availability (
     "productID" uuid NOT NULL,
     "rrulePattern" text NOT NULL,
     "slotDuration" integer NOT NULL,
-    "createdAt" timestamp with time zone NOT NULL
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -277,11 +277,13 @@ ALTER TABLE calendar.availability OWNER TO postgres;
 CREATE TABLE calendar.bookings (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
     "productID" uuid NOT NULL,
-    "userID" uuid NOT NULL,
+    "userID" uuid,
     start timestamp with time zone NOT NULL,
     "end" timestamp with time zone NOT NULL,
     status character varying NOT NULL,
-    "createdAt" timestamp with time zone NOT NULL
+    "createdAt" timestamp with time zone NOT NULL,
+    "googleMeetURL" text,
+    "userEmail" character varying NOT NULL
 );
 
 

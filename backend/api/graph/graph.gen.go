@@ -48,7 +48,7 @@ type DirectiveRoot struct {
 
 type ComplexityRoot struct {
 	Mutation struct {
-		BuyMeeting                 func(childComplexity int, productID string, date string) int
+		BuyMeeting                 func(childComplexity int, productID string, date string, email string) int
 		CreateProduct              func(childComplexity int, name string, storeID string, description *string, price float64, typeArg string, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) int
 		CreateStore                func(childComplexity int, name string, description *string) int
 		DeleteProduct              func(childComplexity int, id string) int
@@ -96,7 +96,7 @@ type MutationResolver interface {
 	UpdateProduct(ctx context.Context, id string, name *string, description *string, price *float64, metadata model.JSON, isActive *bool, imageURL *string, ctaText *string, ctaEnabled *bool) (bool, error)
 	DeleteProduct(ctx context.Context, id string) (bool, error)
 	UpdateStore(ctx context.Context, storeID string, slug *string, name *string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) (bool, error)
-	BuyMeeting(ctx context.Context, productID string, date string) (bool, error)
+	BuyMeeting(ctx context.Context, productID string, date string, email string) (bool, error)
 	UpdateCalendarAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) (bool, error)
 }
 type QueryResolver interface {
@@ -135,7 +135,7 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 			return 0, false
 		}
 
-		return e.complexity.Mutation.BuyMeeting(childComplexity, args["productID"].(string), args["date"].(string)), true
+		return e.complexity.Mutation.BuyMeeting(childComplexity, args["productID"].(string), args["date"].(string), args["email"].(string)), true
 
 	case "Mutation.createProduct":
 		if e.complexity.Mutation.CreateProduct == nil {
@@ -525,6 +525,11 @@ func (ec *executionContext) field_Mutation_buyMeeting_args(ctx context.Context, 
 		return nil, err
 	}
 	args["date"] = arg1
+	arg2, err := ec.field_Mutation_buyMeeting_argsEmail(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["email"] = arg2
 	return args, nil
 }
 func (ec *executionContext) field_Mutation_buyMeeting_argsProductID(
@@ -565,6 +570,28 @@ func (ec *executionContext) field_Mutation_buyMeeting_argsDate(
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("date"))
 	if tmp, ok := rawArgs["date"]; ok {
 		return ec.unmarshalNDateTime2string(ctx, tmp)
+	}
+
+	var zeroVal string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_buyMeeting_argsEmail(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (string, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["email"]
+	if !ok {
+		var zeroVal string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("email"))
+	if tmp, ok := rawArgs["email"]; ok {
+		return ec.unmarshalNString2string(ctx, tmp)
 	}
 
 	var zeroVal string
@@ -1981,7 +2008,7 @@ func (ec *executionContext) _Mutation_buyMeeting(ctx context.Context, field grap
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().BuyMeeting(rctx, fc.Args["productID"].(string), fc.Args["date"].(string))
+		return ec.resolvers.Mutation().BuyMeeting(rctx, fc.Args["productID"].(string), fc.Args["date"].(string), fc.Args["email"].(string))
 	})
 	if err != nil {
 		ec.Error(ctx, err)

@@ -61,28 +61,7 @@ export const EditProductForm = (props: Props) => {
     to: string
   ) => {
     // create rrule
-    // iterate through days and convert Monday to MO, Tuesday to TU, etc
-    const convertedDays = days.map((day) => {
-      switch (day) {
-        case "Monday":
-          return "MO";
-        case "Tuesday":
-          return "TU";
-        case "Wednesday":
-          return "WE";
-        case "Thursday":
-          return "TH";
-        case "Friday":
-          return "FR";
-        case "Saturday":
-          return "SA";
-        case "Sunday":
-          return "SU";
-        default:
-          return "MO";
-      }
-    });
-    const daysString = convertedDays.join(",");
+    const daysString = days.join(",");
 
     // create byHour based on from and to
     const fromParts = from.split(":");
@@ -343,6 +322,7 @@ export const EditProductForm = (props: Props) => {
               ]}
               value={days}
               onChange={(value) => {
+                console.log("set days: ", value);
                 setDays(value);
               }}
               placeholder="Select days of the week"

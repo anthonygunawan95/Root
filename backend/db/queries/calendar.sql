@@ -21,6 +21,6 @@ FROM calendar.bookings
 WHERE "productID" = $1;
 
 -- name: CreateCalendarBooking :one
-INSERT INTO calendar.bookings ("productID", "userID", "start", "end", "status")
-VALUES ($1, $2, $3, $4, $5)
+INSERT INTO calendar.bookings ("productID", "userID", "start", "end", "status", "googleMeetURL", "userEmail")
+VALUES ($1, $2, $3, $4, $5, $6, $7)
 RETURNING *;

@@ -46,11 +46,10 @@ func (c *Client) GetAvailableConferenceTypes(ctx context.Context) error {
 	return nil
 }
 
-func (c *Client) CreateMeeting(ctx context.Context, creatorEmail string, userEmail string) (string, error) {
+func (c *Client) CreateMeeting(ctx context.Context, userEmail string, start time.Time, end time.Time) (string, error) {
 	gcio := false
 	attendees := []*calendar.EventAttendee{
 		{Email: userEmail},
-		{Email: creatorEmail},
 	}
 
 	event := &calendar.Event{
@@ -58,11 +57,11 @@ func (c *Client) CreateMeeting(ctx context.Context, creatorEmail string, userEma
 		Description: "Video conference meeting",
 		Attendees:   attendees,
 		Start: &calendar.EventDateTime{
-			DateTime: time.Now().Add(time.Minute * 5).Format(time.RFC3339),
+			DateTime: start.Add(-7 * time.Hour).Format(time.RFC3339),
 			TimeZone: "Asia/Jakarta",
 		},
 		End: &calendar.EventDateTime{
-			DateTime: time.Now().Add(time.Hour).Format(time.RFC3339),
+			DateTime: end.Add(-7 * time.Hour).Format(time.RFC3339),
 			TimeZone: "Asia/Jakarta",
 		},
 		ConferenceData: &calendar.ConferenceData{
