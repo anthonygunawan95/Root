@@ -1,5 +1,5 @@
 import { DatePicker } from "@/components";
-import { useBuyMeeting, useStoreState } from "@/state";
+import { useAvailableTimeSlots, useBuyMeeting, useStoreState } from "@/state";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import {
   Button,
@@ -40,6 +40,50 @@ export const MeetingForm = () => {
     { label: string; value: string }[]
   >([]);
 
+  // need to also get creator's booked time slots and disable them
+  const { getAvailableTimeSlots, availableTimeSlotsLoading } =
+    useAvailableTimeSlots();
+  useEffect(() => {
+    console.log("formProduct.date: ", formProduct.date);
+    if (selectedProduct && formProduct.date) {
+      getSelectedDayAvailableTimeSlots(
+        selectedProduct.ID,
+        format(formProduct.date, "yyyy-MM-dd") + "T00:00:00"
+      );
+    }
+  }, [selectedProduct, formProduct]);
+  const getSelectedDayAvailableTimeSlots = async (
+    productID: string,
+    date: string
+  ) => {
+    console.log("productID: ", productID, "date: ", date);
+    try {
+      const timeSlots = await getAvailableTimeSlots({
+        productID: productID,
+        date: date,
+      });
+
+      // generate options
+      const timeSlotOptions: { label: string; value: string }[] = [];
+      for (let i = 0; i < timeSlots.length; i++) {
+        const byHour = timeSlots[i].split(":")[0];
+        const byMinute = timeSlots[i].split(":")[1];
+        const isAm = byHour < 12;
+        const hour = byHour <= 12 ? byHour : byHour - 12;
+        const minute = byMinute;
+        const timeSlot = {
+          label: `${hour}:${minute} ${isAm ? "AM" : "PM"}`,
+          value: `${hour}:${minute}`,
+        };
+        timeSlotOptions.push(timeSlot);
+      }
+      setSelectedTimeSlot(timeSlotOptions[0]);
+      setTimeSlotOptions(timeSlotOptions);
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
   const onSubmit = async () => {
     try {
       if (selectedProduct && formProduct.date) {
@@ -70,38 +114,6 @@ export const MeetingForm = () => {
     const day = String(date.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}T${timeSlot}:00`;
-  };
-
-  useEffect(() => {
-    if (selectedProduct) {
-      convertRRuleToTimeSlots(selectedProduct.availability?.rrulePattern || "");
-    }
-  }, [selectedProduct]);
-
-  const convertRRuleToTimeSlots = (rrule: string) => {
-    const byMinute = parseRRule(rrule).byMinute;
-    const byHour = parseRRule(rrule).byHour;
-    console.log("byMinute: ", byMinute);
-    console.log("byHour: ", byHour);
-
-    if (!byMinute || !byHour) return;
-
-    const timeSlots = [];
-    // generate options
-    for (let i = 0; i < byHour?.length; i++) {
-      for (let j = 0; j < byMinute?.length; j++) {
-        const isAm = byHour[i] < 12;
-        const hour = byHour[i] <= 12 ? byHour[i] : byHour[i] - 12;
-        const minute = byMinute[j] < 10 ? `0${byMinute[j]}` : byMinute[j];
-        const timeSlot = {
-          label: `${hour}:${minute} ${isAm ? "AM" : "PM"}`,
-          value: `${byHour[i]}:${minute}`,
-        };
-        timeSlots.push(timeSlot);
-      }
-    }
-    setTimeSlotOptions(timeSlots);
-    setSelectedTimeSlot(timeSlots[0]);
   };
 
   return (
@@ -145,10 +157,15 @@ export const MeetingForm = () => {
             disabled={
               buyMeetingLoading ||
               timeSlotOptions.length === 0 ||
-              formProduct.date === null
+              formProduct.date === null ||
+              availableTimeSlotsLoading
             }
           >
-            <SelectTrigger>{selectedTimeSlot.label}</SelectTrigger>
+            <SelectTrigger>
+              {availableTimeSlotsLoading
+                ? "Loading..."
+                : selectedTimeSlot.label}
+            </SelectTrigger>
             <SelectContent>
               {timeSlotOptions.map((time) => (
                 <SelectItem value={time.value}>{time.label}</SelectItem>

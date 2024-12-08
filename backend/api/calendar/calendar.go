@@ -5,11 +5,15 @@ import (
 	"fmt"
 	"log"
 	"log/slog"
+	"sort"
+	"strconv"
+	"strings"
 	"time"
 
 	root_google "github.com/darrenmuliawan/setia-monorepo/backend/api/google"
 	"github.com/darrenmuliawan/setia-monorepo/backend/db"
 	"github.com/darrenmuliawan/setia-monorepo/backend/db/dbtype"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type BookingStatus string
@@ -38,6 +42,55 @@ type DB interface {
 	GetCalendarBookings(ctx context.Context, productID dbtype.UUID) ([]db.CalendarBooking, error)
 	CreateCalendarBooking(ctx context.Context, params db.CreateCalendarBookingParams) (db.CalendarBooking, error)
 	GetOAuthUser(ctx context.Context, id dbtype.UUID) (db.OauthUser, error)
+	GetCalendarBookingsByDate(ctx context.Context, params db.GetCalendarBookingsByDateParams) ([]db.CalendarBooking, error)
+}
+
+// Get available time slots for particular day
+func (c *Calendar) GetAvailableTimeSlots(ctx context.Context, productID string, date time.Time) ([]string, error) {
+	logger := c.logger.With("product_id", productID, "date", date)
+
+	defer logger.Info("get available time slots")
+
+	// get rrule
+	availability, err := c.db.GetCalendarAvailability(ctx, dbtype.New(productID).UUID())
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return nil, err
+	}
+
+	// from rrule, generate all availabilities
+	// get rrule time slots
+	slots, err := ParseRRuleTimeSlots(availability.RrulePattern)
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return nil, err
+	}
+
+	// Get bookings
+	bookings, err := c.db.GetCalendarBookingsByDate(ctx, db.GetCalendarBookingsByDateParams{
+		ProductID: dbtype.New(productID).UUID(),
+		Column2:   pgtype.Date{Time: date, Valid: true},
+	})
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return nil, err
+	}
+
+	// Create map of bookings for O(1) lookup
+	bookingsMap := make(map[string]bool)
+	for _, booking := range bookings {
+		bookingsMap[booking.Start.Time.UTC().Format(time.RFC3339)[11:19]] = true
+	}
+
+	// generate available slots
+	availableSlots := []string{}
+	for _, slot := range slots {
+		if !bookingsMap[slot] {
+			availableSlots = append(availableSlots, slot)
+		}
+	}
+
+	return availableSlots, nil
 }
 
 // Book calendar
@@ -88,7 +141,7 @@ func (c *Calendar) Book(ctx context.Context, userEmail string, productID string,
 
 	// Create Google Meet meeting
 	start := date
-	end := date.Add(duration)
+	end := start.Add(duration)
 	meetLink, err := c.google.CreateMeeting(ctx, userEmail, start, end)
 	if err != nil {
 		*logger = *logger.With("error", err)
@@ -169,4 +222,87 @@ func New(db DB, google *root_google.Client, logger *slog.Logger) *Calendar {
 
 func UUIDToString(uuid dbtype.UUID) string {
 	return fmt.Sprintf("%x-%x-%x-%x-%x", uuid.Bytes[0:4], uuid.Bytes[4:6], uuid.Bytes[6:8], uuid.Bytes[8:10], uuid.Bytes[10:16])
+}
+
+// GetTimeSlots returns all possible time slots based on the given hours and minutes
+// from an RRULE pattern. Returns slots in "HH:MM" format.
+func GetTimeSlots(hours []int, minutes []int) []string {
+	var slots []string
+
+	// Sort hours and minutes to ensure consistent output
+	sort.Ints(hours)
+	sort.Ints(minutes)
+
+	// Generate all possible combinations
+	for _, hour := range hours {
+		for _, minute := range minutes {
+			// Create time slot in 24-hour format
+			slot := fmt.Sprintf("%02d:%02d:00", hour, minute)
+			slots = append(slots, slot)
+		}
+	}
+
+	return slots
+}
+
+// extractNumbers takes a string like "BYHOUR=11,12,13" and returns []int{11,12,13}
+func extractNumbers(rule string, prefix string) ([]int, error) {
+	// Find the prefix in the rule
+	idx := strings.Index(rule, prefix)
+	if idx == -1 {
+		return nil, fmt.Errorf("%s not found in rule", prefix)
+	}
+
+	// Extract the substring after prefix until next semicolon or end of string
+	remainder := rule[idx+len(prefix):]
+	semicolonIdx := strings.Index(remainder, ";")
+	if semicolonIdx != -1 {
+		remainder = remainder[:semicolonIdx]
+	}
+
+	// Split by comma and convert to integers
+	strNumbers := strings.Split(remainder, ",")
+	numbers := make([]int, 0, len(strNumbers))
+
+	for _, str := range strNumbers {
+		num, err := strconv.Atoi(str)
+		if err != nil {
+			return nil, fmt.Errorf("invalid number in %s: %s", prefix, str)
+		}
+		numbers = append(numbers, num)
+	}
+
+	return numbers, nil
+}
+
+// ParseRRuleTimeSlots parses a full RRULE string and extracts time slots.
+// This version actually parses BYHOUR and BYMINUTE from the RRULE string.
+func ParseRRuleTimeSlots(rrule string) ([]string, error) {
+	// Extract hours
+	hours, err := extractNumbers(rrule, "BYHOUR=")
+	if err != nil {
+		return nil, fmt.Errorf("error parsing BYHOUR: %w", err)
+	}
+
+	// Extract minutes
+	minutes, err := extractNumbers(rrule, "BYMINUTE=")
+	if err != nil {
+		return nil, fmt.Errorf("error parsing BYMINUTE: %w", err)
+	}
+
+	// Validate hours
+	for _, hour := range hours {
+		if hour < 0 || hour > 23 {
+			return nil, fmt.Errorf("invalid hour value: %d", hour)
+		}
+	}
+
+	// Validate minutes
+	for _, minute := range minutes {
+		if minute < 0 || minute > 59 {
+			return nil, fmt.Errorf("invalid minute value: %d", minute)
+		}
+	}
+
+	return GetTimeSlots(hours, minutes), nil
 }

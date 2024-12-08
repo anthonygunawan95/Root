@@ -155,10 +155,17 @@ export enum ProductType {
 
 export type Query = {
   __typename?: 'Query';
+  availableTimeSlots: Array<Scalars['DateTime']['output']>;
   ping: Scalars['String']['output'];
   product: Product;
   products: Array<Product>;
   store: Store;
+};
+
+
+export type QueryAvailableTimeSlotsArgs = {
+  date: Scalars['DateTime']['input'];
+  productID: Scalars['String']['input'];
 };
 
 
@@ -899,10 +906,12 @@ export type Calendar_Bookings = {
   ID: Scalars['uuid']['output'];
   createdAt: Scalars['timestamptz']['output'];
   end: Scalars['timestamptz']['output'];
+  googleMeetURL?: Maybe<Scalars['String']['output']>;
   productID: Scalars['uuid']['output'];
   start: Scalars['timestamptz']['output'];
   status: Scalars['String']['output'];
-  userID: Scalars['uuid']['output'];
+  userEmail: Scalars['String']['output'];
+  userID?: Maybe<Scalars['uuid']['output']>;
 };
 
 /** aggregated selection of "calendar.bookings" */
@@ -935,9 +944,11 @@ export type Calendar_Bookings_Bool_Exp = {
   _or?: InputMaybe<Array<Calendar_Bookings_Bool_Exp>>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   end?: InputMaybe<Timestamptz_Comparison_Exp>;
+  googleMeetURL?: InputMaybe<String_Comparison_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
   start?: InputMaybe<Timestamptz_Comparison_Exp>;
   status?: InputMaybe<String_Comparison_Exp>;
+  userEmail?: InputMaybe<String_Comparison_Exp>;
   userID?: InputMaybe<Uuid_Comparison_Exp>;
 };
 
@@ -952,9 +963,11 @@ export type Calendar_Bookings_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   end?: InputMaybe<Scalars['timestamptz']['input']>;
+  googleMeetURL?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   start?: InputMaybe<Scalars['timestamptz']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
   userID?: InputMaybe<Scalars['uuid']['input']>;
 };
 
@@ -964,9 +977,11 @@ export type Calendar_Bookings_Max_Fields = {
   ID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   end?: Maybe<Scalars['timestamptz']['output']>;
+  googleMeetURL?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   start?: Maybe<Scalars['timestamptz']['output']>;
   status?: Maybe<Scalars['String']['output']>;
+  userEmail?: Maybe<Scalars['String']['output']>;
   userID?: Maybe<Scalars['uuid']['output']>;
 };
 
@@ -976,9 +991,11 @@ export type Calendar_Bookings_Min_Fields = {
   ID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   end?: Maybe<Scalars['timestamptz']['output']>;
+  googleMeetURL?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   start?: Maybe<Scalars['timestamptz']['output']>;
   status?: Maybe<Scalars['String']['output']>;
+  userEmail?: Maybe<Scalars['String']['output']>;
   userID?: Maybe<Scalars['uuid']['output']>;
 };
 
@@ -1003,9 +1020,11 @@ export type Calendar_Bookings_Order_By = {
   ID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   end?: InputMaybe<Order_By>;
+  googleMeetURL?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   start?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
   userID?: InputMaybe<Order_By>;
 };
 
@@ -1023,11 +1042,15 @@ export enum Calendar_Bookings_Select_Column {
   /** column name */
   End = 'end',
   /** column name */
+  GoogleMeetUrl = 'googleMeetURL',
+  /** column name */
   ProductId = 'productID',
   /** column name */
   Start = 'start',
   /** column name */
   Status = 'status',
+  /** column name */
+  UserEmail = 'userEmail',
   /** column name */
   UserId = 'userID'
 }
@@ -1037,9 +1060,11 @@ export type Calendar_Bookings_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   end?: InputMaybe<Scalars['timestamptz']['input']>;
+  googleMeetURL?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   start?: InputMaybe<Scalars['timestamptz']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
   userID?: InputMaybe<Scalars['uuid']['input']>;
 };
 
@@ -1056,9 +1081,11 @@ export type Calendar_Bookings_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   end?: InputMaybe<Scalars['timestamptz']['input']>;
+  googleMeetURL?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   start?: InputMaybe<Scalars['timestamptz']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
   userID?: InputMaybe<Scalars['uuid']['input']>;
 };
 
@@ -1071,11 +1098,15 @@ export enum Calendar_Bookings_Update_Column {
   /** column name */
   End = 'end',
   /** column name */
+  GoogleMeetUrl = 'googleMeetURL',
+  /** column name */
   ProductId = 'productID',
   /** column name */
   Start = 'start',
   /** column name */
   Status = 'status',
+  /** column name */
+  UserEmail = 'userEmail',
   /** column name */
   UserId = 'userID'
 }
@@ -5737,6 +5768,7 @@ export type Query_Root = {
   analytics_store_metrics_aggregate: Analytics_Store_Metrics_Aggregate;
   /** fetch data from the table: "analytics.store_metrics" using primary key columns */
   analytics_store_metrics_by_pk?: Maybe<Analytics_Store_Metrics>;
+  availableTimeSlots: Array<Scalars['DateTime']['output']>;
   /** fetch data from the table: "calendar.availability" */
   calendar_availability: Array<Calendar_Availability>;
   /** fetch aggregated fields from the table: "calendar.availability" */
@@ -5860,6 +5892,12 @@ export type Query_RootAnalytics_Store_Metrics_AggregateArgs = {
 
 export type Query_RootAnalytics_Store_Metrics_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootAvailableTimeSlotsArgs = {
+  date: Scalars['DateTime']['input'];
+  productID: Scalars['String']['input'];
 };
 
 
@@ -7956,6 +7994,14 @@ export type Uuid_Comparison_Exp = {
   _nin?: InputMaybe<Array<Scalars['uuid']['input']>>;
 };
 
+export type AvailableTimeSlotsQueryVariables = Exact<{
+  productId: Scalars['String']['input'];
+  date: Scalars['DateTime']['input'];
+}>;
+
+
+export type AvailableTimeSlotsQuery = { __typename?: 'query_root', availableTimeSlots: Array<any> };
+
 export type BuyMeetingMutationVariables = Exact<{
   productId: Scalars['String']['input'];
   date: Scalars['DateTime']['input'];
@@ -8012,6 +8058,40 @@ export const StoreFragmentDoc = gql`
   isActive
 }
     `;
+export const AvailableTimeSlotsDocument = gql`
+    query AvailableTimeSlots($productId: String!, $date: DateTime!) {
+  availableTimeSlots(productID: $productId, date: $date)
+}
+    `;
+
+/**
+ * __useAvailableTimeSlotsQuery__
+ *
+ * To run a query within a React component, call `useAvailableTimeSlotsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useAvailableTimeSlotsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useAvailableTimeSlotsQuery({
+ *   variables: {
+ *      productId: // value for 'productId'
+ *      date: // value for 'date'
+ *   },
+ * });
+ */
+export function useAvailableTimeSlotsQuery(baseOptions: Apollo.QueryHookOptions<AvailableTimeSlotsQuery, AvailableTimeSlotsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<AvailableTimeSlotsQuery, AvailableTimeSlotsQueryVariables>(AvailableTimeSlotsDocument, options);
+      }
+export function useAvailableTimeSlotsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AvailableTimeSlotsQuery, AvailableTimeSlotsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<AvailableTimeSlotsQuery, AvailableTimeSlotsQueryVariables>(AvailableTimeSlotsDocument, options);
+        }
+export type AvailableTimeSlotsQueryHookResult = ReturnType<typeof useAvailableTimeSlotsQuery>;
+export type AvailableTimeSlotsLazyQueryHookResult = ReturnType<typeof useAvailableTimeSlotsLazyQuery>;
+export type AvailableTimeSlotsQueryResult = Apollo.QueryResult<AvailableTimeSlotsQuery, AvailableTimeSlotsQueryVariables>;
 export const BuyMeetingDocument = gql`
     mutation BuyMeeting($productId: String!, $date: DateTime!, $email: String!) {
   buyMeeting(productID: $productId, date: $date, email: $email)

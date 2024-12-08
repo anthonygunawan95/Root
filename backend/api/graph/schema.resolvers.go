@@ -331,6 +331,34 @@ func (r *queryResolver) Store(ctx context.Context, slug string) (*model.Store, e
 	}, nil
 }
 
+// AvailableTimeSlots is the resolver for the availableTimeSlots field.
+func (r *queryResolver) AvailableTimeSlots(ctx context.Context, productID string, date string) ([]string, error) {
+	// check if product exists
+	product, err := r.store.GetProduct(ctx, productID)
+	if err != nil {
+		return nil, err
+	}
+
+	// make sure product is "calendar" type
+	if model.ProductType(product.Type.ProductType) != model.ProductTypeCalendar {
+		return nil, fmt.Errorf("product is not a calendar")
+	}
+
+	// parse date string to time.Time
+	parsedDate, err := time.Parse(TimeFormat, date)
+	if err != nil {
+		return nil, fmt.Errorf("invalid date format: %v", err)
+	}
+
+	// get available time slots
+	slots, err := r.calendar.GetAvailableTimeSlots(ctx, productID, parsedDate)
+	if err != nil {
+		return nil, err
+	}
+
+	return slots, nil
+}
+
 // Mutation returns MutationResolver implementation.
 func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
 

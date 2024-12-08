@@ -34,6 +34,7 @@
             updatedAt: DateTime!
           }
           type Query {
+            availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
             ping: String!
             product(ID: String!): Product!
             products(slug: String!): [Product!]!

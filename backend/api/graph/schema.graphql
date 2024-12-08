@@ -3,6 +3,9 @@ type Query {
   products(slug: String!): [Product!]!
   product(ID: String!): Product!
   store(slug: String!): Store!
+
+  # calendar
+  availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
 }
 
 type Mutation {

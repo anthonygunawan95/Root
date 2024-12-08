@@ -131,6 +131,47 @@ func (q *Queries) GetCalendarBookings(ctx context.Context, productid pgtype.UUID
 	return items, nil
 }
 
+const getCalendarBookingsByDate = `-- name: GetCalendarBookingsByDate :many
+SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail"
+FROM calendar.bookings
+WHERE "productID" = $1 AND $2::date >= "start"::date AND $2::date <= "end"::date
+`
+
+type GetCalendarBookingsByDateParams struct {
+	ProductID pgtype.UUID
+	Column2   pgtype.Date
+}
+
+func (q *Queries) GetCalendarBookingsByDate(ctx context.Context, arg GetCalendarBookingsByDateParams) ([]CalendarBooking, error) {
+	rows, err := q.db.Query(ctx, getCalendarBookingsByDate, arg.ProductID, arg.Column2)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CalendarBooking
+	for rows.Next() {
+		var i CalendarBooking
+		if err := rows.Scan(
+			&i.ID,
+			&i.ProductID,
+			&i.UserID,
+			&i.Start,
+			&i.End,
+			&i.Status,
+			&i.CreatedAt,
+			&i.GoogleMeetURL,
+			&i.UserEmail,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const updateCalendarAvailability = `-- name: UpdateCalendarAvailability :one
 UPDATE calendar.availability
 SET "rrulePattern" = $2, "slotDuration" = $3
