@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
 	"log/slog"
 	"sort"
 	"strconv"
@@ -170,7 +169,6 @@ func (c *Calendar) Book(ctx context.Context, userEmail string, productID string,
 	}
 
 	// Send email notification to creator about the GMeet link so their email is not exposed
-	log.Println("sending email to creator...", creator.Email)
 	creatorTemplateData := mailer.TemplateData{
 		"orderID":       fmt.Sprintf("%d", b.Index),
 		"productName":   product.Name,
