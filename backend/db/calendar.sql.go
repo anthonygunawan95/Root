@@ -38,7 +38,7 @@ func (q *Queries) CreateCalendarAvailability(ctx context.Context, arg CreateCale
 const createCalendarBooking = `-- name: CreateCalendarBooking :one
 INSERT INTO calendar.bookings ("productID", "userID", "start", "end", "status", "googleMeetURL", "userEmail")
 VALUES ($1, $2, $3, $4, $5, $6, $7)
-RETURNING "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail"
+RETURNING "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index
 `
 
 type CreateCalendarBookingParams struct {
@@ -72,6 +72,7 @@ func (q *Queries) CreateCalendarBooking(ctx context.Context, arg CreateCalendarB
 		&i.CreatedAt,
 		&i.GoogleMeetURL,
 		&i.UserEmail,
+		&i.Index,
 	)
 	return i, err
 }
@@ -96,7 +97,7 @@ func (q *Queries) GetCalendarAvailability(ctx context.Context, productid pgtype.
 }
 
 const getCalendarBookings = `-- name: GetCalendarBookings :many
-SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail"
+SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index
 FROM calendar.bookings
 WHERE "productID" = $1
 `
@@ -120,6 +121,7 @@ func (q *Queries) GetCalendarBookings(ctx context.Context, productid pgtype.UUID
 			&i.CreatedAt,
 			&i.GoogleMeetURL,
 			&i.UserEmail,
+			&i.Index,
 		); err != nil {
 			return nil, err
 		}
@@ -132,7 +134,7 @@ func (q *Queries) GetCalendarBookings(ctx context.Context, productid pgtype.UUID
 }
 
 const getCalendarBookingsByDate = `-- name: GetCalendarBookingsByDate :many
-SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail"
+SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index
 FROM calendar.bookings
 WHERE "productID" = $1 AND $2::date >= "start"::date AND $2::date <= "end"::date
 `
@@ -161,6 +163,7 @@ func (q *Queries) GetCalendarBookingsByDate(ctx context.Context, arg GetCalendar
 			&i.CreatedAt,
 			&i.GoogleMeetURL,
 			&i.UserEmail,
+			&i.Index,
 		); err != nil {
 			return nil, err
 		}

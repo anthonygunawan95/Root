@@ -12,6 +12,7 @@ import (
 	"time"
 
 	root_google "github.com/darrenmuliawan/setia-monorepo/backend/api/google"
+	"github.com/darrenmuliawan/setia-monorepo/backend/api/mailer"
 	"github.com/darrenmuliawan/setia-monorepo/backend/db"
 	"github.com/darrenmuliawan/setia-monorepo/backend/db/dbtype"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -28,9 +29,12 @@ const (
 )
 
 type Calendar struct {
-	db     DB
-	google *root_google.Client
-	logger *slog.Logger
+	db                     DB
+	google                 *root_google.Client
+	sendgrid               *mailer.Sendgrid
+	emailTemplateID        string
+	creatorEmailTemplateID string
+	logger                 *slog.Logger
 }
 
 type DB interface {
@@ -152,7 +156,7 @@ func (c *Calendar) Book(ctx context.Context, userEmail string, productID string,
 	}
 
 	// Store in DB
-	_, err = c.db.CreateCalendarBooking(ctx, db.CreateCalendarBookingParams{
+	b, err := c.db.CreateCalendarBooking(ctx, db.CreateCalendarBookingParams{
 		ProductID:     dbtype.New(productID).UUID(),
 		Start:         dbtype.New(start).Timestamptz(),
 		End:           dbtype.New(end).Timestamptz(),
@@ -165,12 +169,55 @@ func (c *Calendar) Book(ctx context.Context, userEmail string, productID string,
 		return err
 	}
 
-	// TODO: Send email notification to creator about the GMeet link so their email is not exposed
+	// Send email notification to creator about the GMeet link so their email is not exposed
 	log.Println("sending email to creator...", creator.Email)
+	creatorTemplateData := mailer.TemplateData{
+		"orderID":       fmt.Sprintf("%d", b.Index),
+		"productName":   product.Name,
+		"date":          start.Format("Monday, 2 Jan 2006 at 15:04"),
+		"userEmail":     userEmail,
+		"googleMeetURL": meetLink,
+	}
+	err = c.sendgrid.Send(ctx, creator.Email, c.creatorEmailTemplateID, creatorTemplateData)
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
 
-	// TODO: Send order confirmation email to user
+	// Send order confirmation email to user
+	price, err := product.Price.Int64Value()
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
+	templateData := mailer.TemplateData{
+		"orderID":     fmt.Sprintf("%d", b.Index),
+		"productName": product.Name,
+		"price":       formatIDR((int(price.Int64))),
+	}
+	err = c.sendgrid.Send(ctx, userEmail, c.emailTemplateID, templateData)
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
 
 	return nil
+}
+
+func formatIDR(price int) string {
+	// Convert to string first
+	priceStr := strconv.Itoa(price)
+
+	// Add dots for every 3 digits from the right
+	var result string
+	for i := len(priceStr) - 1; i >= 0; i-- {
+		if (len(priceStr)-i-1)%3 == 0 && i != len(priceStr)-1 {
+			result = "." + result
+		}
+		result = string(priceStr[i]) + result
+	}
+
+	return fmt.Sprintf("Rp %s", result)
 }
 
 // Check availability
@@ -241,11 +288,14 @@ func (c *Calendar) UpdateAvailability(ctx context.Context, productID string, rru
 	return nil
 }
 
-func New(db DB, google *root_google.Client, logger *slog.Logger) *Calendar {
+func New(db DB, google *root_google.Client, sendgrid *mailer.Sendgrid, emailTemplateID string, creatorEmailTemplateID string, logger *slog.Logger) *Calendar {
 	return &Calendar{
-		db:     db,
-		google: google,
-		logger: logger,
+		db:                     db,
+		google:                 google,
+		logger:                 logger,
+		sendgrid:               sendgrid,
+		emailTemplateID:        emailTemplateID,
+		creatorEmailTemplateID: creatorEmailTemplateID,
 	}
 }
 

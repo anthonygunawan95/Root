@@ -281,13 +281,36 @@ CREATE TABLE calendar.bookings (
     start timestamp with time zone NOT NULL,
     "end" timestamp with time zone NOT NULL,
     status character varying NOT NULL,
-    "createdAt" timestamp with time zone NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
     "googleMeetURL" text,
-    "userEmail" character varying NOT NULL
+    "userEmail" character varying NOT NULL,
+    index integer NOT NULL
 );
 
 
 ALTER TABLE calendar.bookings OWNER TO postgres;
+
+--
+-- Name: bookings_index_seq; Type: SEQUENCE; Schema: calendar; Owner: postgres
+--
+
+CREATE SEQUENCE calendar.bookings_index_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE calendar.bookings_index_seq OWNER TO postgres;
+
+--
+-- Name: bookings_index_seq; Type: SEQUENCE OWNED BY; Schema: calendar; Owner: postgres
+--
+
+ALTER SEQUENCE calendar.bookings_index_seq OWNED BY calendar.bookings.index;
+
 
 --
 -- Name: exceptions; Type: TABLE; Schema: calendar; Owner: postgres
@@ -668,6 +691,13 @@ CREATE TABLE store.stores (
 
 
 ALTER TABLE store.stores OWNER TO postgres;
+
+--
+-- Name: bookings index; Type: DEFAULT; Schema: calendar; Owner: postgres
+--
+
+ALTER TABLE ONLY calendar.bookings ALTER COLUMN index SET DEFAULT nextval('calendar.bookings_index_seq'::regclass);
+
 
 --
 -- Name: store_metrics store_metrics_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres

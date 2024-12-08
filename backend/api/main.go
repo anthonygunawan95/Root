@@ -14,6 +14,7 @@ import (
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/calendar"
 	root_google "github.com/darrenmuliawan/setia-monorepo/backend/api/google"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/graph"
+	"github.com/darrenmuliawan/setia-monorepo/backend/api/mailer"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/store"
 	"github.com/darrenmuliawan/setia-monorepo/backend/db"
@@ -27,6 +28,11 @@ var (
 	HasuraURL   string
 	JWTSecret   string
 	PostgresURL string
+
+	// sendgrid
+	SendgridSecret                          string
+	SendgridOrderStatusTemplateID           string
+	SendgridCreatorCalendarInviteTemplateID string
 
 	// google
 	GoogleProjectID string
@@ -48,6 +54,11 @@ func init() {
 	// google
 	flag.StringVar(&GoogleProjectID, "google-project-id", "your-project-id", "Google project ID")
 	flag.StringVar(&GoogleCredKey, "google-cred-key", "service-account-key", "Google service account key")
+
+	// sendgrid
+	flag.StringVar(&SendgridSecret, "sendgrid-secret", "your-sendgrid-secret", "Sendgrid secret")
+	flag.StringVar(&SendgridOrderStatusTemplateID, "sendgrid-order-status-template-id", "your-sendgrid-order-status-template-id", "Sendgrid order status template ID")
+	flag.StringVar(&SendgridCreatorCalendarInviteTemplateID, "sendgrid-creator-calendar-invite-template-id", "your-sendgrid-creator-calendar-invite-template-id", "Sendgrid creator calendar invite template ID")
 
 	// port.
 	flag.IntVar(&Port, "port", 9999, "")
@@ -113,8 +124,11 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// mailer
+	sg := mailer.NewSendgrid(SendgridSecret)
+
 	// calendar
-	c := calendar.New(db.NewPGX[calendar.DB](pool), g, sl)
+	c := calendar.New(db.NewPGX[calendar.DB](pool), g, sg, SendgridOrderStatusTemplateID, SendgridCreatorCalendarInviteTemplateID, sl)
 
 	// store
 	s := store.New(db.NewPGX[store.DB](pool), sl)

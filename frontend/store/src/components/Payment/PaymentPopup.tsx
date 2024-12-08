@@ -27,7 +27,7 @@ export const PaymentPopup = () => {
   const buttonDisabled = buttonLoading;
 
   return (
-    <Dialog open={paymentPopupOpen}>
+    <Dialog open={paymentPopupOpen} onOpenChange={setPaymentPopupOpen}>
       <DialogContent className="bg-white rounded-lg max-w-[90%]">
         <DialogTitle>Payment</DialogTitle>
         <div className="flex flex-col items-center justify-center pt-2">

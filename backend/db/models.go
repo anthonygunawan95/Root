@@ -302,6 +302,7 @@ type CalendarBooking struct {
 	CreatedAt     pgtype.Timestamptz
 	GoogleMeetURL pgtype.Text
 	UserEmail     string
+	Index         int32
 }
 
 type CalendarException struct {
