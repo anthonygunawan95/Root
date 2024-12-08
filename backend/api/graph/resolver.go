@@ -34,7 +34,9 @@ var (
 	ErrInternal               = errors.New("internal error")
 )
 
-var SafeErrors = []error{}
+var SafeErrors = []error{
+	calendar.ErrCalendarIsNotAvailable,
+}
 
 func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, logger *slog.Logger) *handler.Server {
 	srv := handler.NewDefaultServer(NewExecutableSchema(Config{

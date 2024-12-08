@@ -25,8 +25,13 @@ export const useBuyMeeting = () => {
       if (success) {
         return true;
       }
-    } catch (e) {
+    } catch (e: any) {
       console.log("error: ", e);
+      if (e.message === "calendar is not available") {
+        alert(
+          "This time slot is no longer available. Please choose another one."
+        );
+      }
     }
     return false;
   };

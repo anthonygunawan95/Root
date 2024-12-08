@@ -2,6 +2,7 @@ package calendar
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"log/slog"
@@ -15,6 +16,8 @@ import (
 	"github.com/darrenmuliawan/setia-monorepo/backend/db/dbtype"
 	"github.com/jackc/pgx/v5/pgtype"
 )
+
+var ErrCalendarIsNotAvailable = errors.New("calendar is not available")
 
 type BookingStatus string
 
@@ -136,7 +139,7 @@ func (c *Calendar) Book(ctx context.Context, userEmail string, productID string,
 		return err
 	}
 	if !available {
-		return fmt.Errorf("creator is not available")
+		return ErrCalendarIsNotAvailable
 	}
 
 	// Create Google Meet meeting

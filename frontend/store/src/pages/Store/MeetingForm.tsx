@@ -51,7 +51,7 @@ export const MeetingForm = () => {
         format(formProduct.date, "yyyy-MM-dd") + "T00:00:00"
       );
     }
-  }, [selectedProduct, formProduct]);
+  }, [selectedProduct, formProduct.date]);
   const getSelectedDayAvailableTimeSlots = async (
     productID: string,
     date: string
