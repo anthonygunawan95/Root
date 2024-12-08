@@ -21,7 +21,13 @@ interface MeetingForm {
   email: string;
 }
 export const MeetingForm = () => {
-  const { selectedProduct, setSelectedProduct } = useStoreState();
+  const {
+    selectedProduct,
+    setSelectedProduct,
+    setOnSuccessPayment,
+    setBuyMeetingParams,
+    setPaymentPopupOpen,
+  } = useStoreState();
   const { buyMeeting, buyMeetingLoading } = useBuyMeeting();
   const [formProduct, setFormProduct] = useState<MeetingForm>({
     date: null,
@@ -93,14 +99,29 @@ export const MeetingForm = () => {
           formProduct.timeslot
         );
         console.log("formProduct: ", formProduct);
-        const success = await buyMeeting({
+        setPaymentPopupOpen(true);
+        setBuyMeetingParams({
           productID: selectedProduct.ID,
           date: formProduct.formattedDate,
           email: formProduct.email,
         });
-        if (success) {
-          setSelectedProduct(null);
-        }
+        // setOnSuccessPayment(async () => {
+        //   await buyMeeting({
+        //     productID: selectedProduct.ID,
+        //     date: formProduct.formattedDate,
+        //     email: formProduct.email,
+        //   });
+        //   setPaymentPopupOpen(false);
+        //   setSelectedProduct(null);
+        // });
+        // const success = await buyMeeting({
+        //   productID: selectedProduct.ID,
+        //   date: formProduct.formattedDate,
+        //   email: formProduct.email,
+        // });
+        // if (success) {
+        //   setSelectedProduct(null);
+        // }
       }
     } catch (e) {
       console.log(e);
