@@ -130,7 +130,7 @@ func (c *Calendar) Book(ctx context.Context, userEmail string, productID string,
 	}
 
 	// Check creator's availability
-	available, err := c.CheckAvailability(ctx, creatorID, date)
+	available, err := c.CheckAvailability(ctx, productID, date)
 	if err != nil {
 		*logger = *logger.With("error", err)
 		return err
@@ -171,8 +171,34 @@ func (c *Calendar) Book(ctx context.Context, userEmail string, productID string,
 }
 
 // Check availability
-func (c *Calendar) CheckAvailability(ctx context.Context, creatorID dbtype.UUID, date time.Time) (bool, error) {
-	// TODO: Use Google Calendar API to check creator's availability
+func (c *Calendar) CheckAvailability(ctx context.Context, productID string, date time.Time) (bool, error) {
+	logger := c.logger.With("productID", productID, "date", date)
+
+	defer logger.Info("check availability")
+
+	// find booking with the same timeslot
+	b, err := c.db.GetCalendarBookingsByDate(ctx, db.GetCalendarBookingsByDateParams{
+		ProductID: dbtype.New(productID).UUID(),
+		Column2:   pgtype.Date{Time: date, Valid: true},
+	})
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return false, err
+	}
+
+	// get hour and minute
+	hour := date.Hour()
+	minute := date.Minute()
+	for _, booking := range b {
+		// get start time
+		start := booking.Start.Time.UTC()
+
+		// compare hour and minute
+		if start.Hour() == hour && start.Minute() == minute {
+			return false, nil
+		}
+	}
+
 	return true, nil
 }
 
