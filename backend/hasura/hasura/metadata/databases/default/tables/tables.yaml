@@ -5,6 +5,7 @@
 - "!include content_calendar_slots.yaml"
 - "!include content_course_details.yaml"
 - "!include content_course_sections.yaml"
+- "!include content_pay_per_view_content.yaml"
 - "!include oauth_access.yaml"
 - "!include oauth_users.yaml"
 - "!include payments_orders.yaml"

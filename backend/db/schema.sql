@@ -375,6 +375,44 @@ CREATE TABLE content.course_sections (
 ALTER TABLE content.course_sections OWNER TO postgres;
 
 --
+-- Name: pay_per_view_content; Type: TABLE; Schema: content; Owner: postgres
+--
+
+CREATE TABLE content.pay_per_view_content (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "productID" uuid NOT NULL,
+    "fileURL" text NOT NULL,
+    "createdAt" timestamp without time zone DEFAULT now() NOT NULL,
+    index integer NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE content.pay_per_view_content OWNER TO postgres;
+
+--
+-- Name: pay_per_view_content_index_seq; Type: SEQUENCE; Schema: content; Owner: postgres
+--
+
+CREATE SEQUENCE content.pay_per_view_content_index_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE content.pay_per_view_content_index_seq OWNER TO postgres;
+
+--
+-- Name: pay_per_view_content_index_seq; Type: SEQUENCE OWNED BY; Schema: content; Owner: postgres
+--
+
+ALTER SEQUENCE content.pay_per_view_content_index_seq OWNED BY content.pay_per_view_content.index;
+
+
+--
 -- Name: hdb_action_log; Type: TABLE; Schema: hdb_catalog; Owner: postgres
 --
 
@@ -700,6 +738,13 @@ ALTER TABLE ONLY calendar.bookings ALTER COLUMN index SET DEFAULT nextval('calen
 
 
 --
+-- Name: pay_per_view_content index; Type: DEFAULT; Schema: content; Owner: postgres
+--
+
+ALTER TABLE ONLY content.pay_per_view_content ALTER COLUMN index SET DEFAULT nextval('content.pay_per_view_content_index_seq'::regclass);
+
+
+--
 -- Name: store_metrics store_metrics_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
 --
 
@@ -761,6 +806,14 @@ ALTER TABLE ONLY content.course_details
 
 ALTER TABLE ONLY content.course_sections
     ADD CONSTRAINT course_sections_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: pay_per_view_content pay_per_view_content_pkey; Type: CONSTRAINT; Schema: content; Owner: postgres
+--
+
+ALTER TABLE ONLY content.pay_per_view_content
+    ADD CONSTRAINT pay_per_view_content_pkey PRIMARY KEY ("ID");
 
 
 --
@@ -948,6 +1001,13 @@ ALTER TABLE ONLY store.stores
 
 
 --
+-- Name: pay_per_view_content_product_id; Type: INDEX; Schema: content; Owner: postgres
+--
+
+CREATE UNIQUE INDEX pay_per_view_content_product_id ON content.pay_per_view_content USING btree ("productID");
+
+
+--
 -- Name: hdb_cron_event_invocation_event_id; Type: INDEX; Schema: hdb_catalog; Owner: postgres
 --
 
@@ -1078,6 +1138,14 @@ ALTER TABLE ONLY content.course_details
 
 ALTER TABLE ONLY content.course_sections
     ADD CONSTRAINT course_sections_courseid_fkey FOREIGN KEY ("courseID") REFERENCES content.course_details("ID");
+
+
+--
+-- Name: pay_per_view_content pay_per_view_content_productID_fkey; Type: FK CONSTRAINT; Schema: content; Owner: postgres
+--
+
+ALTER TABLE ONLY content.pay_per_view_content
+    ADD CONSTRAINT "pay_per_view_content_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

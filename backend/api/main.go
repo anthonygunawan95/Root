@@ -12,6 +12,7 @@ import (
 
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/auth"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/calendar"
+	"github.com/darrenmuliawan/setia-monorepo/backend/api/content"
 	root_google "github.com/darrenmuliawan/setia-monorepo/backend/api/google"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/graph"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/mailer"
@@ -34,6 +35,13 @@ var (
 	SendgridOrderStatusTemplateID           string
 	SendgridCreatorCalendarInviteTemplateID string
 
+	// cloudflare R2
+	CloudflareAccountID   string
+	CloudflareAccessKey   string
+	CloudflareSecretKey   string
+	CloudflareBucketName  string
+	CloudflarePublicR2URL string
+
 	// google
 	GoogleProjectID string
 	GoogleCredKey   string
@@ -54,6 +62,13 @@ func init() {
 	// google
 	flag.StringVar(&GoogleProjectID, "google-project-id", "your-project-id", "Google project ID")
 	flag.StringVar(&GoogleCredKey, "google-cred-key", "service-account-key", "Google service account key")
+
+	// cloudflare R2
+	flag.StringVar(&CloudflareAccountID, "cloudflare-account-id", "your-cloudflare-account-id", "Cloudflare account ID")
+	flag.StringVar(&CloudflareAccessKey, "cloudflare-access-key", "your-cloudflare-access-key", "Cloudflare access key")
+	flag.StringVar(&CloudflareSecretKey, "cloudflare-secret-key", "your-cloudflare-secret-key", "Cloudflare secret key")
+	flag.StringVar(&CloudflareBucketName, "cloudflare-bucket-name", "your-cloudflare-bucket-name", "Cloudflare bucket name")
+	flag.StringVar(&CloudflarePublicR2URL, "cloudflare-public-r2-url", "https://your-cloudflare-account-id.r2.cloudflarestorage.com", "Cloudflare public R2 URL")
 
 	// sendgrid
 	flag.StringVar(&SendgridSecret, "sendgrid-secret", "your-sendgrid-secret", "Sendgrid secret")
@@ -130,6 +145,9 @@ func main() {
 	// calendar
 	c := calendar.New(db.NewPGX[calendar.DB](pool), g, sg, SendgridOrderStatusTemplateID, SendgridCreatorCalendarInviteTemplateID, sl)
 
+	// content
+	cn := content.New(db.NewPGX[content.DB](pool), CloudflareAccountID, CloudflareAccessKey, CloudflareSecretKey, CloudflareBucketName, CloudflarePublicR2URL, sg, sl)
+
 	// store
 	s := store.New(db.NewPGX[store.DB](pool), sl)
 
@@ -141,6 +159,7 @@ func main() {
 		s,
 		soc,
 		c,
+		cn,
 		sl.WithGroup("graphQL"),
 	)
 	http.Handle("/query", srv)

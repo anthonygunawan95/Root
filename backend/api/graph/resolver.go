@@ -13,6 +13,7 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/calendar"
+	"github.com/darrenmuliawan/setia-monorepo/backend/api/content"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/store"
 	"github.com/darrenmuliawan/setia-monorepo/backend/db/dbtype"
@@ -26,6 +27,7 @@ type Resolver struct {
 	store    *store.Store
 	social   *social_link.SocialLink
 	calendar *calendar.Calendar
+	content  *content.Content
 	logger   *slog.Logger
 }
 
@@ -38,9 +40,9 @@ var SafeErrors = []error{
 	calendar.ErrCalendarIsNotAvailable,
 }
 
-func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, logger *slog.Logger) *handler.Server {
+func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, logger *slog.Logger) *handler.Server {
 	srv := handler.NewDefaultServer(NewExecutableSchema(Config{
-		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, logger: logger},
+		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, logger: logger},
 	}))
 
 	srv.SetErrorPresenter(func(ctx context.Context, err error) *gqlerror.Error {

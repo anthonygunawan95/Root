@@ -1,0 +1,1 @@
+CREATE TABLE "content"."pay_per_view_content" ("ID" uuid NOT NULL, "productID" uuid NOT NULL, "fileURL" text NOT NULL, "createdAt" Timestamp NOT NULL, "index" serial NOT NULL, "updatedAt" timestamptz NOT NULL, PRIMARY KEY ("ID") , FOREIGN KEY ("productID") REFERENCES "store"."products"("ID") ON UPDATE restrict ON DELETE restrict);

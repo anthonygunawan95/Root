@@ -386,6 +386,29 @@ export const EditProductForm = (props: Props) => {
               </div>
             </>
           )}
+
+          {product.type === ProductType.Content && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <div className="col-span-2 w-full">
+                <p className="text-lg font-bold">Your content</p>
+              </div>
+              <div>
+                <p>
+                  Current:{" "}
+                  <a
+                    className="text-blue-500 hover:underline underline-offset-2"
+                    href={""}
+                  >
+                    https://www.facebook.com/asdasd
+                  </a>
+                </p>
+              </div>
+              <div className="col-span-2 w-full">
+                <p>Upload file (PDF only)</p>
+                <Input type="file" inputSize="lg" width="full" accept=".pdf" />
+              </div>
+            </div>
+          )}
           <div className="col-span-2 w-full flex flex-col gap-2">
             {!isActive && (
               <Button

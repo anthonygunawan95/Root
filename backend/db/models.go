@@ -339,6 +339,15 @@ type ContentCourseSection struct {
 	OrderIndex int32
 }
 
+type ContentPayPerViewContent struct {
+	ID        pgtype.UUID
+	ProductID pgtype.UUID
+	FileURL   string
+	CreatedAt pgtype.Timestamp
+	Index     int32
+	UpdatedAt pgtype.Timestamptz
+}
+
 type HdbCatalogHdbActionLog struct {
 	ID                 pgtype.UUID
 	ActionName         pgtype.Text

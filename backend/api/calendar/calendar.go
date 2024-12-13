@@ -41,7 +41,6 @@ type DB interface {
 
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
 	GetStoreByID(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
-	CreateCalendarSlots(ctx context.Context, params db.CreateCalendarSlotsParams) error
 	GetCalendarAvailability(ctx context.Context, productID dbtype.UUID) (db.CalendarAvailability, error)
 	UpdateCalendarAvailability(ctx context.Context, params db.UpdateCalendarAvailabilityParams) (db.CalendarAvailability, error)
 	CreateCalendarAvailability(ctx context.Context, params db.CreateCalendarAvailabilityParams) (db.CalendarAvailability, error)

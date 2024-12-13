@@ -7,33 +7,25 @@ package db
 
 import (
 	"context"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const createCalendarSlots = `-- name: CreateCalendarSlots :exec
-INSERT INTO content.calendar_slots
-    ("productID", "startTime", "endTime", "isBooked", "googleMeetURL")
-VALUES
-    ($1, $2, $3, $4, $5)
+const getPayPerViewContentByProductID = `-- name: GetPayPerViewContentByProductID :one
+SELECT "ID", "productID", "fileURL", "createdAt", index, "updatedAt" 
+FROM content.pay_per_view_content
+WHERE 'productID' = $1
 `
 
-type CreateCalendarSlotsParams struct {
-	ProductID     pgtype.UUID
-	StartTime     pgtype.Timestamptz
-	EndTime       pgtype.Timestamptz
-	IsBooked      bool
-	GoogleMeetURL pgtype.Text
-}
-
 // content
-func (q *Queries) CreateCalendarSlots(ctx context.Context, arg CreateCalendarSlotsParams) error {
-	_, err := q.db.Exec(ctx, createCalendarSlots,
-		arg.ProductID,
-		arg.StartTime,
-		arg.EndTime,
-		arg.IsBooked,
-		arg.GoogleMeetURL,
+func (q *Queries) GetPayPerViewContentByProductID(ctx context.Context, dollar_1 interface{}) (ContentPayPerViewContent, error) {
+	row := q.db.QueryRow(ctx, getPayPerViewContentByProductID, dollar_1)
+	var i ContentPayPerViewContent
+	err := row.Scan(
+		&i.ID,
+		&i.ProductID,
+		&i.FileURL,
+		&i.CreatedAt,
+		&i.Index,
+		&i.UpdatedAt,
 	)
-	return err
+	return i, err
 }

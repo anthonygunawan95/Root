@@ -1,6 +1,5 @@
 -- content
--- name: CreateCalendarSlots :exec
-INSERT INTO content.calendar_slots
-    ("productID", "startTime", "endTime", "isBooked", "googleMeetURL")
-VALUES
-    ($1, $2, $3, $4, $5);
+-- name: GetPayPerViewContentByProductID :one
+SELECT * 
+FROM content.pay_per_view_content
+WHERE 'productID' = $1;
