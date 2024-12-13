@@ -1,4 +1,8 @@
-import { Product, Store_Products } from "@/queries/generated/graphql";
+import {
+  Product,
+  ProductType,
+  Store_Products,
+} from "@/queries/generated/graphql";
 import {
   Button,
   Dialog,
@@ -305,74 +309,83 @@ export const EditProductForm = (props: Props) => {
               disabled={loading}
             />
           </div>
-          <div className="col-span-2 w-full">
-            <p className="text-lg font-bold">Your availability</p>
-          </div>
-          <div className="col-span-2 w-full">
-            <p className="text-base mb-1">Day of the week</p>
-            <MultiSelect
-              options={[
-                { label: "Monday", value: "MO" },
-                { label: "Tuesday", value: "TU" },
-                { label: "Wednesday", value: "WE" },
-                { label: "Thursday", value: "TH" },
-                { label: "Friday", value: "FR" },
-                { label: "Saturday", value: "SA" },
-                { label: "Sunday", value: "SU" },
-              ]}
-              value={days}
-              onChange={(value) => {
-                console.log("set days: ", value);
-                setDays(value);
-              }}
-              placeholder="Select days of the week"
-              size="lg"
-            />
-          </div>
-          <div className="col-span-2">
-            <p className="text-base mb-1">Duration</p>
-            <Select
-              value={duration}
-              onValueChange={setDuration}
-              size="lg"
-              width="full"
-            >
-              <SelectTrigger>{renderDuration(duration)}</SelectTrigger>
-              <SelectContent>
-                {DURATIONS.map((duration) => (
-                  <SelectItem key={duration} value={duration}>
-                    {renderDuration(duration)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <p className="text-base mb-1">From</p>
-            <Select value={from} onValueChange={setFrom} size="lg" width="full">
-              <SelectTrigger>{from}</SelectTrigger>
-              <SelectContent>
-                {fromOptions.map((from) => (
-                  <SelectItem key={from} value={from}>
-                    {from}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <p className="text-base mb-1">To</p>
-            <Select value={to} onValueChange={setTo} size="lg" width="full">
-              <SelectTrigger>{to}</SelectTrigger>
-              <SelectContent>
-                {toOptions.map((to) => (
-                  <SelectItem key={to} value={to}>
-                    {to}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {product.type === ProductType.Calendar && (
+            <>
+              <div className="col-span-2 w-full">
+                <p className="text-lg font-bold">Your availability</p>
+              </div>
+              <div className="col-span-2 w-full">
+                <p className="text-base mb-1">Day of the week</p>
+                <MultiSelect
+                  options={[
+                    { label: "Monday", value: "MO" },
+                    { label: "Tuesday", value: "TU" },
+                    { label: "Wednesday", value: "WE" },
+                    { label: "Thursday", value: "TH" },
+                    { label: "Friday", value: "FR" },
+                    { label: "Saturday", value: "SA" },
+                    { label: "Sunday", value: "SU" },
+                  ]}
+                  value={days}
+                  onChange={(value) => {
+                    console.log("set days: ", value);
+                    setDays(value);
+                  }}
+                  placeholder="Select days of the week"
+                  size="lg"
+                />
+              </div>
+              <div className="col-span-2">
+                <p className="text-base mb-1">Duration</p>
+                <Select
+                  value={duration}
+                  onValueChange={setDuration}
+                  size="lg"
+                  width="full"
+                >
+                  <SelectTrigger>{renderDuration(duration)}</SelectTrigger>
+                  <SelectContent>
+                    {DURATIONS.map((duration) => (
+                      <SelectItem key={duration} value={duration}>
+                        {renderDuration(duration)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <p className="text-base mb-1">From</p>
+                <Select
+                  value={from}
+                  onValueChange={setFrom}
+                  size="lg"
+                  width="full"
+                >
+                  <SelectTrigger>{from}</SelectTrigger>
+                  <SelectContent>
+                    {fromOptions.map((from) => (
+                      <SelectItem key={from} value={from}>
+                        {from}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <p className="text-base mb-1">To</p>
+                <Select value={to} onValueChange={setTo} size="lg" width="full">
+                  <SelectTrigger>{to}</SelectTrigger>
+                  <SelectContent>
+                    {toOptions.map((to) => (
+                      <SelectItem key={to} value={to}>
+                        {to}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </>
+          )}
           <div className="col-span-2 w-full flex flex-col gap-2">
             {!isActive && (
               <Button
