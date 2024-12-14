@@ -27,7 +27,7 @@ type DB interface {
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
 	GetStoreByID(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
 	GetOAuthUser(ctx context.Context, id dbtype.UUID) (db.OauthUser, error)
-	GetPayPerViewContent(ctx context.Context, productID dbtype.UUID) (db.ContentPayPerViewContent, error)
+	GetPayPerViewContentByProductID(ctx context.Context, productID dbtype.UUID) (db.ContentPayPerViewContent, error)
 }
 
 func (c *Content) BuyProduct(ctx context.Context, userEmail string, productID string) error {
@@ -58,17 +58,23 @@ func (c *Content) BuyProduct(ctx context.Context, userEmail string, productID st
 	}
 
 	// get content.pay_per_view_content
-	cn, err := c.db.GetPayPerViewContent(ctx, dbtype.New(productID).UUID())
+	cn, err := c.db.GetPayPerViewContentByProductID(ctx, dbtype.New(productID).UUID())
 	if err != nil {
 		*logger = *logger.With("error", err)
 		return err
 	}
 
 	// send email to creator
+	price, err := product.Price.Int64Value()
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
 	creatorTemplateData := mailer.TemplateData{
 		"orderID":     fmt.Sprintf("%d", cn.Index),
 		"productName": product.Name,
 		"userEmail":   userEmail,
+		"price":formatIDR((int(price.Int64))),
 	}
 	err = c.sendgrid.Send(ctx, creator.Email, c.creatorOrderTemplateID, creatorTemplateData)
 	if err != nil {
@@ -77,15 +83,11 @@ func (c *Content) BuyProduct(ctx context.Context, userEmail string, productID st
 	}
 
 	// send order confirmation email to user
-	price, err := product.Price.Int64Value()
-	if err != nil {
-		*logger = *logger.With("error", err)
-		return err
-	}
 	templateData := mailer.TemplateData{
 		"orderID":     fmt.Sprintf("%d", cn.Index),
 		"productName": product.Name,
 		"price":       formatIDR((int(price.Int64))),
+		"creatorName": creator.FullName,
 		"downloadURL": cn.FileURL,
 	}
 	err = c.sendgrid.Send(ctx, userEmail, c.orderTemplateID, templateData)
@@ -121,7 +123,7 @@ func (c *Content) Upload(ctx context.Context, creatorID string, productID string
 	return "", nil
 }
 
-func New(db DB, R2AccountID string, R2AccessKey string, R2SecretKey string, R2BucketName string, R2URL string, sendgrid *mailer.Sendgrid, logger *slog.Logger) *Content {
+func New(db DB, R2AccountID string, R2AccessKey string, R2SecretKey string, R2BucketName string, R2URL string, sendgrid *mailer.Sendgrid, creatorOrderTemplateID string, orderTemplateID string, logger *slog.Logger) *Content {
 	r2client, err := NewR2Client(R2AccountID, R2AccessKey, R2SecretKey, R2BucketName)
 	if err != nil {
 		log.Fatalf("unable to create R2 client: %v", err)
@@ -131,6 +133,8 @@ func New(db DB, R2AccountID string, R2AccessKey string, R2SecretKey string, R2Bu
 		db:       db,
 		r2client: r2client,
 		sendgrid: sendgrid,
+		creatorOrderTemplateID: creatorOrderTemplateID,
+		orderTemplateID: orderTemplateID,
 		logger:   logger,
 	}
 }

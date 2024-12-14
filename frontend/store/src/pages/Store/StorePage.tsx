@@ -19,6 +19,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { MeetingForm } from "./MeetingForm";
 import { ProductType } from "@/queries/generated/graphql";
+import { ContentForm } from "./ContentForm";
 
 export const StorePage = () => {
   const { store, storeLoading, storeError } = useStore();
@@ -144,6 +145,15 @@ export const StorePage = () => {
           <div className="fixed inset-0 bg-black/50 h-screen w-screen"></div>
           <div className="bg-white p-6 rounded-t-xl z-10 fixed w-screen bottom-0">
             <MeetingForm />
+          </div>
+        </div>
+      )}
+
+      {selectedProduct && selectedProduct.type === ProductType.Content && (
+        <div className="fixed inset-0">
+          <div className="fixed inset-0 bg-black/50 h-screen w-screen"></div>
+          <div className="bg-white p-6 rounded-t-xl z-10 fixed w-screen bottom-0">
+            <ContentForm />
           </div>
         </div>
       )}

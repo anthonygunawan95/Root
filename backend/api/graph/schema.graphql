@@ -52,6 +52,9 @@ type Mutation {
     rrulePattern: String!
     slotDuration: Int!
   ): Boolean!
+
+  # content
+  buyContent(productID: String!, email: String!): Boolean!
 }
 
 input SocialLinkInputs {

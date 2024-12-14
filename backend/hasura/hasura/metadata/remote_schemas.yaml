@@ -14,6 +14,7 @@
           scalar DateTime
           scalar JSON
           type Mutation {
+            buyContent(productID: String!, email: String!): Boolean!
             buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
             createProduct(name: String!, storeID: String!, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: String, ctaText: String, ctaEnabled: Boolean, index: Int): Boolean!
             deleteProduct(ID: String!): Boolean!

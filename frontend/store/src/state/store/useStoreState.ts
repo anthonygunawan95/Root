@@ -15,8 +15,17 @@ const _buyMeetingParamsAtom = atom<{
   email: "",
 });
 
+// content
+const _buyContentParamsAtom = atom<{
+  productID: string;
+  email: string;
+}>({
+  productID: "",
+  email: "",
+});
+
 // payment
-const _productTypeAtom = atom<"calendar">("calendar");
+const _productTypeAtom = atom<"calendar" | "content">("calendar");
 const _paymentPopupOpenAtom = atom<boolean>(false);
 const _onSuccessPaymentAtom = atom<() => Promise<void> | null>();
 
@@ -27,6 +36,11 @@ export const useStoreState = () => {
   // calendar
   const [buyMeetingParams, setBuyMeetingParams] = useAtom(
     _buyMeetingParamsAtom
+  );
+
+  // content
+  const [buyContentParams, setBuyContentParams] = useAtom(
+    _buyContentParamsAtom
   );
 
   // payment
@@ -46,6 +60,10 @@ export const useStoreState = () => {
     // calendar
     buyMeetingParams,
     setBuyMeetingParams,
+
+    // content
+    buyContentParams,
+    setBuyContentParams,
 
     // payment
     productType,

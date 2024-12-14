@@ -1,0 +1,3 @@
+mutation BuyContent($productId: String!, $email: String!) {
+  buyContent(productID: $productId, email: $email)
+}

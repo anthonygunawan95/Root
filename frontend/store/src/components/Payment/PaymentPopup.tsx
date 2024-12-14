@@ -1,4 +1,5 @@
 import { useBuyMeeting, useStoreState } from "@/state";
+import { useBuyContent } from "@/state/store/useBuyContent";
 import { Button, Dialog, DialogContent, DialogTitle } from "@setia/ui";
 import { QrCode } from "lucide-react";
 
@@ -10,8 +11,10 @@ export const PaymentPopup = () => {
     buyMeetingParams,
     productType,
     setSelectedProduct,
+    buyContentParams,
   } = useStoreState();
   const { buyMeeting, buyMeetingLoading } = useBuyMeeting();
+  const { buyContent, buyContentLoading } = useBuyContent();
 
   const handleOnSuccessPayment = async () => {
     if (productType === "calendar") {
@@ -21,9 +24,15 @@ export const PaymentPopup = () => {
         setPaymentPopupOpen(false);
         setSelectedProduct(null);
       }
+    } else if (productType === "content") {
+      const success = await buyContent(buyContentParams);
+      if (success) {
+        setPaymentPopupOpen(false);
+        setSelectedProduct(null);
+      }
     }
   };
-  const buttonLoading = buyMeetingLoading;
+  const buttonLoading = buyMeetingLoading || buyContentLoading;
   const buttonDisabled = buttonLoading;
 
   return (

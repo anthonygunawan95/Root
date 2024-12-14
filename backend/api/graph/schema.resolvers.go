@@ -266,6 +266,28 @@ func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, produ
 	return true, nil
 }
 
+// BuyContent is the resolver for the buyContent field.
+func (r *mutationResolver) BuyContent(ctx context.Context, productID string, email string) (bool, error) {
+	// check if product exists
+	product, err := r.store.GetProduct(ctx, productID)
+	if err != nil {
+		return false, err
+	}
+
+	// make sure product is "content" type
+	if model.ProductType(product.Type.ProductType) != model.ProductTypeContent {
+		return false, fmt.Errorf("product is not a content")
+	}
+
+	// buy content
+	err = r.content.BuyProduct(ctx, email, productID)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
+}
+
 // Ping is the resolver for the ping field.
 func (r *queryResolver) Ping(ctx context.Context) (string, error) {
 	return "pong", nil
