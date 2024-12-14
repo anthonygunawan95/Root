@@ -35,6 +35,7 @@ var (
 	SendgridOrderStatusTemplateID           string
 	SendgridCreatorCalendarInviteTemplateID string
 	SendgridCreatorOrderTemplateID string
+	SendgridContentOrderStatusTemplateID string
 
 	// cloudflare R2
 	CloudflareAccountID   string
@@ -76,6 +77,7 @@ func init() {
 	flag.StringVar(&SendgridOrderStatusTemplateID, "sendgrid-order-status-template-id", "your-sendgrid-order-status-template-id", "Sendgrid order status template ID")
 	flag.StringVar(&SendgridCreatorCalendarInviteTemplateID, "sendgrid-creator-calendar-invite-template-id", "your-sendgrid-creator-calendar-invite-template-id", "Sendgrid creator calendar invite template ID")
 	flag.StringVar(&SendgridCreatorOrderTemplateID, "sendgrid-creator-order-template-id", "your-sendgrid-creator-order-template-id", "Sendgrid creator order template ID")
+	flag.StringVar(&SendgridContentOrderStatusTemplateID, "sendgrid-content-order-status-template-id", "your-sendgrid-content-order-status-template-id", "Sendgrid content order status template ID")
 
 	// port.
 	flag.IntVar(&Port, "port", 9999, "")
@@ -148,7 +150,7 @@ func main() {
 	c := calendar.New(db.NewPGX[calendar.DB](pool), g, sg, SendgridOrderStatusTemplateID, SendgridCreatorCalendarInviteTemplateID, sl)
 
 	// content
-	cn := content.New(db.NewPGX[content.DB](pool), CloudflareAccountID, CloudflareAccessKey, CloudflareSecretKey, CloudflareBucketName, CloudflarePublicR2URL, sg, SendgridCreatorOrderTemplateID, SendgridOrderStatusTemplateID, sl)
+	cn := content.New(db.NewPGX[content.DB](pool), CloudflareAccountID, CloudflareAccessKey, CloudflareSecretKey, CloudflareBucketName, CloudflarePublicR2URL, sg, SendgridCreatorOrderTemplateID, SendgridContentOrderStatusTemplateID, sl)
 
 	// store
 	s := store.New(db.NewPGX[store.DB](pool), sl)
