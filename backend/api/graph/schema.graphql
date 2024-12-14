@@ -3,6 +3,7 @@ type Query {
   products(slug: String!): [Product!]!
   product(ID: String!): Product!
   store(slug: String!): Store!
+  payPerViewContent(productID: String!): PayPerViewContent!
 
   # calendar
   availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
@@ -55,6 +56,12 @@ type Mutation {
 
   # content
   buyContent(productID: String!, email: String!): Boolean!
+}
+
+type PayPerViewContent {
+  id: ID!
+  productID: ID!
+  fileURL: String!
 }
 
 input SocialLinkInputs {

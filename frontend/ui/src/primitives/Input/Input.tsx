@@ -216,7 +216,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             width={width}
             className={classNames(
               className,
-              prefix && "pl-[" + prefix.length + "ch]"
+              prefix && "pl-[" + prefix.length + "ch]",
+              type === "file" ? "!h-auto" : ""
             )}
             style={
               prefix

@@ -11,6 +11,12 @@ import (
 type Mutation struct {
 }
 
+type PayPerViewContent struct {
+	ID        string `json:"id"`
+	ProductID string `json:"productID"`
+	FileURL   string `json:"fileURL"`
+}
+
 type Product struct {
 	ID          string      `json:"id"`
 	StoreID     string      `json:"storeID"`

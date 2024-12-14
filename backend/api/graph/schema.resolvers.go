@@ -353,6 +353,20 @@ func (r *queryResolver) Store(ctx context.Context, slug string) (*model.Store, e
 	}, nil
 }
 
+// PayPerViewContent is the resolver for the payPerViewContent field.
+func (r *queryResolver) PayPerViewContent(ctx context.Context, productID string) (*model.PayPerViewContent, error) {
+	cn, err := r.content.GetPayPerViewContent(ctx, productID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &model.PayPerViewContent{
+		ID:          UUIDToString(cn.ID),
+		ProductID:   UUIDToString(cn.ProductID),
+		FileURL:       cn.FileURL,
+	}, nil
+}
+
 // AvailableTimeSlots is the resolver for the availableTimeSlots field.
 func (r *queryResolver) AvailableTimeSlots(ctx context.Context, productID string, date string) ([]string, error) {
 	// check if product exists

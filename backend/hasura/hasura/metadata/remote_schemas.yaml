@@ -22,6 +22,11 @@
             updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
             updateStore(storeID: String!, slug: String, name: String, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
           }
+          type PayPerViewContent {
+            fileURL: String!
+            id: ID!
+            productID: ID!
+          }
           type Product {
             createdAt: DateTime!
             description: String
@@ -36,6 +41,7 @@
           }
           type Query {
             availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
+            payPerViewContent(productID: String!): PayPerViewContent!
             ping: String!
             product(ID: String!): Product!
             products(slug: String!): [Product!]!

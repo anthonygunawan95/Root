@@ -1,3 +1,4 @@
+import { usePayPerViewContent } from "@/hooks/store/usePayPerViewContent";
 import {
   Product,
   ProductType,
@@ -38,6 +39,20 @@ export interface ProductForm extends Store_Products {
 export const EditProductForm = (props: Props) => {
   const { open, onOpenChange, product, onSubmit, loading } = props;
   const [formProduct, setFormProduct] = useState(product);
+
+  // File URL
+  const { getPayPerViewContentURL } = usePayPerViewContent();
+  const [fileURL, setFileURL] = useState("");
+  useEffect(() => {
+    if (product && product.type === ProductType.Content) {
+      getFileURL(product.ID);
+    }
+  }, [product]);
+  const getFileURL = async (productID: string) => {
+    const url = await getPayPerViewContentURL(productID);
+    setFileURL(url);
+  };
+
   useEffect(() => {
     setFormProduct({ ...product });
 
@@ -388,24 +403,31 @@ export const EditProductForm = (props: Props) => {
           )}
 
           {product.type === ProductType.Content && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-2">
               <div className="col-span-2 w-full">
                 <p className="text-lg font-bold">Your content</p>
               </div>
-              <div>
+              <div className="col-span-2">
                 <p>
                   Current:{" "}
                   <a
                     className="text-blue-500 hover:underline underline-offset-2"
                     href={""}
                   >
-                    https://www.facebook.com/asdasd
+                    {fileURL}
                   </a>
                 </p>
               </div>
               <div className="col-span-2 w-full">
-                <p>Upload file (PDF only)</p>
-                <Input type="file" inputSize="lg" width="full" accept=".pdf" />
+                <p className="mb-1">
+                  Upload file (accepts .pdf, .png, .jpg, .jpeg)
+                </p>
+                <Input
+                  type="file"
+                  inputSize="lg"
+                  width="full"
+                  accept=".pdf,.png,.jpg,.jpeg"
+                />
               </div>
             </div>
           )}

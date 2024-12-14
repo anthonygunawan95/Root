@@ -1,0 +1,11 @@
+fragment PayPerViewContent on PayPerViewContent {
+  id
+  productID
+  fileURL
+}
+
+query PayPerViewContent($productID: String!) {
+  payPerViewContent(productID: $productID) {
+    ...PayPerViewContent
+  }
+}

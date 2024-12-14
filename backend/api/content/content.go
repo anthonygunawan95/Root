@@ -30,6 +30,10 @@ type DB interface {
 	GetPayPerViewContentByProductID(ctx context.Context, productID dbtype.UUID) (db.ContentPayPerViewContent, error)
 }
 
+func (c *Content) GetPayPerViewContent(ctx context.Context, productID string) (db.ContentPayPerViewContent, error) {
+	return c.db.GetPayPerViewContentByProductID(ctx, dbtype.New(productID).UUID())
+}
+
 func (c *Content) BuyProduct(ctx context.Context, userEmail string, productID string) error {
 	logger := c.logger.With("userEmail", userEmail, "productID", productID)
 

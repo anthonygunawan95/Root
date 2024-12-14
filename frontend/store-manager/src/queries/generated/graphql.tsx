@@ -25,6 +25,7 @@ export type Scalars = {
   numeric: { input: any; output: any; }
   payment_status: { input: any; output: any; }
   product_type: { input: any; output: any; }
+  timestamp: { input: any; output: any; }
   timestamptz: { input: any; output: any; }
   user_role: { input: any; output: any; }
   uuid: { input: any; output: any; }
@@ -58,6 +59,7 @@ export type Int_Comparison_Exp = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  buyContent: Scalars['Boolean']['output'];
   buyMeeting: Scalars['Boolean']['output'];
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
@@ -68,8 +70,15 @@ export type Mutation = {
 };
 
 
+export type MutationBuyContentArgs = {
+  email: Scalars['String']['input'];
+  productID: Scalars['String']['input'];
+};
+
+
 export type MutationBuyMeetingArgs = {
   date: Scalars['DateTime']['input'];
+  email: Scalars['String']['input'];
   productID: Scalars['String']['input'];
 };
 
@@ -130,6 +139,13 @@ export type MutationUpdateStoreArgs = {
   storeID: Scalars['String']['input'];
 };
 
+export type PayPerViewContent = {
+  __typename?: 'PayPerViewContent';
+  fileURL: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  productID: Scalars['ID']['output'];
+};
+
 export type Product = {
   __typename?: 'Product';
   createdAt: Scalars['DateTime']['output'];
@@ -154,10 +170,23 @@ export enum ProductType {
 
 export type Query = {
   __typename?: 'Query';
+  availableTimeSlots: Array<Scalars['DateTime']['output']>;
+  payPerViewContent: PayPerViewContent;
   ping: Scalars['String']['output'];
   product: Product;
   products: Array<Product>;
   store: Store;
+};
+
+
+export type QueryAvailableTimeSlotsArgs = {
+  date: Scalars['DateTime']['input'];
+  productID: Scalars['String']['input'];
+};
+
+
+export type QueryPayPerViewContentArgs = {
+  productID: Scalars['String']['input'];
 };
 
 
@@ -898,10 +927,13 @@ export type Calendar_Bookings = {
   ID: Scalars['uuid']['output'];
   createdAt: Scalars['timestamptz']['output'];
   end: Scalars['timestamptz']['output'];
+  googleMeetURL?: Maybe<Scalars['String']['output']>;
+  index: Scalars['Int']['output'];
   productID: Scalars['uuid']['output'];
   start: Scalars['timestamptz']['output'];
   status: Scalars['String']['output'];
-  userID: Scalars['uuid']['output'];
+  userEmail: Scalars['String']['output'];
+  userID?: Maybe<Scalars['uuid']['output']>;
 };
 
 /** aggregated selection of "calendar.bookings" */
@@ -914,9 +946,17 @@ export type Calendar_Bookings_Aggregate = {
 /** aggregate fields of "calendar.bookings" */
 export type Calendar_Bookings_Aggregate_Fields = {
   __typename?: 'calendar_bookings_aggregate_fields';
+  avg?: Maybe<Calendar_Bookings_Avg_Fields>;
   count: Scalars['Int']['output'];
   max?: Maybe<Calendar_Bookings_Max_Fields>;
   min?: Maybe<Calendar_Bookings_Min_Fields>;
+  stddev?: Maybe<Calendar_Bookings_Stddev_Fields>;
+  stddev_pop?: Maybe<Calendar_Bookings_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Calendar_Bookings_Stddev_Samp_Fields>;
+  sum?: Maybe<Calendar_Bookings_Sum_Fields>;
+  var_pop?: Maybe<Calendar_Bookings_Var_Pop_Fields>;
+  var_samp?: Maybe<Calendar_Bookings_Var_Samp_Fields>;
+  variance?: Maybe<Calendar_Bookings_Variance_Fields>;
 };
 
 
@@ -924,6 +964,12 @@ export type Calendar_Bookings_Aggregate_Fields = {
 export type Calendar_Bookings_Aggregate_FieldsCountArgs = {
   columns?: InputMaybe<Array<Calendar_Bookings_Select_Column>>;
   distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Calendar_Bookings_Avg_Fields = {
+  __typename?: 'calendar_bookings_avg_fields';
+  index?: Maybe<Scalars['Float']['output']>;
 };
 
 /** Boolean expression to filter rows from the table "calendar.bookings". All fields are combined with a logical 'AND'. */
@@ -934,9 +980,12 @@ export type Calendar_Bookings_Bool_Exp = {
   _or?: InputMaybe<Array<Calendar_Bookings_Bool_Exp>>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   end?: InputMaybe<Timestamptz_Comparison_Exp>;
+  googleMeetURL?: InputMaybe<String_Comparison_Exp>;
+  index?: InputMaybe<Int_Comparison_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
   start?: InputMaybe<Timestamptz_Comparison_Exp>;
   status?: InputMaybe<String_Comparison_Exp>;
+  userEmail?: InputMaybe<String_Comparison_Exp>;
   userID?: InputMaybe<Uuid_Comparison_Exp>;
 };
 
@@ -946,14 +995,22 @@ export enum Calendar_Bookings_Constraint {
   BookingsPkey = 'bookings_pkey'
 }
 
+/** input type for incrementing numeric columns in table "calendar.bookings" */
+export type Calendar_Bookings_Inc_Input = {
+  index?: InputMaybe<Scalars['Int']['input']>;
+};
+
 /** input type for inserting data into table "calendar.bookings" */
 export type Calendar_Bookings_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   end?: InputMaybe<Scalars['timestamptz']['input']>;
+  googleMeetURL?: InputMaybe<Scalars['String']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   start?: InputMaybe<Scalars['timestamptz']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
   userID?: InputMaybe<Scalars['uuid']['input']>;
 };
 
@@ -963,9 +1020,12 @@ export type Calendar_Bookings_Max_Fields = {
   ID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   end?: Maybe<Scalars['timestamptz']['output']>;
+  googleMeetURL?: Maybe<Scalars['String']['output']>;
+  index?: Maybe<Scalars['Int']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   start?: Maybe<Scalars['timestamptz']['output']>;
   status?: Maybe<Scalars['String']['output']>;
+  userEmail?: Maybe<Scalars['String']['output']>;
   userID?: Maybe<Scalars['uuid']['output']>;
 };
 
@@ -975,9 +1035,12 @@ export type Calendar_Bookings_Min_Fields = {
   ID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   end?: Maybe<Scalars['timestamptz']['output']>;
+  googleMeetURL?: Maybe<Scalars['String']['output']>;
+  index?: Maybe<Scalars['Int']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   start?: Maybe<Scalars['timestamptz']['output']>;
   status?: Maybe<Scalars['String']['output']>;
+  userEmail?: Maybe<Scalars['String']['output']>;
   userID?: Maybe<Scalars['uuid']['output']>;
 };
 
@@ -1002,9 +1065,12 @@ export type Calendar_Bookings_Order_By = {
   ID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   end?: InputMaybe<Order_By>;
+  googleMeetURL?: InputMaybe<Order_By>;
+  index?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   start?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
   userID?: InputMaybe<Order_By>;
 };
 
@@ -1022,11 +1088,17 @@ export enum Calendar_Bookings_Select_Column {
   /** column name */
   End = 'end',
   /** column name */
+  GoogleMeetUrl = 'googleMeetURL',
+  /** column name */
+  Index = 'index',
+  /** column name */
   ProductId = 'productID',
   /** column name */
   Start = 'start',
   /** column name */
   Status = 'status',
+  /** column name */
+  UserEmail = 'userEmail',
   /** column name */
   UserId = 'userID'
 }
@@ -1036,10 +1108,31 @@ export type Calendar_Bookings_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   end?: InputMaybe<Scalars['timestamptz']['input']>;
+  googleMeetURL?: InputMaybe<Scalars['String']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   start?: InputMaybe<Scalars['timestamptz']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
   userID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Calendar_Bookings_Stddev_Fields = {
+  __typename?: 'calendar_bookings_stddev_fields';
+  index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Calendar_Bookings_Stddev_Pop_Fields = {
+  __typename?: 'calendar_bookings_stddev_pop_fields';
+  index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Calendar_Bookings_Stddev_Samp_Fields = {
+  __typename?: 'calendar_bookings_stddev_samp_fields';
+  index?: Maybe<Scalars['Float']['output']>;
 };
 
 /** Streaming cursor of the table "calendar_bookings" */
@@ -1055,10 +1148,19 @@ export type Calendar_Bookings_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   end?: InputMaybe<Scalars['timestamptz']['input']>;
+  googleMeetURL?: InputMaybe<Scalars['String']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   start?: InputMaybe<Scalars['timestamptz']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
   userID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Calendar_Bookings_Sum_Fields = {
+  __typename?: 'calendar_bookings_sum_fields';
+  index?: Maybe<Scalars['Int']['output']>;
 };
 
 /** update columns of table "calendar.bookings" */
@@ -1070,20 +1172,46 @@ export enum Calendar_Bookings_Update_Column {
   /** column name */
   End = 'end',
   /** column name */
+  GoogleMeetUrl = 'googleMeetURL',
+  /** column name */
+  Index = 'index',
+  /** column name */
   ProductId = 'productID',
   /** column name */
   Start = 'start',
   /** column name */
   Status = 'status',
   /** column name */
+  UserEmail = 'userEmail',
+  /** column name */
   UserId = 'userID'
 }
 
 export type Calendar_Bookings_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Calendar_Bookings_Inc_Input>;
   /** sets the columns of the filtered rows to the given values */
   _set?: InputMaybe<Calendar_Bookings_Set_Input>;
   /** filter the rows which have to be updated */
   where: Calendar_Bookings_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Calendar_Bookings_Var_Pop_Fields = {
+  __typename?: 'calendar_bookings_var_pop_fields';
+  index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Calendar_Bookings_Var_Samp_Fields = {
+  __typename?: 'calendar_bookings_var_samp_fields';
+  index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Calendar_Bookings_Variance_Fields = {
+  __typename?: 'calendar_bookings_variance_fields';
+  index?: Maybe<Scalars['Float']['output']>;
 };
 
 /** columns and relationships of "calendar.exceptions" */
@@ -2007,6 +2135,253 @@ export type Content_Course_Sections_Variance_Fields = {
   orderIndex?: Maybe<Scalars['Float']['output']>;
 };
 
+/** columns and relationships of "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content = {
+  __typename?: 'content_pay_per_view_content';
+  ID: Scalars['uuid']['output'];
+  createdAt: Scalars['timestamp']['output'];
+  fileURL: Scalars['String']['output'];
+  index: Scalars['Int']['output'];
+  productID: Scalars['uuid']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+};
+
+/** aggregated selection of "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Aggregate = {
+  __typename?: 'content_pay_per_view_content_aggregate';
+  aggregate?: Maybe<Content_Pay_Per_View_Content_Aggregate_Fields>;
+  nodes: Array<Content_Pay_Per_View_Content>;
+};
+
+/** aggregate fields of "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Aggregate_Fields = {
+  __typename?: 'content_pay_per_view_content_aggregate_fields';
+  avg?: Maybe<Content_Pay_Per_View_Content_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Content_Pay_Per_View_Content_Max_Fields>;
+  min?: Maybe<Content_Pay_Per_View_Content_Min_Fields>;
+  stddev?: Maybe<Content_Pay_Per_View_Content_Stddev_Fields>;
+  stddev_pop?: Maybe<Content_Pay_Per_View_Content_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Content_Pay_Per_View_Content_Stddev_Samp_Fields>;
+  sum?: Maybe<Content_Pay_Per_View_Content_Sum_Fields>;
+  var_pop?: Maybe<Content_Pay_Per_View_Content_Var_Pop_Fields>;
+  var_samp?: Maybe<Content_Pay_Per_View_Content_Var_Samp_Fields>;
+  variance?: Maybe<Content_Pay_Per_View_Content_Variance_Fields>;
+};
+
+
+/** aggregate fields of "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Content_Pay_Per_View_Content_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Content_Pay_Per_View_Content_Avg_Fields = {
+  __typename?: 'content_pay_per_view_content_avg_fields';
+  index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "content.pay_per_view_content". All fields are combined with a logical 'AND'. */
+export type Content_Pay_Per_View_Content_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Content_Pay_Per_View_Content_Bool_Exp>>;
+  _not?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
+  _or?: InputMaybe<Array<Content_Pay_Per_View_Content_Bool_Exp>>;
+  createdAt?: InputMaybe<Timestamp_Comparison_Exp>;
+  fileURL?: InputMaybe<String_Comparison_Exp>;
+  index?: InputMaybe<Int_Comparison_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "content.pay_per_view_content" */
+export enum Content_Pay_Per_View_Content_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  PayPerViewContentPkey = 'pay_per_view_content_pkey',
+  /** unique or primary key constraint on columns "productID" */
+  PayPerViewContentProductId = 'pay_per_view_content_product_id'
+}
+
+/** input type for incrementing numeric columns in table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Inc_Input = {
+  index?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamp']['input']>;
+  fileURL?: InputMaybe<Scalars['String']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Content_Pay_Per_View_Content_Max_Fields = {
+  __typename?: 'content_pay_per_view_content_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamp']['output']>;
+  fileURL?: Maybe<Scalars['String']['output']>;
+  index?: Maybe<Scalars['Int']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Content_Pay_Per_View_Content_Min_Fields = {
+  __typename?: 'content_pay_per_view_content_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamp']['output']>;
+  fileURL?: Maybe<Scalars['String']['output']>;
+  index?: Maybe<Scalars['Int']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Mutation_Response = {
+  __typename?: 'content_pay_per_view_content_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Content_Pay_Per_View_Content>;
+};
+
+/** on_conflict condition type for table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_On_Conflict = {
+  constraint: Content_Pay_Per_View_Content_Constraint;
+  update_columns?: Array<Content_Pay_Per_View_Content_Update_Column>;
+  where?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "content.pay_per_view_content". */
+export type Content_Pay_Per_View_Content_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  fileURL?: InputMaybe<Order_By>;
+  index?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: content.pay_per_view_content */
+export type Content_Pay_Per_View_Content_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "content.pay_per_view_content" */
+export enum Content_Pay_Per_View_Content_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  FileUrl = 'fileURL',
+  /** column name */
+  Index = 'index',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+/** input type for updating data in table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamp']['input']>;
+  fileURL?: InputMaybe<Scalars['String']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Content_Pay_Per_View_Content_Stddev_Fields = {
+  __typename?: 'content_pay_per_view_content_stddev_fields';
+  index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Content_Pay_Per_View_Content_Stddev_Pop_Fields = {
+  __typename?: 'content_pay_per_view_content_stddev_pop_fields';
+  index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Content_Pay_Per_View_Content_Stddev_Samp_Fields = {
+  __typename?: 'content_pay_per_view_content_stddev_samp_fields';
+  index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "content_pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Content_Pay_Per_View_Content_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Content_Pay_Per_View_Content_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamp']['input']>;
+  fileURL?: InputMaybe<Scalars['String']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Content_Pay_Per_View_Content_Sum_Fields = {
+  __typename?: 'content_pay_per_view_content_sum_fields';
+  index?: Maybe<Scalars['Int']['output']>;
+};
+
+/** update columns of table "content.pay_per_view_content" */
+export enum Content_Pay_Per_View_Content_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  FileUrl = 'fileURL',
+  /** column name */
+  Index = 'index',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+export type Content_Pay_Per_View_Content_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Content_Pay_Per_View_Content_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Content_Pay_Per_View_Content_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Content_Pay_Per_View_Content_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Content_Pay_Per_View_Content_Var_Pop_Fields = {
+  __typename?: 'content_pay_per_view_content_var_pop_fields';
+  index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Content_Pay_Per_View_Content_Var_Samp_Fields = {
+  __typename?: 'content_pay_per_view_content_var_samp_fields';
+  index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Content_Pay_Per_View_Content_Variance_Fields = {
+  __typename?: 'content_pay_per_view_content_variance_fields';
+  index?: Maybe<Scalars['Float']['output']>;
+};
+
 /** ordering argument of a cursor */
 export enum Cursor_Ordering {
   /** ascending ordering of the cursor */
@@ -2059,6 +2434,7 @@ export type Jsonb_Comparison_Exp = {
 /** mutation root */
 export type Mutation_Root = {
   __typename?: 'mutation_root';
+  buyContent: Scalars['Boolean']['output'];
   buyMeeting: Scalars['Boolean']['output'];
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
@@ -2091,6 +2467,10 @@ export type Mutation_Root = {
   delete_content_course_sections?: Maybe<Content_Course_Sections_Mutation_Response>;
   /** delete single row from the table: "content.course_sections" */
   delete_content_course_sections_by_pk?: Maybe<Content_Course_Sections>;
+  /** delete data from the table: "content.pay_per_view_content" */
+  delete_content_pay_per_view_content?: Maybe<Content_Pay_Per_View_Content_Mutation_Response>;
+  /** delete single row from the table: "content.pay_per_view_content" */
+  delete_content_pay_per_view_content_by_pk?: Maybe<Content_Pay_Per_View_Content>;
   /** delete data from the table: "oauth.access" */
   delete_oauth_access?: Maybe<Oauth_Access_Mutation_Response>;
   /** delete single row from the table: "oauth.access" */
@@ -2159,6 +2539,10 @@ export type Mutation_Root = {
   insert_content_course_sections?: Maybe<Content_Course_Sections_Mutation_Response>;
   /** insert a single row into the table: "content.course_sections" */
   insert_content_course_sections_one?: Maybe<Content_Course_Sections>;
+  /** insert data into the table: "content.pay_per_view_content" */
+  insert_content_pay_per_view_content?: Maybe<Content_Pay_Per_View_Content_Mutation_Response>;
+  /** insert a single row into the table: "content.pay_per_view_content" */
+  insert_content_pay_per_view_content_one?: Maybe<Content_Pay_Per_View_Content>;
   /** insert data into the table: "oauth.access" */
   insert_oauth_access?: Maybe<Oauth_Access_Mutation_Response>;
   /** insert a single row into the table: "oauth.access" */
@@ -2244,6 +2628,12 @@ export type Mutation_Root = {
   update_content_course_sections_by_pk?: Maybe<Content_Course_Sections>;
   /** update multiples rows of table: "content.course_sections" */
   update_content_course_sections_many?: Maybe<Array<Maybe<Content_Course_Sections_Mutation_Response>>>;
+  /** update data of the table: "content.pay_per_view_content" */
+  update_content_pay_per_view_content?: Maybe<Content_Pay_Per_View_Content_Mutation_Response>;
+  /** update single row of the table: "content.pay_per_view_content" */
+  update_content_pay_per_view_content_by_pk?: Maybe<Content_Pay_Per_View_Content>;
+  /** update multiples rows of table: "content.pay_per_view_content" */
+  update_content_pay_per_view_content_many?: Maybe<Array<Maybe<Content_Pay_Per_View_Content_Mutation_Response>>>;
   /** update data of the table: "oauth.access" */
   update_oauth_access?: Maybe<Oauth_Access_Mutation_Response>;
   /** update single row of the table: "oauth.access" */
@@ -2308,8 +2698,16 @@ export type Mutation_Root = {
 
 
 /** mutation root */
+export type Mutation_RootBuyContentArgs = {
+  email: Scalars['String']['input'];
+  productID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
 export type Mutation_RootBuyMeetingArgs = {
   date: Scalars['DateTime']['input'];
+  email: Scalars['String']['input'];
   productID: Scalars['String']['input'];
 };
 
@@ -2423,6 +2821,18 @@ export type Mutation_RootDelete_Content_Course_SectionsArgs = {
 
 /** mutation root */
 export type Mutation_RootDelete_Content_Course_Sections_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Content_Pay_Per_View_ContentArgs = {
+  where: Content_Pay_Per_View_Content_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Content_Pay_Per_View_Content_By_PkArgs = {
   ID: Scalars['uuid']['input'];
 };
 
@@ -2642,6 +3052,20 @@ export type Mutation_RootInsert_Content_Course_SectionsArgs = {
 export type Mutation_RootInsert_Content_Course_Sections_OneArgs = {
   object: Content_Course_Sections_Insert_Input;
   on_conflict?: InputMaybe<Content_Course_Sections_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Content_Pay_Per_View_ContentArgs = {
+  objects: Array<Content_Pay_Per_View_Content_Insert_Input>;
+  on_conflict?: InputMaybe<Content_Pay_Per_View_Content_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Content_Pay_Per_View_Content_OneArgs = {
+  object: Content_Pay_Per_View_Content_Insert_Input;
+  on_conflict?: InputMaybe<Content_Pay_Per_View_Content_On_Conflict>;
 };
 
 
@@ -2875,6 +3299,7 @@ export type Mutation_RootUpdate_Calendar_Availability_ManyArgs = {
 
 /** mutation root */
 export type Mutation_RootUpdate_Calendar_BookingsArgs = {
+  _inc?: InputMaybe<Calendar_Bookings_Inc_Input>;
   _set?: InputMaybe<Calendar_Bookings_Set_Input>;
   where: Calendar_Bookings_Bool_Exp;
 };
@@ -2882,6 +3307,7 @@ export type Mutation_RootUpdate_Calendar_BookingsArgs = {
 
 /** mutation root */
 export type Mutation_RootUpdate_Calendar_Bookings_By_PkArgs = {
+  _inc?: InputMaybe<Calendar_Bookings_Inc_Input>;
   _set?: InputMaybe<Calendar_Bookings_Set_Input>;
   pk_columns: Calendar_Bookings_Pk_Columns_Input;
 };
@@ -2974,6 +3400,28 @@ export type Mutation_RootUpdate_Content_Course_Sections_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Content_Course_Sections_ManyArgs = {
   updates: Array<Content_Course_Sections_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Content_Pay_Per_View_ContentArgs = {
+  _inc?: InputMaybe<Content_Pay_Per_View_Content_Inc_Input>;
+  _set?: InputMaybe<Content_Pay_Per_View_Content_Set_Input>;
+  where: Content_Pay_Per_View_Content_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Content_Pay_Per_View_Content_By_PkArgs = {
+  _inc?: InputMaybe<Content_Pay_Per_View_Content_Inc_Input>;
+  _set?: InputMaybe<Content_Pay_Per_View_Content_Set_Input>;
+  pk_columns: Content_Pay_Per_View_Content_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Content_Pay_Per_View_Content_ManyArgs = {
+  updates: Array<Content_Pay_Per_View_Content_Updates>;
 };
 
 
@@ -5735,6 +6183,7 @@ export type Query_Root = {
   analytics_store_metrics_aggregate: Analytics_Store_Metrics_Aggregate;
   /** fetch data from the table: "analytics.store_metrics" using primary key columns */
   analytics_store_metrics_by_pk?: Maybe<Analytics_Store_Metrics>;
+  availableTimeSlots: Array<Scalars['DateTime']['output']>;
   /** fetch data from the table: "calendar.availability" */
   calendar_availability: Array<Calendar_Availability>;
   /** fetch aggregated fields from the table: "calendar.availability" */
@@ -5771,6 +6220,12 @@ export type Query_Root = {
   content_course_sections_aggregate: Content_Course_Sections_Aggregate;
   /** fetch data from the table: "content.course_sections" using primary key columns */
   content_course_sections_by_pk?: Maybe<Content_Course_Sections>;
+  /** fetch data from the table: "content.pay_per_view_content" */
+  content_pay_per_view_content: Array<Content_Pay_Per_View_Content>;
+  /** fetch aggregated fields from the table: "content.pay_per_view_content" */
+  content_pay_per_view_content_aggregate: Content_Pay_Per_View_Content_Aggregate;
+  /** fetch data from the table: "content.pay_per_view_content" using primary key columns */
+  content_pay_per_view_content_by_pk?: Maybe<Content_Pay_Per_View_Content>;
   /** fetch data from the table: "oauth.access" */
   oauth_access: Array<Oauth_Access>;
   /** fetch aggregated fields from the table: "oauth.access" */
@@ -5783,6 +6238,7 @@ export type Query_Root = {
   oauth_users_aggregate: Oauth_Users_Aggregate;
   /** fetch data from the table: "oauth.users" using primary key columns */
   oauth_users_by_pk?: Maybe<Oauth_Users>;
+  payPerViewContent: PayPerViewContent;
   /** fetch data from the table: "payments.orders" */
   payments_orders: Array<Payments_Orders>;
   /** fetch aggregated fields from the table: "payments.orders" */
@@ -5858,6 +6314,12 @@ export type Query_RootAnalytics_Store_Metrics_AggregateArgs = {
 
 export type Query_RootAnalytics_Store_Metrics_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootAvailableTimeSlotsArgs = {
+  date: Scalars['DateTime']['input'];
+  productID: Scalars['String']['input'];
 };
 
 
@@ -5999,6 +6461,29 @@ export type Query_RootContent_Course_Sections_By_PkArgs = {
 };
 
 
+export type Query_RootContent_Pay_Per_View_ContentArgs = {
+  distinct_on?: InputMaybe<Array<Content_Pay_Per_View_Content_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Content_Pay_Per_View_Content_Order_By>>;
+  where?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
+};
+
+
+export type Query_RootContent_Pay_Per_View_Content_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Content_Pay_Per_View_Content_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Content_Pay_Per_View_Content_Order_By>>;
+  where?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
+};
+
+
+export type Query_RootContent_Pay_Per_View_Content_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
 export type Query_RootOauth_AccessArgs = {
   distinct_on?: InputMaybe<Array<Oauth_Access_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -6042,6 +6527,11 @@ export type Query_RootOauth_Users_AggregateArgs = {
 
 export type Query_RootOauth_Users_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootPayPerViewContentArgs = {
+  productID: Scalars['String']['input'];
 };
 
 
@@ -7323,6 +7813,14 @@ export type Subscription_Root = {
   content_course_sections_by_pk?: Maybe<Content_Course_Sections>;
   /** fetch data from the table in a streaming manner: "content.course_sections" */
   content_course_sections_stream: Array<Content_Course_Sections>;
+  /** fetch data from the table: "content.pay_per_view_content" */
+  content_pay_per_view_content: Array<Content_Pay_Per_View_Content>;
+  /** fetch aggregated fields from the table: "content.pay_per_view_content" */
+  content_pay_per_view_content_aggregate: Content_Pay_Per_View_Content_Aggregate;
+  /** fetch data from the table: "content.pay_per_view_content" using primary key columns */
+  content_pay_per_view_content_by_pk?: Maybe<Content_Pay_Per_View_Content>;
+  /** fetch data from the table in a streaming manner: "content.pay_per_view_content" */
+  content_pay_per_view_content_stream: Array<Content_Pay_Per_View_Content>;
   /** fetch data from the table: "oauth.access" */
   oauth_access: Array<Oauth_Access>;
   /** fetch aggregated fields from the table: "oauth.access" */
@@ -7613,6 +8111,36 @@ export type Subscription_RootContent_Course_Sections_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Content_Course_Sections_Stream_Cursor_Input>>;
   where?: InputMaybe<Content_Course_Sections_Bool_Exp>;
+};
+
+
+export type Subscription_RootContent_Pay_Per_View_ContentArgs = {
+  distinct_on?: InputMaybe<Array<Content_Pay_Per_View_Content_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Content_Pay_Per_View_Content_Order_By>>;
+  where?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
+};
+
+
+export type Subscription_RootContent_Pay_Per_View_Content_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Content_Pay_Per_View_Content_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Content_Pay_Per_View_Content_Order_By>>;
+  where?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
+};
+
+
+export type Subscription_RootContent_Pay_Per_View_Content_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootContent_Pay_Per_View_Content_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Content_Pay_Per_View_Content_Stream_Cursor_Input>>;
+  where?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
 };
 
 
@@ -7915,6 +8443,19 @@ export type Subscription_RootStore_Stores_StreamArgs = {
   where?: InputMaybe<Store_Stores_Bool_Exp>;
 };
 
+/** Boolean expression to compare columns of type "timestamp". All fields are combined with logical 'AND'. */
+export type Timestamp_Comparison_Exp = {
+  _eq?: InputMaybe<Scalars['timestamp']['input']>;
+  _gt?: InputMaybe<Scalars['timestamp']['input']>;
+  _gte?: InputMaybe<Scalars['timestamp']['input']>;
+  _in?: InputMaybe<Array<Scalars['timestamp']['input']>>;
+  _is_null?: InputMaybe<Scalars['Boolean']['input']>;
+  _lt?: InputMaybe<Scalars['timestamp']['input']>;
+  _lte?: InputMaybe<Scalars['timestamp']['input']>;
+  _neq?: InputMaybe<Scalars['timestamp']['input']>;
+  _nin?: InputMaybe<Array<Scalars['timestamp']['input']>>;
+};
+
 /** Boolean expression to compare columns of type "timestamptz". All fields are combined with logical 'AND'. */
 export type Timestamptz_Comparison_Exp = {
   _eq?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -7978,6 +8519,15 @@ export type DeleteProductMutationVariables = Exact<{
 
 export type DeleteProductMutation = { __typename?: 'mutation_root', deleteProduct: boolean };
 
+export type PayPerViewContentFragment = { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string };
+
+export type PayPerViewContentQueryVariables = Exact<{
+  productID: Scalars['String']['input'];
+}>;
+
+
+export type PayPerViewContentQuery = { __typename?: 'query_root', payPerViewContent: { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string } };
+
 export type StoreDetailsQueryVariables = Exact<{
   slug: String_Comparison_Exp;
 }>;
@@ -8022,7 +8572,13 @@ export type UpdateStoreMutationVariables = Exact<{
 
 export type UpdateStoreMutation = { __typename?: 'mutation_root', updateStore: boolean };
 
-
+export const PayPerViewContentFragmentDoc = gql`
+    fragment PayPerViewContent on PayPerViewContent {
+  id
+  productID
+  fileURL
+}
+    `;
 export const CreateProductDocument = gql`
     mutation CreateProduct($isActive: Boolean!, $name: String!, $price: Float!, $storeId: String!, $type: String!, $ctaEnabled: Boolean, $ctaText: String, $description: String, $imageUrl: String, $index: Int, $metadata: JSON) {
   createProduct(
@@ -8107,6 +8663,41 @@ export function useDeleteProductMutation(baseOptions?: Apollo.MutationHookOption
 export type DeleteProductMutationHookResult = ReturnType<typeof useDeleteProductMutation>;
 export type DeleteProductMutationResult = Apollo.MutationResult<DeleteProductMutation>;
 export type DeleteProductMutationOptions = Apollo.BaseMutationOptions<DeleteProductMutation, DeleteProductMutationVariables>;
+export const PayPerViewContentDocument = gql`
+    query PayPerViewContent($productID: String!) {
+  payPerViewContent(productID: $productID) {
+    ...PayPerViewContent
+  }
+}
+    ${PayPerViewContentFragmentDoc}`;
+
+/**
+ * __usePayPerViewContentQuery__
+ *
+ * To run a query within a React component, call `usePayPerViewContentQuery` and pass it any options that fit your needs.
+ * When your component renders, `usePayPerViewContentQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = usePayPerViewContentQuery({
+ *   variables: {
+ *      productID: // value for 'productID'
+ *   },
+ * });
+ */
+export function usePayPerViewContentQuery(baseOptions: Apollo.QueryHookOptions<PayPerViewContentQuery, PayPerViewContentQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<PayPerViewContentQuery, PayPerViewContentQueryVariables>(PayPerViewContentDocument, options);
+      }
+export function usePayPerViewContentLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PayPerViewContentQuery, PayPerViewContentQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<PayPerViewContentQuery, PayPerViewContentQueryVariables>(PayPerViewContentDocument, options);
+        }
+export type PayPerViewContentQueryHookResult = ReturnType<typeof usePayPerViewContentQuery>;
+export type PayPerViewContentLazyQueryHookResult = ReturnType<typeof usePayPerViewContentLazyQuery>;
+export type PayPerViewContentQueryResult = Apollo.QueryResult<PayPerViewContentQuery, PayPerViewContentQueryVariables>;
 export const StoreDetailsDocument = gql`
     query storeDetails($slug: String_comparison_exp!) {
   store_stores(where: {slug: $slug}) {
