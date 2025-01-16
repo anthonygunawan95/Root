@@ -20,6 +20,13 @@ array_relationships:
         table:
           name: orders
           schema: payments
+  - name: pay_per_view_contents
+    using:
+      foreign_key_constraint_on:
+        column: productID
+        table:
+          name: pay_per_view_content
+          schema: content
 select_permissions:
   - role: public
     permission:

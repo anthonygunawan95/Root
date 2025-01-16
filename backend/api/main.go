@@ -151,6 +151,7 @@ func main() {
 
 	// content
 	cn := content.New(db.NewPGX[content.DB](pool), CloudflareAccountID, CloudflareAccessKey, CloudflareSecretKey, CloudflareBucketName, CloudflarePublicR2URL, sg, SendgridCreatorOrderTemplateID, SendgridContentOrderStatusTemplateID, sl)
+	mux.HandleFunc("/api/content/upload", cn.HandleUpload)
 
 	// store
 	s := store.New(db.NewPGX[store.DB](pool), sl)

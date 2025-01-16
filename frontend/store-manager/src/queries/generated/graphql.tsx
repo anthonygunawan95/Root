@@ -20,6 +20,7 @@ export type Scalars = {
   JSON: { input: any; output: any; }
   JSONObject: { input: any; output: any; }
   Time: { input: any; output: any; }
+  Upload: { input: any; output: any; }
   date: { input: any; output: any; }
   jsonb: { input: any; output: any; }
   numeric: { input: any; output: any; }
@@ -67,6 +68,7 @@ export type Mutation = {
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateProduct: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
+  uploadPayPerViewContent: PayPerViewContent;
 };
 
 
@@ -137,6 +139,12 @@ export type MutationUpdateStoreArgs = {
   slug?: InputMaybe<Scalars['String']['input']>;
   socials?: InputMaybe<SocialLinkInputs>;
   storeID: Scalars['String']['input'];
+};
+
+
+export type MutationUploadPayPerViewContentArgs = {
+  file: Scalars['Upload']['input'];
+  productID: Scalars['String']['input'];
 };
 
 export type PayPerViewContent = {
@@ -2694,6 +2702,7 @@ export type Mutation_Root = {
   update_store_stores_by_pk?: Maybe<Store_Stores>;
   /** update multiples rows of table: "store.stores" */
   update_store_stores_many?: Maybe<Array<Maybe<Store_Stores_Mutation_Response>>>;
+  uploadPayPerViewContent: PayPerViewContent;
 };
 
 
@@ -3670,6 +3679,13 @@ export type Mutation_RootUpdate_Store_Stores_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Store_Stores_ManyArgs = {
   updates: Array<Store_Stores_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUploadPayPerViewContentArgs = {
+  file: Scalars['Upload']['input'];
+  productID: Scalars['String']['input'];
 };
 
 /** Boolean expression to compare columns of type "numeric". All fields are combined with logical 'AND'. */
@@ -8572,6 +8588,14 @@ export type UpdateStoreMutationVariables = Exact<{
 
 export type UpdateStoreMutation = { __typename?: 'mutation_root', updateStore: boolean };
 
+export type UploadPayPerViewContentMutationVariables = Exact<{
+  productID: Scalars['String']['input'];
+  file: Scalars['Upload']['input'];
+}>;
+
+
+export type UploadPayPerViewContentMutation = { __typename?: 'mutation_root', uploadPayPerViewContent: { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string } };
+
 export const PayPerViewContentFragmentDoc = gql`
     fragment PayPerViewContent on PayPerViewContent {
   id
@@ -8905,3 +8929,39 @@ export function useUpdateStoreMutation(baseOptions?: Apollo.MutationHookOptions<
 export type UpdateStoreMutationHookResult = ReturnType<typeof useUpdateStoreMutation>;
 export type UpdateStoreMutationResult = Apollo.MutationResult<UpdateStoreMutation>;
 export type UpdateStoreMutationOptions = Apollo.BaseMutationOptions<UpdateStoreMutation, UpdateStoreMutationVariables>;
+export const UploadPayPerViewContentDocument = gql`
+    mutation UploadPayPerViewContent($productID: String!, $file: Upload!) {
+  uploadPayPerViewContent(productID: $productID, file: $file) {
+    id
+    productID
+    fileURL
+  }
+}
+    `;
+export type UploadPayPerViewContentMutationFn = Apollo.MutationFunction<UploadPayPerViewContentMutation, UploadPayPerViewContentMutationVariables>;
+
+/**
+ * __useUploadPayPerViewContentMutation__
+ *
+ * To run a mutation, you first call `useUploadPayPerViewContentMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUploadPayPerViewContentMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [uploadPayPerViewContentMutation, { data, loading, error }] = useUploadPayPerViewContentMutation({
+ *   variables: {
+ *      productID: // value for 'productID'
+ *      file: // value for 'file'
+ *   },
+ * });
+ */
+export function useUploadPayPerViewContentMutation(baseOptions?: Apollo.MutationHookOptions<UploadPayPerViewContentMutation, UploadPayPerViewContentMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UploadPayPerViewContentMutation, UploadPayPerViewContentMutationVariables>(UploadPayPerViewContentDocument, options);
+      }
+export type UploadPayPerViewContentMutationHookResult = ReturnType<typeof useUploadPayPerViewContentMutation>;
+export type UploadPayPerViewContentMutationResult = Apollo.MutationResult<UploadPayPerViewContentMutation>;
+export type UploadPayPerViewContentMutationOptions = Apollo.BaseMutationOptions<UploadPayPerViewContentMutation, UploadPayPerViewContentMutationVariables>;

@@ -12,6 +12,7 @@ import (
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/handler"
+	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/calendar"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/content"
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/social_link"
@@ -44,6 +45,11 @@ func New(store *store.Store, social_link *social_link.SocialLink, calendar *cale
 	srv := handler.NewDefaultServer(NewExecutableSchema(Config{
 		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, logger: logger},
 	}))
+
+	srv.AddTransport(&transport.MultipartForm{
+		MaxMemory:     32 << 20,  // 32MB
+		MaxUploadSize: 50 << 20,  // 50MB
+	})
 
 	srv.SetErrorPresenter(func(ctx context.Context, err error) *gqlerror.Error {
 		hide := true

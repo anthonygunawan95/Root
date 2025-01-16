@@ -1,4 +1,5 @@
 import { usePayPerViewContent } from "@/hooks/store/usePayPerViewContent";
+import { useUploadPayPerViewContent } from "@/hooks/store/useUploadPayPerViewContent";
 import {
   Product,
   ProductType,
@@ -34,6 +35,7 @@ interface Props {
 export interface ProductForm extends Store_Products {
   rrule: string;
   duration: number;
+  file?: File;
 }
 
 export const EditProductForm = (props: Props) => {
@@ -116,6 +118,23 @@ export const EditProductForm = (props: Props) => {
     return rrule;
   };
 
+  // pay-per-view content
+  const {
+    upload,
+    loading: uploadLoading,
+    error: uploadError,
+  } = useUploadPayPerViewContent();
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log("handle file change");
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      console.log("selected file: ", file);
+    }
+  };
+
   const handleSaveAndPublish = () => {
     // check if all required fields are filled
     if (!formProduct.name || !formProduct.price) {
@@ -145,13 +164,16 @@ export const EditProductForm = (props: Props) => {
     }
     const rrule = generateRRule(days, duration, from, to);
     console.log("rrule: ", rrule);
-
-    onSubmit({
+    console.log("selected file: ", selectedFile);
+    // form product
+    const newFormProduct = {
       ...formProduct,
       isActive: true,
       duration: numDuration,
       rrule: rrule,
-    });
+      file: selectedFile || undefined,
+    };
+    onSubmit(newFormProduct);
   };
 
   const handleSubmit = () => {
@@ -170,6 +192,7 @@ export const EditProductForm = (props: Props) => {
       ...formProduct,
       duration: numDuration,
       rrule: rrule,
+      file: selectedFile || undefined,
     });
   };
 
@@ -236,7 +259,7 @@ export const EditProductForm = (props: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[640px]">
+      <DialogContent className="max-w-[640px] max-h-[90vh] overflow-y-auto">
         <div className="flex flex-row gap-4 items-center">
           <DialogTitle>Edit Product</DialogTitle>
           {!isActive && (
@@ -402,6 +425,7 @@ export const EditProductForm = (props: Props) => {
             </>
           )}
 
+          {/** Pay-per-view content */}
           {product.type === ProductType.Content && (
             <div className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-2">
               <div className="col-span-2 w-full">
@@ -412,7 +436,7 @@ export const EditProductForm = (props: Props) => {
                   Current:{" "}
                   <a
                     className="text-blue-500 hover:underline underline-offset-2"
-                    href={""}
+                    href={fileURL}
                   >
                     {fileURL}
                   </a>
@@ -427,8 +451,18 @@ export const EditProductForm = (props: Props) => {
                   inputSize="lg"
                   width="full"
                   accept=".pdf,.png,.jpg,.jpeg"
+                  onChange={handleFileChange}
                 />
               </div>
+              {/* <div className="col-span-2">
+                <Button
+                  variant="primary"
+                  onClick={handleSaveAndPublishContent}
+                  disabled={!selectedFile || uploadLoading}
+                >
+                  {uploadLoading ? "Uploading..." : "Upload Content"}
+                </Button>
+              </div> */}
             </div>
           )}
           <div className="col-span-2 w-full flex flex-col gap-2">

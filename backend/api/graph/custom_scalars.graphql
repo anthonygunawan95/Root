@@ -3,3 +3,4 @@ scalar DateTime
 scalar BigInt
 scalar JSON
 scalar JSONObject
+scalar Upload

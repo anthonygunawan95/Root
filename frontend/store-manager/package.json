@@ -7,6 +7,8 @@
     "@graphql-codegen/cli": "^5.0.0",
     "@heroicons/react": "^2.1.5",
     "@setia/ui": "workspace:*",
+    "@types/apollo-upload-client": "^18.0.0",
+    "apollo-upload-client": "^18.0.1",
     "date-fns": "^2.30.0",
     "graphql": "^16.8.0",
     "graphql-ws": "^5.16.0",

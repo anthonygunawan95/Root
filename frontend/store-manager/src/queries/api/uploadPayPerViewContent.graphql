@@ -1,0 +1,7 @@
+mutation UploadPayPerViewContent($productID: String!, $file: Upload!) {
+  uploadPayPerViewContent(productID: $productID, file: $file) {
+    id
+    productID
+    fileURL
+  }
+}

@@ -2,10 +2,14 @@ package content
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"log/slog"
+	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/darrenmuliawan/setia-monorepo/backend/api/mailer"
 	"github.com/darrenmuliawan/setia-monorepo/backend/db"
@@ -28,6 +32,8 @@ type DB interface {
 	GetStoreByID(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
 	GetOAuthUser(ctx context.Context, id dbtype.UUID) (db.OauthUser, error)
 	GetPayPerViewContentByProductID(ctx context.Context, productID dbtype.UUID) (db.ContentPayPerViewContent, error)
+	CreatePayPerViewContent(ctx context.Context, content db.CreatePayPerViewContentParams) error
+	UpdatePayPerViewContent(ctx context.Context, content db.UpdatePayPerViewContentParams) error
 }
 
 func (c *Content) GetPayPerViewContent(ctx context.Context, productID string) (db.ContentPayPerViewContent, error) {
@@ -118,13 +124,155 @@ func formatIDR(price int) string {
 
 	return fmt.Sprintf("Rp %s", result)
 }
+
+// Add these new types for the API
+type UploadResponse struct {
+	FileURL string `json:"fileUrl"`
+}
+
+type ErrorResponse struct {
+	Error string `json:"error"`
+}
+
+// Add this new method to handle file uploads
+func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
+	// Only allow POST method
+	if r.Method != http.MethodPost {
+		writeJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Get product ID from form
+	productID := r.FormValue("productID")
+	log.Println("productID", productID)
+	if productID == "" {
+		writeJSONError(w, "Product ID is required", http.StatusBadRequest)
+		return
+	}
+
+	// Get user ID from Authorization header
+	authHeader := r.Header.Get("Authorization")
+	userID, found := strings.CutPrefix(authHeader, "Bearer ")
+	if !found {
+		writeJSONError(w, "Bearer token not found in authorization header", http.StatusUnauthorized)
+		return
+	}
+	if userID == "" {
+		writeJSONError(w, "Bearer token cannot be empty", http.StatusUnauthorized)
+		return
+	}
+
+	// 10 MB limit
+	r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
+	
+	err := r.ParseMultipartForm(10 << 20)
+	if err != nil {
+		if errors.Is(err, http.ErrMissingFile) {
+			writeJSONError(w, "No file uploaded", http.StatusBadRequest)
+			return
+		}
+		writeJSONError(w, "File too large. Maximum size is 10MB", http.StatusRequestEntityTooLarge)
+		return
+	}
+	
+	file, _, err := r.FormFile("file")
+	if err != nil {
+		writeJSONError(w, "Error retrieving file", http.StatusBadRequest)
+		return
+	}
+	defer file.Close()
+
+	// Use the existing Upload method
+	fileURL, err := c.Upload(r.Context(), userID, productID, file)
+	if err != nil {
+		c.logger.Error("failed to upload file", "error", err)
+		writeJSONError(w, "Failed to upload file", http.StatusInternalServerError)
+		return
+	}
+	log.Println("fileURL", fileURL)
+
+	// Return success response
+	writeJSON(w, UploadResponse{
+		FileURL: fileURL,
+	}, http.StatusOK)
+}
+
+// Helper functions for JSON responses
+func writeJSON(w http.ResponseWriter, data interface{}, status int) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(data)
+}
+
+func writeJSONError(w http.ResponseWriter, message string, status int) {
+	writeJSON(w, ErrorResponse{Error: message}, status)
+}
+
 func (c *Content) Upload(ctx context.Context, creatorID string, productID string, content any) (string, error) {
-	// check if the creator is the owner of the product.
+	logger := c.logger.With("creatorID", creatorID, "productID", productID)
+	
+	// Check if the creator is the owner of the product
+	product, err := c.db.GetProduct(ctx, dbtype.New(productID).UUID())
+	if err != nil {
+		logger.Error("failed to get product", "error", err)
+		return "", fmt.Errorf("failed to get product: %w", err)
+	}
+	store, err := c.db.GetStoreByID(ctx, product.StoreID)
+	if err != nil {
+		logger.Error("failed to get store", "error", err)
+		return "", fmt.Errorf("failed to get store: %w", err)
+	}
+	if store.CreatorID != dbtype.New(creatorID).UUID() {
+		return "", fmt.Errorf("unauthorized: creator does not own this product")
+	}
 
-	// upload to cloudflare R2
+	log.Println("user is owner")
 
-	// save the link to content.pay_per_view_content
-	return "", nil
+	// Upload to Cloudflare R2
+	key := fmt.Sprintf("content/%s/%s", creatorID, productID)
+	fileURL, err := c.r2client.Upload(ctx, key, content)
+	if err != nil {
+		logger.Error("failed to upload to R2", "error", err)
+		return "", fmt.Errorf("failed to upload content: %w", err)
+	}
+
+	log.Println("Uploaded to R2")
+
+	// Check if content.pay_per_view_content already exists
+	_, err = c.db.GetPayPerViewContentByProductID(ctx, dbtype.New(productID).UUID())
+	if err != nil {
+		if err == dbtype.ErrNoRows {
+			// create new
+			nppv := db.CreatePayPerViewContentParams{
+				ProductID: dbtype.New(productID).UUID(),
+				FileURL:   fileURL,
+			}
+			err = c.db.CreatePayPerViewContent(ctx, nppv)
+			if err != nil {
+				logger.Error("failed to save content record", "error", err)
+				return "", fmt.Errorf("failed to save content record: %w", err)
+			}
+			return fileURL, nil
+		}
+		logger.Error("failed to get pay per view content", "error", err)
+		return "", fmt.Errorf("failed to get pay per view content: %w", err)
+	}
+
+	log.Println("Saving content record")
+
+	// if ppv exists, update it
+	err = c.db.UpdatePayPerViewContent(ctx, db.UpdatePayPerViewContentParams{
+		ProductID: dbtype.New(productID).UUID(),
+		FileURL:   fileURL,
+	})
+	if err != nil {
+		logger.Error("failed to update pay per view content", "error", err)
+		return "", fmt.Errorf("failed to update pay per view content: %w", err)
+	}
+
+	log.Println("Saved content record")
+
+	return fileURL, nil
 }
 
 func New(db DB, R2AccountID string, R2AccessKey string, R2SecretKey string, R2BucketName string, R2URL string, sendgrid *mailer.Sendgrid, creatorOrderTemplateID string, orderTemplateID string, logger *slog.Logger) *Content {

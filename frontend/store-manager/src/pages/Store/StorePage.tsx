@@ -42,6 +42,8 @@ import { EditProductForm, ProductForm } from "./EditProductForm";
 import { AddProductForm } from "./AddProductForm";
 import { EditStoreForm } from "./EditStoreProfileForm";
 import { useUpdateCalendarAvailability } from "@/hooks/store/useUpdateCalendarAvailability";
+import { useUploadPayPerViewContent } from "@/hooks/store/useUploadPayPerViewContent";
+import { getAccessToken } from "@/AuthProvider";
 
 export default function StorePage() {
   const storeSlug = "store-0";
@@ -152,9 +154,15 @@ export default function StorePage() {
     setIsEditProductFormOpen(true);
   };
   const { updateCalendarAvailability } = useUpdateCalendarAvailability();
+  const {
+    upload,
+    loading: uploadLoading,
+    error: uploadError,
+  } = useUploadPayPerViewContent();
+  const [loading, setLoading] = useState(false);
   const onSubmitEditProduct = async (product: ProductForm) => {
     console.log("edit: ", product);
-
+    setLoading(true);
     // edit product
     const success = await updateProduct({
       id: product.ID,
@@ -174,6 +182,43 @@ export default function StorePage() {
         rrulePattern: product.rrule || "",
         slotDuration: product.duration || 0,
       });
+    }
+
+    // pay-per-view content
+    if (product.type === "content" && product.file) {
+      try {
+        const formData = new FormData();
+        formData.append("file", product.file);
+        formData.append("productID", product.ID);
+
+        const response = await fetch(
+          "http://localhost:9999/api/content/upload",
+          {
+            method: "POST",
+            body: formData,
+            headers: {
+              Authorization: `Bearer fca1c052-efeb-4dcb-8bed-942fa2130b26`,
+            },
+            // The auth header will be added by your API client automatically
+          }
+        );
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          console.error("Upload failed:", errorData.error);
+          // Optionally show error to user
+          return;
+        }
+
+        const data = await response.json();
+        console.log("Upload successful:", data.fileUrl);
+        // Optionally update UI with new file URL
+        setLoading(false);
+      } catch (error) {
+        console.error("Upload error:", error);
+        // Optionally show error to user
+        setLoading(false);
+      }
     }
 
     if (success) {
@@ -368,7 +413,7 @@ export default function StorePage() {
         open={isEditProductFormOpen}
         onOpenChange={(value: boolean) => setIsEditProductFormOpen(value)}
         product={selectedProduct}
-        loading={updateProductLoading}
+        loading={updateProductLoading || loading}
         onSubmit={onSubmitEditProduct}
       />
 

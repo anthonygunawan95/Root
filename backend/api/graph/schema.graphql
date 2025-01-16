@@ -47,6 +47,7 @@ type Mutation {
     socials: SocialLinkInputs
   ): Boolean!
 
+  # calendar
   buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
   updateCalendarAvailability(
     productID: String!
@@ -56,6 +57,7 @@ type Mutation {
 
   # content
   buyContent(productID: String!, email: String!): Boolean!
+  uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
 }
 
 type PayPerViewContent {

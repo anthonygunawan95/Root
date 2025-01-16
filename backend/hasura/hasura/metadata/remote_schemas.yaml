@@ -13,6 +13,7 @@
           }
           scalar DateTime
           scalar JSON
+          scalar Upload
           type Mutation {
             buyContent(productID: String!, email: String!): Boolean!
             buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
@@ -21,6 +22,7 @@
             updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
             updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
             updateStore(storeID: String!, slug: String, name: String, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
+            uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
           type PayPerViewContent {
             fileURL: String!

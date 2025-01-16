@@ -3,6 +3,7 @@ package content
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -12,8 +13,9 @@ import (
 )
 
 type R2Client struct {
-	client *s3.Client
-	bucket string
+	client    *s3.Client
+	bucket    string
+	publicURL string
 }
 
 func NewR2Client(accountID string, accessKey string, secretKey string, bucket string) (*R2Client, error) {
@@ -35,11 +37,12 @@ func NewR2Client(accountID string, accessKey string, secretKey string, bucket st
 		return nil, fmt.Errorf("unable to load SDK config: %w", err)
 	}
 
+	// publicURL := fmt.Sprintf("https://%s.r2.cloudflarestorage.com/%s", accountID, bucket)
 	return &R2Client{
-		client: s3.NewFromConfig(cfg),
-		bucket: bucket,
+		client:    s3.NewFromConfig(cfg),
+		bucket:    bucket,
+		publicURL: "https://cdn.rootnow.online",
 	}, nil
-
 }
 
 // UploadFile uploads a file to R2
@@ -111,4 +114,19 @@ func (c *R2Client) DeleteFile(key string) error {
 	}
 
 	return nil
+}
+
+func (c *R2Client) Upload(ctx context.Context, key string, content any) (string, error) {
+	// Upload the content
+	_, err := c.client.PutObject(ctx, &s3.PutObjectInput{
+		Bucket: aws.String(c.bucket),
+		Key:    aws.String(key),
+		Body:   content.(io.Reader),
+	})
+	if err != nil {
+		return "", fmt.Errorf("failed to upload to R2: %w", err)
+	}
+
+	// Return the public URL
+	return fmt.Sprintf("%s/%s", c.publicURL, key), nil
 }
