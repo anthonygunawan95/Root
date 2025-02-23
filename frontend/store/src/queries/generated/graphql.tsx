@@ -20,6 +20,7 @@ export type Scalars = {
   JSON: { input: any; output: any; }
   JSONObject: { input: any; output: any; }
   Time: { input: any; output: any; }
+  Upload: { input: any; output: any; }
   date: { input: any; output: any; }
   jsonb: { input: any; output: any; }
   numeric: { input: any; output: any; }
@@ -67,6 +68,7 @@ export type Mutation = {
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateProduct: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
+  uploadPayPerViewContent: PayPerViewContent;
 };
 
 
@@ -139,6 +141,19 @@ export type MutationUpdateStoreArgs = {
   storeID: Scalars['String']['input'];
 };
 
+
+export type MutationUploadPayPerViewContentArgs = {
+  file: Scalars['Upload']['input'];
+  productID: Scalars['String']['input'];
+};
+
+export type PayPerViewContent = {
+  __typename?: 'PayPerViewContent';
+  fileURL: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  productID: Scalars['ID']['output'];
+};
+
 export type Product = {
   __typename?: 'Product';
   createdAt: Scalars['DateTime']['output'];
@@ -164,6 +179,7 @@ export enum ProductType {
 export type Query = {
   __typename?: 'Query';
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
+  payPerViewContent: PayPerViewContent;
   ping: Scalars['String']['output'];
   product: Product;
   products: Array<Product>;
@@ -173,6 +189,11 @@ export type Query = {
 
 export type QueryAvailableTimeSlotsArgs = {
   date: Scalars['DateTime']['input'];
+  productID: Scalars['String']['input'];
+};
+
+
+export type QueryPayPerViewContentArgs = {
   productID: Scalars['String']['input'];
 };
 
@@ -2140,6 +2161,17 @@ export type Content_Pay_Per_View_Content_Aggregate = {
   nodes: Array<Content_Pay_Per_View_Content>;
 };
 
+export type Content_Pay_Per_View_Content_Aggregate_Bool_Exp = {
+  count?: InputMaybe<Content_Pay_Per_View_Content_Aggregate_Bool_Exp_Count>;
+};
+
+export type Content_Pay_Per_View_Content_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Content_Pay_Per_View_Content_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
 /** aggregate fields of "content.pay_per_view_content" */
 export type Content_Pay_Per_View_Content_Aggregate_Fields = {
   __typename?: 'content_pay_per_view_content_aggregate_fields';
@@ -2163,10 +2195,37 @@ export type Content_Pay_Per_View_Content_Aggregate_FieldsCountArgs = {
   distinct?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+/** order by aggregate values of table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Aggregate_Order_By = {
+  avg?: InputMaybe<Content_Pay_Per_View_Content_Avg_Order_By>;
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Content_Pay_Per_View_Content_Max_Order_By>;
+  min?: InputMaybe<Content_Pay_Per_View_Content_Min_Order_By>;
+  stddev?: InputMaybe<Content_Pay_Per_View_Content_Stddev_Order_By>;
+  stddev_pop?: InputMaybe<Content_Pay_Per_View_Content_Stddev_Pop_Order_By>;
+  stddev_samp?: InputMaybe<Content_Pay_Per_View_Content_Stddev_Samp_Order_By>;
+  sum?: InputMaybe<Content_Pay_Per_View_Content_Sum_Order_By>;
+  var_pop?: InputMaybe<Content_Pay_Per_View_Content_Var_Pop_Order_By>;
+  var_samp?: InputMaybe<Content_Pay_Per_View_Content_Var_Samp_Order_By>;
+  variance?: InputMaybe<Content_Pay_Per_View_Content_Variance_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Arr_Rel_Insert_Input = {
+  data: Array<Content_Pay_Per_View_Content_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Content_Pay_Per_View_Content_On_Conflict>;
+};
+
 /** aggregate avg on columns */
 export type Content_Pay_Per_View_Content_Avg_Fields = {
   __typename?: 'content_pay_per_view_content_avg_fields';
   index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by avg() on columns of table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Avg_Order_By = {
+  index?: InputMaybe<Order_By>;
 };
 
 /** Boolean expression to filter rows from the table "content.pay_per_view_content". All fields are combined with a logical 'AND'. */
@@ -2216,6 +2275,16 @@ export type Content_Pay_Per_View_Content_Max_Fields = {
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
 
+/** order by max() on columns of table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Max_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  fileURL?: InputMaybe<Order_By>;
+  index?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+};
+
 /** aggregate min on columns */
 export type Content_Pay_Per_View_Content_Min_Fields = {
   __typename?: 'content_pay_per_view_content_min_fields';
@@ -2225,6 +2294,16 @@ export type Content_Pay_Per_View_Content_Min_Fields = {
   index?: Maybe<Scalars['Int']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** order by min() on columns of table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Min_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  fileURL?: InputMaybe<Order_By>;
+  index?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
 };
 
 /** response of any mutation on the table "content.pay_per_view_content" */
@@ -2290,16 +2369,31 @@ export type Content_Pay_Per_View_Content_Stddev_Fields = {
   index?: Maybe<Scalars['Float']['output']>;
 };
 
+/** order by stddev() on columns of table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Stddev_Order_By = {
+  index?: InputMaybe<Order_By>;
+};
+
 /** aggregate stddev_pop on columns */
 export type Content_Pay_Per_View_Content_Stddev_Pop_Fields = {
   __typename?: 'content_pay_per_view_content_stddev_pop_fields';
   index?: Maybe<Scalars['Float']['output']>;
 };
 
+/** order by stddev_pop() on columns of table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Stddev_Pop_Order_By = {
+  index?: InputMaybe<Order_By>;
+};
+
 /** aggregate stddev_samp on columns */
 export type Content_Pay_Per_View_Content_Stddev_Samp_Fields = {
   __typename?: 'content_pay_per_view_content_stddev_samp_fields';
   index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_samp() on columns of table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Stddev_Samp_Order_By = {
+  index?: InputMaybe<Order_By>;
 };
 
 /** Streaming cursor of the table "content_pay_per_view_content" */
@@ -2324,6 +2418,11 @@ export type Content_Pay_Per_View_Content_Stream_Cursor_Value_Input = {
 export type Content_Pay_Per_View_Content_Sum_Fields = {
   __typename?: 'content_pay_per_view_content_sum_fields';
   index?: Maybe<Scalars['Int']['output']>;
+};
+
+/** order by sum() on columns of table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Sum_Order_By = {
+  index?: InputMaybe<Order_By>;
 };
 
 /** update columns of table "content.pay_per_view_content" */
@@ -2357,16 +2456,31 @@ export type Content_Pay_Per_View_Content_Var_Pop_Fields = {
   index?: Maybe<Scalars['Float']['output']>;
 };
 
+/** order by var_pop() on columns of table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Var_Pop_Order_By = {
+  index?: InputMaybe<Order_By>;
+};
+
 /** aggregate var_samp on columns */
 export type Content_Pay_Per_View_Content_Var_Samp_Fields = {
   __typename?: 'content_pay_per_view_content_var_samp_fields';
   index?: Maybe<Scalars['Float']['output']>;
 };
 
+/** order by var_samp() on columns of table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Var_Samp_Order_By = {
+  index?: InputMaybe<Order_By>;
+};
+
 /** aggregate variance on columns */
 export type Content_Pay_Per_View_Content_Variance_Fields = {
   __typename?: 'content_pay_per_view_content_variance_fields';
   index?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by variance() on columns of table "content.pay_per_view_content" */
+export type Content_Pay_Per_View_Content_Variance_Order_By = {
+  index?: InputMaybe<Order_By>;
 };
 
 /** ordering argument of a cursor */
@@ -2681,6 +2795,7 @@ export type Mutation_Root = {
   update_store_stores_by_pk?: Maybe<Store_Stores>;
   /** update multiples rows of table: "store.stores" */
   update_store_stores_many?: Maybe<Array<Maybe<Store_Stores_Mutation_Response>>>;
+  uploadPayPerViewContent: PayPerViewContent;
 };
 
 
@@ -3657,6 +3772,13 @@ export type Mutation_RootUpdate_Store_Stores_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Store_Stores_ManyArgs = {
   updates: Array<Store_Stores_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUploadPayPerViewContentArgs = {
+  file: Scalars['Upload']['input'];
+  productID: Scalars['String']['input'];
 };
 
 /** Boolean expression to compare columns of type "numeric". All fields are combined with logical 'AND'. */
@@ -6225,6 +6347,7 @@ export type Query_Root = {
   oauth_users_aggregate: Oauth_Users_Aggregate;
   /** fetch data from the table: "oauth.users" using primary key columns */
   oauth_users_by_pk?: Maybe<Oauth_Users>;
+  payPerViewContent: PayPerViewContent;
   /** fetch data from the table: "payments.orders" */
   payments_orders: Array<Payments_Orders>;
   /** fetch aggregated fields from the table: "payments.orders" */
@@ -6516,6 +6639,11 @@ export type Query_RootOauth_Users_By_PkArgs = {
 };
 
 
+export type Query_RootPayPerViewContentArgs = {
+  productID: Scalars['String']['input'];
+};
+
+
 export type Query_RootPayments_OrdersArgs = {
   distinct_on?: InputMaybe<Array<Payments_Orders_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -6733,6 +6861,10 @@ export type Store_Products = {
   orders: Array<Payments_Orders>;
   /** An aggregate relationship */
   orders_aggregate: Payments_Orders_Aggregate;
+  /** An array relationship */
+  pay_per_view_contents: Array<Content_Pay_Per_View_Content>;
+  /** An aggregate relationship */
+  pay_per_view_contents_aggregate: Content_Pay_Per_View_Content_Aggregate;
   price: Scalars['numeric']['output'];
   /** An object relationship */
   store: Store_Stores;
@@ -6765,6 +6897,26 @@ export type Store_ProductsOrders_AggregateArgs = {
   offset?: InputMaybe<Scalars['Int']['input']>;
   order_by?: InputMaybe<Array<Payments_Orders_Order_By>>;
   where?: InputMaybe<Payments_Orders_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.products" */
+export type Store_ProductsPay_Per_View_ContentsArgs = {
+  distinct_on?: InputMaybe<Array<Content_Pay_Per_View_Content_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Content_Pay_Per_View_Content_Order_By>>;
+  where?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.products" */
+export type Store_ProductsPay_Per_View_Contents_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Content_Pay_Per_View_Content_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Content_Pay_Per_View_Content_Order_By>>;
+  where?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
 };
 
 /** aggregated selection of "store.products" */
@@ -6882,6 +7034,8 @@ export type Store_Products_Bool_Exp = {
   name?: InputMaybe<String_Comparison_Exp>;
   orders?: InputMaybe<Payments_Orders_Bool_Exp>;
   orders_aggregate?: InputMaybe<Payments_Orders_Aggregate_Bool_Exp>;
+  pay_per_view_contents?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
+  pay_per_view_contents_aggregate?: InputMaybe<Content_Pay_Per_View_Content_Aggregate_Bool_Exp>;
   price?: InputMaybe<Numeric_Comparison_Exp>;
   store?: InputMaybe<Store_Stores_Bool_Exp>;
   storeID?: InputMaybe<Uuid_Comparison_Exp>;
@@ -6930,6 +7084,7 @@ export type Store_Products_Insert_Input = {
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   orders?: InputMaybe<Payments_Orders_Arr_Rel_Insert_Input>;
+  pay_per_view_contents?: InputMaybe<Content_Pay_Per_View_Content_Arr_Rel_Insert_Input>;
   price?: InputMaybe<Scalars['numeric']['input']>;
   store?: InputMaybe<Store_Stores_Obj_Rel_Insert_Input>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
@@ -7029,6 +7184,7 @@ export type Store_Products_Order_By = {
   metadata?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
   orders_aggregate?: InputMaybe<Payments_Orders_Aggregate_Order_By>;
+  pay_per_view_contents_aggregate?: InputMaybe<Content_Pay_Per_View_Content_Aggregate_Order_By>;
   price?: InputMaybe<Order_By>;
   store?: InputMaybe<Store_Stores_Order_By>;
   storeID?: InputMaybe<Order_By>;
