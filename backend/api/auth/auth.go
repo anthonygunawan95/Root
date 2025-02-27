@@ -69,6 +69,8 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 	firstName := event.Data.FirstName
 	lastName := event.Data.LastName
 
+	log.Printf("\n\nCreating user: %v\n\n", email, firstName, lastName)
+
 	// create the user
 	err = a.db.CreateCreator(r.Context(), db.CreateCreatorParams{
 		ID:       event.Data.ID,
@@ -76,12 +78,16 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 		FullName: firstName + " " + lastName,
 	})
 	if err != nil {
-		log.Printf("Failed to create user: %v", err)
+		log.Printf("\n\nFailed to create user: %v\n\n", err)
 		http.Error(w, "Failed to create user", http.StatusInternalServerError)
 		return
 	}
 
 	w.WriteHeader(http.StatusOK)
+}
+
+func (a *Auth) GetUser(ctx context.Context, id string) (db.OauthUser, error) {
+	return a.db.GetOAuthUser(ctx, id)
 }
 
 // func ParseAuthorization(r *http.Request) (string, error) {

@@ -32,7 +32,7 @@ export const Layout = () => {
     <div className="min-h-screen w-full bg-gray-50 overflow-x-hidden">
       <Header />
       <Sidebar />
-      <main className="flex flex-row pl-24 lg:pl-64 overflow-x-hidden w-full">
+      <main className="flex flex-row pl-24 lg:pl-64 overflow-x-hidden w-full py-16">
         <Outlet />
       </main>
     </div>

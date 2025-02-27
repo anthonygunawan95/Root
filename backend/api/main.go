@@ -138,18 +138,12 @@ func main() {
 	// create a new logger.
 	sl := slog.New(sh)
 
-	// auth middleware
-	// authMw := auth.Middleware{
-	// 	Secret: JWTSecret,
-	// }
-
 	// clerk
 	jwksURL := fmt.Sprintf("%s/.well-known/jwks.json", ClerkIssuer)
 
 	// create JWK cache
 	auth := auth.New(db.NewPGX[auth.DB](pool), ClerkIssuer)
 	jwkCache := auth.NewJWKCache(jwksURL, 12*time.Hour)
-	// mux.HandleFunc("/api/protected", auth.AuthMiddleware(auth.ProtectedHandler, jwkCache))
 
 	// google
 	g := root_google.New(db.NewPGX[root_google.DB](pool), GoogleProjectID, GoogleCredKey, sl)
@@ -180,6 +174,7 @@ func main() {
 		soc,
 		c,
 		cn,
+		auth,
 		sl.WithGroup("graphQL"),
 	)
 	http.Handle("/query", srv)

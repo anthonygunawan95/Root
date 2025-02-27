@@ -3,6 +3,7 @@ import { ApolloProvider } from "./ApolloProvider";
 import { Layout } from "./layout/Layout";
 import StorePage from "./pages/Store/StorePage";
 import { ROUTES } from "./constants/routes";
+import { Homepage } from "./pages/Home/Homepage";
 
 export const App = () => {
   return (
@@ -10,7 +11,7 @@ export const App = () => {
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
-            <Route path={ROUTES.HOME} element={<div>Home</div>} />
+            <Route path={ROUTES.HOME} element={<Homepage />} />
             <Route path={ROUTES.STORE} element={<StorePage />} />
             <Route
               path={ROUTES.APPOINTMENTS}

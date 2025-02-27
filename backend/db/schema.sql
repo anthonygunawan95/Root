@@ -876,6 +876,14 @@ ALTER TABLE ONLY hdb_catalog.hdb_version
 
 
 --
+-- Name: users users_email_key; Type: CONSTRAINT; Schema: oauth; Owner: postgres
+--
+
+ALTER TABLE ONLY oauth.users
+    ADD CONSTRAINT users_email_key UNIQUE (email);
+
+
+--
 -- Name: users users_pkey; Type: CONSTRAINT; Schema: oauth; Owner: postgres
 --
 

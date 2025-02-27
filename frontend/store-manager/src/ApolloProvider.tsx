@@ -12,6 +12,7 @@ import { GraphQLWsLink } from "@apollo/client/link/subscriptions";
 import { createClient } from "graphql-ws";
 import { getMainDefinition } from "@apollo/client/utilities";
 import { useAuthState } from "@/state";
+import { useAuth } from "@clerk/clerk-react";
 
 // only on dev mode
 if (import.meta.env.NODE_ENV === "development") {
@@ -57,6 +58,15 @@ export const ApolloProvider = (props: { children: any }) => {
   // auth event listener handler
   const { setIsAuthenticated } = useAuthState();
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  const { getToken, isSignedIn } = useAuth();
+
+  useEffect(() => {
+    if (isSignedIn) {
+      getToken().then((token) => {
+        setAccessToken(token);
+      });
+    }
+  }, [isSignedIn]);
 
   const client = useMemo(() => {
     const authLink = new ApolloLink((operation, forward) => {

@@ -1,0 +1,9 @@
+query whoami {
+  whoami {
+    id
+    email
+    fullName
+    role
+    phoneNumber
+  }
+}

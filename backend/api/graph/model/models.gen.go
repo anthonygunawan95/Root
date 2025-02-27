@@ -58,6 +58,14 @@ type Store struct {
 	UpdatedAt   string  `json:"updatedAt"`
 }
 
+type User struct {
+	ID          string  `json:"id"`
+	Email       string  `json:"email"`
+	FullName    string  `json:"fullName"`
+	Role        string  `json:"role"`
+	PhoneNumber *string `json:"phoneNumber,omitempty"`
+}
+
 type ProductType string
 
 const (

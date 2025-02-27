@@ -7,6 +7,8 @@ package db
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createCreator = `-- name: CreateCreator :exec
@@ -45,4 +47,21 @@ func (q *Queries) GetOAuthUser(ctx context.Context, id string) (OauthUser, error
 		&i.ID,
 	)
 	return i, err
+}
+
+const updateCreator = `-- name: UpdateCreator :exec
+UPDATE oauth.users
+SET "fullName" = $2, "phoneNumber" = $3
+WHERE "ID" = $1
+`
+
+type UpdateCreatorParams struct {
+	ID          string
+	FullName    string
+	PhoneNumber pgtype.Text
+}
+
+func (q *Queries) UpdateCreator(ctx context.Context, arg UpdateCreatorParams) error {
+	_, err := q.db.Exec(ctx, updateCreator, arg.ID, arg.FullName, arg.PhoneNumber)
+	return err
 }
