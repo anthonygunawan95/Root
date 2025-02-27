@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 13.18 (Debian 13.18-1.pgdg120+1)
--- Dumped by pg_dump version 13.18 (Debian 13.18-1.pgdg120+1)
+-- Dumped from database version 13.16 (Debian 13.16-1.pgdg120+1)
+-- Dumped by pg_dump version 13.16 (Debian 13.16-1.pgdg120+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -550,30 +550,17 @@ CREATE TABLE hdb_catalog.hdb_version (
 ALTER TABLE hdb_catalog.hdb_version OWNER TO postgres;
 
 --
--- Name: access; Type: TABLE; Schema: oauth; Owner: postgres
---
-
-CREATE TABLE oauth.access (
-    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
-    "userID" uuid NOT NULL,
-    authenticated boolean NOT NULL
-);
-
-
-ALTER TABLE oauth.access OWNER TO postgres;
-
---
 -- Name: users; Type: TABLE; Schema: oauth; Owner: postgres
 --
 
 CREATE TABLE oauth.users (
-    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
     email character varying NOT NULL,
     "fullName" character varying NOT NULL,
-    "phoneNumber" character varying NOT NULL,
+    "phoneNumber" character varying,
     role public.user_role DEFAULT 'user'::public.user_role,
     "createdAt" timestamp with time zone DEFAULT now(),
-    "updatedAt" timestamp with time zone DEFAULT now()
+    "updatedAt" timestamp with time zone DEFAULT now(),
+    "ID" character varying NOT NULL
 );
 
 
@@ -585,14 +572,14 @@ ALTER TABLE oauth.users OWNER TO postgres;
 
 CREATE TABLE payments.orders (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
-    "userID" uuid NOT NULL,
     "productID" uuid NOT NULL,
     "calendarSlotID" uuid,
     amount numeric(10,2) NOT NULL,
     "paymentProvider" character varying(50) NOT NULL,
     "paymentStatus" payments.payment_status DEFAULT 'pending'::payments.payment_status NOT NULL,
     "paymentDetails" jsonb DEFAULT '{}'::jsonb,
-    "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+    "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    "userID" character varying
 );
 
 
@@ -604,11 +591,11 @@ ALTER TABLE payments.orders OWNER TO postgres;
 
 CREATE TABLE payments.subscriptions (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
-    "userID" uuid NOT NULL,
     "storeID" uuid NOT NULL,
     "startDate" timestamp with time zone NOT NULL,
     "endDate" timestamp with time zone,
-    status character varying(50) NOT NULL
+    status character varying(50) NOT NULL,
+    "userID" character varying
 );
 
 
@@ -620,11 +607,11 @@ ALTER TABLE payments.subscriptions OWNER TO postgres;
 
 CREATE TABLE payments.withdrawals (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
-    "creatorID" uuid NOT NULL,
     amount numeric(10,2) NOT NULL,
     status character varying(50) NOT NULL,
     "bankAccount" jsonb NOT NULL,
-    "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+    "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    "userID" character varying
 );
 
 
@@ -636,14 +623,14 @@ ALTER TABLE payments.withdrawals OWNER TO postgres;
 
 CREATE TABLE profile.social_links (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
-    "userID" uuid NOT NULL,
     platform character varying(50) NOT NULL,
     username character varying(255) NOT NULL,
     url character varying(255) NOT NULL,
     "isVerified" boolean DEFAULT false NOT NULL,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    "isActive" boolean NOT NULL
+    "isActive" boolean NOT NULL,
+    "userID" character varying NOT NULL
 );
 
 
@@ -654,11 +641,11 @@ ALTER TABLE profile.social_links OWNER TO postgres;
 --
 
 CREATE TABLE profile.user_metrics (
-    "userID" uuid NOT NULL,
-    "followersCount" integer DEFAULT 0,
+    "followersCount" integer DEFAULT 0 NOT NULL,
     "followingCount" integer DEFAULT 0,
     "lastActivityAt" timestamp with time zone,
-    "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+    "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    "userID" character varying
 );
 
 
@@ -670,7 +657,6 @@ ALTER TABLE profile.user_metrics OWNER TO postgres;
 
 CREATE TABLE profile.user_profiles (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
-    "userID" uuid NOT NULL,
     bio text,
     location character varying(255),
     website character varying(255),
@@ -681,7 +667,8 @@ CREATE TABLE profile.user_profiles (
     gender character varying(50),
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    username character varying
+    username character varying,
+    "userID" character varying
 );
 
 
@@ -717,14 +704,14 @@ ALTER TABLE store.products OWNER TO postgres;
 
 CREATE TABLE store.stores (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
-    "creatorID" uuid NOT NULL,
     name character varying(255) NOT NULL,
     description text,
     slug character varying(255) NOT NULL,
     settings jsonb DEFAULT '{}'::jsonb,
     "isActive" boolean DEFAULT true NOT NULL,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" timestamp with time zone DEFAULT now()
+    "updatedAt" timestamp with time zone DEFAULT now(),
+    "creatorID" character varying NOT NULL
 );
 
 
@@ -889,14 +876,6 @@ ALTER TABLE ONLY hdb_catalog.hdb_version
 
 
 --
--- Name: access access_pkey; Type: CONSTRAINT; Schema: oauth; Owner: postgres
---
-
-ALTER TABLE ONLY oauth.access
-    ADD CONSTRAINT access_pkey PRIMARY KEY ("ID");
-
-
---
 -- Name: users users_pkey; Type: CONSTRAINT; Schema: oauth; Owner: postgres
 --
 
@@ -921,14 +900,6 @@ ALTER TABLE ONLY payments.subscriptions
 
 
 --
--- Name: subscriptions subscription_plans_userid_storeid_key; Type: CONSTRAINT; Schema: payments; Owner: postgres
---
-
-ALTER TABLE ONLY payments.subscriptions
-    ADD CONSTRAINT subscription_plans_userid_storeid_key UNIQUE ("userID", "storeID");
-
-
---
 -- Name: withdrawals withdrawal_requests_pkey; Type: CONSTRAINT; Schema: payments; Owner: postgres
 --
 
@@ -945,19 +916,11 @@ ALTER TABLE ONLY profile.social_links
 
 
 --
--- Name: social_links social_links_userid_platform_key; Type: CONSTRAINT; Schema: profile; Owner: postgres
---
-
-ALTER TABLE ONLY profile.social_links
-    ADD CONSTRAINT social_links_userid_platform_key UNIQUE ("userID", platform);
-
-
---
 -- Name: user_metrics user_metrics_pkey; Type: CONSTRAINT; Schema: profile; Owner: postgres
 --
 
 ALTER TABLE ONLY profile.user_metrics
-    ADD CONSTRAINT user_metrics_pkey PRIMARY KEY ("userID");
+    ADD CONSTRAINT user_metrics_pkey PRIMARY KEY ("followersCount");
 
 
 --
@@ -966,14 +929,6 @@ ALTER TABLE ONLY profile.user_metrics
 
 ALTER TABLE ONLY profile.user_profiles
     ADD CONSTRAINT user_profiles_pkey PRIMARY KEY ("ID");
-
-
---
--- Name: user_profiles user_profiles_userid_key; Type: CONSTRAINT; Schema: profile; Owner: postgres
---
-
-ALTER TABLE ONLY profile.user_profiles
-    ADD CONSTRAINT user_profiles_userid_key UNIQUE ("userID");
 
 
 --
@@ -1165,14 +1120,6 @@ ALTER TABLE ONLY hdb_catalog.hdb_scheduled_event_invocation_logs
 
 
 --
--- Name: access access_userID_fkey; Type: FK CONSTRAINT; Schema: oauth; Owner: postgres
---
-
-ALTER TABLE ONLY oauth.access
-    ADD CONSTRAINT "access_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
-
-
---
 -- Name: orders orders_calendarslotid_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
 --
 
@@ -1189,14 +1136,6 @@ ALTER TABLE ONLY payments.orders
 
 
 --
--- Name: orders orders_userid_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
---
-
-ALTER TABLE ONLY payments.orders
-    ADD CONSTRAINT orders_userid_fkey FOREIGN KEY ("userID") REFERENCES oauth.users("ID");
-
-
---
 -- Name: subscriptions subscription_plans_storeid_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
 --
 
@@ -1205,59 +1144,11 @@ ALTER TABLE ONLY payments.subscriptions
 
 
 --
--- Name: subscriptions subscription_plans_userid_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
---
-
-ALTER TABLE ONLY payments.subscriptions
-    ADD CONSTRAINT subscription_plans_userid_fkey FOREIGN KEY ("userID") REFERENCES oauth.users("ID");
-
-
---
--- Name: withdrawals withdrawal_requests_creatorid_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
---
-
-ALTER TABLE ONLY payments.withdrawals
-    ADD CONSTRAINT withdrawal_requests_creatorid_fkey FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID");
-
-
---
--- Name: social_links social_links_userid_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
---
-
-ALTER TABLE ONLY profile.social_links
-    ADD CONSTRAINT social_links_userid_fkey FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON DELETE CASCADE;
-
-
---
--- Name: user_metrics user_metrics_userid_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
---
-
-ALTER TABLE ONLY profile.user_metrics
-    ADD CONSTRAINT user_metrics_userid_fkey FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON DELETE CASCADE;
-
-
---
--- Name: user_profiles user_profiles_userid_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
---
-
-ALTER TABLE ONLY profile.user_profiles
-    ADD CONSTRAINT user_profiles_userid_fkey FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON DELETE CASCADE;
-
-
---
 -- Name: products products_storeid_fkey; Type: FK CONSTRAINT; Schema: store; Owner: postgres
 --
 
 ALTER TABLE ONLY store.products
     ADD CONSTRAINT products_storeid_fkey FOREIGN KEY ("storeID") REFERENCES store.stores("ID");
-
-
---
--- Name: stores stores_creatorid_fkey; Type: FK CONSTRAINT; Schema: store; Owner: postgres
---
-
-ALTER TABLE ONLY store.stores
-    ADD CONSTRAINT stores_creatorid_fkey FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID");
 
 
 --

@@ -17,7 +17,7 @@ VALUES ($1, $2, $3, $4, $5, $6)
 `
 
 type CreateSocialLinkParams struct {
-	UserID     pgtype.UUID
+	UserID     string
 	Platform   string
 	Username   string
 	Url        string
@@ -38,7 +38,7 @@ func (q *Queries) CreateSocialLink(ctx context.Context, arg CreateSocialLinkPara
 }
 
 const getSocialLink = `-- name: GetSocialLink :one
-SELECT "ID", "userID", platform, username, url, "isVerified", "createdAt", "updatedAt", "isActive"
+SELECT "ID", platform, username, url, "isVerified", "createdAt", "updatedAt", "isActive", "userID"
 FROM profile.social_links
 WHERE "ID" = $1
 `
@@ -48,7 +48,6 @@ func (q *Queries) GetSocialLink(ctx context.Context, id pgtype.UUID) (ProfileSoc
 	var i ProfileSocialLink
 	err := row.Scan(
 		&i.ID,
-		&i.UserID,
 		&i.Platform,
 		&i.Username,
 		&i.Url,
@@ -56,18 +55,19 @@ func (q *Queries) GetSocialLink(ctx context.Context, id pgtype.UUID) (ProfileSoc
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.IsActive,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const getUserSocialLinks = `-- name: GetUserSocialLinks :many
-SELECT "ID", "userID", platform, username, url, "isVerified", "createdAt", "updatedAt", "isActive"
+SELECT "ID", platform, username, url, "isVerified", "createdAt", "updatedAt", "isActive", "userID"
 FROM profile.social_links
 WHERE "userID" = $1
 `
 
 // profile
-func (q *Queries) GetUserSocialLinks(ctx context.Context, userid pgtype.UUID) ([]ProfileSocialLink, error) {
+func (q *Queries) GetUserSocialLinks(ctx context.Context, userid string) ([]ProfileSocialLink, error) {
 	rows, err := q.db.Query(ctx, getUserSocialLinks, userid)
 	if err != nil {
 		return nil, err
@@ -78,7 +78,6 @@ func (q *Queries) GetUserSocialLinks(ctx context.Context, userid pgtype.UUID) ([
 		var i ProfileSocialLink
 		if err := rows.Scan(
 			&i.ID,
-			&i.UserID,
 			&i.Platform,
 			&i.Username,
 			&i.Url,
@@ -86,6 +85,7 @@ func (q *Queries) GetUserSocialLinks(ctx context.Context, userid pgtype.UUID) ([
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.IsActive,
+			&i.UserID,
 		); err != nil {
 			return nil, err
 		}

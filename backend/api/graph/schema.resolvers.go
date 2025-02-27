@@ -156,7 +156,7 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 	if err != nil {
 		return false, err
 	}
-	if UUIDToString(store.CreatorID) != u.ID {
+	if store.CreatorID != u.ID {
 		return false, fmt.Errorf("user is not the owner")
 	}
 
@@ -183,7 +183,7 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 			if err != nil {
 				return false, err
 			}
-			if UUIDToString(sl.UserID) != u.ID {
+			if sl.UserID != u.ID {
 				return false, fmt.Errorf("user is not the owner")
 			}
 
@@ -387,7 +387,7 @@ func (r *queryResolver) Store(ctx context.Context, slug string) (*model.Store, e
 		Name:        s.Name,
 		Description: &s.Description.String,
 		Slug:        s.Slug,
-		CreatorID:   UUIDToString(s.CreatorID),
+		CreatorID:   s.CreatorID,
 		CreatedAt:   TimestampToString(s.CreatedAt),
 		UpdatedAt:   TimestampToString(s.UpdatedAt),
 		IsActive:    &s.IsActive,

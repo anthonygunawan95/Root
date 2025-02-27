@@ -15,26 +15,6 @@ export const Layout = () => {
       try {
         // Get the JWT token from Clerk
         const token = await getToken();
-        console.log("token: ", token);
-
-        // Make authenticated request to your backend
-        const response = await fetch(
-          "https://your-api.com/protected-endpoint",
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch data");
-        }
-
-        const responseData = await response.json();
-        setData(responseData);
       } catch (err: any) {
         setError(err.message);
       } finally {

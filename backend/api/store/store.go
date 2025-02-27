@@ -96,7 +96,7 @@ func (s *Store) CreateStore(ctx context.Context, name string, description string
 	err := s.db.CreateStore(ctx, db.CreateStoreParams{
 		Name:        name,
 		Description: dbtype.New(description).Text(),
-		CreatorID:   dbtype.New(creatorID).UUID(),
+		CreatorID:   creatorID,
 		Slug:        s.nameToSlug(name),
 	})
 	if err != nil {
@@ -236,7 +236,7 @@ func (s *Store) IsOwner(ctx context.Context, storeID string, userID string) (boo
 		return false, err
 	}
 
-	return store.CreatorID == dbtype.New(userID).UUID(), nil
+	return store.CreatorID == userID, nil
 }
 
 // Is product owner

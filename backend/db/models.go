@@ -425,25 +425,18 @@ type HdbCatalogHdbVersion struct {
 	ConsoleState []byte
 }
 
-type OauthAccess struct {
-	ID            pgtype.UUID
-	UserID        pgtype.UUID
-	Authenticated bool
-}
-
 type OauthUser struct {
-	ID          pgtype.UUID
 	Email       string
 	FullName    string
-	PhoneNumber string
+	PhoneNumber pgtype.Text
 	Role        NullUserRole
 	CreatedAt   pgtype.Timestamptz
 	UpdatedAt   pgtype.Timestamptz
+	ID          string
 }
 
 type PaymentsOrder struct {
 	ID              pgtype.UUID
-	UserID          pgtype.UUID
 	ProductID       pgtype.UUID
 	CalendarSlotID  pgtype.UUID
 	Amount          pgtype.Numeric
@@ -451,29 +444,29 @@ type PaymentsOrder struct {
 	PaymentStatus   PaymentsPaymentStatus
 	PaymentDetails  []byte
 	CreatedAt       pgtype.Timestamptz
+	UserID          pgtype.Text
 }
 
 type PaymentsSubscription struct {
 	ID        pgtype.UUID
-	UserID    pgtype.UUID
 	StoreID   pgtype.UUID
 	StartDate pgtype.Timestamptz
 	EndDate   pgtype.Timestamptz
 	Status    string
+	UserID    pgtype.Text
 }
 
 type PaymentsWithdrawal struct {
 	ID          pgtype.UUID
-	CreatorID   pgtype.UUID
 	Amount      pgtype.Numeric
 	Status      string
 	BankAccount []byte
 	CreatedAt   pgtype.Timestamptz
+	UserID      pgtype.Text
 }
 
 type ProfileSocialLink struct {
 	ID         pgtype.UUID
-	UserID     pgtype.UUID
 	Platform   string
 	Username   string
 	Url        string
@@ -481,19 +474,19 @@ type ProfileSocialLink struct {
 	CreatedAt  pgtype.Timestamptz
 	UpdatedAt  pgtype.Timestamptz
 	IsActive   bool
+	UserID     string
 }
 
 type ProfileUserMetric struct {
-	UserID         pgtype.UUID
-	FollowersCount pgtype.Int4
+	FollowersCount int32
 	FollowingCount pgtype.Int4
 	LastActivityAt pgtype.Timestamptz
 	UpdatedAt      pgtype.Timestamptz
+	UserID         pgtype.Text
 }
 
 type ProfileUserProfile struct {
 	ID          pgtype.UUID
-	UserID      pgtype.UUID
 	Bio         pgtype.Text
 	Location    pgtype.Text
 	Website     pgtype.Text
@@ -505,6 +498,7 @@ type ProfileUserProfile struct {
 	CreatedAt   pgtype.Timestamptz
 	UpdatedAt   pgtype.Timestamptz
 	Username    pgtype.Text
+	UserID      pgtype.Text
 }
 
 type StoreProduct struct {
@@ -526,7 +520,6 @@ type StoreProduct struct {
 
 type StoreStore struct {
 	ID          pgtype.UUID
-	CreatorID   pgtype.UUID
 	Name        string
 	Description pgtype.Text
 	Slug        string
@@ -534,4 +527,5 @@ type StoreStore struct {
 	IsActive    bool
 	CreatedAt   pgtype.Timestamptz
 	UpdatedAt   pgtype.Timestamptz
+	CreatorID   string
 }
