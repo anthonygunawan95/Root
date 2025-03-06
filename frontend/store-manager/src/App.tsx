@@ -4,12 +4,16 @@ import { Layout } from "./layout/Layout";
 import StorePage from "./pages/Store/StorePage";
 import { ROUTES } from "./constants/routes";
 import { Homepage } from "./pages/Home/Homepage";
+import { SignInPage } from "./pages/Auth/SignInPage";
+import { SignUpPage } from "./pages/Auth/SignUpPage";
 
 export const App = () => {
   return (
     <ApolloProvider>
       <BrowserRouter>
         <Routes>
+          <Route path={ROUTES.SIGN_IN} element={<SignInPage />} />
+          <Route path={ROUTES.SIGN_UP} element={<SignUpPage />} />
           <Route element={<Layout />}>
             <Route path={ROUTES.HOME} element={<Homepage />} />
             <Route path={ROUTES.STORE} element={<StorePage />} />
