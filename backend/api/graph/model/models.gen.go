@@ -64,6 +64,7 @@ type User struct {
 	FullName    string  `json:"fullName"`
 	Role        string  `json:"role"`
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
+	Onboarded   *bool   `json:"onboarded,omitempty"`
 }
 
 type ProductType string

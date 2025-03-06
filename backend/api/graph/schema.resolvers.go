@@ -425,16 +425,16 @@ func (r *queryResolver) Whoami(ctx context.Context) (*model.User, error) {
 	}
 
 	// check if user is onboarded
-	// onboarded := true
-	// if !user.PhoneNumber.Valid {
-	// 	onboarded = false
-	// }
-	// if user.FullName == "" {
-	// 	onboarded = false
-	// }
-	// if user.Email == "" {
-	// 	onboarded = false
-	// }
+	onboarded := true
+	if !user.PhoneNumber.Valid {
+		onboarded = false
+	}
+	if user.FullName == "" {
+		onboarded = false
+	}
+	if user.Email == "" {
+		onboarded = false
+	}
 
 	return &model.User{
 		ID:          user.ID,
@@ -442,7 +442,7 @@ func (r *queryResolver) Whoami(ctx context.Context) (*model.User, error) {
 		FullName:    user.FullName,
 		Role:        string(user.Role.UserRole),
 		PhoneNumber: &user.PhoneNumber.String,
-		// Onboarded:   &onboarded,
+		Onboarded:   &onboarded,
 	}, nil
 }
 
@@ -482,18 +482,3 @@ func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
 
 type mutationResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }
-
-// !!! WARNING !!!
-// The code below was going to be deleted when updating resolvers. It has been copied here so you have
-// one last chance to move it out of harms way if you want. There are two reasons this happens:
-//  - When renaming or deleting a resolver the old code will be put in here. You can safely delete
-//    it when you're done.
-//  - You have helper methods in this file. Move them out to keep these resolver files clean.
-/*
-	func (r *mutationResolver) CreatePayPerViewContent(ctx context.Context, productID string, fileURL string) (bool, error) {
-	panic(fmt.Errorf("not implemented: CreatePayPerViewContent - createPayPerViewContent"))
-}
-func (r *mutationResolver) UploadContent(ctx context.Context, productID string, file graphql.Upload) (*model.PayPerViewContent, error) {
-	panic(fmt.Errorf("not implemented: UploadContent - uploadContent"))
-}
-*/

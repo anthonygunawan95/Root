@@ -33,3 +33,9 @@ models:
   Upload:
     model:
       - github.com/99designs/gqlgen/graphql.Upload
+  __InputValue:
+    model:
+      - github.com/99designs/gqlgen/graphql/introspection.InputValue
+  __Type:
+    model:
+      - github.com/99designs/gqlgen/graphql/introspection.Type
