@@ -1,14 +1,15 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 import { useAuth } from "@clerk/clerk-react";
 import { useEffect, useState } from "react";
+import { useWhoami } from "@/hooks/auth/useWhoami";
+import { ROUTES } from "@/constants/routes";
 
 export const Layout = () => {
   const { getToken } = useAuth();
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [tokenLoading, setTokenLoading] = useState(true);
+  const [tokenError, setTokenError] = useState(null);
 
   useEffect(() => {
     async function fetchProtectedData() {
@@ -16,17 +17,27 @@ export const Layout = () => {
         // Get the JWT token from Clerk
         const token = await getToken();
       } catch (err: any) {
-        setError(err.message);
+        setTokenError(err.message);
       } finally {
-        setLoading(false);
+        setTokenLoading(false);
       }
     }
 
     fetchProtectedData();
   }, [getToken]);
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
+  // whoami
+  const navigate = useNavigate();
+  const { data, loading, error } = useWhoami();
+  useEffect(() => {
+    // if user's info not complete, navigate to onboarding page
+    if (!data?.whoami.onboarded) {
+      // navigate(ROUTES.ONBOARDING);
+    }
+  }, [data]);
+
+  if (tokenLoading) return <p>Loading...</p>;
+  if (tokenError) return <p>Error: {tokenError}</p>;
 
   return (
     <div className="min-h-screen w-full bg-gray-50 overflow-x-hidden">

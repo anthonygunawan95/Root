@@ -5,7 +5,9 @@ type Query {
   store(slug: String!): Store!
   payPerViewContent(productID: String!): PayPerViewContent!
 
+  # profile
   whoami: User!
+  updateProfile(fullName: String!, phoneNumber: String!): Boolean!
 
   # calendar
   availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!

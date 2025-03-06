@@ -446,6 +446,11 @@ func (r *queryResolver) Whoami(ctx context.Context) (*model.User, error) {
 	}, nil
 }
 
+// UpdateProfile is the resolver for the updateProfile field.
+func (r *queryResolver) UpdateProfile(ctx context.Context, fullName string, phoneNumber string) (bool, error) {
+	panic(fmt.Errorf("not implemented: UpdateProfile - updateProfile"))
+}
+
 // AvailableTimeSlots is the resolver for the availableTimeSlots field.
 func (r *queryResolver) AvailableTimeSlots(ctx context.Context, productID string, date string) ([]string, error) {
 	// check if product exists

@@ -209,6 +209,7 @@ export type User = {
   email: Scalars['String']['output'];
   fullName: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  onboarded?: Maybe<Scalars['Boolean']['output']>;
   phoneNumber?: Maybe<Scalars['String']['output']>;
   role: Scalars['String']['output'];
 };
@@ -299,7 +300,7 @@ export type UploadPayPerViewContentMutation = { __typename?: 'Mutation', uploadP
 export type WhoamiQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type WhoamiQuery = { __typename?: 'Query', whoami: { __typename?: 'User', id: string, email: string, fullName: string, role: string, phoneNumber?: string | null } };
+export type WhoamiQuery = { __typename?: 'Query', whoami: { __typename?: 'User', id: string, email: string, fullName: string, role: string, phoneNumber?: string | null, onboarded?: boolean | null } };
 
 export const PayPerViewContentFragmentDoc = gql`
     fragment PayPerViewContent on PayPerViewContent {
@@ -602,6 +603,7 @@ export const WhoamiDocument = gql`
     fullName
     role
     phoneNumber
+    onboarded
   }
 }
     `;
