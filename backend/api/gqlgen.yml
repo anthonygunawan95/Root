@@ -29,7 +29,7 @@ models:
       - github.com/99designs/gqlgen/graphql.Int32
   JSON:
     model:
-      - github.com/darrenmuliawan/setia-monorepo/backend/api/graph/model.JSON
+      - github.com/darrenmuliawan/root-monorepo/backend/api/graph/model.JSON
   Upload:
     model:
       - github.com/99designs/gqlgen/graphql.Upload

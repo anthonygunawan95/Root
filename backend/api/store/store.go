@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/darrenmuliawan/setia-monorepo/backend/db"
-	"github.com/darrenmuliawan/setia-monorepo/backend/db/dbtype"
+	"github.com/darrenmuliawan/root-monorepo/backend/db"
+	"github.com/darrenmuliawan/root-monorepo/backend/db/dbtype"
 )
 
 type Store struct {

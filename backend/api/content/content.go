@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/mailer"
-	"github.com/darrenmuliawan/setia-monorepo/backend/db"
-	"github.com/darrenmuliawan/setia-monorepo/backend/db/dbtype"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
+	"github.com/darrenmuliawan/root-monorepo/backend/db"
+	"github.com/darrenmuliawan/root-monorepo/backend/db/dbtype"
 )
 
 type Content struct {

@@ -7,4 +7,5 @@ export const ROUTES = {
   ANALYTICS: "/analytics",
   SIGN_IN: "/login",
   SIGN_UP: "/register",
+  ONBOARDING: "/onboarding",
 };

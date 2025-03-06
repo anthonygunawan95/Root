@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	root_google "github.com/darrenmuliawan/setia-monorepo/backend/api/google"
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/mailer"
-	"github.com/darrenmuliawan/setia-monorepo/backend/db"
-	"github.com/darrenmuliawan/setia-monorepo/backend/db/dbtype"
+	root_google "github.com/darrenmuliawan/root-monorepo/backend/api/google"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
+	"github.com/darrenmuliawan/root-monorepo/backend/db"
+	"github.com/darrenmuliawan/root-monorepo/backend/db/dbtype"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 

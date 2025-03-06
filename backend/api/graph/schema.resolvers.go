@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/99designs/gqlgen/graphql"
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/auth"
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/graph/model"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/auth"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/graph/model"
 )
 
 // CreateStore is the resolver for the createStore field.
@@ -424,12 +424,25 @@ func (r *queryResolver) Whoami(ctx context.Context) (*model.User, error) {
 		return nil, err
 	}
 
+	// check if user is onboarded
+	// onboarded := true
+	// if !user.PhoneNumber.Valid {
+	// 	onboarded = false
+	// }
+	// if user.FullName == "" {
+	// 	onboarded = false
+	// }
+	// if user.Email == "" {
+	// 	onboarded = false
+	// }
+
 	return &model.User{
 		ID:          user.ID,
 		Email:       user.Email,
 		FullName:    user.FullName,
 		Role:        string(user.Role.UserRole),
 		PhoneNumber: &user.PhoneNumber.String,
+		// Onboarded:   &onboarded,
 	}, nil
 }
 
