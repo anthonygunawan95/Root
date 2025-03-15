@@ -1,8 +1,11 @@
 import { useWhoamiQuery } from "@/queries/generated/graphql";
-import { useQuery } from "@apollo/client";
+import { useAuthState } from "@/state";
 
 export const useWhoami = () => {
-  const { data, loading, error } = useWhoamiQuery();
+  const { isAuthenticated } = useAuthState();
+  const { data, loading, error } = useWhoamiQuery({
+    skip: !isAuthenticated,
+  });
 
   return {
     data,

@@ -1,8 +1,20 @@
 table:
   name: availability
   schema: calendar
+object_relationships:
+  - name: product
+    using:
+      foreign_key_constraint_on: productID
 select_permissions:
   - role: public
+    permission:
+      columns:
+        - slotDuration
+        - rrulePattern
+        - createdAt
+        - productID
+      filter: {}
+  - role: user
     permission:
       columns:
         - slotDuration

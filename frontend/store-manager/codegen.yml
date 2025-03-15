@@ -1,5 +1,8 @@
 overwrite: true
 schema:
+  - "http://localhost:8181/v1/graphql":
+      headers:
+        x-hasura-admin-secret: "hasura-admin-secret"
   - "../../backend/api/graph/*.graphql"
 documents: "src/queries/api/**/*.graphql"
 generates:

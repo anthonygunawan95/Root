@@ -1,3 +1,26 @@
 table:
   name: calendar_slots
   schema: content
+object_relationships:
+  - name: product
+    using:
+      foreign_key_constraint_on: productID
+array_relationships:
+  - name: orders
+    using:
+      foreign_key_constraint_on:
+        column: calendarSlotID
+        table:
+          name: orders
+          schema: payments
+select_permissions:
+  - role: public
+    permission:
+      columns:
+        - ID
+        - productID
+        - startTime
+        - endTime
+        - isBooked
+        - googleMeetURL
+      filter: {}

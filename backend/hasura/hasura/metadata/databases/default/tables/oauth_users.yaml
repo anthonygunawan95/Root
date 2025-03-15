@@ -1,10 +1,66 @@
 table:
   name: users
   schema: oauth
+object_relationships:
+  - name: user_profile
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: user_profiles
+          schema: profile
+array_relationships:
+  - name: social_links
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: social_links
+          schema: profile
+  - name: stores
+    using:
+      foreign_key_constraint_on:
+        column: creatorID
+        table:
+          name: stores
+          schema: store
+  - name: user_profiles
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: user_profiles
+          schema: profile
 select_permissions:
   - role: public
     permission:
       columns:
         - email
         - fullName
+        - ID
+        - phoneNumber
+        - createdAt
+        - updatedAt
+        - role
       filter: {}
+  - role: user
+    permission:
+      columns:
+        - email
+        - fullName
+        - ID
+        - phoneNumber
+        - createdAt
+        - updatedAt
+        - role
+      filter: {}
+update_permissions:
+  - role: user
+    permission:
+      columns:
+        - fullName
+        - phoneNumber
+      filter:
+        ID:
+          _eq: x-hasura-user-id
+      check: null

@@ -47,7 +47,7 @@ import { getAccessToken } from "@/AuthProvider";
 
 export default function StorePage() {
   const storeSlug = "store-0";
-  const link = `https://setia-store.pages.dev/store/${storeSlug}`;
+  const link = `https://store.rootnow.online/store/${storeSlug}`;
 
   // copy
   const [isCopied, setIsCopied] = useState(false);
@@ -91,7 +91,7 @@ export default function StorePage() {
     const success = await updateStore({
       storeID: store.ID,
       description: store.description || undefined,
-      imageUrl: store.user.user_profile?.avatarURL || undefined,
+      imageUrl: store.user.user_profiles[0]?.avatarURL || undefined,
       isActive: store.isActive,
       name: store.name,
       slug: store.slug,
@@ -295,7 +295,7 @@ export default function StorePage() {
         <div className="p-6 bg-white rounded-xl shadow-even flex flex-row gap-6">
           <div>
             <img
-              src={store?.user.user_profile?.avatarURL || ""}
+              src={store?.user.user_profiles[0]?.avatarURL || ""}
               className="h-28 w-28 rounded-lg"
             />
           </div>
@@ -310,7 +310,7 @@ export default function StorePage() {
                 </Button>
               </div>
               <p className="font-bold text-neutral-400">
-                @{store?.user.user_profile?.username}
+                @{store?.user.user_profiles[0]?.username}
               </p>
             </div>
             <div className="flex flex-row gap-2 items-center mt-2">

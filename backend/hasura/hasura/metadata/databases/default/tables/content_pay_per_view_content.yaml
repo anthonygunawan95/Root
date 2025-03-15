@@ -1,3 +1,18 @@
 table:
   name: pay_per_view_content
   schema: content
+object_relationships:
+  - name: product
+    using:
+      foreign_key_constraint_on: productID
+select_permissions:
+  - role: public
+    permission:
+      columns:
+        - index
+        - fileURL
+        - createdAt
+        - updatedAt
+        - ID
+        - productID
+      filter: {}

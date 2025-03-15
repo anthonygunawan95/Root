@@ -64,6 +64,7 @@ export const ApolloProvider = (props: { children: any }) => {
     if (isSignedIn) {
       getToken({ template: "hasura" }).then((token) => {
         setAccessToken(token);
+        setIsAuthenticated(true);
       });
     }
   }, [isSignedIn]);

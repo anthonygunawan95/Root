@@ -9,10 +9,31 @@ object_relationships:
         table:
           name: availability
           schema: calendar
+  - name: exception
+    using:
+      foreign_key_constraint_on:
+        column: productID
+        table:
+          name: exceptions
+          schema: calendar
   - name: store
     using:
       foreign_key_constraint_on: storeID
 array_relationships:
+  - name: bookings
+    using:
+      foreign_key_constraint_on:
+        column: productID
+        table:
+          name: bookings
+          schema: calendar
+  - name: calendar_slots
+    using:
+      foreign_key_constraint_on:
+        column: productID
+        table:
+          name: calendar_slots
+          schema: content
   - name: orders
     using:
       foreign_key_constraint_on:
@@ -46,3 +67,53 @@ select_permissions:
         - type
         - updatedAt
       filter: {}
+      allow_aggregations: true
+  - role: user
+    permission:
+      columns:
+        - ID
+        - storeID
+        - name
+        - description
+        - price
+        - metadata
+        - isActive
+        - createdAt
+        - updatedAt
+        - imageURL
+        - type
+        - ctaText
+        - index
+        - ctaEnabled
+      filter: {}
+      allow_aggregations: true
+update_permissions:
+  - role: user
+    permission:
+      columns:
+        - ctaEnabled
+        - isActive
+        - name
+        - index
+        - metadata
+        - price
+        - ctaText
+        - description
+        - imageURL
+        - createdAt
+        - updatedAt
+        - type
+        - ID
+        - storeID
+      filter:
+        store:
+          creatorID:
+            _eq: x-hasura-user-id
+      check: null
+delete_permissions:
+  - role: user
+    permission:
+      filter:
+        store:
+          creatorID:
+            _eq: x-hasura-user-id
