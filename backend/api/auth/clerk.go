@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rsa"
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -76,10 +77,14 @@ func (c *JWKCache) GetKey(kid string) (*rsa.PublicKey, error) {
 
 func (a *Auth) AuthMiddleware(next http.Handler, jwkCache *JWKCache) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		// Log all headers for debugging
+		log.Printf("Received headers: %v", r.Header)
+
 		// Get the token from the Authorization header
 		authHeader := r.Header.Get("Authorization")
+		log.Println("\n\nauthHeader", authHeader)
 		if authHeader == "" {
-			http.Error(w, "Authorization header is required", http.StatusUnauthorized)
+			next.ServeHTTP(w, r)
 			return
 		}
 
@@ -136,4 +141,9 @@ func (a *Auth) AuthMiddleware(next http.Handler, jwkCache *JWKCache) http.Handle
 		// Call the next handler
 		next.ServeHTTP(w, r)
 	}
+}
+
+func isIntrospectionQuery(r *http.Request) bool {
+	// Simple check: Hasura typically sends introspection queries with a specific header
+	return r.Header.Get("x-hasura-admin-secret") != ""
 }

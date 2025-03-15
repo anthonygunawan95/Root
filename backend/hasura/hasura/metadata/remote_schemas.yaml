@@ -3,7 +3,68 @@
     url: '{{API_URL}}/graphql'
     timeout_seconds: 60
     customization: {}
+    forward_client_headers: true
   permissions:
+    - role: user
+      definition:
+        schema: |
+          schema {
+            query: Query
+            mutation: Mutation
+          }
+          scalar DateTime
+          scalar JSON
+          type Mutation {
+            createStore(name: String!, description: String): Boolean!
+            deleteProduct(ID: String!): Boolean!
+            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
+            updateStore(storeID: String!, slug: String, name: String, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
+          }
+          type Product {
+            createdAt: DateTime!
+            description: String
+            id: ID!
+            isActive: Boolean
+            metadata: JSON
+            name: String!
+            price: Float!
+            storeID: ID!
+            type: ProductType!
+            updatedAt: DateTime!
+          }
+          type Query {
+            ping: String!
+            product(ID: String!): Product!
+            products(slug: String!): [Product!]!
+            updateProfile(fullName: String!, phoneNumber: String!): Boolean!
+            whoami: User!
+          }
+          type User {
+            email: String!
+            fullName: String!
+            id: ID!
+            onboarded: Boolean
+            phoneNumber: String
+            role: String!
+          }
+          enum ProductType {
+            calendar
+            chat
+            content
+            course
+            qa
+          }
+          input SocialLinkInput {
+            id: ID!
+            isActive: Boolean!
+            isVerified: Boolean
+            platform: String!
+            url: String!
+            username: String!
+          }
+          input SocialLinkInputs {
+            socials: [SocialLinkInput]
+          }
     - role: public
       definition:
         schema: |
@@ -48,56 +109,16 @@
             ping: String!
             product(ID: String!): Product!
             products(slug: String!): [Product!]!
+            updateProfile(fullName: String!, phoneNumber: String!): Boolean!
+            whoami: User!
           }
-          enum ProductType {
-            calendar
-            chat
-            content
-            course
-            qa
-          }
-          input SocialLinkInput {
+          type User {
+            email: String!
+            fullName: String!
             id: ID!
-            isActive: Boolean!
-            isVerified: Boolean
-            platform: String!
-            url: String!
-            username: String!
-          }
-          input SocialLinkInputs {
-            socials: [SocialLinkInput]
-          }
-    - role: user
-      definition:
-        schema: |
-          schema {
-            query: Query
-            mutation: Mutation
-          }
-          scalar DateTime
-          scalar JSON
-          type Mutation {
-            createStore(name: String!, description: String): Boolean!
-            deleteProduct(ID: String!): Boolean!
-            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String): Boolean!
-            updateStore(storeID: String!, slug: String, name: String, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
-          }
-          type Product {
-            createdAt: DateTime!
-            description: String
-            id: ID!
-            isActive: Boolean
-            metadata: JSON
-            name: String!
-            price: Float!
-            storeID: ID!
-            type: ProductType!
-            updatedAt: DateTime!
-          }
-          type Query {
-            ping: String!
-            product(ID: String!): Product!
-            products(slug: String!): [Product!]!
+            onboarded: Boolean
+            phoneNumber: String
+            role: String!
           }
           enum ProductType {
             calendar

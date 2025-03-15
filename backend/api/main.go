@@ -178,6 +178,7 @@ func main() {
 		sl.WithGroup("graphQL"),
 	)
 	http.Handle("/query", srv)
+
 	mux.Handle("/graphql", auth.AuthMiddleware(srv, jwkCache))
 
 	logger := httplog.NewLogger(sl)
@@ -193,7 +194,7 @@ func main() {
 		AllowCredentials: true,
 		// allow all headers.
 		AllowedHeaders: []string{"*"},
-		AllowedOrigins: []string{"https://setia-store.pages.dev"},
+		// AllowedOrigins: []string{"https://setia-store.pages.dev"},
 		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 	})
 
