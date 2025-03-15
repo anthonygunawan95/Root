@@ -1,13 +1,17 @@
+// import { useStoreDetailsQuery } from "@/queries/generated/graphql";
 import { useStoreDetailsQuery } from "@/queries/generated/graphql";
+import { useAuthState } from "@/state";
 import { useParams } from "react-router-dom";
 
 export const useStore = () => {
+  const { isAuthenticated, userID } = useAuthState();
   const { data, loading, error, refetch } = useStoreDetailsQuery({
     variables: {
-      slug: {
-        _eq: "store-0",
+      creatorID: {
+        _eq: userID,
       },
     },
+    skip: !isAuthenticated || userID === null,
   });
   // const { data, loading, error } = useStoreQuery({
   //   variables: {

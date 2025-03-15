@@ -29,7 +29,7 @@ services:
       HASURA_GRAPHQL_DEV_MODE: "true"
       HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup, http-log, webhook-log, websocket-log, query-log
       HASURA_GRAPHQL_ENABLE_TELEMETRY: "false"
-      HASURA_GRAPHQL_JWT_SECRET: '{"type":"HS256","key":"dbe2c5ed62bf2677ebaa32a5e48df6d44b2dbb8b5be9e09b3194be26205b4396"}'
+      HASURA_GRAPHQL_JWT_SECRET: '{"type":"RS256","jwk_url":"https://light-rabbit-85.clerk.accounts.dev/.well-known/jwks.json"}'
       HASURA_GRAPHQL_ADMIN_SECRET: "hasura-admin-secret"
       HASURA_GRAPHQL_UNAUTHORIZED_ROLE: "public"
       WORKERS_URL: "http://host.docker.internal:8787"

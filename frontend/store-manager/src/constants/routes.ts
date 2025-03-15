@@ -5,4 +5,7 @@ export const ROUTES = {
   INCOME: "/income",
   AUDIENCE: "/audience",
   ANALYTICS: "/analytics",
+  SIGN_IN: "/login",
+  SIGN_UP: "/register",
+  ONBOARDING: "/onboarding",
 };

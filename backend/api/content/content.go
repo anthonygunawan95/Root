@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/mailer"
-	"github.com/darrenmuliawan/setia-monorepo/backend/db"
-	"github.com/darrenmuliawan/setia-monorepo/backend/db/dbtype"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
+	"github.com/darrenmuliawan/root-monorepo/backend/db"
+	"github.com/darrenmuliawan/root-monorepo/backend/db/dbtype"
 )
 
 type Content struct {
@@ -30,7 +30,7 @@ type DB interface {
 
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
 	GetStoreByID(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
-	GetOAuthUser(ctx context.Context, id dbtype.UUID) (db.OauthUser, error)
+	GetOAuthUser(ctx context.Context, id string) (db.OauthUser, error)
 	GetPayPerViewContentByProductID(ctx context.Context, productID dbtype.UUID) (db.ContentPayPerViewContent, error)
 	CreatePayPerViewContent(ctx context.Context, content db.CreatePayPerViewContentParams) error
 	UpdatePayPerViewContent(ctx context.Context, content db.UpdatePayPerViewContentParams) error
@@ -84,7 +84,7 @@ func (c *Content) BuyProduct(ctx context.Context, userEmail string, productID st
 		"orderID":     fmt.Sprintf("%d", cn.Index),
 		"productName": product.Name,
 		"userEmail":   userEmail,
-		"price":formatIDR((int(price.Int64))),
+		"price":       formatIDR((int(price.Int64))),
 	}
 	err = c.sendgrid.Send(ctx, creator.Email, c.creatorOrderTemplateID, creatorTemplateData)
 	if err != nil {
@@ -164,7 +164,7 @@ func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
 
 	// 10 MB limit
 	r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
-	
+
 	err := r.ParseMultipartForm(10 << 20)
 	if err != nil {
 		if errors.Is(err, http.ErrMissingFile) {
@@ -174,7 +174,7 @@ func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, "File too large. Maximum size is 10MB", http.StatusRequestEntityTooLarge)
 		return
 	}
-	
+
 	file, _, err := r.FormFile("file")
 	if err != nil {
 		writeJSONError(w, "Error retrieving file", http.StatusBadRequest)
@@ -210,7 +210,7 @@ func writeJSONError(w http.ResponseWriter, message string, status int) {
 
 func (c *Content) Upload(ctx context.Context, creatorID string, productID string, content any) (string, error) {
 	logger := c.logger.With("creatorID", creatorID, "productID", productID)
-	
+
 	// Check if the creator is the owner of the product
 	product, err := c.db.GetProduct(ctx, dbtype.New(productID).UUID())
 	if err != nil {
@@ -222,7 +222,7 @@ func (c *Content) Upload(ctx context.Context, creatorID string, productID string
 		logger.Error("failed to get store", "error", err)
 		return "", fmt.Errorf("failed to get store: %w", err)
 	}
-	if store.CreatorID != dbtype.New(creatorID).UUID() {
+	if store.CreatorID != creatorID {
 		return "", fmt.Errorf("unauthorized: creator does not own this product")
 	}
 
@@ -282,11 +282,11 @@ func New(db DB, R2AccountID string, R2AccessKey string, R2SecretKey string, R2Bu
 	}
 
 	return &Content{
-		db:       db,
-		r2client: r2client,
-		sendgrid: sendgrid,
+		db:                     db,
+		r2client:               r2client,
+		sendgrid:               sendgrid,
 		creatorOrderTemplateID: creatorOrderTemplateID,
-		orderTemplateID: orderTemplateID,
-		logger:   logger,
+		orderTemplateID:        orderTemplateID,
+		logger:                 logger,
 	}
 }

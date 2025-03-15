@@ -10,8 +10,8 @@ var ErrUserNotInContext = errors.New("user not present in context")
 var userKey int
 var ipKey int
 
-func UserFromContext(ctx context.Context) (*User, error) {
-	user, ok := ctx.Value(&userKey).(*User)
+func UserFromContext(ctx context.Context) (*ClerkClaims, error) {
+	user, ok := ctx.Value(&userKey).(*ClerkClaims)
 	if !ok {
 		return nil, ErrUserNotInContext
 	}
@@ -19,7 +19,7 @@ func UserFromContext(ctx context.Context) (*User, error) {
 	return user, nil
 }
 
-func ContextWithUser(ctx context.Context, u *User) context.Context {
+func ContextWithUser(ctx context.Context, u *ClerkClaims) context.Context {
 	return context.WithValue(ctx, &userKey, u)
 }
 

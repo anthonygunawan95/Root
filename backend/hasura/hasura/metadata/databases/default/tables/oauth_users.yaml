@@ -2,13 +2,6 @@ table:
   name: users
   schema: oauth
 object_relationships:
-  - name: user_metric
-    using:
-      foreign_key_constraint_on:
-        column: userID
-        table:
-          name: user_metrics
-          schema: profile
   - name: user_profile
     using:
       foreign_key_constraint_on:
@@ -17,20 +10,6 @@ object_relationships:
           name: user_profiles
           schema: profile
 array_relationships:
-  - name: accesses
-    using:
-      foreign_key_constraint_on:
-        column: userID
-        table:
-          name: access
-          schema: oauth
-  - name: orders
-    using:
-      foreign_key_constraint_on:
-        column: userID
-        table:
-          name: orders
-          schema: payments
   - name: social_links
     using:
       foreign_key_constraint_on:
@@ -45,24 +24,43 @@ array_relationships:
         table:
           name: stores
           schema: store
-  - name: subscriptions
+  - name: user_profiles
     using:
       foreign_key_constraint_on:
         column: userID
         table:
-          name: subscriptions
-          schema: payments
-  - name: withdrawals
-    using:
-      foreign_key_constraint_on:
-        column: creatorID
-        table:
-          name: withdrawals
-          schema: payments
+          name: user_profiles
+          schema: profile
 select_permissions:
   - role: public
     permission:
       columns:
         - email
         - fullName
+        - ID
+        - phoneNumber
+        - createdAt
+        - updatedAt
+        - role
       filter: {}
+  - role: user
+    permission:
+      columns:
+        - email
+        - fullName
+        - ID
+        - phoneNumber
+        - createdAt
+        - updatedAt
+        - role
+      filter: {}
+update_permissions:
+  - role: user
+    permission:
+      columns:
+        - fullName
+        - phoneNumber
+      filter:
+        ID:
+          _eq: x-hasura-user-id
+      check: null

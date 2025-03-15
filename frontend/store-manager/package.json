@@ -4,6 +4,7 @@
   "private": true,
   "dependencies": {
     "@apollo/client": "^3.8.0",
+    "@clerk/clerk-react": "^5.24.0",
     "@graphql-codegen/cli": "^5.0.0",
     "@heroicons/react": "^2.1.5",
     "@setia/ui": "workspace:*",

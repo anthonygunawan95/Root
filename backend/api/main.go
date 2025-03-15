@@ -9,16 +9,17 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"time"
 
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/auth"
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/calendar"
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/content"
-	root_google "github.com/darrenmuliawan/setia-monorepo/backend/api/google"
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/graph"
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/mailer"
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/social_link"
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/store"
-	"github.com/darrenmuliawan/setia-monorepo/backend/db"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/auth"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/calendar"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/content"
+	root_google "github.com/darrenmuliawan/root-monorepo/backend/api/google"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/graph"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/social_link"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/store"
+	"github.com/darrenmuliawan/root-monorepo/backend/db"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/linden/httplog"
 	"github.com/rs/cors"
@@ -34,8 +35,8 @@ var (
 	SendgridSecret                          string
 	SendgridOrderStatusTemplateID           string
 	SendgridCreatorCalendarInviteTemplateID string
-	SendgridCreatorOrderTemplateID string
-	SendgridContentOrderStatusTemplateID string
+	SendgridCreatorOrderTemplateID          string
+	SendgridContentOrderStatusTemplateID    string
 
 	// cloudflare R2
 	CloudflareAccountID   string
@@ -47,6 +48,9 @@ var (
 	// google
 	GoogleProjectID string
 	GoogleCredKey   string
+
+	// clerk
+	ClerkIssuer string
 
 	// port.
 	Port int
@@ -78,6 +82,9 @@ func init() {
 	flag.StringVar(&SendgridCreatorCalendarInviteTemplateID, "sendgrid-creator-calendar-invite-template-id", "your-sendgrid-creator-calendar-invite-template-id", "Sendgrid creator calendar invite template ID")
 	flag.StringVar(&SendgridCreatorOrderTemplateID, "sendgrid-creator-order-template-id", "your-sendgrid-creator-order-template-id", "Sendgrid creator order template ID")
 	flag.StringVar(&SendgridContentOrderStatusTemplateID, "sendgrid-content-order-status-template-id", "your-sendgrid-content-order-status-template-id", "Sendgrid content order status template ID")
+
+	// clerk
+	flag.StringVar(&ClerkIssuer, "clerk-issuer", "your-clerk-issuer", "Clerk issuer")
 
 	// port.
 	flag.IntVar(&Port, "port", 9999, "")
@@ -131,10 +138,12 @@ func main() {
 	// create a new logger.
 	sl := slog.New(sh)
 
-	// auth middleware
-	authMw := auth.Middleware{
-		Secret: JWTSecret,
-	}
+	// clerk
+	jwksURL := fmt.Sprintf("%s/.well-known/jwks.json", ClerkIssuer)
+
+	// create JWK cache
+	auth := auth.New(db.NewPGX[auth.DB](pool), ClerkIssuer)
+	jwkCache := auth.NewJWKCache(jwksURL, 12*time.Hour)
 
 	// google
 	g := root_google.New(db.NewPGX[root_google.DB](pool), GoogleProjectID, GoogleCredKey, sl)
@@ -165,10 +174,12 @@ func main() {
 		soc,
 		c,
 		cn,
+		auth,
 		sl.WithGroup("graphQL"),
 	)
 	http.Handle("/query", srv)
-	mux.Handle("/graphql", authMw.Handler(srv))
+
+	mux.Handle("/graphql", auth.AuthMiddleware(srv, jwkCache))
 
 	logger := httplog.NewLogger(sl)
 
@@ -183,9 +194,12 @@ func main() {
 		AllowCredentials: true,
 		// allow all headers.
 		AllowedHeaders: []string{"*"},
-		AllowedOrigins: []string{"https://setia-store.pages.dev"},
+		// AllowedOrigins: []string{"https://setia-store.pages.dev"},
 		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 	})
+
+	// webhooks
+	mux.HandleFunc("/webhooks/clerk/registration", auth.HandleRegistration)
 
 	err = http.ListenAndServe(fmt.Sprintf(":%d", Port), logger.Handler(middleware.Handler(mux)))
 	if err != nil {

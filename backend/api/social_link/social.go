@@ -4,8 +4,8 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/darrenmuliawan/setia-monorepo/backend/db"
-	"github.com/darrenmuliawan/setia-monorepo/backend/db/dbtype"
+	"github.com/darrenmuliawan/root-monorepo/backend/db"
+	"github.com/darrenmuliawan/root-monorepo/backend/db/dbtype"
 )
 
 type SocialLink struct {
@@ -16,7 +16,7 @@ type SocialLink struct {
 type DB interface {
 	db.TxCreator[DB]
 
-	GetUserSocialLinks(ctx context.Context, userID dbtype.UUID) ([]db.ProfileSocialLink, error)
+	GetUserSocialLinks(ctx context.Context, userID string) ([]db.ProfileSocialLink, error)
 	GetSocialLink(ctx context.Context, id dbtype.UUID) (db.ProfileSocialLink, error)
 	CreateSocialLink(ctx context.Context, params db.CreateSocialLinkParams) error
 	UpdateSocialLink(ctx context.Context, params db.UpdateSocialLinkParams) error
@@ -29,7 +29,7 @@ func (s *SocialLink) GetUserSocialLinks(ctx context.Context, userID string) ([]d
 	defer sl.Info("get user social links")
 
 	// get social links from the database.
-	socialLinks, err := s.db.GetUserSocialLinks(ctx, dbtype.New(userID).UUID())
+	socialLinks, err := s.db.GetUserSocialLinks(ctx, userID)
 	if err != nil {
 		*sl = *sl.With("error", err)
 		return nil, err
@@ -60,7 +60,7 @@ func (s *SocialLink) CreateSocialLink(ctx context.Context, userID string, platfo
 
 	// create social link in the database.
 	err := s.db.CreateSocialLink(ctx, db.CreateSocialLinkParams{
-		UserID:     dbtype.New(userID).UUID(),
+		UserID:     userID,
 		Platform:   platform,
 		Username:   username,
 		Url:        url,

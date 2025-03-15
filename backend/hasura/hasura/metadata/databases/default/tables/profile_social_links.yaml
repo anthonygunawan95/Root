@@ -9,10 +9,26 @@ select_permissions:
   - role: public
     permission:
       columns:
-        - ID
         - isActive
         - isVerified
         - platform
         - url
+        - userID
         - username
+        - createdAt
+        - updatedAt
+        - ID
+      filter: {}
+  - role: user
+    permission:
+      columns:
+        - isActive
+        - isVerified
+        - platform
+        - url
+        - userID
+        - username
+        - createdAt
+        - updatedAt
+        - ID
       filter: {}

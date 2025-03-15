@@ -1,10 +1,8 @@
-module github.com/darrenmuliawan/setia-monorepo/backend/api
+module github.com/darrenmuliawan/root-monorepo/backend/api
 
-replace github.com/darrenmuliawan/setia-monorepo/backend/db => ../db
+replace github.com/darrenmuliawan/root-monorepo/backend/db => ../db
 
-go 1.22.5
-
-toolchain go1.22.8
+go 1.23.7
 
 require (
 	cloud.google.com/go/secretmanager v1.14.2
@@ -13,10 +11,11 @@ require (
 	github.com/aws/aws-sdk-go-v2/config v1.28.6
 	github.com/aws/aws-sdk-go-v2/credentials v1.17.47
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.71.0
-	github.com/darrenmuliawan/setia-monorepo/backend/db v0.0.0-00010101000000-000000000000
-	github.com/golang-jwt/jwt/v5 v5.2.1
+	github.com/darrenmuliawan/root-monorepo/backend/db v0.0.0-00010101000000-000000000000
+	github.com/golang-jwt/jwt/v4 v4.5.1
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.6.0
+	github.com/lestrrat-go/jwx v1.2.30
 	github.com/linden/httplog v0.0.3
 	github.com/rs/cors v1.11.1
 	github.com/vektah/gqlparser/v2 v2.5.17
@@ -44,9 +43,11 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.28.6 // indirect
 	github.com/aws/aws-sdk-go-v2/service/sts v1.33.2 // indirect
 	github.com/aws/smithy-go v1.22.1 // indirect
+	github.com/decred/dcrd/dcrec/secp256k1/v4 v4.3.0 // indirect
 	github.com/felixge/httpsnoop v1.0.4 // indirect
 	github.com/go-logr/logr v1.4.2 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
+	github.com/goccy/go-json v0.10.3 // indirect
 	github.com/golang/groupcache v0.0.0-20210331224755-41bb18bfe9da // indirect
 	github.com/google/s2a-go v0.1.8 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.4 // indirect
@@ -56,7 +57,13 @@ require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20221227161230-091c0ba34f0a // indirect
 	github.com/jackc/puddle/v2 v2.2.1 // indirect
+	github.com/lestrrat-go/backoff/v2 v2.0.8 // indirect
+	github.com/lestrrat-go/blackmagic v1.0.2 // indirect
+	github.com/lestrrat-go/httpcc v1.0.1 // indirect
+	github.com/lestrrat-go/iter v1.0.2 // indirect
+	github.com/lestrrat-go/option v1.0.1 // indirect
 	github.com/mitchellh/mapstructure v1.5.0 // indirect
+	github.com/pkg/errors v0.9.1 // indirect
 	github.com/sosodev/duration v1.3.1 // indirect
 	github.com/sqlc-dev/sqlc v1.27.0 // indirect
 	go.opencensus.io v0.24.0 // indirect

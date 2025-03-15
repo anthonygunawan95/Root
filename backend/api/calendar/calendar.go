@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	root_google "github.com/darrenmuliawan/setia-monorepo/backend/api/google"
-	"github.com/darrenmuliawan/setia-monorepo/backend/api/mailer"
-	"github.com/darrenmuliawan/setia-monorepo/backend/db"
-	"github.com/darrenmuliawan/setia-monorepo/backend/db/dbtype"
+	root_google "github.com/darrenmuliawan/root-monorepo/backend/api/google"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
+	"github.com/darrenmuliawan/root-monorepo/backend/db"
+	"github.com/darrenmuliawan/root-monorepo/backend/db/dbtype"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -46,7 +46,7 @@ type DB interface {
 	CreateCalendarAvailability(ctx context.Context, params db.CreateCalendarAvailabilityParams) (db.CalendarAvailability, error)
 	GetCalendarBookings(ctx context.Context, productID dbtype.UUID) ([]db.CalendarBooking, error)
 	CreateCalendarBooking(ctx context.Context, params db.CreateCalendarBookingParams) (db.CalendarBooking, error)
-	GetOAuthUser(ctx context.Context, id dbtype.UUID) (db.OauthUser, error)
+	GetOAuthUser(ctx context.Context, id string) (db.OauthUser, error)
 	GetCalendarBookingsByDate(ctx context.Context, params db.GetCalendarBookingsByDateParams) ([]db.CalendarBooking, error)
 }
 

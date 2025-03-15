@@ -5,6 +5,10 @@ type Query {
   store(slug: String!): Store!
   payPerViewContent(productID: String!): PayPerViewContent!
 
+  # profile
+  whoami: User!
+  updateProfile(fullName: String!, phoneNumber: String!): Boolean!
+
   # calendar
   availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
 }
@@ -58,6 +62,15 @@ type Mutation {
   # content
   buyContent(productID: String!, email: String!): Boolean!
   uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
+}
+
+type User {
+  id: ID!
+  email: String!
+  fullName: String!
+  role: String!
+  phoneNumber: String
+  onboarded: Boolean
 }
 
 type PayPerViewContent {

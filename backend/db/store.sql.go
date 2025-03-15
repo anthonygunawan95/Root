@@ -52,11 +52,11 @@ INSERT INTO store.stores
     ("creatorID", name, description, slug, settings)
 VALUES
     ($1, $2, $3, $4, $5)
-RETURNING "ID", "creatorID", name, description, slug, settings, "isActive", "createdAt", "updatedAt"
+RETURNING "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID"
 `
 
 type CreateStoreParams struct {
-	CreatorID   pgtype.UUID
+	CreatorID   string
 	Name        string
 	Description pgtype.Text
 	Slug        string
@@ -149,7 +149,7 @@ func (q *Queries) GetProducts(ctx context.Context, storeid pgtype.UUID) ([]Store
 }
 
 const getStore = `-- name: GetStore :one
-SELECT "ID", "creatorID", name, description, slug, settings, "isActive", "createdAt", "updatedAt" FROM store.stores WHERE "slug" = $1
+SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID" FROM store.stores WHERE "slug" = $1
 `
 
 // store
@@ -158,7 +158,6 @@ func (q *Queries) GetStore(ctx context.Context, slug string) (StoreStore, error)
 	var i StoreStore
 	err := row.Scan(
 		&i.ID,
-		&i.CreatorID,
 		&i.Name,
 		&i.Description,
 		&i.Slug,
@@ -166,12 +165,13 @@ func (q *Queries) GetStore(ctx context.Context, slug string) (StoreStore, error)
 		&i.IsActive,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.CreatorID,
 	)
 	return i, err
 }
 
 const getStoreByID = `-- name: GetStoreByID :one
-SELECT "ID", "creatorID", name, description, slug, settings, "isActive", "createdAt", "updatedAt" FROM store.stores WHERE "ID" = $1
+SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID" FROM store.stores WHERE "ID" = $1
 `
 
 func (q *Queries) GetStoreByID(ctx context.Context, id pgtype.UUID) (StoreStore, error) {
@@ -179,7 +179,6 @@ func (q *Queries) GetStoreByID(ctx context.Context, id pgtype.UUID) (StoreStore,
 	var i StoreStore
 	err := row.Scan(
 		&i.ID,
-		&i.CreatorID,
 		&i.Name,
 		&i.Description,
 		&i.Slug,
@@ -187,6 +186,7 @@ func (q *Queries) GetStoreByID(ctx context.Context, id pgtype.UUID) (StoreStore,
 		&i.IsActive,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.CreatorID,
 	)
 	return i, err
 }
