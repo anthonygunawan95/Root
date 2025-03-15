@@ -416,10 +416,10 @@ func (r *queryResolver) Whoami(ctx context.Context) (*model.User, error) {
 		return nil, err
 	}
 
-	log.Println("u", u.Subject)
+	log.Println("u", u.UserID)
 
 	// get user from db
-	user, err := r.auth.GetUser(ctx, u.Subject)
+	user, err := r.auth.GetUser(ctx, u.UserID)
 	if err != nil {
 		return nil, err
 	}

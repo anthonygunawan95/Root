@@ -1,5 +1,5 @@
-query storeDetails($slug: String_comparison_exp!) {
-  store_stores(where: { slug: $slug }) {
+query storeDetails($creatorID: String_comparison_exp!) {
+  store_stores(where: { creatorID: $creatorID }) {
     products {
       ID
       description

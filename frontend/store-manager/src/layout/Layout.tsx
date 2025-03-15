@@ -5,6 +5,7 @@ import { useAuth } from "@clerk/clerk-react";
 import { useEffect, useState } from "react";
 import { useWhoami } from "@/hooks/auth/useWhoami";
 import { ROUTES } from "@/constants/routes";
+import { useAuthState } from "@/state";
 
 export const Layout = () => {
   const { getToken } = useAuth();
@@ -28,8 +29,12 @@ export const Layout = () => {
 
   // whoami
   const navigate = useNavigate();
+  const { setUserID } = useAuthState();
   const { data, loading, error } = useWhoami();
   useEffect(() => {
+    if (data) {
+      setUserID(data.whoami.id);
+    }
     // if user's info not complete, navigate to onboarding page
     if (!data?.whoami.onboarded) {
       // navigate(ROUTES.ONBOARDING);

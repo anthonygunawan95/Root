@@ -8674,11 +8674,11 @@ export type PayPerViewContentQueryVariables = Exact<{
 export type PayPerViewContentQuery = { __typename?: 'query_root', payPerViewContent: { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string } };
 
 export type StoreDetailsQueryVariables = Exact<{
-  slug: String_Comparison_Exp;
+  creatorID: String_Comparison_Exp;
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
 export type UpdateCalendarAvailabilityMutationVariables = Exact<{
   productID: Scalars['String']['input'];
@@ -8857,8 +8857,8 @@ export type PayPerViewContentQueryHookResult = ReturnType<typeof usePayPerViewCo
 export type PayPerViewContentLazyQueryHookResult = ReturnType<typeof usePayPerViewContentLazyQuery>;
 export type PayPerViewContentQueryResult = Apollo.QueryResult<PayPerViewContentQuery, PayPerViewContentQueryVariables>;
 export const StoreDetailsDocument = gql`
-    query storeDetails($slug: String_comparison_exp!) {
-  store_stores(where: {slug: $slug}) {
+    query storeDetails($creatorID: String_comparison_exp!) {
+  store_stores(where: {creatorID: $creatorID}) {
     products {
       ID
       description
@@ -8870,6 +8870,12 @@ export const StoreDetailsDocument = gql`
       index
       type
       ctaEnabled
+      availability {
+        createdAt
+        productID
+        rrulePattern
+        slotDuration
+      }
     }
     ID
     name
@@ -8911,7 +8917,7 @@ export const StoreDetailsDocument = gql`
  * @example
  * const { data, loading, error } = useStoreDetailsQuery({
  *   variables: {
- *      slug: // value for 'slug'
+ *      creatorID: // value for 'creatorID'
  *   },
  * });
  */
