@@ -19,8 +19,8 @@ export const useUpdateStoreProfile = () => {
     description?: string;
     imageUrl?: string;
     isActive?: boolean;
-    name?: string;
-    slug?: string;
+    name: string;
+    slug: string;
     socials?: SocialLinkInputs;
   }) => {
     try {
