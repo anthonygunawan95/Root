@@ -37,17 +37,19 @@ export const EditStoreForm = (props: Props) => {
   }, [store]);
 
   const updateSocialLink = (value: SocialLinkInput) => {
+    console.log("value: ", value);
     const updatedSocialLinks = formStore.user.social_links.map((socialLink) => {
       if (socialLink.platform === value.platform) {
         return {
           ...socialLink,
           username: value.username,
           isActive: value.active,
+          url: `https://${value.platform}.com/${value.username}`,
         };
       }
       return socialLink;
     });
-
+    console.log("updatedSocialLinks: ", updatedSocialLinks);
     setFormStore({
       ...formStore,
       user: {
@@ -156,6 +158,7 @@ export const EditStoreForm = (props: Props) => {
                 )?.isActive || false
               }
               onCheckedChange={(checked) => {
+                console.log("checked: ", checked);
                 updateSocialLink({
                   platform: "instagram",
                   username:

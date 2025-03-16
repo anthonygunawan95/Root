@@ -17,3 +17,7 @@ VALUES ($1, $2, $3, $4, $5, $6);
 UPDATE profile.social_links
 SET "username" = $2, "url" = $3, "isVerified" = $4, "isActive" = $5
 WHERE "ID" = $1;
+
+-- name: CreateUserProfile :exec
+INSERT INTO profile.user_profiles ("userID", "username", "gender", "birthdate", "phoneNumber", "avatarURL", "website", "bio")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8);

@@ -32,6 +32,16 @@ export type Scalars = {
   uuid: { input: any; output: any; }
 };
 
+export type Answer = {
+  __typename?: 'Answer';
+  answerText: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  creatorID: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  questionID: Scalars['ID']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
 /** Boolean expression to compare columns of type "Boolean". All fields are combined with logical 'AND'. */
 export type Boolean_Comparison_Exp = {
   _eq?: InputMaybe<Scalars['Boolean']['input']>;
@@ -43,6 +53,18 @@ export type Boolean_Comparison_Exp = {
   _lte?: InputMaybe<Scalars['Boolean']['input']>;
   _neq?: InputMaybe<Scalars['Boolean']['input']>;
   _nin?: InputMaybe<Array<Scalars['Boolean']['input']>>;
+};
+
+export type BuyQnAInput = {
+  isPublic?: InputMaybe<Scalars['Boolean']['input']>;
+  productID: Scalars['ID']['input'];
+  questionText: Scalars['String']['input'];
+  userEmail: Scalars['String']['input'];
+};
+
+export type CreateAnswerInput = {
+  answerText: Scalars['String']['input'];
+  questionID: Scalars['ID']['input'];
 };
 
 /** Boolean expression to compare columns of type "Int". All fields are combined with logical 'AND'. */
@@ -62,6 +84,8 @@ export type Mutation = {
   __typename?: 'Mutation';
   buyContent: Scalars['Boolean']['output'];
   buyMeeting: Scalars['Boolean']['output'];
+  buyQnA: Scalars['Boolean']['output'];
+  createAnswer: Answer;
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
@@ -85,6 +109,16 @@ export type MutationBuyMeetingArgs = {
 };
 
 
+export type MutationBuyQnAArgs = {
+  input: BuyQnAInput;
+};
+
+
+export type MutationCreateAnswerArgs = {
+  input: CreateAnswerInput;
+};
+
+
 export type MutationCreateProductArgs = {
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
@@ -103,6 +137,7 @@ export type MutationCreateProductArgs = {
 export type MutationCreateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
+  slug: Scalars['String']['input'];
 };
 
 
@@ -135,8 +170,8 @@ export type MutationUpdateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  slug?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  slug: Scalars['String']['input'];
   socials?: InputMaybe<SocialLinkInputs>;
   storeID: Scalars['String']['input'];
 };
@@ -179,6 +214,7 @@ export enum ProductType {
 export type Query = {
   __typename?: 'Query';
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
+  creatorQuestions: Array<Question>;
   payPerViewContent: PayPerViewContent;
   ping: Scalars['String']['output'];
   product: Product;
@@ -219,6 +255,26 @@ export type QueryUpdateProfileArgs = {
   fullName: Scalars['String']['input'];
   phoneNumber: Scalars['String']['input'];
 };
+
+export type Question = {
+  __typename?: 'Question';
+  answer?: Maybe<Answer>;
+  createdAt: Scalars['DateTime']['output'];
+  creatorID: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  productID: Scalars['ID']['output'];
+  questionText: Scalars['String']['output'];
+  status: QuestionStatus;
+  updatedAt: Scalars['DateTime']['output'];
+  userEmail: Scalars['String']['output'];
+};
+
+export enum QuestionStatus {
+  Answered = 'ANSWERED',
+  Expired = 'EXPIRED',
+  Pending = 'PENDING',
+  Rejected = 'REJECTED'
+}
 
 export type SocialLinkInput = {
   id: Scalars['ID']['input'];
@@ -2930,6 +2986,8 @@ export type Mutation_Root = {
   __typename?: 'mutation_root';
   buyContent: Scalars['Boolean']['output'];
   buyMeeting: Scalars['Boolean']['output'];
+  buyQnA: Scalars['Boolean']['output'];
+  createAnswer: Answer;
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
@@ -2993,6 +3051,14 @@ export type Mutation_Root = {
   delete_profile_user_profiles?: Maybe<Profile_User_Profiles_Mutation_Response>;
   /** delete single row from the table: "profile.user_profiles" */
   delete_profile_user_profiles_by_pk?: Maybe<Profile_User_Profiles>;
+  /** delete data from the table: "qna.answers" */
+  delete_qna_answers?: Maybe<Qna_Answers_Mutation_Response>;
+  /** delete single row from the table: "qna.answers" */
+  delete_qna_answers_by_pk?: Maybe<Qna_Answers>;
+  /** delete data from the table: "qna.questions" */
+  delete_qna_questions?: Maybe<Qna_Questions_Mutation_Response>;
+  /** delete single row from the table: "qna.questions" */
+  delete_qna_questions_by_pk?: Maybe<Qna_Questions>;
   /** delete data from the table: "store.products" */
   delete_store_products?: Maybe<Store_Products_Mutation_Response>;
   /** delete single row from the table: "store.products" */
@@ -3061,6 +3127,14 @@ export type Mutation_Root = {
   insert_profile_user_profiles?: Maybe<Profile_User_Profiles_Mutation_Response>;
   /** insert a single row into the table: "profile.user_profiles" */
   insert_profile_user_profiles_one?: Maybe<Profile_User_Profiles>;
+  /** insert data into the table: "qna.answers" */
+  insert_qna_answers?: Maybe<Qna_Answers_Mutation_Response>;
+  /** insert a single row into the table: "qna.answers" */
+  insert_qna_answers_one?: Maybe<Qna_Answers>;
+  /** insert data into the table: "qna.questions" */
+  insert_qna_questions?: Maybe<Qna_Questions_Mutation_Response>;
+  /** insert a single row into the table: "qna.questions" */
+  insert_qna_questions_one?: Maybe<Qna_Questions>;
   /** insert data into the table: "store.products" */
   insert_store_products?: Maybe<Store_Products_Mutation_Response>;
   /** insert a single row into the table: "store.products" */
@@ -3162,6 +3236,18 @@ export type Mutation_Root = {
   update_profile_user_profiles_by_pk?: Maybe<Profile_User_Profiles>;
   /** update multiples rows of table: "profile.user_profiles" */
   update_profile_user_profiles_many?: Maybe<Array<Maybe<Profile_User_Profiles_Mutation_Response>>>;
+  /** update data of the table: "qna.answers" */
+  update_qna_answers?: Maybe<Qna_Answers_Mutation_Response>;
+  /** update single row of the table: "qna.answers" */
+  update_qna_answers_by_pk?: Maybe<Qna_Answers>;
+  /** update multiples rows of table: "qna.answers" */
+  update_qna_answers_many?: Maybe<Array<Maybe<Qna_Answers_Mutation_Response>>>;
+  /** update data of the table: "qna.questions" */
+  update_qna_questions?: Maybe<Qna_Questions_Mutation_Response>;
+  /** update single row of the table: "qna.questions" */
+  update_qna_questions_by_pk?: Maybe<Qna_Questions>;
+  /** update multiples rows of table: "qna.questions" */
+  update_qna_questions_many?: Maybe<Array<Maybe<Qna_Questions_Mutation_Response>>>;
   /** update data of the table: "store.products" */
   update_store_products?: Maybe<Store_Products_Mutation_Response>;
   /** update single row of the table: "store.products" */
@@ -3194,6 +3280,18 @@ export type Mutation_RootBuyMeetingArgs = {
 
 
 /** mutation root */
+export type Mutation_RootBuyQnAArgs = {
+  input: BuyQnAInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootCreateAnswerArgs = {
+  input: CreateAnswerInput;
+};
+
+
+/** mutation root */
 export type Mutation_RootCreateProductArgs = {
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
@@ -3213,6 +3311,7 @@ export type Mutation_RootCreateProductArgs = {
 export type Mutation_RootCreateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
+  slug: Scalars['String']['input'];
 };
 
 
@@ -3398,6 +3497,30 @@ export type Mutation_RootDelete_Profile_User_ProfilesArgs = {
 
 /** mutation root */
 export type Mutation_RootDelete_Profile_User_Profiles_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Qna_AnswersArgs = {
+  where: Qna_Answers_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Qna_Answers_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Qna_QuestionsArgs = {
+  where: Qna_Questions_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Qna_Questions_By_PkArgs = {
   ID: Scalars['uuid']['input'];
 };
 
@@ -3637,6 +3760,34 @@ export type Mutation_RootInsert_Profile_User_Profiles_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_Qna_AnswersArgs = {
+  objects: Array<Qna_Answers_Insert_Input>;
+  on_conflict?: InputMaybe<Qna_Answers_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Qna_Answers_OneArgs = {
+  object: Qna_Answers_Insert_Input;
+  on_conflict?: InputMaybe<Qna_Answers_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Qna_QuestionsArgs = {
+  objects: Array<Qna_Questions_Insert_Input>;
+  on_conflict?: InputMaybe<Qna_Questions_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Qna_Questions_OneArgs = {
+  object: Qna_Questions_Insert_Input;
+  on_conflict?: InputMaybe<Qna_Questions_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_Store_ProductsArgs = {
   objects: Array<Store_Products_Insert_Input>;
   on_conflict?: InputMaybe<Store_Products_On_Conflict>;
@@ -3691,8 +3842,8 @@ export type Mutation_RootUpdateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  slug?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  slug: Scalars['String']['input'];
   socials?: InputMaybe<SocialLinkInputs>;
   storeID: Scalars['String']['input'];
 };
@@ -4043,6 +4194,46 @@ export type Mutation_RootUpdate_Profile_User_Profiles_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Profile_User_Profiles_ManyArgs = {
   updates: Array<Profile_User_Profiles_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Qna_AnswersArgs = {
+  _set?: InputMaybe<Qna_Answers_Set_Input>;
+  where: Qna_Answers_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Qna_Answers_By_PkArgs = {
+  _set?: InputMaybe<Qna_Answers_Set_Input>;
+  pk_columns: Qna_Answers_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Qna_Answers_ManyArgs = {
+  updates: Array<Qna_Answers_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Qna_QuestionsArgs = {
+  _set?: InputMaybe<Qna_Questions_Set_Input>;
+  where: Qna_Questions_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Qna_Questions_By_PkArgs = {
+  _set?: InputMaybe<Qna_Questions_Set_Input>;
+  pk_columns: Qna_Questions_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Qna_Questions_ManyArgs = {
+  updates: Array<Qna_Questions_Updates>;
 };
 
 
@@ -6283,6 +6474,416 @@ export type Profile_User_Profiles_Updates = {
   where: Profile_User_Profiles_Bool_Exp;
 };
 
+/** columns and relationships of "qna.answers" */
+export type Qna_Answers = {
+  __typename?: 'qna_answers';
+  ID: Scalars['uuid']['output'];
+  answerText: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  creatorID: Scalars['String']['output'];
+  questionID: Scalars['uuid']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+};
+
+/** aggregated selection of "qna.answers" */
+export type Qna_Answers_Aggregate = {
+  __typename?: 'qna_answers_aggregate';
+  aggregate?: Maybe<Qna_Answers_Aggregate_Fields>;
+  nodes: Array<Qna_Answers>;
+};
+
+/** aggregate fields of "qna.answers" */
+export type Qna_Answers_Aggregate_Fields = {
+  __typename?: 'qna_answers_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Qna_Answers_Max_Fields>;
+  min?: Maybe<Qna_Answers_Min_Fields>;
+};
+
+
+/** aggregate fields of "qna.answers" */
+export type Qna_Answers_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Qna_Answers_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "qna.answers". All fields are combined with a logical 'AND'. */
+export type Qna_Answers_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Qna_Answers_Bool_Exp>>;
+  _not?: InputMaybe<Qna_Answers_Bool_Exp>;
+  _or?: InputMaybe<Array<Qna_Answers_Bool_Exp>>;
+  answerText?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
+  questionID?: InputMaybe<Uuid_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "qna.answers" */
+export enum Qna_Answers_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  AnswersPkey = 'answers_pkey'
+}
+
+/** input type for inserting data into table "qna.answers" */
+export type Qna_Answers_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  answerText?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  questionID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Qna_Answers_Max_Fields = {
+  __typename?: 'qna_answers_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  answerText?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  questionID?: Maybe<Scalars['uuid']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Qna_Answers_Min_Fields = {
+  __typename?: 'qna_answers_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  answerText?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  questionID?: Maybe<Scalars['uuid']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "qna.answers" */
+export type Qna_Answers_Mutation_Response = {
+  __typename?: 'qna_answers_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Qna_Answers>;
+};
+
+/** on_conflict condition type for table "qna.answers" */
+export type Qna_Answers_On_Conflict = {
+  constraint: Qna_Answers_Constraint;
+  update_columns?: Array<Qna_Answers_Update_Column>;
+  where?: InputMaybe<Qna_Answers_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "qna.answers". */
+export type Qna_Answers_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  answerText?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  questionID?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: qna.answers */
+export type Qna_Answers_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "qna.answers" */
+export enum Qna_Answers_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AnswerText = 'answerText',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  QuestionId = 'questionID',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+/** input type for updating data in table "qna.answers" */
+export type Qna_Answers_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  answerText?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  questionID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** Streaming cursor of the table "qna_answers" */
+export type Qna_Answers_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Qna_Answers_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Qna_Answers_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  answerText?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  questionID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** update columns of table "qna.answers" */
+export enum Qna_Answers_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AnswerText = 'answerText',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  QuestionId = 'questionID',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+export type Qna_Answers_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Qna_Answers_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Qna_Answers_Bool_Exp;
+};
+
+/** columns and relationships of "qna.questions" */
+export type Qna_Questions = {
+  __typename?: 'qna_questions';
+  ID: Scalars['uuid']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  creatorID: Scalars['String']['output'];
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  isPublic: Scalars['Boolean']['output'];
+  productID: Scalars['uuid']['output'];
+  questionText: Scalars['String']['output'];
+  status: Scalars['String']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+  userEmail: Scalars['String']['output'];
+};
+
+/** aggregated selection of "qna.questions" */
+export type Qna_Questions_Aggregate = {
+  __typename?: 'qna_questions_aggregate';
+  aggregate?: Maybe<Qna_Questions_Aggregate_Fields>;
+  nodes: Array<Qna_Questions>;
+};
+
+/** aggregate fields of "qna.questions" */
+export type Qna_Questions_Aggregate_Fields = {
+  __typename?: 'qna_questions_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Qna_Questions_Max_Fields>;
+  min?: Maybe<Qna_Questions_Min_Fields>;
+};
+
+
+/** aggregate fields of "qna.questions" */
+export type Qna_Questions_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Qna_Questions_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "qna.questions". All fields are combined with a logical 'AND'. */
+export type Qna_Questions_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Qna_Questions_Bool_Exp>>;
+  _not?: InputMaybe<Qna_Questions_Bool_Exp>;
+  _or?: InputMaybe<Array<Qna_Questions_Bool_Exp>>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
+  expiresAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  isPublic?: InputMaybe<Boolean_Comparison_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  questionText?: InputMaybe<String_Comparison_Exp>;
+  status?: InputMaybe<String_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  userEmail?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "qna.questions" */
+export enum Qna_Questions_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  QuestionsPkey = 'questions_pkey'
+}
+
+/** input type for inserting data into table "qna.questions" */
+export type Qna_Questions_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isPublic?: InputMaybe<Scalars['Boolean']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  questionText?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Qna_Questions_Max_Fields = {
+  __typename?: 'qna_questions_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  questionText?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userEmail?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Qna_Questions_Min_Fields = {
+  __typename?: 'qna_questions_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  questionText?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userEmail?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "qna.questions" */
+export type Qna_Questions_Mutation_Response = {
+  __typename?: 'qna_questions_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Qna_Questions>;
+};
+
+/** on_conflict condition type for table "qna.questions" */
+export type Qna_Questions_On_Conflict = {
+  constraint: Qna_Questions_Constraint;
+  update_columns?: Array<Qna_Questions_Update_Column>;
+  where?: InputMaybe<Qna_Questions_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "qna.questions". */
+export type Qna_Questions_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  expiresAt?: InputMaybe<Order_By>;
+  isPublic?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  questionText?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: qna.questions */
+export type Qna_Questions_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "qna.questions" */
+export enum Qna_Questions_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  ExpiresAt = 'expiresAt',
+  /** column name */
+  IsPublic = 'isPublic',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  QuestionText = 'questionText',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserEmail = 'userEmail'
+}
+
+/** input type for updating data in table "qna.questions" */
+export type Qna_Questions_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isPublic?: InputMaybe<Scalars['Boolean']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  questionText?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "qna_questions" */
+export type Qna_Questions_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Qna_Questions_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Qna_Questions_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isPublic?: InputMaybe<Scalars['Boolean']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  questionText?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "qna.questions" */
+export enum Qna_Questions_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  ExpiresAt = 'expiresAt',
+  /** column name */
+  IsPublic = 'isPublic',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  QuestionText = 'questionText',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserEmail = 'userEmail'
+}
+
+export type Qna_Questions_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Qna_Questions_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Qna_Questions_Bool_Exp;
+};
+
 export type Query_Root = {
   __typename?: 'query_root';
   /** fetch data from the table: "analytics.store_metrics" */
@@ -6334,6 +6935,7 @@ export type Query_Root = {
   content_pay_per_view_content_aggregate: Content_Pay_Per_View_Content_Aggregate;
   /** fetch data from the table: "content.pay_per_view_content" using primary key columns */
   content_pay_per_view_content_by_pk?: Maybe<Content_Pay_Per_View_Content>;
+  creatorQuestions: Array<Question>;
   /** fetch data from the table: "oauth.users" */
   oauth_users: Array<Oauth_Users>;
   /** fetch aggregated fields from the table: "oauth.users" */
@@ -6380,6 +6982,18 @@ export type Query_Root = {
   profile_user_profiles_aggregate: Profile_User_Profiles_Aggregate;
   /** fetch data from the table: "profile.user_profiles" using primary key columns */
   profile_user_profiles_by_pk?: Maybe<Profile_User_Profiles>;
+  /** fetch data from the table: "qna.answers" */
+  qna_answers: Array<Qna_Answers>;
+  /** fetch aggregated fields from the table: "qna.answers" */
+  qna_answers_aggregate: Qna_Answers_Aggregate;
+  /** fetch data from the table: "qna.answers" using primary key columns */
+  qna_answers_by_pk?: Maybe<Qna_Answers>;
+  /** fetch data from the table: "qna.questions" */
+  qna_questions: Array<Qna_Questions>;
+  /** fetch aggregated fields from the table: "qna.questions" */
+  qna_questions_aggregate: Qna_Questions_Aggregate;
+  /** fetch data from the table: "qna.questions" using primary key columns */
+  qna_questions_by_pk?: Maybe<Qna_Questions>;
   store: Store;
   /** fetch data from the table: "store.products" */
   store_products: Array<Store_Products>;
@@ -6760,6 +7374,52 @@ export type Query_RootProfile_User_Profiles_AggregateArgs = {
 
 
 export type Query_RootProfile_User_Profiles_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootQna_AnswersArgs = {
+  distinct_on?: InputMaybe<Array<Qna_Answers_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Qna_Answers_Order_By>>;
+  where?: InputMaybe<Qna_Answers_Bool_Exp>;
+};
+
+
+export type Query_RootQna_Answers_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Qna_Answers_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Qna_Answers_Order_By>>;
+  where?: InputMaybe<Qna_Answers_Bool_Exp>;
+};
+
+
+export type Query_RootQna_Answers_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootQna_QuestionsArgs = {
+  distinct_on?: InputMaybe<Array<Qna_Questions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Qna_Questions_Order_By>>;
+  where?: InputMaybe<Qna_Questions_Bool_Exp>;
+};
+
+
+export type Query_RootQna_Questions_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Qna_Questions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Qna_Questions_Order_By>>;
+  where?: InputMaybe<Qna_Questions_Bool_Exp>;
+};
+
+
+export type Query_RootQna_Questions_By_PkArgs = {
   ID: Scalars['uuid']['input'];
 };
 
@@ -8060,6 +8720,22 @@ export type Subscription_Root = {
   profile_user_profiles_by_pk?: Maybe<Profile_User_Profiles>;
   /** fetch data from the table in a streaming manner: "profile.user_profiles" */
   profile_user_profiles_stream: Array<Profile_User_Profiles>;
+  /** fetch data from the table: "qna.answers" */
+  qna_answers: Array<Qna_Answers>;
+  /** fetch aggregated fields from the table: "qna.answers" */
+  qna_answers_aggregate: Qna_Answers_Aggregate;
+  /** fetch data from the table: "qna.answers" using primary key columns */
+  qna_answers_by_pk?: Maybe<Qna_Answers>;
+  /** fetch data from the table in a streaming manner: "qna.answers" */
+  qna_answers_stream: Array<Qna_Answers>;
+  /** fetch data from the table: "qna.questions" */
+  qna_questions: Array<Qna_Questions>;
+  /** fetch aggregated fields from the table: "qna.questions" */
+  qna_questions_aggregate: Qna_Questions_Aggregate;
+  /** fetch data from the table: "qna.questions" using primary key columns */
+  qna_questions_by_pk?: Maybe<Qna_Questions>;
+  /** fetch data from the table in a streaming manner: "qna.questions" */
+  qna_questions_stream: Array<Qna_Questions>;
   /** fetch data from the table: "store.products" */
   store_products: Array<Store_Products>;
   /** fetch aggregated fields from the table: "store.products" */
@@ -8529,6 +9205,66 @@ export type Subscription_RootProfile_User_Profiles_StreamArgs = {
 };
 
 
+export type Subscription_RootQna_AnswersArgs = {
+  distinct_on?: InputMaybe<Array<Qna_Answers_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Qna_Answers_Order_By>>;
+  where?: InputMaybe<Qna_Answers_Bool_Exp>;
+};
+
+
+export type Subscription_RootQna_Answers_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Qna_Answers_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Qna_Answers_Order_By>>;
+  where?: InputMaybe<Qna_Answers_Bool_Exp>;
+};
+
+
+export type Subscription_RootQna_Answers_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootQna_Answers_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Qna_Answers_Stream_Cursor_Input>>;
+  where?: InputMaybe<Qna_Answers_Bool_Exp>;
+};
+
+
+export type Subscription_RootQna_QuestionsArgs = {
+  distinct_on?: InputMaybe<Array<Qna_Questions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Qna_Questions_Order_By>>;
+  where?: InputMaybe<Qna_Questions_Bool_Exp>;
+};
+
+
+export type Subscription_RootQna_Questions_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Qna_Questions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Qna_Questions_Order_By>>;
+  where?: InputMaybe<Qna_Questions_Bool_Exp>;
+};
+
+
+export type Subscription_RootQna_Questions_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootQna_Questions_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Qna_Questions_Stream_Cursor_Input>>;
+  where?: InputMaybe<Qna_Questions_Bool_Exp>;
+};
+
+
 export type Subscription_RootStore_ProductsArgs = {
   distinct_on?: InputMaybe<Array<Store_Products_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -8640,6 +9376,13 @@ export type Uuid_Comparison_Exp = {
   _nin?: InputMaybe<Array<Scalars['uuid']['input']>>;
 };
 
+export type CreateAnswerMutationVariables = Exact<{
+  input: CreateAnswerInput;
+}>;
+
+
+export type CreateAnswerMutation = { __typename?: 'mutation_root', createAnswer: { __typename?: 'Answer', id: string, questionID: string, answerText: string } };
+
 export type CreateProductMutationVariables = Exact<{
   isActive: Scalars['Boolean']['input'];
   name: Scalars['String']['input'];
@@ -8657,6 +9400,15 @@ export type CreateProductMutationVariables = Exact<{
 
 export type CreateProductMutation = { __typename?: 'mutation_root', createProduct: boolean };
 
+export type CreateStoreMutationVariables = Exact<{
+  name: Scalars['String']['input'];
+  description?: InputMaybe<Scalars['String']['input']>;
+  slug: Scalars['String']['input'];
+}>;
+
+
+export type CreateStoreMutation = { __typename?: 'mutation_root', createStore: boolean };
+
 export type DeleteProductMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
@@ -8672,6 +9424,13 @@ export type PayPerViewContentQueryVariables = Exact<{
 
 
 export type PayPerViewContentQuery = { __typename?: 'query_root', payPerViewContent: { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string } };
+
+export type QuestionFragment = { __typename?: 'Question', id: string, userEmail: string, creatorID: string, productID: string, questionText: string, status: QuestionStatus, createdAt: any, updatedAt: any, answer?: { __typename?: 'Answer', id: string, questionID: string, creatorID: string, answerText: string, createdAt: any, updatedAt: any } | null };
+
+export type GetQuestionsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetQuestionsQuery = { __typename?: 'query_root', creatorQuestions: Array<{ __typename?: 'Question', id: string, userEmail: string, creatorID: string, productID: string, questionText: string, status: QuestionStatus, createdAt: any, updatedAt: any, answer?: { __typename?: 'Answer', id: string, questionID: string, creatorID: string, answerText: string, createdAt: any, updatedAt: any } | null }> };
 
 export type StoreDetailsQueryVariables = Exact<{
   creatorID: String_Comparison_Exp;
@@ -8709,8 +9468,8 @@ export type UpdateStoreMutationVariables = Exact<{
   description?: InputMaybe<Scalars['String']['input']>;
   imageUrl?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  slug?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  slug: Scalars['String']['input'];
   socials?: InputMaybe<SocialLinkInputs>;
 }>;
 
@@ -8737,6 +9496,61 @@ export const PayPerViewContentFragmentDoc = gql`
   fileURL
 }
     `;
+export const QuestionFragmentDoc = gql`
+    fragment Question on Question {
+  id
+  userEmail
+  creatorID
+  productID
+  questionText
+  status
+  createdAt
+  updatedAt
+  answer {
+    id
+    questionID
+    creatorID
+    answerText
+    createdAt
+    updatedAt
+  }
+}
+    `;
+export const CreateAnswerDocument = gql`
+    mutation CreateAnswer($input: CreateAnswerInput!) {
+  createAnswer(input: $input) {
+    id
+    questionID
+    answerText
+  }
+}
+    `;
+export type CreateAnswerMutationFn = Apollo.MutationFunction<CreateAnswerMutation, CreateAnswerMutationVariables>;
+
+/**
+ * __useCreateAnswerMutation__
+ *
+ * To run a mutation, you first call `useCreateAnswerMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateAnswerMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createAnswerMutation, { data, loading, error }] = useCreateAnswerMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateAnswerMutation(baseOptions?: Apollo.MutationHookOptions<CreateAnswerMutation, CreateAnswerMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateAnswerMutation, CreateAnswerMutationVariables>(CreateAnswerDocument, options);
+      }
+export type CreateAnswerMutationHookResult = ReturnType<typeof useCreateAnswerMutation>;
+export type CreateAnswerMutationResult = Apollo.MutationResult<CreateAnswerMutation>;
+export type CreateAnswerMutationOptions = Apollo.BaseMutationOptions<CreateAnswerMutation, CreateAnswerMutationVariables>;
 export const CreateProductDocument = gql`
     mutation CreateProduct($isActive: Boolean!, $name: String!, $price: Float!, $storeId: String!, $type: String!, $ctaEnabled: Boolean, $ctaText: String, $description: String, $imageUrl: String, $index: Int, $metadata: JSON) {
   createProduct(
@@ -8790,6 +9604,39 @@ export function useCreateProductMutation(baseOptions?: Apollo.MutationHookOption
 export type CreateProductMutationHookResult = ReturnType<typeof useCreateProductMutation>;
 export type CreateProductMutationResult = Apollo.MutationResult<CreateProductMutation>;
 export type CreateProductMutationOptions = Apollo.BaseMutationOptions<CreateProductMutation, CreateProductMutationVariables>;
+export const CreateStoreDocument = gql`
+    mutation CreateStore($name: String!, $description: String, $slug: String!) {
+  createStore(name: $name, description: $description, slug: $slug)
+}
+    `;
+export type CreateStoreMutationFn = Apollo.MutationFunction<CreateStoreMutation, CreateStoreMutationVariables>;
+
+/**
+ * __useCreateStoreMutation__
+ *
+ * To run a mutation, you first call `useCreateStoreMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateStoreMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createStoreMutation, { data, loading, error }] = useCreateStoreMutation({
+ *   variables: {
+ *      name: // value for 'name'
+ *      description: // value for 'description'
+ *      slug: // value for 'slug'
+ *   },
+ * });
+ */
+export function useCreateStoreMutation(baseOptions?: Apollo.MutationHookOptions<CreateStoreMutation, CreateStoreMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateStoreMutation, CreateStoreMutationVariables>(CreateStoreDocument, options);
+      }
+export type CreateStoreMutationHookResult = ReturnType<typeof useCreateStoreMutation>;
+export type CreateStoreMutationResult = Apollo.MutationResult<CreateStoreMutation>;
+export type CreateStoreMutationOptions = Apollo.BaseMutationOptions<CreateStoreMutation, CreateStoreMutationVariables>;
 export const DeleteProductDocument = gql`
     mutation DeleteProduct($id: String!) {
   deleteProduct(ID: $id)
@@ -8856,6 +9703,40 @@ export function usePayPerViewContentLazyQuery(baseOptions?: Apollo.LazyQueryHook
 export type PayPerViewContentQueryHookResult = ReturnType<typeof usePayPerViewContentQuery>;
 export type PayPerViewContentLazyQueryHookResult = ReturnType<typeof usePayPerViewContentLazyQuery>;
 export type PayPerViewContentQueryResult = Apollo.QueryResult<PayPerViewContentQuery, PayPerViewContentQueryVariables>;
+export const GetQuestionsDocument = gql`
+    query GetQuestions {
+  creatorQuestions {
+    ...Question
+  }
+}
+    ${QuestionFragmentDoc}`;
+
+/**
+ * __useGetQuestionsQuery__
+ *
+ * To run a query within a React component, call `useGetQuestionsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetQuestionsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetQuestionsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useGetQuestionsQuery(baseOptions?: Apollo.QueryHookOptions<GetQuestionsQuery, GetQuestionsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetQuestionsQuery, GetQuestionsQueryVariables>(GetQuestionsDocument, options);
+      }
+export function useGetQuestionsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetQuestionsQuery, GetQuestionsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetQuestionsQuery, GetQuestionsQueryVariables>(GetQuestionsDocument, options);
+        }
+export type GetQuestionsQueryHookResult = ReturnType<typeof useGetQuestionsQuery>;
+export type GetQuestionsLazyQueryHookResult = ReturnType<typeof useGetQuestionsLazyQuery>;
+export type GetQuestionsQueryResult = Apollo.QueryResult<GetQuestionsQuery, GetQuestionsQueryVariables>;
 export const StoreDetailsDocument = gql`
     query storeDetails($creatorID: String_comparison_exp!) {
   store_stores(where: {creatorID: $creatorID}) {
@@ -9019,7 +9900,7 @@ export type UpdateProductMutationHookResult = ReturnType<typeof useUpdateProduct
 export type UpdateProductMutationResult = Apollo.MutationResult<UpdateProductMutation>;
 export type UpdateProductMutationOptions = Apollo.BaseMutationOptions<UpdateProductMutation, UpdateProductMutationVariables>;
 export const UpdateStoreDocument = gql`
-    mutation UpdateStore($storeId: String!, $description: String, $imageUrl: String, $isActive: Boolean, $name: String, $slug: String, $socials: SocialLinkInputs) {
+    mutation UpdateStore($storeId: String!, $description: String, $imageUrl: String, $isActive: Boolean, $name: String!, $slug: String!, $socials: SocialLinkInputs) {
   updateStore(
     storeID: $storeId
     description: $description

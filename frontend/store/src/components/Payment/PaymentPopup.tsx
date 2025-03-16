@@ -1,5 +1,6 @@
 import { useBuyMeeting, useStoreState } from "@/state";
 import { useBuyContent } from "@/state/store/useBuyContent";
+import { useBuyQnA } from "@/state/store/useBuyQnA";
 import { Button, Dialog, DialogContent, DialogTitle } from "@setia/ui";
 import { QrCode } from "lucide-react";
 
@@ -12,10 +13,11 @@ export const PaymentPopup = () => {
     productType,
     setSelectedProduct,
     buyContentParams,
+    buyQnAParams,
   } = useStoreState();
   const { buyMeeting, buyMeetingLoading } = useBuyMeeting();
   const { buyContent, buyContentLoading } = useBuyContent();
-
+  const { buyQnA, loading: buyQnALoading } = useBuyQnA();
   const handleOnSuccessPayment = async () => {
     if (productType === "calendar") {
       console.log("PaymentPopup handleOnSuccessPayment calendar");
@@ -30,9 +32,16 @@ export const PaymentPopup = () => {
         setPaymentPopupOpen(false);
         setSelectedProduct(null);
       }
+    } else if (productType === "qa") {
+      console.log("PaymentPopup handleOnSuccessPayment qa");
+      const success = await buyQnA(buyQnAParams);
+      if (success) {
+        setPaymentPopupOpen(false);
+        setSelectedProduct(null);
+      }
     }
   };
-  const buttonLoading = buyMeetingLoading || buyContentLoading;
+  const buttonLoading = buyMeetingLoading || buyContentLoading || buyQnALoading;
   const buttonDisabled = buttonLoading;
 
   return (

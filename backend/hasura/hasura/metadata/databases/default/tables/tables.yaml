@@ -13,5 +13,7 @@
 - "!include profile_social_links.yaml"
 - "!include profile_user_metrics.yaml"
 - "!include profile_user_profiles.yaml"
+- "!include qna_answers.yaml"
+- "!include qna_questions.yaml"
 - "!include store_products.yaml"
 - "!include store_stores.yaml"

@@ -6,8 +6,10 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"strings"
 
 	"github.com/darrenmuliawan/root-monorepo/backend/db"
+	"github.com/darrenmuliawan/root-monorepo/backend/db/dbtype"
 )
 
 type Auth struct {
@@ -18,6 +20,8 @@ type Auth struct {
 type DB interface {
 	GetOAuthUser(ctx context.Context, id string) (db.OauthUser, error)
 	CreateCreator(ctx context.Context, params db.CreateCreatorParams) error
+	CreateSocialLink(ctx context.Context, params db.CreateSocialLinkParams) error
+	CreateUserProfile(ctx context.Context, params db.CreateUserProfileParams) error
 }
 
 type Middleware struct {
@@ -81,6 +85,71 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 		log.Printf("\n\nFailed to create user: %v\n\n", err)
 		http.Error(w, "Failed to create user", http.StatusInternalServerError)
 		return
+	}
+
+	// create IG entry
+	err = a.db.CreateSocialLink(r.Context(), db.CreateSocialLinkParams{
+		UserID:   event.Data.ID,
+		Platform: "instagram",
+		Username: "",
+		IsActive: false,
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create IG social link: %v\n\n", err)
+	}
+
+	// create TikTok entry
+	err = a.db.CreateSocialLink(r.Context(), db.CreateSocialLinkParams{
+		UserID:   event.Data.ID,
+		Platform: "tiktok",
+		Username: "",
+		IsActive: false,
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create TikTok social link: %v\n\n", err)
+	}
+
+	// create youtube entry
+	err = a.db.CreateSocialLink(r.Context(), db.CreateSocialLinkParams{
+		UserID:   event.Data.ID,
+		Platform: "youtube",
+		Username: "",
+		IsActive: false,
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create Youtube social link: %v\n\n", err)
+	}
+
+	// create twitter entry
+	err = a.db.CreateSocialLink(r.Context(), db.CreateSocialLinkParams{
+		UserID:   event.Data.ID,
+		Platform: "twitter",
+		Username: "",
+		IsActive: false,
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create Twitter social link: %v\n\n", err)
+	}
+
+	// create personal website entry
+	err = a.db.CreateSocialLink(r.Context(), db.CreateSocialLinkParams{
+		UserID:   event.Data.ID,
+		Platform: "personal_website",
+		Username: "",
+		IsActive: false,
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create Personal Website social link: %v\n\n", err)
+	}
+
+	// create user profile
+	username := strings.Split(email, "@")[0]
+	err = a.db.CreateUserProfile(r.Context(), db.CreateUserProfileParams{
+		UserID:   event.Data.ID,
+		Username: dbtype.New(username).Text(),
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create user profile: %v\n\n", err)
 	}
 
 	w.WriteHeader(http.StatusOK)

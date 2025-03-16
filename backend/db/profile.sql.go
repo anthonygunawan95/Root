@@ -37,6 +37,36 @@ func (q *Queries) CreateSocialLink(ctx context.Context, arg CreateSocialLinkPara
 	return err
 }
 
+const createUserProfile = `-- name: CreateUserProfile :exec
+INSERT INTO profile.user_profiles ("userID", "username", "gender", "birthdate", "phoneNumber", "avatarURL", "website", "bio")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+`
+
+type CreateUserProfileParams struct {
+	UserID      string
+	Username    pgtype.Text
+	Gender      pgtype.Text
+	Birthdate   pgtype.Date
+	PhoneNumber pgtype.Text
+	AvatarURL   pgtype.Text
+	Website     pgtype.Text
+	Bio         pgtype.Text
+}
+
+func (q *Queries) CreateUserProfile(ctx context.Context, arg CreateUserProfileParams) error {
+	_, err := q.db.Exec(ctx, createUserProfile,
+		arg.UserID,
+		arg.Username,
+		arg.Gender,
+		arg.Birthdate,
+		arg.PhoneNumber,
+		arg.AvatarURL,
+		arg.Website,
+		arg.Bio,
+	)
+	return err
+}
+
 const getSocialLink = `-- name: GetSocialLink :one
 SELECT "ID", platform, username, url, "isVerified", "createdAt", "updatedAt", "isActive", "userID"
 FROM profile.social_links

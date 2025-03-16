@@ -3,8 +3,8 @@ mutation UpdateStore(
   $description: String
   $imageUrl: String
   $isActive: Boolean
-  $name: String
-  $slug: String
+  $name: String!
+  $slug: String!
   $socials: SocialLinkInputs
 ) {
   updateStore(

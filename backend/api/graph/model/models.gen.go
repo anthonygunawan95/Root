@@ -8,6 +8,27 @@ import (
 	"strconv"
 )
 
+type Answer struct {
+	ID         string `json:"id"`
+	QuestionID string `json:"questionID"`
+	CreatorID  string `json:"creatorID"`
+	AnswerText string `json:"answerText"`
+	CreatedAt  string `json:"createdAt"`
+	UpdatedAt  string `json:"updatedAt"`
+}
+
+type BuyQnAInput struct {
+	UserEmail    string `json:"userEmail"`
+	ProductID    string `json:"productID"`
+	QuestionText string `json:"questionText"`
+	IsPublic     *bool  `json:"isPublic,omitempty"`
+}
+
+type CreateAnswerInput struct {
+	QuestionID string `json:"questionID"`
+	AnswerText string `json:"answerText"`
+}
+
 type Mutation struct {
 }
 
@@ -31,6 +52,18 @@ type Product struct {
 }
 
 type Query struct {
+}
+
+type Question struct {
+	ID           string         `json:"id"`
+	UserEmail    string         `json:"userEmail"`
+	CreatorID    string         `json:"creatorID"`
+	ProductID    string         `json:"productID"`
+	QuestionText string         `json:"questionText"`
+	Status       QuestionStatus `json:"status"`
+	CreatedAt    string         `json:"createdAt"`
+	UpdatedAt    string         `json:"updatedAt"`
+	Answer       *Answer        `json:"answer,omitempty"`
 }
 
 type SocialLinkInput struct {
@@ -111,6 +144,51 @@ func (e *ProductType) UnmarshalGQL(v interface{}) error {
 }
 
 func (e ProductType) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+type QuestionStatus string
+
+const (
+	QuestionStatusPending  QuestionStatus = "PENDING"
+	QuestionStatusAnswered QuestionStatus = "ANSWERED"
+	QuestionStatusExpired  QuestionStatus = "EXPIRED"
+	QuestionStatusRejected QuestionStatus = "REJECTED"
+)
+
+var AllQuestionStatus = []QuestionStatus{
+	QuestionStatusPending,
+	QuestionStatusAnswered,
+	QuestionStatusExpired,
+	QuestionStatusRejected,
+}
+
+func (e QuestionStatus) IsValid() bool {
+	switch e {
+	case QuestionStatusPending, QuestionStatusAnswered, QuestionStatusExpired, QuestionStatusRejected:
+		return true
+	}
+	return false
+}
+
+func (e QuestionStatus) String() string {
+	return string(e)
+}
+
+func (e *QuestionStatus) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = QuestionStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid QuestionStatus", str)
+	}
+	return nil
+}
+
+func (e QuestionStatus) MarshalGQL(w io.Writer) {
 	fmt.Fprint(w, strconv.Quote(e.String()))
 }
 

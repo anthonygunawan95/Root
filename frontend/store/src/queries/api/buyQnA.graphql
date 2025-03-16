@@ -1,0 +1,3 @@
+mutation buyQnA($input: BuyQnAInput!) {
+  buyQnA(input: $input)
+}

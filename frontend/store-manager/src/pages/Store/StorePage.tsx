@@ -44,10 +44,23 @@ import { EditStoreForm } from "./EditStoreProfileForm";
 import { useUpdateCalendarAvailability } from "@/hooks/store/useUpdateCalendarAvailability";
 import { useUploadPayPerViewContent } from "@/hooks/store/useUploadPayPerViewContent";
 import { getAccessToken } from "@/AuthProvider";
+import { CreateStoreForm } from "./CreateStoreForm";
+import { useCreateStore } from "@/hooks/store/useCreateStore";
 
 export default function StorePage() {
-  const storeSlug = "store-0";
-  const link = `https://store.rootnow.online/store/${storeSlug}`;
+  // create store form
+  const [isCreateStoreFormOpen, setIsCreateStoreFormOpen] = useState(false);
+  const { createStore, isLoading: isCreatingStore } = useCreateStore();
+  const onSubmitCreateStore = async (store: {
+    name: string;
+    description: string;
+    slug: string;
+  }) => {
+    console.log("create store: ", store);
+    await createStore(store);
+    setIsCreateStoreFormOpen(false);
+    await refetchStore();
+  };
 
   // copy
   const [isCopied, setIsCopied] = useState(false);
@@ -248,8 +261,44 @@ export default function StorePage() {
       refetchStore();
     }
   };
+  const storeSlug = "store-0";
+  const link = `https://store.rootnow.online/${store?.slug}`;
 
-  if (!store) return null;
+  if (!store)
+    return (
+      <div className="h-full w-full">
+        {/** Header */}
+        <div className="py-4 px-6 w-full border-b border-neutral-200 flex flex-row items-center justify-between">
+          <h2 className="text-2xl font-bold text-foreground">My Store</h2>
+        </div>
+        <div className="p-6 flex flex-col items-center justify-center">
+          <div className="text-center mb-6">
+            <h3 className="text-xl font-bold text-foreground mb-2">
+              No Store Found
+            </h3>
+            <p className="text-neutral-500">
+              Create your first store to get started
+            </p>
+          </div>
+          <Button
+            variant="primary"
+            className="!rounded-lg flex items-center justify-center gap-2"
+            size="xl"
+            onClick={() => setIsCreateStoreFormOpen(true)}
+          >
+            <PlusIcon className="w-6 h-6" strokeWidth={2} />
+            <p className="text-base text-white font-bold">Create New Store</p>
+          </Button>
+        </div>
+
+        {/** Create store form */}
+        <CreateStoreForm
+          open={isCreateStoreFormOpen}
+          onOpenChange={(value: boolean) => setIsCreateStoreFormOpen(value)}
+          onSubmit={onSubmitCreateStore}
+        />
+      </div>
+    );
 
   return (
     <div className="h-full w-full">

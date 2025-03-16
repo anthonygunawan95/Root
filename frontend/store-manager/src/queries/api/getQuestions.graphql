@@ -1,0 +1,23 @@
+fragment Question on Question {
+  id
+  userEmail
+  creatorID
+  productID
+  questionText
+  status
+  createdAt
+  updatedAt
+  answer {
+    id
+    questionID
+    creatorID
+    answerText
+    createdAt
+    updatedAt
+  }
+}
+query GetQuestions {
+  creatorQuestions {
+    ...Question
+  }
+}

@@ -7,6 +7,7 @@ import { Homepage } from "./pages/Home/Homepage";
 import { SignInPage } from "./pages/Auth/SignInPage";
 import { SignUpPage } from "./pages/Auth/SignUpPage";
 import { OnboardingPage } from "./pages/Onboarding/OnboardingPage";
+import { QuestionsPage } from "./pages/Question/QuestionsPage";
 
 export const App = () => {
   return (
@@ -16,6 +17,8 @@ export const App = () => {
           <Route path={ROUTES.SIGN_IN} element={<SignInPage />} />
           <Route path={ROUTES.SIGN_UP} element={<SignUpPage />} />
           <Route path={ROUTES.ONBOARDING} element={<OnboardingPage />} />
+
+          {/** Authenticated Routes */}
           <Route element={<Layout />}>
             <Route path={ROUTES.HOME} element={<Homepage />} />
             <Route path={ROUTES.STORE} element={<StorePage />} />
@@ -26,6 +29,7 @@ export const App = () => {
             <Route path={ROUTES.INCOME} element={<div>INCOME</div>} />
             <Route path={ROUTES.AUDIENCE} element={<div>AUDIENCE</div>} />
             <Route path={ROUTES.ANALYTICS} element={<div>ANALYTICS</div>} />
+            <Route path={ROUTES.QUESTIONS} element={<QuestionsPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

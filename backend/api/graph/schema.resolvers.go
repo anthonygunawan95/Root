@@ -17,13 +17,13 @@ import (
 )
 
 // CreateStore is the resolver for the createStore field.
-func (r *mutationResolver) CreateStore(ctx context.Context, name string, description *string) (bool, error) {
+func (r *mutationResolver) CreateStore(ctx context.Context, name string, description *string, slug string) (bool, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return false, err
 	}
 
-	err = r.store.CreateStore(ctx, name, *description, u.ID)
+	err = r.store.CreateStore(ctx, name, *description, u.UserID, slug)
 	if err != nil {
 		return false, err
 	}
@@ -38,7 +38,7 @@ func (r *mutationResolver) CreateProduct(ctx context.Context, name string, store
 	}
 
 	// check ownership
-	isOwner, err := r.store.IsOwner(ctx, storeID, u.ID)
+	isOwner, err := r.store.IsOwner(ctx, storeID, u.UserID)
 	if err != nil {
 		return false, err
 	}
@@ -67,7 +67,7 @@ func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *s
 	}
 
 	// check ownership
-	isOwner, err := r.store.IsProductOwner(ctx, id, u.ID)
+	isOwner, err := r.store.IsProductOwner(ctx, id, u.UserID)
 	if err != nil {
 		return false, err
 	}
@@ -126,7 +126,7 @@ func (r *mutationResolver) DeleteProduct(ctx context.Context, id string) (bool, 
 	}
 
 	// check ownership
-	isOwner, err := r.store.IsProductOwner(ctx, id, u.ID)
+	isOwner, err := r.store.IsProductOwner(ctx, id, u.UserID)
 	if err != nil {
 		return false, err
 	}
@@ -144,7 +144,8 @@ func (r *mutationResolver) DeleteProduct(ctx context.Context, id string) (bool, 
 }
 
 // UpdateStore is the resolver for the updateStore field.
-func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug *string, name *string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) (bool, error) {
+func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) (bool, error) {
+	log.Println("UPDATING STORE!!!")
 	// check if store exists
 	store, err := r.store.GetStoreByID(ctx, storeID)
 	if err != nil {
@@ -161,7 +162,7 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 	}
 
 	// update store
-	err = r.store.UpdateStore(ctx, storeID, *slug, *name, description, *isActive, *imageURL)
+	err = r.store.UpdateStore(ctx, storeID, slug, name, description, *isActive, "")
 	if err != nil {
 		return false, err
 	}
@@ -171,7 +172,7 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 		for _, s := range socials.Socials {
 			if s.ID == "" {
 				// create social link
-				err := r.social.CreateSocialLink(ctx, u.ID, s.Platform, s.Username, s.URL, false, s.IsActive)
+				err := r.social.CreateSocialLink(ctx, u.UserID, s.Platform, s.Username, s.URL, false, s.IsActive)
 				if err != nil {
 					return false, err
 				}
@@ -245,7 +246,7 @@ func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, produ
 	}
 
 	// check if owner
-	isOwner, err := r.store.IsProductOwner(ctx, productID, u.ID)
+	isOwner, err := r.store.IsProductOwner(ctx, productID, u.UserID)
 	if err != nil {
 		return false, err
 	}
@@ -291,8 +292,6 @@ func (r *mutationResolver) BuyContent(ctx context.Context, productID string, ema
 
 // UploadPayPerViewContent is the resolver for the uploadPayPerViewContent field.
 func (r *mutationResolver) UploadPayPerViewContent(ctx context.Context, productID string, file graphql.Upload) (*model.PayPerViewContent, error) {
-	log.Println("\n\nUploadPayPerViewContent!!\n\n")
-
 	// Get user from context
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
@@ -300,7 +299,7 @@ func (r *mutationResolver) UploadPayPerViewContent(ctx context.Context, productI
 	}
 
 	// Check if product exists and user is owner
-	isOwner, err := r.store.IsProductOwner(ctx, productID, u.ID)
+	isOwner, err := r.store.IsProductOwner(ctx, productID, u.UserID)
 	if err != nil {
 		return nil, err
 	}
@@ -311,7 +310,7 @@ func (r *mutationResolver) UploadPayPerViewContent(ctx context.Context, productI
 	log.Println("Uploading file:", file.File)
 
 	// Upload the file
-	_, err = r.content.Upload(ctx, u.ID, productID, file.File)
+	_, err = r.content.Upload(ctx, u.UserID, productID, file.File)
 	if err != nil {
 		return nil, fmt.Errorf("failed to upload file: %w", err)
 	}
@@ -326,6 +325,43 @@ func (r *mutationResolver) UploadPayPerViewContent(ctx context.Context, productI
 		ID:        UUIDToString(content.ID),
 		ProductID: UUIDToString(content.ProductID),
 		FileURL:   content.FileURL,
+	}, nil
+}
+
+// BuyQnA is the resolver for the buyQnA field.
+func (r *mutationResolver) BuyQnA(ctx context.Context, input model.BuyQnAInput) (bool, error) {
+	// create question
+	// TODO: now `isPublic` is always false
+	_, err := r.qna.CreateQuestion(ctx, input.UserEmail, input.ProductID, input.QuestionText, false)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
+}
+
+// CreateAnswer is the resolver for the createAnswer field.
+func (r *mutationResolver) CreateAnswer(ctx context.Context, input model.CreateAnswerInput) (*model.Answer, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// create answer
+	answer, err := r.qna.CreateAnswer(ctx, u.UserID, input.QuestionID, input.AnswerText)
+	if err != nil {
+		return nil, err
+	}
+
+	// convert answer to model.Answer
+	return &model.Answer{
+		ID:         UUIDToString(answer.ID),
+		QuestionID: UUIDToString(answer.QuestionID),
+		CreatorID:  answer.CreatorID,
+		AnswerText: answer.AnswerText,
+		CreatedAt:  TimestampToString(answer.CreatedAt),
+		UpdatedAt:  TimestampToString(answer.UpdatedAt),
 	}, nil
 }
 
@@ -416,8 +452,6 @@ func (r *queryResolver) Whoami(ctx context.Context) (*model.User, error) {
 		return nil, err
 	}
 
-	log.Println("u", u.UserID)
-
 	// get user from db
 	user, err := r.auth.GetUser(ctx, u.UserID)
 	if err != nil {
@@ -477,6 +511,46 @@ func (r *queryResolver) AvailableTimeSlots(ctx context.Context, productID string
 	}
 
 	return slots, nil
+}
+
+// CreatorQuestions is the resolver for the creatorQuestions field.
+func (r *queryResolver) CreatorQuestions(ctx context.Context) ([]*model.Question, error) {
+	// user ID from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// get questions
+	questions, err := r.qna.GetCreatorQuestions(ctx, u.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	// convert questions to model.Question
+	var questionsModel []*model.Question
+	for _, q := range questions {
+		questionsModel = append(questionsModel, &model.Question{
+			ID:           UUIDToString(q.QuestionID),
+			UserEmail:    q.UserEmail,
+			ProductID:    UUIDToString(q.ProductID),
+			CreatorID:    q.CreatorID,
+			QuestionText: q.QuestionText,
+			Status:       model.QuestionStatus(q.Status),
+			CreatedAt:    TimestampToString(q.CreatedAt),
+			UpdatedAt:    TimestampToString(q.UpdatedAt),
+			Answer: &model.Answer{
+				ID:         UUIDToString(q.AnswerID),
+				QuestionID: UUIDToString(q.QuestionID),
+				CreatorID:  q.AnswerCreatorID.String,
+				AnswerText: q.AnswerText.String,
+				CreatedAt:  TimestampToString(q.AnswerCreatedAt),
+				UpdatedAt:  TimestampToString(q.AnswerUpdatedAt),
+			},
+		})
+	}
+
+	return questionsModel, nil
 }
 
 // Mutation returns MutationResolver implementation.

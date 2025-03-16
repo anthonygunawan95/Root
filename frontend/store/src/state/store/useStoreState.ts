@@ -24,8 +24,19 @@ const _buyContentParamsAtom = atom<{
   email: "",
 });
 
+// qna
+const _buyQnAParamsAtom = atom<{
+  productID: string;
+  email: string;
+  question: string;
+}>({
+  productID: "",
+  email: "",
+  question: "",
+});
+
 // payment
-const _productTypeAtom = atom<"calendar" | "content">("calendar");
+const _productTypeAtom = atom<"calendar" | "content" | "qa">("calendar");
 const _paymentPopupOpenAtom = atom<boolean>(false);
 const _onSuccessPaymentAtom = atom<() => Promise<void> | null>();
 
@@ -52,6 +63,9 @@ export const useStoreState = () => {
     _onSuccessPaymentAtom
   );
 
+  // qna
+  const [buyQnAParams, setBuyQnAParams] = useAtom(_buyQnAParamsAtom);
+
   return {
     // selected product
     selectedProduct,
@@ -72,5 +86,9 @@ export const useStoreState = () => {
     setPaymentPopupOpen,
     onSuccessPayment,
     setOnSuccessPayment,
+
+    // qna
+    buyQnAParams,
+    setBuyQnAParams,
   };
 };
