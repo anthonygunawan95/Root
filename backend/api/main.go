@@ -17,6 +17,7 @@ import (
 	root_google "github.com/darrenmuliawan/root-monorepo/backend/api/google"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/graph"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/qna"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/store"
 	"github.com/darrenmuliawan/root-monorepo/backend/db"
@@ -168,12 +169,16 @@ func main() {
 	// social link
 	soc := social_link.New(db.NewPGX[social_link.DB](pool), sl)
 
+	// QnA
+	qa := qna.New(db.NewPGX[qna.DB](pool), sg, sl)
+
 	// register the graphQL handler
 	srv := graph.New(
 		s,
 		soc,
 		c,
 		cn,
+		qa,
 		auth,
 		sl.WithGroup("graphQL"),
 	)
@@ -181,7 +186,7 @@ func main() {
 
 	mux.Handle("/graphql", auth.AuthMiddleware(srv, jwkCache))
 
-	logger := httplog.NewLogger(sl)
+	_ = httplog.NewLogger(sl)
 
 	log.Printf("listening on :%d\n", Port)
 
@@ -201,7 +206,7 @@ func main() {
 	// webhooks
 	mux.HandleFunc("/webhooks/clerk/registration", auth.HandleRegistration)
 
-	err = http.ListenAndServe(fmt.Sprintf(":%d", Port), logger.Handler(middleware.Handler(mux)))
+	err = http.ListenAndServe(fmt.Sprintf(":%d", Port), middleware.Handler(mux))
 	if err != nil {
 		log.Fatal(err)
 	}

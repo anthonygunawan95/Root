@@ -12,6 +12,7 @@ export const useStore = () => {
       },
     },
     skip: !isAuthenticated || userID === null,
+    fetchPolicy: "network-only",
   });
   // const { data, loading, error } = useStoreQuery({
   //   variables: {

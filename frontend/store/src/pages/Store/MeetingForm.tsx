@@ -27,6 +27,7 @@ export const MeetingForm = () => {
     setOnSuccessPayment,
     setBuyMeetingParams,
     setPaymentPopupOpen,
+    setProductType,
   } = useStoreState();
   const { buyMeeting, buyMeetingLoading } = useBuyMeeting();
   const [formProduct, setFormProduct] = useState<MeetingForm>({
@@ -100,28 +101,12 @@ export const MeetingForm = () => {
         );
         console.log("formProduct: ", formProduct);
         setPaymentPopupOpen(true);
+        setProductType("calendar");
         setBuyMeetingParams({
           productID: selectedProduct.ID,
           date: formProduct.formattedDate,
           email: formProduct.email,
         });
-        // setOnSuccessPayment(async () => {
-        //   await buyMeeting({
-        //     productID: selectedProduct.ID,
-        //     date: formProduct.formattedDate,
-        //     email: formProduct.email,
-        //   });
-        //   setPaymentPopupOpen(false);
-        //   setSelectedProduct(null);
-        // });
-        // const success = await buyMeeting({
-        //   productID: selectedProduct.ID,
-        //   date: formProduct.formattedDate,
-        //   email: formProduct.email,
-        // });
-        // if (success) {
-        //   setSelectedProduct(null);
-        // }
       }
     } catch (e) {
       console.log(e);

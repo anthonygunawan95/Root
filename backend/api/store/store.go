@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"log/slog"
-	"strings"
 
 	"github.com/darrenmuliawan/root-monorepo/backend/db"
 	"github.com/darrenmuliawan/root-monorepo/backend/db/dbtype"
@@ -87,8 +86,8 @@ func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, na
 }
 
 // Create store
-func (s *Store) CreateStore(ctx context.Context, name string, description string, creatorID string) error {
-	sl := s.logger.With("name", name, "creator_id", creatorID)
+func (s *Store) CreateStore(ctx context.Context, name string, description string, creatorID string, slug string) error {
+	sl := s.logger.With("name", name, "creator_id", creatorID, "slug", slug)
 
 	defer sl.Info("create store")
 
@@ -97,7 +96,7 @@ func (s *Store) CreateStore(ctx context.Context, name string, description string
 		Name:        name,
 		Description: dbtype.New(description).Text(),
 		CreatorID:   creatorID,
-		Slug:        s.nameToSlug(name),
+		Slug:        slug,
 	})
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to create store: %v", err))
@@ -105,10 +104,6 @@ func (s *Store) CreateStore(ctx context.Context, name string, description string
 	}
 
 	return nil
-}
-
-func (s *Store) nameToSlug(name string) string {
-	return strings.ToLower(strings.ReplaceAll(name, " ", "-"))
 }
 
 // Get products

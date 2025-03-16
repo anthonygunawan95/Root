@@ -498,7 +498,29 @@ type ProfileUserProfile struct {
 	CreatedAt   pgtype.Timestamptz
 	UpdatedAt   pgtype.Timestamptz
 	Username    pgtype.Text
-	UserID      pgtype.Text
+	UserID      string
+}
+
+type QnaAnswer struct {
+	ID         pgtype.UUID
+	QuestionID pgtype.UUID
+	CreatorID  string
+	AnswerText string
+	CreatedAt  pgtype.Timestamptz
+	UpdatedAt  pgtype.Timestamptz
+}
+
+type QnaQuestion struct {
+	ID           pgtype.UUID
+	UserEmail    string
+	CreatorID    string
+	ProductID    pgtype.UUID
+	QuestionText string
+	Status       string
+	IsPublic     bool
+	CreatedAt    pgtype.Timestamptz
+	UpdatedAt    pgtype.Timestamptz
+	ExpiresAt    pgtype.Timestamptz
 }
 
 type StoreProduct struct {

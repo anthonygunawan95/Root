@@ -1,0 +1,2 @@
+CREATE TABLE "qna"."answers" ("ID" uuid NOT NULL DEFAULT gen_random_uuid(), "questionID" uuid NOT NULL, "creatorID" varchar NOT NULL, "answerText" text NOT NULL, "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now(), PRIMARY KEY ("ID") , FOREIGN KEY ("questionID") REFERENCES "qna"."questions"("ID") ON UPDATE restrict ON DELETE restrict, FOREIGN KEY ("creatorID") REFERENCES "oauth"."users"("ID") ON UPDATE restrict ON DELETE restrict, UNIQUE ("ID"));
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

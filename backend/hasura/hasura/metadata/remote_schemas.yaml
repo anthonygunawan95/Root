@@ -5,66 +5,6 @@
     customization: {}
     forward_client_headers: true
   permissions:
-    - role: user
-      definition:
-        schema: |
-          schema {
-            query: Query
-            mutation: Mutation
-          }
-          scalar DateTime
-          scalar JSON
-          type Mutation {
-            createStore(name: String!, description: String): Boolean!
-            deleteProduct(ID: String!): Boolean!
-            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
-            updateStore(storeID: String!, slug: String, name: String, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
-          }
-          type Product {
-            createdAt: DateTime!
-            description: String
-            id: ID!
-            isActive: Boolean
-            metadata: JSON
-            name: String!
-            price: Float!
-            storeID: ID!
-            type: ProductType!
-            updatedAt: DateTime!
-          }
-          type Query {
-            ping: String!
-            product(ID: String!): Product!
-            products(slug: String!): [Product!]!
-            updateProfile(fullName: String!, phoneNumber: String!): Boolean!
-            whoami: User!
-          }
-          type User {
-            email: String!
-            fullName: String!
-            id: ID!
-            onboarded: Boolean
-            phoneNumber: String
-            role: String!
-          }
-          enum ProductType {
-            calendar
-            chat
-            content
-            course
-            qa
-          }
-          input SocialLinkInput {
-            id: ID!
-            isActive: Boolean!
-            isVerified: Boolean
-            platform: String!
-            url: String!
-            username: String!
-          }
-          input SocialLinkInputs {
-            socials: [SocialLinkInput]
-          }
     - role: public
       definition:
         schema: |
@@ -78,12 +18,12 @@
           type Mutation {
             buyContent(productID: String!, email: String!): Boolean!
             buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
+            buyQnA(input: BuyQnAInput!): Boolean!
             createProduct(name: String!, storeID: String!, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: String, ctaText: String, ctaEnabled: Boolean, index: Int): Boolean!
-            createStore(name: String!, description: String): Boolean!
             deleteProduct(ID: String!): Boolean!
             updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
             updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
-            updateStore(storeID: String!, slug: String, name: String, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
+            updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
             uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
           type PayPerViewContent {
@@ -127,6 +67,104 @@
             course
             qa
           }
+          input BuyQnAInput {
+            isPublic: Boolean
+            productID: ID!
+            questionText: String!
+            userEmail: String!
+          }
+          input SocialLinkInput {
+            id: ID!
+            isActive: Boolean!
+            isVerified: Boolean
+            platform: String!
+            url: String!
+            username: String!
+          }
+          input SocialLinkInputs {
+            socials: [SocialLinkInput]
+          }
+    - role: user
+      definition:
+        schema: |
+          schema {
+            query: Query
+            mutation: Mutation
+          }
+          scalar DateTime
+          scalar JSON
+          type Answer {
+            answerText: String!
+            createdAt: DateTime!
+            creatorID: String!
+            id: ID!
+            questionID: ID!
+            updatedAt: DateTime!
+          }
+          type Mutation {
+            createAnswer(input: CreateAnswerInput!): Answer!
+            createProduct(name: String!, storeID: String!, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: String, ctaText: String, ctaEnabled: Boolean, index: Int): Boolean!
+            createStore(name: String!, description: String, slug: String!): Boolean!
+            deleteProduct(ID: String!): Boolean!
+            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
+            updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
+          }
+          type Product {
+            createdAt: DateTime!
+            description: String
+            id: ID!
+            isActive: Boolean
+            metadata: JSON
+            name: String!
+            price: Float!
+            storeID: ID!
+            type: ProductType!
+            updatedAt: DateTime!
+          }
+          type Query {
+            creatorQuestions: [Question!]!
+            ping: String!
+            product(ID: String!): Product!
+            products(slug: String!): [Product!]!
+            updateProfile(fullName: String!, phoneNumber: String!): Boolean!
+            whoami: User!
+          }
+          type Question {
+            answer: Answer
+            createdAt: DateTime!
+            creatorID: String!
+            id: ID!
+            productID: ID!
+            questionText: String!
+            status: QuestionStatus!
+            updatedAt: DateTime!
+            userEmail: String!
+          }
+          type User {
+            email: String!
+            fullName: String!
+            id: ID!
+            onboarded: Boolean
+            phoneNumber: String
+            role: String!
+          }
+          enum ProductType {
+            calendar
+            chat
+            content
+            course
+            qa
+          }
+          enum QuestionStatus {
+            ANSWERED
+            EXPIRED
+            PENDING
+            REJECTED
+          }
+          input CreateAnswerInput {
+            answerText: String!
+            questionID: ID!
+          }
           input SocialLinkInput {
             id: ID!
             isActive: Boolean!
@@ -148,9 +186,8 @@
           scalar DateTime
           scalar JSON
           type Mutation {
-            createStore(name: String!, description: String): Boolean!
             deleteProduct(ID: String!): Boolean!
-            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean): Boolean!
+            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
           }
           type Product {
             createdAt: DateTime!

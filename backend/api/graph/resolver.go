@@ -16,6 +16,7 @@ import (
 	"github.com/darrenmuliawan/root-monorepo/backend/api/auth"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/calendar"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/content"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/qna"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/store"
 	"github.com/darrenmuliawan/root-monorepo/backend/db/dbtype"
@@ -30,6 +31,7 @@ type Resolver struct {
 	social   *social_link.SocialLink
 	calendar *calendar.Calendar
 	content  *content.Content
+	qna      *qna.QnA
 	logger   *slog.Logger
 	auth     *auth.Auth
 }
@@ -43,9 +45,9 @@ var SafeErrors = []error{
 	calendar.ErrCalendarIsNotAvailable,
 }
 
-func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, auth *auth.Auth, logger *slog.Logger) *handler.Server {
+func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, qna *qna.QnA, auth *auth.Auth, logger *slog.Logger) *handler.Server {
 	srv := handler.NewDefaultServer(NewExecutableSchema(Config{
-		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, auth: auth, logger: logger},
+		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, qna: qna, auth: auth, logger: logger},
 	}))
 
 	srv.AddTransport(&transport.MultipartForm{

@@ -20,7 +20,7 @@ import {
 import { MeetingForm } from "./MeetingForm";
 import { ProductType } from "@/queries/generated/graphql";
 import { ContentForm } from "./ContentForm";
-
+import { QnAForm } from "./QnAForm";
 export const StorePage = () => {
   const { store, storeLoading, storeError } = useStore();
   const { products, productsLoading, productsError } = useProducts();
@@ -154,6 +154,15 @@ export const StorePage = () => {
           <div className="fixed inset-0 bg-black/50 h-screen w-screen"></div>
           <div className="bg-white p-6 rounded-t-xl z-10 fixed w-screen bottom-0">
             <ContentForm />
+          </div>
+        </div>
+      )}
+
+      {selectedProduct && selectedProduct.type === ProductType.Qa && (
+        <div className="fixed inset-0">
+          <div className="fixed inset-0 bg-black/50 h-screen w-screen"></div>
+          <div className="bg-white p-6 rounded-t-xl z-10 fixed w-screen bottom-0">
+            <QnAForm />
           </div>
         </div>
       )}

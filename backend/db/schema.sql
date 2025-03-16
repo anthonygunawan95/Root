@@ -80,6 +80,15 @@ CREATE SCHEMA profile;
 ALTER SCHEMA profile OWNER TO postgres;
 
 --
+-- Name: qna; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA qna;
+
+
+ALTER SCHEMA qna OWNER TO postgres;
+
+--
 -- Name: store; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
@@ -668,11 +677,47 @@ CREATE TABLE profile.user_profiles (
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     username character varying,
-    "userID" character varying
+    "userID" character varying NOT NULL
 );
 
 
 ALTER TABLE profile.user_profiles OWNER TO postgres;
+
+--
+-- Name: answers; Type: TABLE; Schema: qna; Owner: postgres
+--
+
+CREATE TABLE qna.answers (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "questionID" uuid NOT NULL,
+    "creatorID" character varying NOT NULL,
+    "answerText" text NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE qna.answers OWNER TO postgres;
+
+--
+-- Name: questions; Type: TABLE; Schema: qna; Owner: postgres
+--
+
+CREATE TABLE qna.questions (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userEmail" character varying NOT NULL,
+    "creatorID" character varying NOT NULL,
+    "productID" uuid NOT NULL,
+    "questionText" text NOT NULL,
+    status character varying NOT NULL,
+    "isPublic" boolean NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "expiresAt" timestamp with time zone
+);
+
+
+ALTER TABLE qna.questions OWNER TO postgres;
 
 --
 -- Name: products; Type: TABLE; Schema: store; Owner: postgres
@@ -940,6 +985,30 @@ ALTER TABLE ONLY profile.user_profiles
 
 
 --
+-- Name: user_profiles user_profiles_userID_key; Type: CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.user_profiles
+    ADD CONSTRAINT "user_profiles_userID_key" UNIQUE ("userID");
+
+
+--
+-- Name: answers answers_pkey; Type: CONSTRAINT; Schema: qna; Owner: postgres
+--
+
+ALTER TABLE ONLY qna.answers
+    ADD CONSTRAINT answers_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: questions questions_pkey; Type: CONSTRAINT; Schema: qna; Owner: postgres
+--
+
+ALTER TABLE ONLY qna.questions
+    ADD CONSTRAINT questions_pkey PRIMARY KEY ("ID");
+
+
+--
 -- Name: products products_pkey; Type: CONSTRAINT; Schema: store; Owner: postgres
 --
 
@@ -1152,11 +1221,67 @@ ALTER TABLE ONLY payments.subscriptions
 
 
 --
+-- Name: social_links social_links_userID_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.social_links
+    ADD CONSTRAINT "social_links_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: user_profiles user_profiles_userID_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.user_profiles
+    ADD CONSTRAINT "user_profiles_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: answers answers_creatorID_fkey; Type: FK CONSTRAINT; Schema: qna; Owner: postgres
+--
+
+ALTER TABLE ONLY qna.answers
+    ADD CONSTRAINT "answers_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: answers answers_questionID_fkey; Type: FK CONSTRAINT; Schema: qna; Owner: postgres
+--
+
+ALTER TABLE ONLY qna.answers
+    ADD CONSTRAINT "answers_questionID_fkey" FOREIGN KEY ("questionID") REFERENCES qna.questions("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: questions questions_creatorID_fkey; Type: FK CONSTRAINT; Schema: qna; Owner: postgres
+--
+
+ALTER TABLE ONLY qna.questions
+    ADD CONSTRAINT "questions_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: questions questions_productID_fkey; Type: FK CONSTRAINT; Schema: qna; Owner: postgres
+--
+
+ALTER TABLE ONLY qna.questions
+    ADD CONSTRAINT "questions_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
 -- Name: products products_storeid_fkey; Type: FK CONSTRAINT; Schema: store; Owner: postgres
 --
 
 ALTER TABLE ONLY store.products
     ADD CONSTRAINT products_storeid_fkey FOREIGN KEY ("storeID") REFERENCES store.stores("ID");
+
+
+--
+-- Name: stores stores_creatorID_fkey; Type: FK CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.stores
+    ADD CONSTRAINT "stores_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --
