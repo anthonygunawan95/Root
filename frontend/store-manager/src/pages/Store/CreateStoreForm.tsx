@@ -36,7 +36,7 @@ export const CreateStoreForm = (props: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[640px]">
+      <DialogContent className="max-w-[640px] max-h-[90vh] overflow-y-auto">
         <div className="flex flex-row gap-4 items-center">
           <DialogTitle>Create Store</DialogTitle>
         </div>

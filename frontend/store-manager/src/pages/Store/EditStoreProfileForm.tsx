@@ -64,7 +64,7 @@ export const EditStoreForm = (props: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[640px] max-h-[90%] overflow-auto">
+      <DialogContent className="max-w-[640px] max-h-[90vh] overflow-y-auto">
         <div className="flex flex-row gap-4 items-center">
           <DialogTitle>Edit Store</DialogTitle>
           {!isActive && (
