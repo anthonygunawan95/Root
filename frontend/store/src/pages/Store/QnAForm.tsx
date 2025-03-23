@@ -39,6 +39,7 @@ export const QnAForm = () => {
       console.log(e);
     }
   };
+  console.log('selectedProduct', selectedProduct)
 
   return (
     <div className="flex flex-col gap-4">

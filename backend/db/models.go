@@ -436,15 +436,17 @@ type OauthUser struct {
 }
 
 type PaymentsOrder struct {
-	ID              pgtype.UUID
-	ProductID       pgtype.UUID
-	CalendarSlotID  pgtype.UUID
-	Amount          pgtype.Numeric
-	PaymentProvider string
-	PaymentStatus   PaymentsPaymentStatus
-	PaymentDetails  []byte
-	CreatedAt       pgtype.Timestamptz
-	UserID          pgtype.Text
+	ID                 pgtype.UUID
+	UserID             pgtype.UUID
+	ProductID          pgtype.UUID
+	CalendarSlotID     pgtype.UUID
+	Amount             pgtype.Numeric
+	PaymentProvider    string
+	PaymentStatus      string
+	PaymentDetails     []byte
+	CreatedAt          pgtype.Timestamptz
+	PaymentLink        pgtype.Text
+	PaymentInformation []byte
 }
 
 type PaymentsSubscription struct {

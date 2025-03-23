@@ -137,6 +137,7 @@ export type MutationCreateProductArgs = {
 export type MutationCreateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
+  slug: Scalars['String']['input'];
 };
 
 
@@ -169,8 +170,8 @@ export type MutationUpdateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  slug?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  slug: Scalars['String']['input'];
   socials?: InputMaybe<SocialLinkInputs>;
   storeID: Scalars['String']['input'];
 };
@@ -3310,6 +3311,7 @@ export type Mutation_RootCreateProductArgs = {
 export type Mutation_RootCreateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
+  slug: Scalars['String']['input'];
 };
 
 
@@ -3840,8 +3842,8 @@ export type Mutation_RootUpdateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  slug?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  slug: Scalars['String']['input'];
   socials?: InputMaybe<SocialLinkInputs>;
   storeID: Scalars['String']['input'];
 };

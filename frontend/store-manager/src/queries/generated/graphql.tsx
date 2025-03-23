@@ -220,6 +220,7 @@ export type Query = {
   product: Product;
   products: Array<Product>;
   store: Store;
+  storeDetails: Store;
   updateProfile: Scalars['Boolean']['output'];
   whoami: User;
 };
@@ -250,6 +251,10 @@ export type QueryStoreArgs = {
   slug: Scalars['String']['input'];
 };
 
+
+export type QueryStoreDetailsArgs = {
+  slug: Scalars['String']['input'];
+};
 
 export type QueryUpdateProfileArgs = {
   fullName: Scalars['String']['input'];
@@ -6995,6 +7000,7 @@ export type Query_Root = {
   /** fetch data from the table: "qna.questions" using primary key columns */
   qna_questions_by_pk?: Maybe<Qna_Questions>;
   store: Store;
+  storeDetails: Store;
   /** fetch data from the table: "store.products" */
   store_products: Array<Store_Products>;
   /** fetch aggregated fields from the table: "store.products" */
@@ -7425,6 +7431,11 @@ export type Query_RootQna_Questions_By_PkArgs = {
 
 
 export type Query_RootStoreArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
+export type Query_RootStoreDetailsArgs = {
   slug: Scalars['String']['input'];
 };
 

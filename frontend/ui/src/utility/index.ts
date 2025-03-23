@@ -9,3 +9,4 @@ export * from "./exportToCSV";
 export * from "./renderSocialIcon";
 export * from "./renderProductTypeIcon";
 export * from "./rrule";
+export * from "./calculateFeeAmount";

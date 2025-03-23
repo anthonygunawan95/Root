@@ -17,6 +17,7 @@ import (
 	root_google "github.com/darrenmuliawan/root-monorepo/backend/api/google"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/graph"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/payment"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/qna"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/store"
@@ -24,6 +25,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/linden/httplog"
 	"github.com/rs/cors"
+	"github.com/xendit/xendit-go/v6"
 )
 
 var (
@@ -58,6 +60,10 @@ var (
 
 	// logging.
 	LogMode string
+
+	// Xendit
+	XenditApiKey      string
+	XenditRedirectUrl string
 )
 
 func init() {
@@ -92,6 +98,10 @@ func init() {
 
 	// logging.
 	flag.StringVar(&LogMode, "log-mode", "text", "either json or text")
+	// xendit
+	flag.StringVar(&XenditApiKey, "xendit-api-key", "your-xendit-api-key", "Xendit API Key")
+	flag.StringVar(&XenditRedirectUrl, "xendit-redirect-url", "xendit-redirect-url", "Xendit Redirect URL")
+
 	flag.Parse()
 
 	log.SetFlags(0)
@@ -182,7 +192,16 @@ func main() {
 		auth,
 		sl.WithGroup("graphQL"),
 	)
+
 	http.Handle("/query", srv)
+
+	// Xendit
+	// Secret needs to be set in the environment variables
+	xc := xendit.NewClient(XenditApiKey)
+	p := payment.New(db.NewPGX[payment.DB](pool), sg, sl, xc, XenditRedirectUrl)
+
+	mux.HandleFunc("/api/create-payment", p.CreatePayment)
+	mux.HandleFunc("/api/payment-callback", p.UpdatePaymentOrderStatus)
 
 	mux.Handle("/graphql", auth.AuthMiddleware(srv, jwkCache))
 

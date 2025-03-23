@@ -1,0 +1,176 @@
+package payment
+
+import (
+	"context"
+	"encoding/json"
+	"log/slog"
+	"net/http"
+
+	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
+	"github.com/darrenmuliawan/root-monorepo/backend/db"
+	"github.com/darrenmuliawan/root-monorepo/backend/db/dbtype"
+	"github.com/xendit/xendit-go/v6"
+	"github.com/xendit/xendit-go/v6/invoice"
+)
+
+type Payment struct {
+	db                DB
+	sendgrid          *mailer.Sendgrid
+	logger            *slog.Logger
+	xenditClient      *xendit.APIClient
+	xenditRedirectUrl string
+}
+
+type DB interface {
+	db.TxCreator[DB]
+
+	CreatePaymentOrder(ctx context.Context, params db.CreatePaymentOrderParams) (db.CreatePaymentOrderRow, error)
+	UpdatePaymentOrderStatus(ctx context.Context, params db.UpdatePaymentOrderStatusParams) error
+}
+
+type ErrorResponse struct {
+	Error string `json:"error"`
+}
+
+func StrPtr(s string) *string {
+	return &s
+}
+
+func writeJSON(w http.ResponseWriter, data any, status int) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(data)
+}
+
+func writeJSONError(w http.ResponseWriter, message string, status int) {
+	writeJSON(w, ErrorResponse{Error: message}, status)
+}
+
+func MapToJSONB(m map[string]any) ([]byte, error) {
+	jsonBytes, err := json.Marshal(m) // Convert map to JSON bytes
+	if err != nil {
+		return nil, err
+	}
+
+	return jsonBytes, nil
+}
+
+type CreatePaymentBody struct {
+	Amount        float64 `json:"amount"`
+	PaymentMethod string  `json:"payment_method"`
+	ExternalID    string  `json:"external_id"`
+	UserID        string  `json:"user_id"`
+}
+
+func (c *Payment) CreatePayment(w http.ResponseWriter, r *http.Request) {
+	// Only allow POST method
+	if r.Method != http.MethodPost {
+		writeJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	createPaymentBody := CreatePaymentBody{}
+	errBody := json.NewDecoder(r.Body).Decode(&createPaymentBody)
+
+	if errBody != nil {
+		writeJSONError(w, "Could not parse request body", http.StatusBadRequest)
+		return
+	}
+
+	createInvoiceRequest := *invoice.NewCreateInvoiceRequest(createPaymentBody.ExternalID, float64(createPaymentBody.Amount)) // [REQUIRED] | CreateInvoiceRequest
+	createInvoiceRequest.PaymentMethods = []string{createPaymentBody.PaymentMethod}
+	createInvoiceRequest.SuccessRedirectUrl = StrPtr(c.xenditRedirectUrl + "/about")
+	createInvoiceRequest.FailureRedirectUrl = StrPtr(c.xenditRedirectUrl + "/search")
+
+	invoice, _, err := c.xenditClient.InvoiceApi.CreateInvoice(context.Background()).
+		CreateInvoiceRequest(createInvoiceRequest).
+		Execute()
+
+	if err != nil {
+		*c.logger = *c.logger.With("Error crete invoice", err)
+		writeJSONError(w, "Failed to create invoice", http.StatusBadRequest)
+		return
+	}
+
+	invoiceMap := map[string]any{
+		"id":          *invoice.Id,
+		"external_id": invoice.ExternalId,
+		"expiry_date": invoice.ExpiryDate,
+		"invoice_url": invoice.InvoiceUrl,
+		"amount":      invoice.Amount,
+		"status":      invoice.Status,
+	}
+
+	jsonbData, errConvert := MapToJSONB(invoiceMap)
+	if errConvert != nil {
+		*c.logger = *c.logger.With("error", errConvert)
+		writeJSONError(w, "Error convert map to jsonb", http.StatusBadRequest)
+		return
+	}
+
+	data, errDb := c.db.CreatePaymentOrder(context.Background(), db.CreatePaymentOrderParams{
+		UserID:          dbtype.New(createPaymentBody.UserID).UUID(),
+		ProductID:       dbtype.New(createPaymentBody.ExternalID).UUID(),
+		Amount:          dbtype.New(createPaymentBody.Amount).Numeric(),
+		PaymentProvider: createPaymentBody.PaymentMethod,
+		PaymentStatus:   invoice.Status.String(),
+		PaymentDetails:  jsonbData,
+		PaymentLink:     dbtype.New(invoice.InvoiceUrl).Text(),
+	})
+
+	if errDb != nil {
+		*c.logger = *c.logger.With("error", errDb)
+		writeJSON(w, errDb, http.StatusInternalServerError)
+		return
+	}
+
+	writeJSON(w, map[string]interface{}{
+		"data": map[string]string{
+			"link": data.PaymentLink.String,
+		},
+	}, http.StatusCreated)
+}
+
+type UpdatePaymentStatusBody struct {
+	ExternalID string `json:"external_id"`
+	Status     string `json:"status"`
+}
+
+func (c *Payment) UpdatePaymentOrderStatus(w http.ResponseWriter, r *http.Request) {
+	// Only allow POST method
+	if r.Method != http.MethodPost {
+		writeJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	updatePaymentStatusBody := UpdatePaymentStatusBody{}
+	errBody := json.NewDecoder(r.Body).Decode(&updatePaymentStatusBody)
+
+	if errBody != nil {
+		writeJSONError(w, "Could not parse request body", http.StatusBadRequest)
+		return
+	}
+
+	err := c.db.UpdatePaymentOrderStatus(context.Background(), db.UpdatePaymentOrderStatusParams{
+		ID:            dbtype.New(updatePaymentStatusBody.ExternalID).UUID(),
+		PaymentStatus: updatePaymentStatusBody.Status,
+	})
+
+	if err != nil {
+		*c.logger = *c.logger.With("error", err)
+		writeJSONError(w, "Failed to update payment order status", http.StatusInternalServerError)
+		return
+	}
+
+	writeJSON(w, map[string]string{"message": "ok"}, http.StatusOK)
+}
+
+func New(db DB, sendgrid *mailer.Sendgrid, logger *slog.Logger, xenditClient *xendit.APIClient, xenditRedirectUrl string) *Payment {
+	return &Payment{
+		db:                db,
+		sendgrid:          sendgrid,
+		logger:            logger,
+		xenditClient:      xenditClient,
+		xenditRedirectUrl: xenditRedirectUrl,
+	}
+}

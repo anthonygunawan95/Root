@@ -5,7 +5,7 @@ import { Outlet } from "react-router-dom";
 export const Layout = () => {
   return (
     <div className="">
-      <Container className="min-h-screen p-0" maxWidth="mobile">
+      <Container className="min-h-screen p-0">
         <Outlet />
         <PaymentPopup />
       </Container>
