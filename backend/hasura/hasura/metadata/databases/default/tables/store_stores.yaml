@@ -2,6 +2,9 @@ table:
   name: stores
   schema: store
 object_relationships:
+  - name: theme
+    using:
+      foreign_key_constraint_on: themeID
   - name: user
     using:
       foreign_key_constraint_on: creatorID
@@ -46,6 +49,7 @@ select_permissions:
         - name
         - settings
         - slug
+        - themeID
         - updatedAt
       filter: {}
   - role: user
@@ -59,5 +63,6 @@ select_permissions:
         - name
         - settings
         - slug
+        - themeID
         - updatedAt
       filter: {}

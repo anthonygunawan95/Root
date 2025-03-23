@@ -17,3 +17,4 @@
 - "!include qna_questions.yaml"
 - "!include store_products.yaml"
 - "!include store_stores.yaml"
+- "!include store_theme.yaml"

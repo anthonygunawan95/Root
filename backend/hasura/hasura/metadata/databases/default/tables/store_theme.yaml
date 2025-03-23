@@ -1,0 +1,28 @@
+table:
+  name: theme
+  schema: store
+array_relationships:
+  - name: stores
+    using:
+      foreign_key_constraint_on:
+        column: themeID
+        table:
+          name: stores
+          schema: store
+select_permissions:
+  - role: public
+    permission:
+      columns:
+        - name
+        - ID
+        - createdAt
+        - updatedAt
+      filter: {}
+  - role: user
+    permission:
+      columns:
+        - name
+        - ID
+        - createdAt
+        - updatedAt
+      filter: {}

@@ -19,6 +19,7 @@ query storeDetails($creatorID: String_comparison_exp!) {
       }
     }
     ID
+    themeID
     name
     slug
     isActive

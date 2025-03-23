@@ -1,0 +1,1 @@
+CREATE TABLE "store"."theme" ("ID" serial NOT NULL, "name" varchar NOT NULL, "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now(), PRIMARY KEY ("ID") , UNIQUE ("ID"));

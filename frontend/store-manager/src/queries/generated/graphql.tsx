@@ -220,7 +220,6 @@ export type Query = {
   product: Product;
   products: Array<Product>;
   store: Store;
-  storeDetails: Store;
   updateProfile: Scalars['Boolean']['output'];
   whoami: User;
 };
@@ -251,10 +250,6 @@ export type QueryStoreArgs = {
   slug: Scalars['String']['input'];
 };
 
-
-export type QueryStoreDetailsArgs = {
-  slug: Scalars['String']['input'];
-};
 
 export type QueryUpdateProfileArgs = {
   fullName: Scalars['String']['input'];
@@ -3072,6 +3067,10 @@ export type Mutation_Root = {
   delete_store_stores?: Maybe<Store_Stores_Mutation_Response>;
   /** delete single row from the table: "store.stores" */
   delete_store_stores_by_pk?: Maybe<Store_Stores>;
+  /** delete data from the table: "store.theme" */
+  delete_store_theme?: Maybe<Store_Theme_Mutation_Response>;
+  /** delete single row from the table: "store.theme" */
+  delete_store_theme_by_pk?: Maybe<Store_Theme>;
   /** insert data into the table: "analytics.store_metrics" */
   insert_analytics_store_metrics?: Maybe<Analytics_Store_Metrics_Mutation_Response>;
   /** insert a single row into the table: "analytics.store_metrics" */
@@ -3148,6 +3147,10 @@ export type Mutation_Root = {
   insert_store_stores?: Maybe<Store_Stores_Mutation_Response>;
   /** insert a single row into the table: "store.stores" */
   insert_store_stores_one?: Maybe<Store_Stores>;
+  /** insert data into the table: "store.theme" */
+  insert_store_theme?: Maybe<Store_Theme_Mutation_Response>;
+  /** insert a single row into the table: "store.theme" */
+  insert_store_theme_one?: Maybe<Store_Theme>;
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateProduct: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
@@ -3265,6 +3268,12 @@ export type Mutation_Root = {
   update_store_stores_by_pk?: Maybe<Store_Stores>;
   /** update multiples rows of table: "store.stores" */
   update_store_stores_many?: Maybe<Array<Maybe<Store_Stores_Mutation_Response>>>;
+  /** update data of the table: "store.theme" */
+  update_store_theme?: Maybe<Store_Theme_Mutation_Response>;
+  /** update single row of the table: "store.theme" */
+  update_store_theme_by_pk?: Maybe<Store_Theme>;
+  /** update multiples rows of table: "store.theme" */
+  update_store_theme_many?: Maybe<Array<Maybe<Store_Theme_Mutation_Response>>>;
   uploadPayPerViewContent: PayPerViewContent;
 };
 
@@ -3555,6 +3564,18 @@ export type Mutation_RootDelete_Store_Stores_By_PkArgs = {
 
 
 /** mutation root */
+export type Mutation_RootDelete_Store_ThemeArgs = {
+  where: Store_Theme_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Store_Theme_By_PkArgs = {
+  ID: Scalars['Int']['input'];
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_Analytics_Store_MetricsArgs = {
   objects: Array<Analytics_Store_Metrics_Insert_Input>;
   on_conflict?: InputMaybe<Analytics_Store_Metrics_On_Conflict>;
@@ -3817,6 +3838,20 @@ export type Mutation_RootInsert_Store_StoresArgs = {
 export type Mutation_RootInsert_Store_Stores_OneArgs = {
   object: Store_Stores_Insert_Input;
   on_conflict?: InputMaybe<Store_Stores_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Store_ThemeArgs = {
+  objects: Array<Store_Theme_Insert_Input>;
+  on_conflict?: InputMaybe<Store_Theme_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Store_Theme_OneArgs = {
+  object: Store_Theme_Insert_Input;
+  on_conflict?: InputMaybe<Store_Theme_On_Conflict>;
 };
 
 
@@ -4280,6 +4315,7 @@ export type Mutation_RootUpdate_Store_StoresArgs = {
   _delete_at_path?: InputMaybe<Store_Stores_Delete_At_Path_Input>;
   _delete_elem?: InputMaybe<Store_Stores_Delete_Elem_Input>;
   _delete_key?: InputMaybe<Store_Stores_Delete_Key_Input>;
+  _inc?: InputMaybe<Store_Stores_Inc_Input>;
   _prepend?: InputMaybe<Store_Stores_Prepend_Input>;
   _set?: InputMaybe<Store_Stores_Set_Input>;
   where: Store_Stores_Bool_Exp;
@@ -4292,6 +4328,7 @@ export type Mutation_RootUpdate_Store_Stores_By_PkArgs = {
   _delete_at_path?: InputMaybe<Store_Stores_Delete_At_Path_Input>;
   _delete_elem?: InputMaybe<Store_Stores_Delete_Elem_Input>;
   _delete_key?: InputMaybe<Store_Stores_Delete_Key_Input>;
+  _inc?: InputMaybe<Store_Stores_Inc_Input>;
   _prepend?: InputMaybe<Store_Stores_Prepend_Input>;
   _set?: InputMaybe<Store_Stores_Set_Input>;
   pk_columns: Store_Stores_Pk_Columns_Input;
@@ -4301,6 +4338,28 @@ export type Mutation_RootUpdate_Store_Stores_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Store_Stores_ManyArgs = {
   updates: Array<Store_Stores_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Store_ThemeArgs = {
+  _inc?: InputMaybe<Store_Theme_Inc_Input>;
+  _set?: InputMaybe<Store_Theme_Set_Input>;
+  where: Store_Theme_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Store_Theme_By_PkArgs = {
+  _inc?: InputMaybe<Store_Theme_Inc_Input>;
+  _set?: InputMaybe<Store_Theme_Set_Input>;
+  pk_columns: Store_Theme_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Store_Theme_ManyArgs = {
+  updates: Array<Store_Theme_Updates>;
 };
 
 
@@ -7000,7 +7059,6 @@ export type Query_Root = {
   /** fetch data from the table: "qna.questions" using primary key columns */
   qna_questions_by_pk?: Maybe<Qna_Questions>;
   store: Store;
-  storeDetails: Store;
   /** fetch data from the table: "store.products" */
   store_products: Array<Store_Products>;
   /** fetch aggregated fields from the table: "store.products" */
@@ -7013,6 +7071,12 @@ export type Query_Root = {
   store_stores_aggregate: Store_Stores_Aggregate;
   /** fetch data from the table: "store.stores" using primary key columns */
   store_stores_by_pk?: Maybe<Store_Stores>;
+  /** fetch data from the table: "store.theme" */
+  store_theme: Array<Store_Theme>;
+  /** fetch aggregated fields from the table: "store.theme" */
+  store_theme_aggregate: Store_Theme_Aggregate;
+  /** fetch data from the table: "store.theme" using primary key columns */
+  store_theme_by_pk?: Maybe<Store_Theme>;
   updateProfile: Scalars['Boolean']['output'];
   whoami: User;
 };
@@ -7435,11 +7499,6 @@ export type Query_RootStoreArgs = {
 };
 
 
-export type Query_RootStoreDetailsArgs = {
-  slug: Scalars['String']['input'];
-};
-
-
 export type Query_RootStore_ProductsArgs = {
   distinct_on?: InputMaybe<Array<Store_Products_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -7483,6 +7542,29 @@ export type Query_RootStore_Stores_AggregateArgs = {
 
 export type Query_RootStore_Stores_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootStore_ThemeArgs = {
+  distinct_on?: InputMaybe<Array<Store_Theme_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Theme_Order_By>>;
+  where?: InputMaybe<Store_Theme_Bool_Exp>;
+};
+
+
+export type Query_RootStore_Theme_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Store_Theme_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Theme_Order_By>>;
+  where?: InputMaybe<Store_Theme_Bool_Exp>;
+};
+
+
+export type Query_RootStore_Theme_By_PkArgs = {
+  ID: Scalars['Int']['input'];
 };
 
 
@@ -8180,6 +8262,9 @@ export type Store_Stores = {
   subscriptions: Array<Payments_Subscriptions>;
   /** An aggregate relationship */
   subscriptions_aggregate: Payments_Subscriptions_Aggregate;
+  /** An object relationship */
+  theme: Store_Theme;
+  themeID: Scalars['Int']['output'];
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   /** An object relationship */
   user: Oauth_Users;
@@ -8308,9 +8393,17 @@ export type Store_Stores_Aggregate_Bool_Exp_Count = {
 /** aggregate fields of "store.stores" */
 export type Store_Stores_Aggregate_Fields = {
   __typename?: 'store_stores_aggregate_fields';
+  avg?: Maybe<Store_Stores_Avg_Fields>;
   count: Scalars['Int']['output'];
   max?: Maybe<Store_Stores_Max_Fields>;
   min?: Maybe<Store_Stores_Min_Fields>;
+  stddev?: Maybe<Store_Stores_Stddev_Fields>;
+  stddev_pop?: Maybe<Store_Stores_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Store_Stores_Stddev_Samp_Fields>;
+  sum?: Maybe<Store_Stores_Sum_Fields>;
+  var_pop?: Maybe<Store_Stores_Var_Pop_Fields>;
+  var_samp?: Maybe<Store_Stores_Var_Samp_Fields>;
+  variance?: Maybe<Store_Stores_Variance_Fields>;
 };
 
 
@@ -8322,9 +8415,17 @@ export type Store_Stores_Aggregate_FieldsCountArgs = {
 
 /** order by aggregate values of table "store.stores" */
 export type Store_Stores_Aggregate_Order_By = {
+  avg?: InputMaybe<Store_Stores_Avg_Order_By>;
   count?: InputMaybe<Order_By>;
   max?: InputMaybe<Store_Stores_Max_Order_By>;
   min?: InputMaybe<Store_Stores_Min_Order_By>;
+  stddev?: InputMaybe<Store_Stores_Stddev_Order_By>;
+  stddev_pop?: InputMaybe<Store_Stores_Stddev_Pop_Order_By>;
+  stddev_samp?: InputMaybe<Store_Stores_Stddev_Samp_Order_By>;
+  sum?: InputMaybe<Store_Stores_Sum_Order_By>;
+  var_pop?: InputMaybe<Store_Stores_Var_Pop_Order_By>;
+  var_samp?: InputMaybe<Store_Stores_Var_Samp_Order_By>;
+  variance?: InputMaybe<Store_Stores_Variance_Order_By>;
 };
 
 /** append existing jsonb value of filtered columns with new jsonb value */
@@ -8337,6 +8438,17 @@ export type Store_Stores_Arr_Rel_Insert_Input = {
   data: Array<Store_Stores_Insert_Input>;
   /** upsert condition */
   on_conflict?: InputMaybe<Store_Stores_On_Conflict>;
+};
+
+/** aggregate avg on columns */
+export type Store_Stores_Avg_Fields = {
+  __typename?: 'store_stores_avg_fields';
+  themeID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by avg() on columns of table "store.stores" */
+export type Store_Stores_Avg_Order_By = {
+  themeID?: InputMaybe<Order_By>;
 };
 
 /** Boolean expression to filter rows from the table "store.stores". All fields are combined with a logical 'AND'. */
@@ -8360,6 +8472,8 @@ export type Store_Stores_Bool_Exp = {
   store_metrics_aggregate?: InputMaybe<Analytics_Store_Metrics_Aggregate_Bool_Exp>;
   subscriptions?: InputMaybe<Payments_Subscriptions_Bool_Exp>;
   subscriptions_aggregate?: InputMaybe<Payments_Subscriptions_Aggregate_Bool_Exp>;
+  theme?: InputMaybe<Store_Theme_Bool_Exp>;
+  themeID?: InputMaybe<Int_Comparison_Exp>;
   updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   user?: InputMaybe<Oauth_Users_Bool_Exp>;
 };
@@ -8387,6 +8501,11 @@ export type Store_Stores_Delete_Key_Input = {
   settings?: InputMaybe<Scalars['String']['input']>;
 };
 
+/** input type for incrementing numeric columns in table "store.stores" */
+export type Store_Stores_Inc_Input = {
+  themeID?: InputMaybe<Scalars['Int']['input']>;
+};
+
 /** input type for inserting data into table "store.stores" */
 export type Store_Stores_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
@@ -8401,6 +8520,8 @@ export type Store_Stores_Insert_Input = {
   slug?: InputMaybe<Scalars['String']['input']>;
   store_metrics?: InputMaybe<Analytics_Store_Metrics_Arr_Rel_Insert_Input>;
   subscriptions?: InputMaybe<Payments_Subscriptions_Arr_Rel_Insert_Input>;
+  theme?: InputMaybe<Store_Theme_Obj_Rel_Insert_Input>;
+  themeID?: InputMaybe<Scalars['Int']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   user?: InputMaybe<Oauth_Users_Obj_Rel_Insert_Input>;
 };
@@ -8414,6 +8535,7 @@ export type Store_Stores_Max_Fields = {
   description?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   slug?: Maybe<Scalars['String']['output']>;
+  themeID?: Maybe<Scalars['Int']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
 
@@ -8425,6 +8547,7 @@ export type Store_Stores_Max_Order_By = {
   description?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
   slug?: InputMaybe<Order_By>;
+  themeID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
 };
 
@@ -8437,6 +8560,7 @@ export type Store_Stores_Min_Fields = {
   description?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   slug?: Maybe<Scalars['String']['output']>;
+  themeID?: Maybe<Scalars['Int']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
 
@@ -8448,6 +8572,7 @@ export type Store_Stores_Min_Order_By = {
   description?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
   slug?: InputMaybe<Order_By>;
+  themeID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
 };
 
@@ -8488,6 +8613,8 @@ export type Store_Stores_Order_By = {
   slug?: InputMaybe<Order_By>;
   store_metrics_aggregate?: InputMaybe<Analytics_Store_Metrics_Aggregate_Order_By>;
   subscriptions_aggregate?: InputMaybe<Payments_Subscriptions_Aggregate_Order_By>;
+  theme?: InputMaybe<Store_Theme_Order_By>;
+  themeID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
   user?: InputMaybe<Oauth_Users_Order_By>;
 };
@@ -8521,6 +8648,8 @@ export enum Store_Stores_Select_Column {
   /** column name */
   Slug = 'slug',
   /** column name */
+  ThemeId = 'themeID',
+  /** column name */
   UpdatedAt = 'updatedAt'
 }
 
@@ -8546,7 +8675,41 @@ export type Store_Stores_Set_Input = {
   name?: InputMaybe<Scalars['String']['input']>;
   settings?: InputMaybe<Scalars['jsonb']['input']>;
   slug?: InputMaybe<Scalars['String']['input']>;
+  themeID?: InputMaybe<Scalars['Int']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Store_Stores_Stddev_Fields = {
+  __typename?: 'store_stores_stddev_fields';
+  themeID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev() on columns of table "store.stores" */
+export type Store_Stores_Stddev_Order_By = {
+  themeID?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Store_Stores_Stddev_Pop_Fields = {
+  __typename?: 'store_stores_stddev_pop_fields';
+  themeID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_pop() on columns of table "store.stores" */
+export type Store_Stores_Stddev_Pop_Order_By = {
+  themeID?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Store_Stores_Stddev_Samp_Fields = {
+  __typename?: 'store_stores_stddev_samp_fields';
+  themeID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_samp() on columns of table "store.stores" */
+export type Store_Stores_Stddev_Samp_Order_By = {
+  themeID?: InputMaybe<Order_By>;
 };
 
 /** Streaming cursor of the table "store_stores" */
@@ -8567,7 +8730,19 @@ export type Store_Stores_Stream_Cursor_Value_Input = {
   name?: InputMaybe<Scalars['String']['input']>;
   settings?: InputMaybe<Scalars['jsonb']['input']>;
   slug?: InputMaybe<Scalars['String']['input']>;
+  themeID?: InputMaybe<Scalars['Int']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Store_Stores_Sum_Fields = {
+  __typename?: 'store_stores_sum_fields';
+  themeID?: Maybe<Scalars['Int']['output']>;
+};
+
+/** order by sum() on columns of table "store.stores" */
+export type Store_Stores_Sum_Order_By = {
+  themeID?: InputMaybe<Order_By>;
 };
 
 /** update columns of table "store.stores" */
@@ -8589,6 +8764,8 @@ export enum Store_Stores_Update_Column {
   /** column name */
   Slug = 'slug',
   /** column name */
+  ThemeId = 'themeID',
+  /** column name */
   UpdatedAt = 'updatedAt'
 }
 
@@ -8601,12 +8778,303 @@ export type Store_Stores_Updates = {
   _delete_elem?: InputMaybe<Store_Stores_Delete_Elem_Input>;
   /** delete key/value pair or string element. key/value pairs are matched based on their key value */
   _delete_key?: InputMaybe<Store_Stores_Delete_Key_Input>;
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Store_Stores_Inc_Input>;
   /** prepend existing jsonb value of filtered columns with new jsonb value */
   _prepend?: InputMaybe<Store_Stores_Prepend_Input>;
   /** sets the columns of the filtered rows to the given values */
   _set?: InputMaybe<Store_Stores_Set_Input>;
   /** filter the rows which have to be updated */
   where: Store_Stores_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Store_Stores_Var_Pop_Fields = {
+  __typename?: 'store_stores_var_pop_fields';
+  themeID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_pop() on columns of table "store.stores" */
+export type Store_Stores_Var_Pop_Order_By = {
+  themeID?: InputMaybe<Order_By>;
+};
+
+/** aggregate var_samp on columns */
+export type Store_Stores_Var_Samp_Fields = {
+  __typename?: 'store_stores_var_samp_fields';
+  themeID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_samp() on columns of table "store.stores" */
+export type Store_Stores_Var_Samp_Order_By = {
+  themeID?: InputMaybe<Order_By>;
+};
+
+/** aggregate variance on columns */
+export type Store_Stores_Variance_Fields = {
+  __typename?: 'store_stores_variance_fields';
+  themeID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by variance() on columns of table "store.stores" */
+export type Store_Stores_Variance_Order_By = {
+  themeID?: InputMaybe<Order_By>;
+};
+
+/** columns and relationships of "store.theme" */
+export type Store_Theme = {
+  __typename?: 'store_theme';
+  ID: Scalars['Int']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  name: Scalars['String']['output'];
+  /** An array relationship */
+  stores: Array<Store_Stores>;
+  /** An aggregate relationship */
+  stores_aggregate: Store_Stores_Aggregate;
+  updatedAt: Scalars['timestamptz']['output'];
+};
+
+
+/** columns and relationships of "store.theme" */
+export type Store_ThemeStoresArgs = {
+  distinct_on?: InputMaybe<Array<Store_Stores_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Stores_Order_By>>;
+  where?: InputMaybe<Store_Stores_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.theme" */
+export type Store_ThemeStores_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Store_Stores_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Stores_Order_By>>;
+  where?: InputMaybe<Store_Stores_Bool_Exp>;
+};
+
+/** aggregated selection of "store.theme" */
+export type Store_Theme_Aggregate = {
+  __typename?: 'store_theme_aggregate';
+  aggregate?: Maybe<Store_Theme_Aggregate_Fields>;
+  nodes: Array<Store_Theme>;
+};
+
+/** aggregate fields of "store.theme" */
+export type Store_Theme_Aggregate_Fields = {
+  __typename?: 'store_theme_aggregate_fields';
+  avg?: Maybe<Store_Theme_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Store_Theme_Max_Fields>;
+  min?: Maybe<Store_Theme_Min_Fields>;
+  stddev?: Maybe<Store_Theme_Stddev_Fields>;
+  stddev_pop?: Maybe<Store_Theme_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Store_Theme_Stddev_Samp_Fields>;
+  sum?: Maybe<Store_Theme_Sum_Fields>;
+  var_pop?: Maybe<Store_Theme_Var_Pop_Fields>;
+  var_samp?: Maybe<Store_Theme_Var_Samp_Fields>;
+  variance?: Maybe<Store_Theme_Variance_Fields>;
+};
+
+
+/** aggregate fields of "store.theme" */
+export type Store_Theme_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Store_Theme_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Store_Theme_Avg_Fields = {
+  __typename?: 'store_theme_avg_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "store.theme". All fields are combined with a logical 'AND'. */
+export type Store_Theme_Bool_Exp = {
+  ID?: InputMaybe<Int_Comparison_Exp>;
+  _and?: InputMaybe<Array<Store_Theme_Bool_Exp>>;
+  _not?: InputMaybe<Store_Theme_Bool_Exp>;
+  _or?: InputMaybe<Array<Store_Theme_Bool_Exp>>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  name?: InputMaybe<String_Comparison_Exp>;
+  stores?: InputMaybe<Store_Stores_Bool_Exp>;
+  stores_aggregate?: InputMaybe<Store_Stores_Aggregate_Bool_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "store.theme" */
+export enum Store_Theme_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  ThemePkey = 'theme_pkey'
+}
+
+/** input type for incrementing numeric columns in table "store.theme" */
+export type Store_Theme_Inc_Input = {
+  ID?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "store.theme" */
+export type Store_Theme_Insert_Input = {
+  ID?: InputMaybe<Scalars['Int']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  stores?: InputMaybe<Store_Stores_Arr_Rel_Insert_Input>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Store_Theme_Max_Fields = {
+  __typename?: 'store_theme_max_fields';
+  ID?: Maybe<Scalars['Int']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Store_Theme_Min_Fields = {
+  __typename?: 'store_theme_min_fields';
+  ID?: Maybe<Scalars['Int']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "store.theme" */
+export type Store_Theme_Mutation_Response = {
+  __typename?: 'store_theme_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Store_Theme>;
+};
+
+/** input type for inserting object relation for remote table "store.theme" */
+export type Store_Theme_Obj_Rel_Insert_Input = {
+  data: Store_Theme_Insert_Input;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Store_Theme_On_Conflict>;
+};
+
+/** on_conflict condition type for table "store.theme" */
+export type Store_Theme_On_Conflict = {
+  constraint: Store_Theme_Constraint;
+  update_columns?: Array<Store_Theme_Update_Column>;
+  where?: InputMaybe<Store_Theme_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "store.theme". */
+export type Store_Theme_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  name?: InputMaybe<Order_By>;
+  stores_aggregate?: InputMaybe<Store_Stores_Aggregate_Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: store.theme */
+export type Store_Theme_Pk_Columns_Input = {
+  ID: Scalars['Int']['input'];
+};
+
+/** select columns of table "store.theme" */
+export enum Store_Theme_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  Name = 'name',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+/** input type for updating data in table "store.theme" */
+export type Store_Theme_Set_Input = {
+  ID?: InputMaybe<Scalars['Int']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Store_Theme_Stddev_Fields = {
+  __typename?: 'store_theme_stddev_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Store_Theme_Stddev_Pop_Fields = {
+  __typename?: 'store_theme_stddev_pop_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Store_Theme_Stddev_Samp_Fields = {
+  __typename?: 'store_theme_stddev_samp_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "store_theme" */
+export type Store_Theme_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Store_Theme_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Store_Theme_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['Int']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Store_Theme_Sum_Fields = {
+  __typename?: 'store_theme_sum_fields';
+  ID?: Maybe<Scalars['Int']['output']>;
+};
+
+/** update columns of table "store.theme" */
+export enum Store_Theme_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  Name = 'name',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+export type Store_Theme_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Store_Theme_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Store_Theme_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Store_Theme_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Store_Theme_Var_Pop_Fields = {
+  __typename?: 'store_theme_var_pop_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Store_Theme_Var_Samp_Fields = {
+  __typename?: 'store_theme_var_samp_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Store_Theme_Variance_Fields = {
+  __typename?: 'store_theme_variance_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
 };
 
 export type Subscription_Root = {
@@ -8763,6 +9231,14 @@ export type Subscription_Root = {
   store_stores_by_pk?: Maybe<Store_Stores>;
   /** fetch data from the table in a streaming manner: "store.stores" */
   store_stores_stream: Array<Store_Stores>;
+  /** fetch data from the table: "store.theme" */
+  store_theme: Array<Store_Theme>;
+  /** fetch aggregated fields from the table: "store.theme" */
+  store_theme_aggregate: Store_Theme_Aggregate;
+  /** fetch data from the table: "store.theme" using primary key columns */
+  store_theme_by_pk?: Maybe<Store_Theme>;
+  /** fetch data from the table in a streaming manner: "store.theme" */
+  store_theme_stream: Array<Store_Theme>;
 };
 
 
@@ -9335,6 +9811,36 @@ export type Subscription_RootStore_Stores_StreamArgs = {
   where?: InputMaybe<Store_Stores_Bool_Exp>;
 };
 
+
+export type Subscription_RootStore_ThemeArgs = {
+  distinct_on?: InputMaybe<Array<Store_Theme_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Theme_Order_By>>;
+  where?: InputMaybe<Store_Theme_Bool_Exp>;
+};
+
+
+export type Subscription_RootStore_Theme_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Store_Theme_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Theme_Order_By>>;
+  where?: InputMaybe<Store_Theme_Bool_Exp>;
+};
+
+
+export type Subscription_RootStore_Theme_By_PkArgs = {
+  ID: Scalars['Int']['input'];
+};
+
+
+export type Subscription_RootStore_Theme_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Store_Theme_Stream_Cursor_Input>>;
+  where?: InputMaybe<Store_Theme_Bool_Exp>;
+};
+
 /** Boolean expression to compare columns of type "timestamp". All fields are combined with logical 'AND'. */
 export type Timestamp_Comparison_Exp = {
   _eq?: InputMaybe<Scalars['timestamp']['input']>;
@@ -9448,7 +9954,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
 export type UpdateCalendarAvailabilityMutationVariables = Exact<{
   productID: Scalars['String']['input'];
@@ -9770,6 +10276,7 @@ export const StoreDetailsDocument = gql`
       }
     }
     ID
+    themeID
     name
     slug
     isActive

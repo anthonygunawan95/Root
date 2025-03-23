@@ -19,6 +19,7 @@ query storeDetails($slug: String_comparison_exp!) {
       }
     }
     name
+    themeID
     isActive
     description
     user {
