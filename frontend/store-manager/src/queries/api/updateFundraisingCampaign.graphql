@@ -1,0 +1,30 @@
+fragment FundraisingCampaign on FundraisingCampaign {
+  id
+  title
+  description
+  goalAmount
+  currentAmount
+  deadline
+  imageURL
+  category {
+    id
+    name
+  }
+  createdAt
+  updatedAt
+  contributions {
+    id
+    amount
+    userEmail
+    isAnonymous
+    message
+    createdAt
+    updatedAt
+  }
+}
+
+mutation UpdateFundraisingCampaign($input: UpdateFundraisingCampaignInput!) {
+  updateFundraisingCampaign(input: $input) {
+    ...FundraisingCampaign
+  }
+}

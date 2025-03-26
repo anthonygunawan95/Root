@@ -1,0 +1,2 @@
+CREATE TABLE "fundraising"."campaign_updates" ("ID" uuid NOT NULL DEFAULT gen_random_uuid(), "campaignID" uuid NOT NULL, "title" varchar NOT NULL, "content" text NOT NULL, "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now(), PRIMARY KEY ("ID") , FOREIGN KEY ("campaignID") REFERENCES "fundraising"."campaigns"("ID") ON UPDATE restrict ON DELETE restrict, UNIQUE ("ID"));
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

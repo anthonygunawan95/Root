@@ -16,6 +16,7 @@ import (
 	"github.com/darrenmuliawan/root-monorepo/backend/api/auth"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/calendar"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/content"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/fundraising"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/qna"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/store"
@@ -27,13 +28,14 @@ import (
 const TimeFormat = "2006-01-02T15:04:05"
 
 type Resolver struct {
-	store    *store.Store
-	social   *social_link.SocialLink
-	calendar *calendar.Calendar
-	content  *content.Content
-	qna      *qna.QnA
-	logger   *slog.Logger
-	auth     *auth.Auth
+	store       *store.Store
+	social      *social_link.SocialLink
+	calendar    *calendar.Calendar
+	content     *content.Content
+	qna         *qna.QnA
+	fundraising *fundraising.Fundraising
+	logger      *slog.Logger
+	auth        *auth.Auth
 }
 
 var (
@@ -45,9 +47,9 @@ var SafeErrors = []error{
 	calendar.ErrCalendarIsNotAvailable,
 }
 
-func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, qna *qna.QnA, auth *auth.Auth, logger *slog.Logger) *handler.Server {
+func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, qna *qna.QnA, fundraising *fundraising.Fundraising, auth *auth.Auth, logger *slog.Logger) *handler.Server {
 	srv := handler.NewDefaultServer(NewExecutableSchema(Config{
-		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, qna: qna, auth: auth, logger: logger},
+		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, qna: qna, fundraising: fundraising, auth: auth, logger: logger},
 	}))
 
 	srv.AddTransport(&transport.MultipartForm{

@@ -15,10 +15,21 @@
           scalar DateTime
           scalar JSON
           scalar Upload
+          type FundraisingContribution {
+            amount: Int!
+            campaignID: ID!
+            createdAt: DateTime!
+            id: ID!
+            isAnonymous: Boolean!
+            message: String!
+            updatedAt: DateTime!
+            userEmail: String!
+          }
           type Mutation {
             buyContent(productID: String!, email: String!): Boolean!
             buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
             buyQnA(input: BuyQnAInput!): Boolean!
+            createFundraisingContribution(input: CreateFundraisingContributionInput!): FundraisingContribution!
             createProduct(name: String!, storeID: String!, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: String, ctaText: String, ctaEnabled: Boolean, index: Int): Boolean!
             deleteProduct(ID: String!): Boolean!
             updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
@@ -65,12 +76,22 @@
             chat
             content
             course
+            fundraising
             qa
+            request
+            tips
           }
           input BuyQnAInput {
             isPublic: Boolean
             productID: ID!
             questionText: String!
+            userEmail: String!
+          }
+          input CreateFundraisingContributionInput {
+            amount: Int!
+            campaignID: ID!
+            isAnonymous: Boolean!
+            message: String!
             userEmail: String!
           }
           input SocialLinkInput {
@@ -93,6 +114,7 @@
           }
           scalar DateTime
           scalar JSON
+          scalar Upload
           type Answer {
             answerText: String!
             createdAt: DateTime!
@@ -101,13 +123,61 @@
             questionID: ID!
             updatedAt: DateTime!
           }
+          type CampaignCategory {
+            description: String
+            id: ID!
+            name: String!
+          }
+          type CampaignUpdate {
+            campaignID: ID!
+            content: String!
+            createdAt: DateTime!
+            id: ID!
+            title: String!
+            updatedAt: DateTime!
+          }
+          type FundraisingCampaign {
+            category: CampaignCategory
+            contributions: [FundraisingContribution!]
+            createdAt: DateTime!
+            currentAmount: Float!
+            deadline: DateTime!
+            description: String
+            goalAmount: Float!
+            id: ID!
+            imageURL: String
+            productID: ID!
+            title: String!
+            updatedAt: DateTime!
+          }
+          type FundraisingContribution {
+            amount: Int!
+            campaignID: ID!
+            createdAt: DateTime!
+            id: ID!
+            isAnonymous: Boolean!
+            message: String!
+            updatedAt: DateTime!
+            userEmail: String!
+          }
           type Mutation {
             createAnswer(input: CreateAnswerInput!): Answer!
+            createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
+            createFundraisingCampaign(input: CreateFundraisingCampaignInput!): FundraisingCampaign!
+            createFundraisingContribution(input: CreateFundraisingContributionInput!): FundraisingContribution!
             createProduct(name: String!, storeID: String!, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: String, ctaText: String, ctaEnabled: Boolean, index: Int): Boolean!
             createStore(name: String!, description: String, slug: String!): Boolean!
             deleteProduct(ID: String!): Boolean!
+            updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
+            updateFundraisingCampaign(input: UpdateFundraisingCampaignInput!): FundraisingCampaign!
             updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
             updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
+            uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
+          }
+          type PayPerViewContent {
+            fileURL: String!
+            id: ID!
+            productID: ID!
           }
           type Product {
             createdAt: DateTime!
@@ -122,6 +192,8 @@
             updatedAt: DateTime!
           }
           type Query {
+            campaignCategories: [CampaignCategory!]!
+            creatorFundraisingCampaigns: [FundraisingCampaign!]!
             creatorQuestions: [Question!]!
             ping: String!
             product(ID: String!): Product!
@@ -153,7 +225,10 @@
             chat
             content
             course
+            fundraising
             qa
+            request
+            tips
           }
           enum QuestionStatus {
             ANSWERED
@@ -165,6 +240,26 @@
             answerText: String!
             questionID: ID!
           }
+          input CreateCampaignUpdateInput {
+            campaignID: ID!
+            content: String!
+            title: String!
+          }
+          input CreateFundraisingCampaignInput {
+            deadline: DateTime!
+            description: String!
+            goalAmount: Float!
+            imageURL: String
+            productID: ID!
+            title: String!
+          }
+          input CreateFundraisingContributionInput {
+            amount: Int!
+            campaignID: ID!
+            isAnonymous: Boolean!
+            message: String!
+            userEmail: String!
+          }
           input SocialLinkInput {
             id: ID!
             isActive: Boolean!
@@ -175,6 +270,14 @@
           }
           input SocialLinkInputs {
             socials: [SocialLinkInput]
+          }
+          input UpdateFundraisingCampaignInput {
+            amount: Float
+            deadline: DateTime
+            description: String
+            id: ID!
+            imageURL: String
+            title: String
           }
     - role: creator
       definition:

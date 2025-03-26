@@ -21,6 +21,7 @@ export type Scalars = {
   JSONObject: { input: any; output: any; }
   Time: { input: any; output: any; }
   Upload: { input: any; output: any; }
+  bigint: { input: any; output: any; }
   date: { input: any; output: any; }
   jsonb: { input: any; output: any; }
   numeric: { input: any; output: any; }
@@ -62,9 +63,77 @@ export type BuyQnAInput = {
   userEmail: Scalars['String']['input'];
 };
 
+export type CampaignCategory = {
+  __typename?: 'CampaignCategory';
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+};
+
+export type CampaignUpdate = {
+  __typename?: 'CampaignUpdate';
+  campaignID: Scalars['ID']['output'];
+  content: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
 export type CreateAnswerInput = {
   answerText: Scalars['String']['input'];
   questionID: Scalars['ID']['input'];
+};
+
+export type CreateCampaignUpdateInput = {
+  campaignID: Scalars['ID']['input'];
+  content: Scalars['String']['input'];
+  title: Scalars['String']['input'];
+};
+
+export type CreateFundraisingCampaignInput = {
+  deadline: Scalars['DateTime']['input'];
+  description: Scalars['String']['input'];
+  goalAmount: Scalars['Float']['input'];
+  imageURL?: InputMaybe<Scalars['String']['input']>;
+  productID: Scalars['ID']['input'];
+  title: Scalars['String']['input'];
+};
+
+export type CreateFundraisingContributionInput = {
+  amount: Scalars['Int']['input'];
+  campaignID: Scalars['ID']['input'];
+  isAnonymous: Scalars['Boolean']['input'];
+  message: Scalars['String']['input'];
+  userEmail: Scalars['String']['input'];
+};
+
+export type FundraisingCampaign = {
+  __typename?: 'FundraisingCampaign';
+  category?: Maybe<CampaignCategory>;
+  contributions?: Maybe<Array<FundraisingContribution>>;
+  createdAt: Scalars['DateTime']['output'];
+  currentAmount: Scalars['Float']['output'];
+  deadline: Scalars['DateTime']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  goalAmount: Scalars['Float']['output'];
+  id: Scalars['ID']['output'];
+  imageURL?: Maybe<Scalars['String']['output']>;
+  productID: Scalars['ID']['output'];
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type FundraisingContribution = {
+  __typename?: 'FundraisingContribution';
+  amount: Scalars['Int']['output'];
+  campaignID: Scalars['ID']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  isAnonymous: Scalars['Boolean']['output'];
+  message: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  userEmail: Scalars['String']['output'];
 };
 
 /** Boolean expression to compare columns of type "Int". All fields are combined with logical 'AND'. */
@@ -86,10 +155,14 @@ export type Mutation = {
   buyMeeting: Scalars['Boolean']['output'];
   buyQnA: Scalars['Boolean']['output'];
   createAnswer: Answer;
+  createCampaignUpdate: CampaignUpdate;
+  createFundraisingCampaign: FundraisingCampaign;
+  createFundraisingContribution: FundraisingContribution;
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   updateCalendarAvailability: Scalars['Boolean']['output'];
+  updateFundraisingCampaign: FundraisingCampaign;
   updateProduct: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
   uploadPayPerViewContent: PayPerViewContent;
@@ -116,6 +189,21 @@ export type MutationBuyQnAArgs = {
 
 export type MutationCreateAnswerArgs = {
   input: CreateAnswerInput;
+};
+
+
+export type MutationCreateCampaignUpdateArgs = {
+  input: CreateCampaignUpdateInput;
+};
+
+
+export type MutationCreateFundraisingCampaignArgs = {
+  input: CreateFundraisingCampaignInput;
+};
+
+
+export type MutationCreateFundraisingContributionArgs = {
+  input: CreateFundraisingContributionInput;
 };
 
 
@@ -150,6 +238,11 @@ export type MutationUpdateCalendarAvailabilityArgs = {
   productID: Scalars['String']['input'];
   rrulePattern: Scalars['String']['input'];
   slotDuration: Scalars['Int']['input'];
+};
+
+
+export type MutationUpdateFundraisingCampaignArgs = {
+  input: UpdateFundraisingCampaignInput;
 };
 
 
@@ -208,12 +301,17 @@ export enum ProductType {
   Chat = 'chat',
   Content = 'content',
   Course = 'course',
-  Qa = 'qa'
+  Fundraising = 'fundraising',
+  Qa = 'qa',
+  Request = 'request',
+  Tips = 'tips'
 }
 
 export type Query = {
   __typename?: 'Query';
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
+  campaignCategories: Array<CampaignCategory>;
+  creatorFundraisingCampaigns: Array<FundraisingCampaign>;
   creatorQuestions: Array<Question>;
   payPerViewContent: PayPerViewContent;
   ping: Scalars['String']['output'];
@@ -333,6 +431,15 @@ export type String_Comparison_Exp = {
   _regex?: InputMaybe<Scalars['String']['input']>;
   /** does the column match the given SQL regular expression */
   _similar?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateFundraisingCampaignInput = {
+  amount?: InputMaybe<Scalars['Float']['input']>;
+  deadline?: InputMaybe<Scalars['DateTime']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  imageURL?: InputMaybe<Scalars['String']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type User = {
@@ -773,6 +880,19 @@ export type Analytics_Store_Metrics_Variance_Order_By = {
   orders?: InputMaybe<Order_By>;
   revenue?: InputMaybe<Order_By>;
   views?: InputMaybe<Order_By>;
+};
+
+/** Boolean expression to compare columns of type "bigint". All fields are combined with logical 'AND'. */
+export type Bigint_Comparison_Exp = {
+  _eq?: InputMaybe<Scalars['bigint']['input']>;
+  _gt?: InputMaybe<Scalars['bigint']['input']>;
+  _gte?: InputMaybe<Scalars['bigint']['input']>;
+  _in?: InputMaybe<Array<Scalars['bigint']['input']>>;
+  _is_null?: InputMaybe<Scalars['Boolean']['input']>;
+  _lt?: InputMaybe<Scalars['bigint']['input']>;
+  _lte?: InputMaybe<Scalars['bigint']['input']>;
+  _neq?: InputMaybe<Scalars['bigint']['input']>;
+  _nin?: InputMaybe<Array<Scalars['bigint']['input']>>;
 };
 
 /** columns and relationships of "calendar.availability" */
@@ -2953,6 +3073,1416 @@ export type Date_Comparison_Exp = {
   _nin?: InputMaybe<Array<Scalars['date']['input']>>;
 };
 
+/** columns and relationships of "fundraising.campaign_categories" */
+export type Fundraising_Campaign_Categories = {
+  __typename?: 'fundraising_campaign_categories';
+  ID: Scalars['uuid']['output'];
+  /** An array relationship */
+  campaign_category_relations: Array<Fundraising_Campaign_Category_Relations>;
+  /** An aggregate relationship */
+  campaign_category_relations_aggregate: Fundraising_Campaign_Category_Relations_Aggregate;
+  createdAt: Scalars['timestamptz']['output'];
+  description: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+};
+
+
+/** columns and relationships of "fundraising.campaign_categories" */
+export type Fundraising_Campaign_CategoriesCampaign_Category_RelationsArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+};
+
+
+/** columns and relationships of "fundraising.campaign_categories" */
+export type Fundraising_Campaign_CategoriesCampaign_Category_Relations_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+};
+
+/** aggregated selection of "fundraising.campaign_categories" */
+export type Fundraising_Campaign_Categories_Aggregate = {
+  __typename?: 'fundraising_campaign_categories_aggregate';
+  aggregate?: Maybe<Fundraising_Campaign_Categories_Aggregate_Fields>;
+  nodes: Array<Fundraising_Campaign_Categories>;
+};
+
+/** aggregate fields of "fundraising.campaign_categories" */
+export type Fundraising_Campaign_Categories_Aggregate_Fields = {
+  __typename?: 'fundraising_campaign_categories_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Fundraising_Campaign_Categories_Max_Fields>;
+  min?: Maybe<Fundraising_Campaign_Categories_Min_Fields>;
+};
+
+
+/** aggregate fields of "fundraising.campaign_categories" */
+export type Fundraising_Campaign_Categories_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Fundraising_Campaign_Categories_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "fundraising.campaign_categories". All fields are combined with a logical 'AND'. */
+export type Fundraising_Campaign_Categories_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Fundraising_Campaign_Categories_Bool_Exp>>;
+  _not?: InputMaybe<Fundraising_Campaign_Categories_Bool_Exp>;
+  _or?: InputMaybe<Array<Fundraising_Campaign_Categories_Bool_Exp>>;
+  campaign_category_relations?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+  campaign_category_relations_aggregate?: InputMaybe<Fundraising_Campaign_Category_Relations_Aggregate_Bool_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  description?: InputMaybe<String_Comparison_Exp>;
+  name?: InputMaybe<String_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "fundraising.campaign_categories" */
+export enum Fundraising_Campaign_Categories_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  CampaignCategoriesPkey = 'campaign_categories_pkey'
+}
+
+/** input type for inserting data into table "fundraising.campaign_categories" */
+export type Fundraising_Campaign_Categories_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  campaign_category_relations?: InputMaybe<Fundraising_Campaign_Category_Relations_Arr_Rel_Insert_Input>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Fundraising_Campaign_Categories_Max_Fields = {
+  __typename?: 'fundraising_campaign_categories_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Fundraising_Campaign_Categories_Min_Fields = {
+  __typename?: 'fundraising_campaign_categories_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "fundraising.campaign_categories" */
+export type Fundraising_Campaign_Categories_Mutation_Response = {
+  __typename?: 'fundraising_campaign_categories_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Fundraising_Campaign_Categories>;
+};
+
+/** input type for inserting object relation for remote table "fundraising.campaign_categories" */
+export type Fundraising_Campaign_Categories_Obj_Rel_Insert_Input = {
+  data: Fundraising_Campaign_Categories_Insert_Input;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Fundraising_Campaign_Categories_On_Conflict>;
+};
+
+/** on_conflict condition type for table "fundraising.campaign_categories" */
+export type Fundraising_Campaign_Categories_On_Conflict = {
+  constraint: Fundraising_Campaign_Categories_Constraint;
+  update_columns?: Array<Fundraising_Campaign_Categories_Update_Column>;
+  where?: InputMaybe<Fundraising_Campaign_Categories_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "fundraising.campaign_categories". */
+export type Fundraising_Campaign_Categories_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  campaign_category_relations_aggregate?: InputMaybe<Fundraising_Campaign_Category_Relations_Aggregate_Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  description?: InputMaybe<Order_By>;
+  name?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: fundraising.campaign_categories */
+export type Fundraising_Campaign_Categories_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "fundraising.campaign_categories" */
+export enum Fundraising_Campaign_Categories_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  Description = 'description',
+  /** column name */
+  Name = 'name',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+/** input type for updating data in table "fundraising.campaign_categories" */
+export type Fundraising_Campaign_Categories_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** Streaming cursor of the table "fundraising_campaign_categories" */
+export type Fundraising_Campaign_Categories_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Fundraising_Campaign_Categories_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Fundraising_Campaign_Categories_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** update columns of table "fundraising.campaign_categories" */
+export enum Fundraising_Campaign_Categories_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  Description = 'description',
+  /** column name */
+  Name = 'name',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+export type Fundraising_Campaign_Categories_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Fundraising_Campaign_Categories_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Fundraising_Campaign_Categories_Bool_Exp;
+};
+
+/** columns and relationships of "fundraising.campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations = {
+  __typename?: 'fundraising_campaign_category_relations';
+  /** An object relationship */
+  campaign: Fundraising_Campaigns;
+  campaignID: Scalars['uuid']['output'];
+  /** An object relationship */
+  campaign_category: Fundraising_Campaign_Categories;
+  categoryID: Scalars['uuid']['output'];
+};
+
+/** aggregated selection of "fundraising.campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations_Aggregate = {
+  __typename?: 'fundraising_campaign_category_relations_aggregate';
+  aggregate?: Maybe<Fundraising_Campaign_Category_Relations_Aggregate_Fields>;
+  nodes: Array<Fundraising_Campaign_Category_Relations>;
+};
+
+export type Fundraising_Campaign_Category_Relations_Aggregate_Bool_Exp = {
+  count?: InputMaybe<Fundraising_Campaign_Category_Relations_Aggregate_Bool_Exp_Count>;
+};
+
+export type Fundraising_Campaign_Category_Relations_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
+/** aggregate fields of "fundraising.campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations_Aggregate_Fields = {
+  __typename?: 'fundraising_campaign_category_relations_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Fundraising_Campaign_Category_Relations_Max_Fields>;
+  min?: Maybe<Fundraising_Campaign_Category_Relations_Min_Fields>;
+};
+
+
+/** aggregate fields of "fundraising.campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** order by aggregate values of table "fundraising.campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations_Aggregate_Order_By = {
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Fundraising_Campaign_Category_Relations_Max_Order_By>;
+  min?: InputMaybe<Fundraising_Campaign_Category_Relations_Min_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "fundraising.campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations_Arr_Rel_Insert_Input = {
+  data: Array<Fundraising_Campaign_Category_Relations_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Fundraising_Campaign_Category_Relations_On_Conflict>;
+};
+
+/** Boolean expression to filter rows from the table "fundraising.campaign_category_relations". All fields are combined with a logical 'AND'. */
+export type Fundraising_Campaign_Category_Relations_Bool_Exp = {
+  _and?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Bool_Exp>>;
+  _not?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+  _or?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Bool_Exp>>;
+  campaign?: InputMaybe<Fundraising_Campaigns_Bool_Exp>;
+  campaignID?: InputMaybe<Uuid_Comparison_Exp>;
+  campaign_category?: InputMaybe<Fundraising_Campaign_Categories_Bool_Exp>;
+  categoryID?: InputMaybe<Uuid_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "fundraising.campaign_category_relations" */
+export enum Fundraising_Campaign_Category_Relations_Constraint {
+  /** unique or primary key constraint on columns "campaignID", "categoryID" */
+  CampaignCategoryRelationsPkey = 'campaign_category_relations_pkey'
+}
+
+/** input type for inserting data into table "fundraising.campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations_Insert_Input = {
+  campaign?: InputMaybe<Fundraising_Campaigns_Obj_Rel_Insert_Input>;
+  campaignID?: InputMaybe<Scalars['uuid']['input']>;
+  campaign_category?: InputMaybe<Fundraising_Campaign_Categories_Obj_Rel_Insert_Input>;
+  categoryID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** aggregate max on columns */
+export type Fundraising_Campaign_Category_Relations_Max_Fields = {
+  __typename?: 'fundraising_campaign_category_relations_max_fields';
+  campaignID?: Maybe<Scalars['uuid']['output']>;
+  categoryID?: Maybe<Scalars['uuid']['output']>;
+};
+
+/** order by max() on columns of table "fundraising.campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations_Max_Order_By = {
+  campaignID?: InputMaybe<Order_By>;
+  categoryID?: InputMaybe<Order_By>;
+};
+
+/** aggregate min on columns */
+export type Fundraising_Campaign_Category_Relations_Min_Fields = {
+  __typename?: 'fundraising_campaign_category_relations_min_fields';
+  campaignID?: Maybe<Scalars['uuid']['output']>;
+  categoryID?: Maybe<Scalars['uuid']['output']>;
+};
+
+/** order by min() on columns of table "fundraising.campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations_Min_Order_By = {
+  campaignID?: InputMaybe<Order_By>;
+  categoryID?: InputMaybe<Order_By>;
+};
+
+/** response of any mutation on the table "fundraising.campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations_Mutation_Response = {
+  __typename?: 'fundraising_campaign_category_relations_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Fundraising_Campaign_Category_Relations>;
+};
+
+/** on_conflict condition type for table "fundraising.campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations_On_Conflict = {
+  constraint: Fundraising_Campaign_Category_Relations_Constraint;
+  update_columns?: Array<Fundraising_Campaign_Category_Relations_Update_Column>;
+  where?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "fundraising.campaign_category_relations". */
+export type Fundraising_Campaign_Category_Relations_Order_By = {
+  campaign?: InputMaybe<Fundraising_Campaigns_Order_By>;
+  campaignID?: InputMaybe<Order_By>;
+  campaign_category?: InputMaybe<Fundraising_Campaign_Categories_Order_By>;
+  categoryID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: fundraising.campaign_category_relations */
+export type Fundraising_Campaign_Category_Relations_Pk_Columns_Input = {
+  campaignID: Scalars['uuid']['input'];
+  categoryID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "fundraising.campaign_category_relations" */
+export enum Fundraising_Campaign_Category_Relations_Select_Column {
+  /** column name */
+  CampaignId = 'campaignID',
+  /** column name */
+  CategoryId = 'categoryID'
+}
+
+/** input type for updating data in table "fundraising.campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations_Set_Input = {
+  campaignID?: InputMaybe<Scalars['uuid']['input']>;
+  categoryID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** Streaming cursor of the table "fundraising_campaign_category_relations" */
+export type Fundraising_Campaign_Category_Relations_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Fundraising_Campaign_Category_Relations_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Fundraising_Campaign_Category_Relations_Stream_Cursor_Value_Input = {
+  campaignID?: InputMaybe<Scalars['uuid']['input']>;
+  categoryID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** update columns of table "fundraising.campaign_category_relations" */
+export enum Fundraising_Campaign_Category_Relations_Update_Column {
+  /** column name */
+  CampaignId = 'campaignID',
+  /** column name */
+  CategoryId = 'categoryID'
+}
+
+export type Fundraising_Campaign_Category_Relations_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Fundraising_Campaign_Category_Relations_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Fundraising_Campaign_Category_Relations_Bool_Exp;
+};
+
+/** columns and relationships of "fundraising.campaign_updates" */
+export type Fundraising_Campaign_Updates = {
+  __typename?: 'fundraising_campaign_updates';
+  ID: Scalars['uuid']['output'];
+  /** An object relationship */
+  campaign: Fundraising_Campaigns;
+  campaignID: Scalars['uuid']['output'];
+  content: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+};
+
+/** aggregated selection of "fundraising.campaign_updates" */
+export type Fundraising_Campaign_Updates_Aggregate = {
+  __typename?: 'fundraising_campaign_updates_aggregate';
+  aggregate?: Maybe<Fundraising_Campaign_Updates_Aggregate_Fields>;
+  nodes: Array<Fundraising_Campaign_Updates>;
+};
+
+export type Fundraising_Campaign_Updates_Aggregate_Bool_Exp = {
+  count?: InputMaybe<Fundraising_Campaign_Updates_Aggregate_Bool_Exp_Count>;
+};
+
+export type Fundraising_Campaign_Updates_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Fundraising_Campaign_Updates_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Fundraising_Campaign_Updates_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
+/** aggregate fields of "fundraising.campaign_updates" */
+export type Fundraising_Campaign_Updates_Aggregate_Fields = {
+  __typename?: 'fundraising_campaign_updates_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Fundraising_Campaign_Updates_Max_Fields>;
+  min?: Maybe<Fundraising_Campaign_Updates_Min_Fields>;
+};
+
+
+/** aggregate fields of "fundraising.campaign_updates" */
+export type Fundraising_Campaign_Updates_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Fundraising_Campaign_Updates_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** order by aggregate values of table "fundraising.campaign_updates" */
+export type Fundraising_Campaign_Updates_Aggregate_Order_By = {
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Fundraising_Campaign_Updates_Max_Order_By>;
+  min?: InputMaybe<Fundraising_Campaign_Updates_Min_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "fundraising.campaign_updates" */
+export type Fundraising_Campaign_Updates_Arr_Rel_Insert_Input = {
+  data: Array<Fundraising_Campaign_Updates_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Fundraising_Campaign_Updates_On_Conflict>;
+};
+
+/** Boolean expression to filter rows from the table "fundraising.campaign_updates". All fields are combined with a logical 'AND'. */
+export type Fundraising_Campaign_Updates_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Fundraising_Campaign_Updates_Bool_Exp>>;
+  _not?: InputMaybe<Fundraising_Campaign_Updates_Bool_Exp>;
+  _or?: InputMaybe<Array<Fundraising_Campaign_Updates_Bool_Exp>>;
+  campaign?: InputMaybe<Fundraising_Campaigns_Bool_Exp>;
+  campaignID?: InputMaybe<Uuid_Comparison_Exp>;
+  content?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  title?: InputMaybe<String_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "fundraising.campaign_updates" */
+export enum Fundraising_Campaign_Updates_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  CampaignUpdatesPkey = 'campaign_updates_pkey'
+}
+
+/** input type for inserting data into table "fundraising.campaign_updates" */
+export type Fundraising_Campaign_Updates_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  campaign?: InputMaybe<Fundraising_Campaigns_Obj_Rel_Insert_Input>;
+  campaignID?: InputMaybe<Scalars['uuid']['input']>;
+  content?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Fundraising_Campaign_Updates_Max_Fields = {
+  __typename?: 'fundraising_campaign_updates_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  campaignID?: Maybe<Scalars['uuid']['output']>;
+  content?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  title?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** order by max() on columns of table "fundraising.campaign_updates" */
+export type Fundraising_Campaign_Updates_Max_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  campaignID?: InputMaybe<Order_By>;
+  content?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  title?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+};
+
+/** aggregate min on columns */
+export type Fundraising_Campaign_Updates_Min_Fields = {
+  __typename?: 'fundraising_campaign_updates_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  campaignID?: Maybe<Scalars['uuid']['output']>;
+  content?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  title?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** order by min() on columns of table "fundraising.campaign_updates" */
+export type Fundraising_Campaign_Updates_Min_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  campaignID?: InputMaybe<Order_By>;
+  content?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  title?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+};
+
+/** response of any mutation on the table "fundraising.campaign_updates" */
+export type Fundraising_Campaign_Updates_Mutation_Response = {
+  __typename?: 'fundraising_campaign_updates_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Fundraising_Campaign_Updates>;
+};
+
+/** on_conflict condition type for table "fundraising.campaign_updates" */
+export type Fundraising_Campaign_Updates_On_Conflict = {
+  constraint: Fundraising_Campaign_Updates_Constraint;
+  update_columns?: Array<Fundraising_Campaign_Updates_Update_Column>;
+  where?: InputMaybe<Fundraising_Campaign_Updates_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "fundraising.campaign_updates". */
+export type Fundraising_Campaign_Updates_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  campaign?: InputMaybe<Fundraising_Campaigns_Order_By>;
+  campaignID?: InputMaybe<Order_By>;
+  content?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  title?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: fundraising.campaign_updates */
+export type Fundraising_Campaign_Updates_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "fundraising.campaign_updates" */
+export enum Fundraising_Campaign_Updates_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CampaignId = 'campaignID',
+  /** column name */
+  Content = 'content',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  Title = 'title',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+/** input type for updating data in table "fundraising.campaign_updates" */
+export type Fundraising_Campaign_Updates_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  campaignID?: InputMaybe<Scalars['uuid']['input']>;
+  content?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** Streaming cursor of the table "fundraising_campaign_updates" */
+export type Fundraising_Campaign_Updates_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Fundraising_Campaign_Updates_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Fundraising_Campaign_Updates_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  campaignID?: InputMaybe<Scalars['uuid']['input']>;
+  content?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** update columns of table "fundraising.campaign_updates" */
+export enum Fundraising_Campaign_Updates_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CampaignId = 'campaignID',
+  /** column name */
+  Content = 'content',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  Title = 'title',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+export type Fundraising_Campaign_Updates_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Fundraising_Campaign_Updates_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Fundraising_Campaign_Updates_Bool_Exp;
+};
+
+/** columns and relationships of "fundraising.campaigns" */
+export type Fundraising_Campaigns = {
+  __typename?: 'fundraising_campaigns';
+  ID: Scalars['uuid']['output'];
+  amount: Scalars['bigint']['output'];
+  /** An array relationship */
+  campaign_category_relations: Array<Fundraising_Campaign_Category_Relations>;
+  /** An aggregate relationship */
+  campaign_category_relations_aggregate: Fundraising_Campaign_Category_Relations_Aggregate;
+  /** An array relationship */
+  campaign_updates: Array<Fundraising_Campaign_Updates>;
+  /** An aggregate relationship */
+  campaign_updates_aggregate: Fundraising_Campaign_Updates_Aggregate;
+  /** An array relationship */
+  contributions: Array<Fundraising_Contributions>;
+  /** An aggregate relationship */
+  contributions_aggregate: Fundraising_Contributions_Aggregate;
+  createdAt: Scalars['timestamptz']['output'];
+  creatorID: Scalars['String']['output'];
+  deadline?: Maybe<Scalars['timestamptz']['output']>;
+  description: Scalars['String']['output'];
+  imageURL?: Maybe<Scalars['String']['output']>;
+  /** An object relationship */
+  product: Store_Products;
+  productID: Scalars['uuid']['output'];
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+  /** An object relationship */
+  user: Oauth_Users;
+};
+
+
+/** columns and relationships of "fundraising.campaigns" */
+export type Fundraising_CampaignsCampaign_Category_RelationsArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+};
+
+
+/** columns and relationships of "fundraising.campaigns" */
+export type Fundraising_CampaignsCampaign_Category_Relations_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+};
+
+
+/** columns and relationships of "fundraising.campaigns" */
+export type Fundraising_CampaignsCampaign_UpdatesArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Updates_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Updates_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Updates_Bool_Exp>;
+};
+
+
+/** columns and relationships of "fundraising.campaigns" */
+export type Fundraising_CampaignsCampaign_Updates_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Updates_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Updates_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Updates_Bool_Exp>;
+};
+
+
+/** columns and relationships of "fundraising.campaigns" */
+export type Fundraising_CampaignsContributionsArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Contributions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Contributions_Order_By>>;
+  where?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+};
+
+
+/** columns and relationships of "fundraising.campaigns" */
+export type Fundraising_CampaignsContributions_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Contributions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Contributions_Order_By>>;
+  where?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+};
+
+/** aggregated selection of "fundraising.campaigns" */
+export type Fundraising_Campaigns_Aggregate = {
+  __typename?: 'fundraising_campaigns_aggregate';
+  aggregate?: Maybe<Fundraising_Campaigns_Aggregate_Fields>;
+  nodes: Array<Fundraising_Campaigns>;
+};
+
+/** aggregate fields of "fundraising.campaigns" */
+export type Fundraising_Campaigns_Aggregate_Fields = {
+  __typename?: 'fundraising_campaigns_aggregate_fields';
+  avg?: Maybe<Fundraising_Campaigns_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Fundraising_Campaigns_Max_Fields>;
+  min?: Maybe<Fundraising_Campaigns_Min_Fields>;
+  stddev?: Maybe<Fundraising_Campaigns_Stddev_Fields>;
+  stddev_pop?: Maybe<Fundraising_Campaigns_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Fundraising_Campaigns_Stddev_Samp_Fields>;
+  sum?: Maybe<Fundraising_Campaigns_Sum_Fields>;
+  var_pop?: Maybe<Fundraising_Campaigns_Var_Pop_Fields>;
+  var_samp?: Maybe<Fundraising_Campaigns_Var_Samp_Fields>;
+  variance?: Maybe<Fundraising_Campaigns_Variance_Fields>;
+};
+
+
+/** aggregate fields of "fundraising.campaigns" */
+export type Fundraising_Campaigns_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Fundraising_Campaigns_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Fundraising_Campaigns_Avg_Fields = {
+  __typename?: 'fundraising_campaigns_avg_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "fundraising.campaigns". All fields are combined with a logical 'AND'. */
+export type Fundraising_Campaigns_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Fundraising_Campaigns_Bool_Exp>>;
+  _not?: InputMaybe<Fundraising_Campaigns_Bool_Exp>;
+  _or?: InputMaybe<Array<Fundraising_Campaigns_Bool_Exp>>;
+  amount?: InputMaybe<Bigint_Comparison_Exp>;
+  campaign_category_relations?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+  campaign_category_relations_aggregate?: InputMaybe<Fundraising_Campaign_Category_Relations_Aggregate_Bool_Exp>;
+  campaign_updates?: InputMaybe<Fundraising_Campaign_Updates_Bool_Exp>;
+  campaign_updates_aggregate?: InputMaybe<Fundraising_Campaign_Updates_Aggregate_Bool_Exp>;
+  contributions?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+  contributions_aggregate?: InputMaybe<Fundraising_Contributions_Aggregate_Bool_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
+  deadline?: InputMaybe<Timestamptz_Comparison_Exp>;
+  description?: InputMaybe<String_Comparison_Exp>;
+  imageURL?: InputMaybe<String_Comparison_Exp>;
+  product?: InputMaybe<Store_Products_Bool_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  title?: InputMaybe<String_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  user?: InputMaybe<Oauth_Users_Bool_Exp>;
+};
+
+/** unique or primary key constraints on table "fundraising.campaigns" */
+export enum Fundraising_Campaigns_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  CampaignsPkey = 'campaigns_pkey',
+  /** unique or primary key constraint on columns "productID" */
+  CampaignsProductIdKey = 'campaigns_productID_key'
+}
+
+/** input type for incrementing numeric columns in table "fundraising.campaigns" */
+export type Fundraising_Campaigns_Inc_Input = {
+  amount?: InputMaybe<Scalars['bigint']['input']>;
+};
+
+/** input type for inserting data into table "fundraising.campaigns" */
+export type Fundraising_Campaigns_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['bigint']['input']>;
+  campaign_category_relations?: InputMaybe<Fundraising_Campaign_Category_Relations_Arr_Rel_Insert_Input>;
+  campaign_updates?: InputMaybe<Fundraising_Campaign_Updates_Arr_Rel_Insert_Input>;
+  contributions?: InputMaybe<Fundraising_Contributions_Arr_Rel_Insert_Input>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  deadline?: InputMaybe<Scalars['timestamptz']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  imageURL?: InputMaybe<Scalars['String']['input']>;
+  product?: InputMaybe<Store_Products_Obj_Rel_Insert_Input>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  user?: InputMaybe<Oauth_Users_Obj_Rel_Insert_Input>;
+};
+
+/** aggregate max on columns */
+export type Fundraising_Campaigns_Max_Fields = {
+  __typename?: 'fundraising_campaigns_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  amount?: Maybe<Scalars['bigint']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  deadline?: Maybe<Scalars['timestamptz']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  imageURL?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  title?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Fundraising_Campaigns_Min_Fields = {
+  __typename?: 'fundraising_campaigns_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  amount?: Maybe<Scalars['bigint']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  deadline?: Maybe<Scalars['timestamptz']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  imageURL?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  title?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "fundraising.campaigns" */
+export type Fundraising_Campaigns_Mutation_Response = {
+  __typename?: 'fundraising_campaigns_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Fundraising_Campaigns>;
+};
+
+/** input type for inserting object relation for remote table "fundraising.campaigns" */
+export type Fundraising_Campaigns_Obj_Rel_Insert_Input = {
+  data: Fundraising_Campaigns_Insert_Input;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Fundraising_Campaigns_On_Conflict>;
+};
+
+/** on_conflict condition type for table "fundraising.campaigns" */
+export type Fundraising_Campaigns_On_Conflict = {
+  constraint: Fundraising_Campaigns_Constraint;
+  update_columns?: Array<Fundraising_Campaigns_Update_Column>;
+  where?: InputMaybe<Fundraising_Campaigns_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "fundraising.campaigns". */
+export type Fundraising_Campaigns_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  amount?: InputMaybe<Order_By>;
+  campaign_category_relations_aggregate?: InputMaybe<Fundraising_Campaign_Category_Relations_Aggregate_Order_By>;
+  campaign_updates_aggregate?: InputMaybe<Fundraising_Campaign_Updates_Aggregate_Order_By>;
+  contributions_aggregate?: InputMaybe<Fundraising_Contributions_Aggregate_Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  deadline?: InputMaybe<Order_By>;
+  description?: InputMaybe<Order_By>;
+  imageURL?: InputMaybe<Order_By>;
+  product?: InputMaybe<Store_Products_Order_By>;
+  productID?: InputMaybe<Order_By>;
+  title?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  user?: InputMaybe<Oauth_Users_Order_By>;
+};
+
+/** primary key columns input for table: fundraising.campaigns */
+export type Fundraising_Campaigns_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "fundraising.campaigns" */
+export enum Fundraising_Campaigns_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Amount = 'amount',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Deadline = 'deadline',
+  /** column name */
+  Description = 'description',
+  /** column name */
+  ImageUrl = 'imageURL',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  Title = 'title',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+/** input type for updating data in table "fundraising.campaigns" */
+export type Fundraising_Campaigns_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['bigint']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  deadline?: InputMaybe<Scalars['timestamptz']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  imageURL?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Fundraising_Campaigns_Stddev_Fields = {
+  __typename?: 'fundraising_campaigns_stddev_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Fundraising_Campaigns_Stddev_Pop_Fields = {
+  __typename?: 'fundraising_campaigns_stddev_pop_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Fundraising_Campaigns_Stddev_Samp_Fields = {
+  __typename?: 'fundraising_campaigns_stddev_samp_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "fundraising_campaigns" */
+export type Fundraising_Campaigns_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Fundraising_Campaigns_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Fundraising_Campaigns_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['bigint']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  deadline?: InputMaybe<Scalars['timestamptz']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  imageURL?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Fundraising_Campaigns_Sum_Fields = {
+  __typename?: 'fundraising_campaigns_sum_fields';
+  amount?: Maybe<Scalars['bigint']['output']>;
+};
+
+/** update columns of table "fundraising.campaigns" */
+export enum Fundraising_Campaigns_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Amount = 'amount',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Deadline = 'deadline',
+  /** column name */
+  Description = 'description',
+  /** column name */
+  ImageUrl = 'imageURL',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  Title = 'title',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+export type Fundraising_Campaigns_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Fundraising_Campaigns_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Fundraising_Campaigns_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Fundraising_Campaigns_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Fundraising_Campaigns_Var_Pop_Fields = {
+  __typename?: 'fundraising_campaigns_var_pop_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Fundraising_Campaigns_Var_Samp_Fields = {
+  __typename?: 'fundraising_campaigns_var_samp_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Fundraising_Campaigns_Variance_Fields = {
+  __typename?: 'fundraising_campaigns_variance_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** columns and relationships of "fundraising.contributions" */
+export type Fundraising_Contributions = {
+  __typename?: 'fundraising_contributions';
+  ID: Scalars['uuid']['output'];
+  amount: Scalars['Int']['output'];
+  /** An object relationship */
+  campaign: Fundraising_Campaigns;
+  campaignID: Scalars['uuid']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  isAnonymous: Scalars['Boolean']['output'];
+  message: Scalars['String']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+  userEmail: Scalars['String']['output'];
+};
+
+/** aggregated selection of "fundraising.contributions" */
+export type Fundraising_Contributions_Aggregate = {
+  __typename?: 'fundraising_contributions_aggregate';
+  aggregate?: Maybe<Fundraising_Contributions_Aggregate_Fields>;
+  nodes: Array<Fundraising_Contributions>;
+};
+
+export type Fundraising_Contributions_Aggregate_Bool_Exp = {
+  bool_and?: InputMaybe<Fundraising_Contributions_Aggregate_Bool_Exp_Bool_And>;
+  bool_or?: InputMaybe<Fundraising_Contributions_Aggregate_Bool_Exp_Bool_Or>;
+  count?: InputMaybe<Fundraising_Contributions_Aggregate_Bool_Exp_Count>;
+};
+
+export type Fundraising_Contributions_Aggregate_Bool_Exp_Bool_And = {
+  arguments: Fundraising_Contributions_Select_Column_Fundraising_Contributions_Aggregate_Bool_Exp_Bool_And_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Fundraising_Contributions_Aggregate_Bool_Exp_Bool_Or = {
+  arguments: Fundraising_Contributions_Select_Column_Fundraising_Contributions_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Fundraising_Contributions_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Fundraising_Contributions_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
+/** aggregate fields of "fundraising.contributions" */
+export type Fundraising_Contributions_Aggregate_Fields = {
+  __typename?: 'fundraising_contributions_aggregate_fields';
+  avg?: Maybe<Fundraising_Contributions_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Fundraising_Contributions_Max_Fields>;
+  min?: Maybe<Fundraising_Contributions_Min_Fields>;
+  stddev?: Maybe<Fundraising_Contributions_Stddev_Fields>;
+  stddev_pop?: Maybe<Fundraising_Contributions_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Fundraising_Contributions_Stddev_Samp_Fields>;
+  sum?: Maybe<Fundraising_Contributions_Sum_Fields>;
+  var_pop?: Maybe<Fundraising_Contributions_Var_Pop_Fields>;
+  var_samp?: Maybe<Fundraising_Contributions_Var_Samp_Fields>;
+  variance?: Maybe<Fundraising_Contributions_Variance_Fields>;
+};
+
+
+/** aggregate fields of "fundraising.contributions" */
+export type Fundraising_Contributions_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Fundraising_Contributions_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** order by aggregate values of table "fundraising.contributions" */
+export type Fundraising_Contributions_Aggregate_Order_By = {
+  avg?: InputMaybe<Fundraising_Contributions_Avg_Order_By>;
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Fundraising_Contributions_Max_Order_By>;
+  min?: InputMaybe<Fundraising_Contributions_Min_Order_By>;
+  stddev?: InputMaybe<Fundraising_Contributions_Stddev_Order_By>;
+  stddev_pop?: InputMaybe<Fundraising_Contributions_Stddev_Pop_Order_By>;
+  stddev_samp?: InputMaybe<Fundraising_Contributions_Stddev_Samp_Order_By>;
+  sum?: InputMaybe<Fundraising_Contributions_Sum_Order_By>;
+  var_pop?: InputMaybe<Fundraising_Contributions_Var_Pop_Order_By>;
+  var_samp?: InputMaybe<Fundraising_Contributions_Var_Samp_Order_By>;
+  variance?: InputMaybe<Fundraising_Contributions_Variance_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "fundraising.contributions" */
+export type Fundraising_Contributions_Arr_Rel_Insert_Input = {
+  data: Array<Fundraising_Contributions_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Fundraising_Contributions_On_Conflict>;
+};
+
+/** aggregate avg on columns */
+export type Fundraising_Contributions_Avg_Fields = {
+  __typename?: 'fundraising_contributions_avg_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by avg() on columns of table "fundraising.contributions" */
+export type Fundraising_Contributions_Avg_Order_By = {
+  amount?: InputMaybe<Order_By>;
+};
+
+/** Boolean expression to filter rows from the table "fundraising.contributions". All fields are combined with a logical 'AND'. */
+export type Fundraising_Contributions_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Fundraising_Contributions_Bool_Exp>>;
+  _not?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+  _or?: InputMaybe<Array<Fundraising_Contributions_Bool_Exp>>;
+  amount?: InputMaybe<Int_Comparison_Exp>;
+  campaign?: InputMaybe<Fundraising_Campaigns_Bool_Exp>;
+  campaignID?: InputMaybe<Uuid_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  isAnonymous?: InputMaybe<Boolean_Comparison_Exp>;
+  message?: InputMaybe<String_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  userEmail?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "fundraising.contributions" */
+export enum Fundraising_Contributions_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  ContributionsPkey = 'contributions_pkey'
+}
+
+/** input type for incrementing numeric columns in table "fundraising.contributions" */
+export type Fundraising_Contributions_Inc_Input = {
+  amount?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "fundraising.contributions" */
+export type Fundraising_Contributions_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  campaign?: InputMaybe<Fundraising_Campaigns_Obj_Rel_Insert_Input>;
+  campaignID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
+  message?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Fundraising_Contributions_Max_Fields = {
+  __typename?: 'fundraising_contributions_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  amount?: Maybe<Scalars['Int']['output']>;
+  campaignID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  message?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userEmail?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by max() on columns of table "fundraising.contributions" */
+export type Fundraising_Contributions_Max_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  amount?: InputMaybe<Order_By>;
+  campaignID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  message?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
+};
+
+/** aggregate min on columns */
+export type Fundraising_Contributions_Min_Fields = {
+  __typename?: 'fundraising_contributions_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  amount?: Maybe<Scalars['Int']['output']>;
+  campaignID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  message?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userEmail?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by min() on columns of table "fundraising.contributions" */
+export type Fundraising_Contributions_Min_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  amount?: InputMaybe<Order_By>;
+  campaignID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  message?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
+};
+
+/** response of any mutation on the table "fundraising.contributions" */
+export type Fundraising_Contributions_Mutation_Response = {
+  __typename?: 'fundraising_contributions_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Fundraising_Contributions>;
+};
+
+/** on_conflict condition type for table "fundraising.contributions" */
+export type Fundraising_Contributions_On_Conflict = {
+  constraint: Fundraising_Contributions_Constraint;
+  update_columns?: Array<Fundraising_Contributions_Update_Column>;
+  where?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "fundraising.contributions". */
+export type Fundraising_Contributions_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  amount?: InputMaybe<Order_By>;
+  campaign?: InputMaybe<Fundraising_Campaigns_Order_By>;
+  campaignID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  isAnonymous?: InputMaybe<Order_By>;
+  message?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: fundraising.contributions */
+export type Fundraising_Contributions_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "fundraising.contributions" */
+export enum Fundraising_Contributions_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Amount = 'amount',
+  /** column name */
+  CampaignId = 'campaignID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  IsAnonymous = 'isAnonymous',
+  /** column name */
+  Message = 'message',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserEmail = 'userEmail'
+}
+
+/** select "fundraising_contributions_aggregate_bool_exp_bool_and_arguments_columns" columns of table "fundraising.contributions" */
+export enum Fundraising_Contributions_Select_Column_Fundraising_Contributions_Aggregate_Bool_Exp_Bool_And_Arguments_Columns {
+  /** column name */
+  IsAnonymous = 'isAnonymous'
+}
+
+/** select "fundraising_contributions_aggregate_bool_exp_bool_or_arguments_columns" columns of table "fundraising.contributions" */
+export enum Fundraising_Contributions_Select_Column_Fundraising_Contributions_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns {
+  /** column name */
+  IsAnonymous = 'isAnonymous'
+}
+
+/** input type for updating data in table "fundraising.contributions" */
+export type Fundraising_Contributions_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  campaignID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
+  message?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Fundraising_Contributions_Stddev_Fields = {
+  __typename?: 'fundraising_contributions_stddev_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev() on columns of table "fundraising.contributions" */
+export type Fundraising_Contributions_Stddev_Order_By = {
+  amount?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Fundraising_Contributions_Stddev_Pop_Fields = {
+  __typename?: 'fundraising_contributions_stddev_pop_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_pop() on columns of table "fundraising.contributions" */
+export type Fundraising_Contributions_Stddev_Pop_Order_By = {
+  amount?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Fundraising_Contributions_Stddev_Samp_Fields = {
+  __typename?: 'fundraising_contributions_stddev_samp_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_samp() on columns of table "fundraising.contributions" */
+export type Fundraising_Contributions_Stddev_Samp_Order_By = {
+  amount?: InputMaybe<Order_By>;
+};
+
+/** Streaming cursor of the table "fundraising_contributions" */
+export type Fundraising_Contributions_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Fundraising_Contributions_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Fundraising_Contributions_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  campaignID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
+  message?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Fundraising_Contributions_Sum_Fields = {
+  __typename?: 'fundraising_contributions_sum_fields';
+  amount?: Maybe<Scalars['Int']['output']>;
+};
+
+/** order by sum() on columns of table "fundraising.contributions" */
+export type Fundraising_Contributions_Sum_Order_By = {
+  amount?: InputMaybe<Order_By>;
+};
+
+/** update columns of table "fundraising.contributions" */
+export enum Fundraising_Contributions_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Amount = 'amount',
+  /** column name */
+  CampaignId = 'campaignID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  IsAnonymous = 'isAnonymous',
+  /** column name */
+  Message = 'message',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserEmail = 'userEmail'
+}
+
+export type Fundraising_Contributions_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Fundraising_Contributions_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Fundraising_Contributions_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Fundraising_Contributions_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Fundraising_Contributions_Var_Pop_Fields = {
+  __typename?: 'fundraising_contributions_var_pop_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_pop() on columns of table "fundraising.contributions" */
+export type Fundraising_Contributions_Var_Pop_Order_By = {
+  amount?: InputMaybe<Order_By>;
+};
+
+/** aggregate var_samp on columns */
+export type Fundraising_Contributions_Var_Samp_Fields = {
+  __typename?: 'fundraising_contributions_var_samp_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_samp() on columns of table "fundraising.contributions" */
+export type Fundraising_Contributions_Var_Samp_Order_By = {
+  amount?: InputMaybe<Order_By>;
+};
+
+/** aggregate variance on columns */
+export type Fundraising_Contributions_Variance_Fields = {
+  __typename?: 'fundraising_contributions_variance_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by variance() on columns of table "fundraising.contributions" */
+export type Fundraising_Contributions_Variance_Order_By = {
+  amount?: InputMaybe<Order_By>;
+};
+
 export type Jsonb_Cast_Exp = {
   String?: InputMaybe<String_Comparison_Exp>;
 };
@@ -2988,6 +4518,9 @@ export type Mutation_Root = {
   buyMeeting: Scalars['Boolean']['output'];
   buyQnA: Scalars['Boolean']['output'];
   createAnswer: Answer;
+  createCampaignUpdate: CampaignUpdate;
+  createFundraisingCampaign: FundraisingCampaign;
+  createFundraisingContribution: FundraisingContribution;
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
@@ -3023,6 +4556,26 @@ export type Mutation_Root = {
   delete_content_pay_per_view_content?: Maybe<Content_Pay_Per_View_Content_Mutation_Response>;
   /** delete single row from the table: "content.pay_per_view_content" */
   delete_content_pay_per_view_content_by_pk?: Maybe<Content_Pay_Per_View_Content>;
+  /** delete data from the table: "fundraising.campaign_categories" */
+  delete_fundraising_campaign_categories?: Maybe<Fundraising_Campaign_Categories_Mutation_Response>;
+  /** delete single row from the table: "fundraising.campaign_categories" */
+  delete_fundraising_campaign_categories_by_pk?: Maybe<Fundraising_Campaign_Categories>;
+  /** delete data from the table: "fundraising.campaign_category_relations" */
+  delete_fundraising_campaign_category_relations?: Maybe<Fundraising_Campaign_Category_Relations_Mutation_Response>;
+  /** delete single row from the table: "fundraising.campaign_category_relations" */
+  delete_fundraising_campaign_category_relations_by_pk?: Maybe<Fundraising_Campaign_Category_Relations>;
+  /** delete data from the table: "fundraising.campaign_updates" */
+  delete_fundraising_campaign_updates?: Maybe<Fundraising_Campaign_Updates_Mutation_Response>;
+  /** delete single row from the table: "fundraising.campaign_updates" */
+  delete_fundraising_campaign_updates_by_pk?: Maybe<Fundraising_Campaign_Updates>;
+  /** delete data from the table: "fundraising.campaigns" */
+  delete_fundraising_campaigns?: Maybe<Fundraising_Campaigns_Mutation_Response>;
+  /** delete single row from the table: "fundraising.campaigns" */
+  delete_fundraising_campaigns_by_pk?: Maybe<Fundraising_Campaigns>;
+  /** delete data from the table: "fundraising.contributions" */
+  delete_fundraising_contributions?: Maybe<Fundraising_Contributions_Mutation_Response>;
+  /** delete single row from the table: "fundraising.contributions" */
+  delete_fundraising_contributions_by_pk?: Maybe<Fundraising_Contributions>;
   /** delete data from the table: "oauth.users" */
   delete_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** delete single row from the table: "oauth.users" */
@@ -3059,6 +4612,14 @@ export type Mutation_Root = {
   delete_qna_questions?: Maybe<Qna_Questions_Mutation_Response>;
   /** delete single row from the table: "qna.questions" */
   delete_qna_questions_by_pk?: Maybe<Qna_Questions>;
+  /** delete data from the table: "requests.requests" */
+  delete_requests_requests?: Maybe<Requests_Requests_Mutation_Response>;
+  /** delete single row from the table: "requests.requests" */
+  delete_requests_requests_by_pk?: Maybe<Requests_Requests>;
+  /** delete data from the table: "requests.responses" */
+  delete_requests_responses?: Maybe<Requests_Responses_Mutation_Response>;
+  /** delete single row from the table: "requests.responses" */
+  delete_requests_responses_by_pk?: Maybe<Requests_Responses>;
   /** delete data from the table: "store.products" */
   delete_store_products?: Maybe<Store_Products_Mutation_Response>;
   /** delete single row from the table: "store.products" */
@@ -3071,6 +4632,10 @@ export type Mutation_Root = {
   delete_store_theme?: Maybe<Store_Theme_Mutation_Response>;
   /** delete single row from the table: "store.theme" */
   delete_store_theme_by_pk?: Maybe<Store_Theme>;
+  /** delete data from the table: "tips.tips" */
+  delete_tips_tips?: Maybe<Tips_Tips_Mutation_Response>;
+  /** delete single row from the table: "tips.tips" */
+  delete_tips_tips_by_pk?: Maybe<Tips_Tips>;
   /** insert data into the table: "analytics.store_metrics" */
   insert_analytics_store_metrics?: Maybe<Analytics_Store_Metrics_Mutation_Response>;
   /** insert a single row into the table: "analytics.store_metrics" */
@@ -3103,6 +4668,26 @@ export type Mutation_Root = {
   insert_content_pay_per_view_content?: Maybe<Content_Pay_Per_View_Content_Mutation_Response>;
   /** insert a single row into the table: "content.pay_per_view_content" */
   insert_content_pay_per_view_content_one?: Maybe<Content_Pay_Per_View_Content>;
+  /** insert data into the table: "fundraising.campaign_categories" */
+  insert_fundraising_campaign_categories?: Maybe<Fundraising_Campaign_Categories_Mutation_Response>;
+  /** insert a single row into the table: "fundraising.campaign_categories" */
+  insert_fundraising_campaign_categories_one?: Maybe<Fundraising_Campaign_Categories>;
+  /** insert data into the table: "fundraising.campaign_category_relations" */
+  insert_fundraising_campaign_category_relations?: Maybe<Fundraising_Campaign_Category_Relations_Mutation_Response>;
+  /** insert a single row into the table: "fundraising.campaign_category_relations" */
+  insert_fundraising_campaign_category_relations_one?: Maybe<Fundraising_Campaign_Category_Relations>;
+  /** insert data into the table: "fundraising.campaign_updates" */
+  insert_fundraising_campaign_updates?: Maybe<Fundraising_Campaign_Updates_Mutation_Response>;
+  /** insert a single row into the table: "fundraising.campaign_updates" */
+  insert_fundraising_campaign_updates_one?: Maybe<Fundraising_Campaign_Updates>;
+  /** insert data into the table: "fundraising.campaigns" */
+  insert_fundraising_campaigns?: Maybe<Fundraising_Campaigns_Mutation_Response>;
+  /** insert a single row into the table: "fundraising.campaigns" */
+  insert_fundraising_campaigns_one?: Maybe<Fundraising_Campaigns>;
+  /** insert data into the table: "fundraising.contributions" */
+  insert_fundraising_contributions?: Maybe<Fundraising_Contributions_Mutation_Response>;
+  /** insert a single row into the table: "fundraising.contributions" */
+  insert_fundraising_contributions_one?: Maybe<Fundraising_Contributions>;
   /** insert data into the table: "oauth.users" */
   insert_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** insert a single row into the table: "oauth.users" */
@@ -3139,6 +4724,14 @@ export type Mutation_Root = {
   insert_qna_questions?: Maybe<Qna_Questions_Mutation_Response>;
   /** insert a single row into the table: "qna.questions" */
   insert_qna_questions_one?: Maybe<Qna_Questions>;
+  /** insert data into the table: "requests.requests" */
+  insert_requests_requests?: Maybe<Requests_Requests_Mutation_Response>;
+  /** insert a single row into the table: "requests.requests" */
+  insert_requests_requests_one?: Maybe<Requests_Requests>;
+  /** insert data into the table: "requests.responses" */
+  insert_requests_responses?: Maybe<Requests_Responses_Mutation_Response>;
+  /** insert a single row into the table: "requests.responses" */
+  insert_requests_responses_one?: Maybe<Requests_Responses>;
   /** insert data into the table: "store.products" */
   insert_store_products?: Maybe<Store_Products_Mutation_Response>;
   /** insert a single row into the table: "store.products" */
@@ -3151,7 +4744,12 @@ export type Mutation_Root = {
   insert_store_theme?: Maybe<Store_Theme_Mutation_Response>;
   /** insert a single row into the table: "store.theme" */
   insert_store_theme_one?: Maybe<Store_Theme>;
+  /** insert data into the table: "tips.tips" */
+  insert_tips_tips?: Maybe<Tips_Tips_Mutation_Response>;
+  /** insert a single row into the table: "tips.tips" */
+  insert_tips_tips_one?: Maybe<Tips_Tips>;
   updateCalendarAvailability: Scalars['Boolean']['output'];
+  updateFundraisingCampaign: FundraisingCampaign;
   updateProduct: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
   /** update data of the table: "analytics.store_metrics" */
@@ -3202,6 +4800,36 @@ export type Mutation_Root = {
   update_content_pay_per_view_content_by_pk?: Maybe<Content_Pay_Per_View_Content>;
   /** update multiples rows of table: "content.pay_per_view_content" */
   update_content_pay_per_view_content_many?: Maybe<Array<Maybe<Content_Pay_Per_View_Content_Mutation_Response>>>;
+  /** update data of the table: "fundraising.campaign_categories" */
+  update_fundraising_campaign_categories?: Maybe<Fundraising_Campaign_Categories_Mutation_Response>;
+  /** update single row of the table: "fundraising.campaign_categories" */
+  update_fundraising_campaign_categories_by_pk?: Maybe<Fundraising_Campaign_Categories>;
+  /** update multiples rows of table: "fundraising.campaign_categories" */
+  update_fundraising_campaign_categories_many?: Maybe<Array<Maybe<Fundraising_Campaign_Categories_Mutation_Response>>>;
+  /** update data of the table: "fundraising.campaign_category_relations" */
+  update_fundraising_campaign_category_relations?: Maybe<Fundraising_Campaign_Category_Relations_Mutation_Response>;
+  /** update single row of the table: "fundraising.campaign_category_relations" */
+  update_fundraising_campaign_category_relations_by_pk?: Maybe<Fundraising_Campaign_Category_Relations>;
+  /** update multiples rows of table: "fundraising.campaign_category_relations" */
+  update_fundraising_campaign_category_relations_many?: Maybe<Array<Maybe<Fundraising_Campaign_Category_Relations_Mutation_Response>>>;
+  /** update data of the table: "fundraising.campaign_updates" */
+  update_fundraising_campaign_updates?: Maybe<Fundraising_Campaign_Updates_Mutation_Response>;
+  /** update single row of the table: "fundraising.campaign_updates" */
+  update_fundraising_campaign_updates_by_pk?: Maybe<Fundraising_Campaign_Updates>;
+  /** update multiples rows of table: "fundraising.campaign_updates" */
+  update_fundraising_campaign_updates_many?: Maybe<Array<Maybe<Fundraising_Campaign_Updates_Mutation_Response>>>;
+  /** update data of the table: "fundraising.campaigns" */
+  update_fundraising_campaigns?: Maybe<Fundraising_Campaigns_Mutation_Response>;
+  /** update single row of the table: "fundraising.campaigns" */
+  update_fundraising_campaigns_by_pk?: Maybe<Fundraising_Campaigns>;
+  /** update multiples rows of table: "fundraising.campaigns" */
+  update_fundraising_campaigns_many?: Maybe<Array<Maybe<Fundraising_Campaigns_Mutation_Response>>>;
+  /** update data of the table: "fundraising.contributions" */
+  update_fundraising_contributions?: Maybe<Fundraising_Contributions_Mutation_Response>;
+  /** update single row of the table: "fundraising.contributions" */
+  update_fundraising_contributions_by_pk?: Maybe<Fundraising_Contributions>;
+  /** update multiples rows of table: "fundraising.contributions" */
+  update_fundraising_contributions_many?: Maybe<Array<Maybe<Fundraising_Contributions_Mutation_Response>>>;
   /** update data of the table: "oauth.users" */
   update_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** update single row of the table: "oauth.users" */
@@ -3256,6 +4884,18 @@ export type Mutation_Root = {
   update_qna_questions_by_pk?: Maybe<Qna_Questions>;
   /** update multiples rows of table: "qna.questions" */
   update_qna_questions_many?: Maybe<Array<Maybe<Qna_Questions_Mutation_Response>>>;
+  /** update data of the table: "requests.requests" */
+  update_requests_requests?: Maybe<Requests_Requests_Mutation_Response>;
+  /** update single row of the table: "requests.requests" */
+  update_requests_requests_by_pk?: Maybe<Requests_Requests>;
+  /** update multiples rows of table: "requests.requests" */
+  update_requests_requests_many?: Maybe<Array<Maybe<Requests_Requests_Mutation_Response>>>;
+  /** update data of the table: "requests.responses" */
+  update_requests_responses?: Maybe<Requests_Responses_Mutation_Response>;
+  /** update single row of the table: "requests.responses" */
+  update_requests_responses_by_pk?: Maybe<Requests_Responses>;
+  /** update multiples rows of table: "requests.responses" */
+  update_requests_responses_many?: Maybe<Array<Maybe<Requests_Responses_Mutation_Response>>>;
   /** update data of the table: "store.products" */
   update_store_products?: Maybe<Store_Products_Mutation_Response>;
   /** update single row of the table: "store.products" */
@@ -3274,6 +4914,12 @@ export type Mutation_Root = {
   update_store_theme_by_pk?: Maybe<Store_Theme>;
   /** update multiples rows of table: "store.theme" */
   update_store_theme_many?: Maybe<Array<Maybe<Store_Theme_Mutation_Response>>>;
+  /** update data of the table: "tips.tips" */
+  update_tips_tips?: Maybe<Tips_Tips_Mutation_Response>;
+  /** update single row of the table: "tips.tips" */
+  update_tips_tips_by_pk?: Maybe<Tips_Tips>;
+  /** update multiples rows of table: "tips.tips" */
+  update_tips_tips_many?: Maybe<Array<Maybe<Tips_Tips_Mutation_Response>>>;
   uploadPayPerViewContent: PayPerViewContent;
 };
 
@@ -3302,6 +4948,24 @@ export type Mutation_RootBuyQnAArgs = {
 /** mutation root */
 export type Mutation_RootCreateAnswerArgs = {
   input: CreateAnswerInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootCreateCampaignUpdateArgs = {
+  input: CreateCampaignUpdateInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootCreateFundraisingCampaignArgs = {
+  input: CreateFundraisingCampaignInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootCreateFundraisingContributionArgs = {
+  input: CreateFundraisingContributionInput;
 };
 
 
@@ -3432,6 +5096,67 @@ export type Mutation_RootDelete_Content_Pay_Per_View_Content_By_PkArgs = {
 
 
 /** mutation root */
+export type Mutation_RootDelete_Fundraising_Campaign_CategoriesArgs = {
+  where: Fundraising_Campaign_Categories_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Fundraising_Campaign_Categories_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Fundraising_Campaign_Category_RelationsArgs = {
+  where: Fundraising_Campaign_Category_Relations_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Fundraising_Campaign_Category_Relations_By_PkArgs = {
+  campaignID: Scalars['uuid']['input'];
+  categoryID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Fundraising_Campaign_UpdatesArgs = {
+  where: Fundraising_Campaign_Updates_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Fundraising_Campaign_Updates_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Fundraising_CampaignsArgs = {
+  where: Fundraising_Campaigns_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Fundraising_Campaigns_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Fundraising_ContributionsArgs = {
+  where: Fundraising_Contributions_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Fundraising_Contributions_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
 export type Mutation_RootDelete_Oauth_UsersArgs = {
   where: Oauth_Users_Bool_Exp;
 };
@@ -3540,6 +5265,30 @@ export type Mutation_RootDelete_Qna_Questions_By_PkArgs = {
 
 
 /** mutation root */
+export type Mutation_RootDelete_Requests_RequestsArgs = {
+  where: Requests_Requests_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Requests_Requests_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Requests_ResponsesArgs = {
+  where: Requests_Responses_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Requests_Responses_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
 export type Mutation_RootDelete_Store_ProductsArgs = {
   where: Store_Products_Bool_Exp;
 };
@@ -3572,6 +5321,18 @@ export type Mutation_RootDelete_Store_ThemeArgs = {
 /** mutation root */
 export type Mutation_RootDelete_Store_Theme_By_PkArgs = {
   ID: Scalars['Int']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Tips_TipsArgs = {
+  where: Tips_Tips_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Tips_Tips_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
 };
 
 
@@ -3684,6 +5445,76 @@ export type Mutation_RootInsert_Content_Pay_Per_View_ContentArgs = {
 export type Mutation_RootInsert_Content_Pay_Per_View_Content_OneArgs = {
   object: Content_Pay_Per_View_Content_Insert_Input;
   on_conflict?: InputMaybe<Content_Pay_Per_View_Content_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Fundraising_Campaign_CategoriesArgs = {
+  objects: Array<Fundraising_Campaign_Categories_Insert_Input>;
+  on_conflict?: InputMaybe<Fundraising_Campaign_Categories_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Fundraising_Campaign_Categories_OneArgs = {
+  object: Fundraising_Campaign_Categories_Insert_Input;
+  on_conflict?: InputMaybe<Fundraising_Campaign_Categories_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Fundraising_Campaign_Category_RelationsArgs = {
+  objects: Array<Fundraising_Campaign_Category_Relations_Insert_Input>;
+  on_conflict?: InputMaybe<Fundraising_Campaign_Category_Relations_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Fundraising_Campaign_Category_Relations_OneArgs = {
+  object: Fundraising_Campaign_Category_Relations_Insert_Input;
+  on_conflict?: InputMaybe<Fundraising_Campaign_Category_Relations_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Fundraising_Campaign_UpdatesArgs = {
+  objects: Array<Fundraising_Campaign_Updates_Insert_Input>;
+  on_conflict?: InputMaybe<Fundraising_Campaign_Updates_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Fundraising_Campaign_Updates_OneArgs = {
+  object: Fundraising_Campaign_Updates_Insert_Input;
+  on_conflict?: InputMaybe<Fundraising_Campaign_Updates_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Fundraising_CampaignsArgs = {
+  objects: Array<Fundraising_Campaigns_Insert_Input>;
+  on_conflict?: InputMaybe<Fundraising_Campaigns_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Fundraising_Campaigns_OneArgs = {
+  object: Fundraising_Campaigns_Insert_Input;
+  on_conflict?: InputMaybe<Fundraising_Campaigns_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Fundraising_ContributionsArgs = {
+  objects: Array<Fundraising_Contributions_Insert_Input>;
+  on_conflict?: InputMaybe<Fundraising_Contributions_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Fundraising_Contributions_OneArgs = {
+  object: Fundraising_Contributions_Insert_Input;
+  on_conflict?: InputMaybe<Fundraising_Contributions_On_Conflict>;
 };
 
 
@@ -3814,6 +5645,34 @@ export type Mutation_RootInsert_Qna_Questions_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_Requests_RequestsArgs = {
+  objects: Array<Requests_Requests_Insert_Input>;
+  on_conflict?: InputMaybe<Requests_Requests_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Requests_Requests_OneArgs = {
+  object: Requests_Requests_Insert_Input;
+  on_conflict?: InputMaybe<Requests_Requests_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Requests_ResponsesArgs = {
+  objects: Array<Requests_Responses_Insert_Input>;
+  on_conflict?: InputMaybe<Requests_Responses_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Requests_Responses_OneArgs = {
+  object: Requests_Responses_Insert_Input;
+  on_conflict?: InputMaybe<Requests_Responses_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_Store_ProductsArgs = {
   objects: Array<Store_Products_Insert_Input>;
   on_conflict?: InputMaybe<Store_Products_On_Conflict>;
@@ -3856,10 +5715,30 @@ export type Mutation_RootInsert_Store_Theme_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_Tips_TipsArgs = {
+  objects: Array<Tips_Tips_Insert_Input>;
+  on_conflict?: InputMaybe<Tips_Tips_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Tips_Tips_OneArgs = {
+  object: Tips_Tips_Insert_Input;
+  on_conflict?: InputMaybe<Tips_Tips_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdateCalendarAvailabilityArgs = {
   productID: Scalars['String']['input'];
   rrulePattern: Scalars['String']['input'];
   slotDuration: Scalars['Int']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateFundraisingCampaignArgs = {
+  input: UpdateFundraisingCampaignInput;
 };
 
 
@@ -4072,6 +5951,110 @@ export type Mutation_RootUpdate_Content_Pay_Per_View_Content_ManyArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdate_Fundraising_Campaign_CategoriesArgs = {
+  _set?: InputMaybe<Fundraising_Campaign_Categories_Set_Input>;
+  where: Fundraising_Campaign_Categories_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_Campaign_Categories_By_PkArgs = {
+  _set?: InputMaybe<Fundraising_Campaign_Categories_Set_Input>;
+  pk_columns: Fundraising_Campaign_Categories_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_Campaign_Categories_ManyArgs = {
+  updates: Array<Fundraising_Campaign_Categories_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_Campaign_Category_RelationsArgs = {
+  _set?: InputMaybe<Fundraising_Campaign_Category_Relations_Set_Input>;
+  where: Fundraising_Campaign_Category_Relations_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_Campaign_Category_Relations_By_PkArgs = {
+  _set?: InputMaybe<Fundraising_Campaign_Category_Relations_Set_Input>;
+  pk_columns: Fundraising_Campaign_Category_Relations_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_Campaign_Category_Relations_ManyArgs = {
+  updates: Array<Fundraising_Campaign_Category_Relations_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_Campaign_UpdatesArgs = {
+  _set?: InputMaybe<Fundraising_Campaign_Updates_Set_Input>;
+  where: Fundraising_Campaign_Updates_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_Campaign_Updates_By_PkArgs = {
+  _set?: InputMaybe<Fundraising_Campaign_Updates_Set_Input>;
+  pk_columns: Fundraising_Campaign_Updates_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_Campaign_Updates_ManyArgs = {
+  updates: Array<Fundraising_Campaign_Updates_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_CampaignsArgs = {
+  _inc?: InputMaybe<Fundraising_Campaigns_Inc_Input>;
+  _set?: InputMaybe<Fundraising_Campaigns_Set_Input>;
+  where: Fundraising_Campaigns_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_Campaigns_By_PkArgs = {
+  _inc?: InputMaybe<Fundraising_Campaigns_Inc_Input>;
+  _set?: InputMaybe<Fundraising_Campaigns_Set_Input>;
+  pk_columns: Fundraising_Campaigns_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_Campaigns_ManyArgs = {
+  updates: Array<Fundraising_Campaigns_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_ContributionsArgs = {
+  _inc?: InputMaybe<Fundraising_Contributions_Inc_Input>;
+  _set?: InputMaybe<Fundraising_Contributions_Set_Input>;
+  where: Fundraising_Contributions_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_Contributions_By_PkArgs = {
+  _inc?: InputMaybe<Fundraising_Contributions_Inc_Input>;
+  _set?: InputMaybe<Fundraising_Contributions_Set_Input>;
+  pk_columns: Fundraising_Contributions_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Fundraising_Contributions_ManyArgs = {
+  updates: Array<Fundraising_Contributions_Updates>;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdate_Oauth_UsersArgs = {
   _set?: InputMaybe<Oauth_Users_Set_Input>;
   where: Oauth_Users_Bool_Exp;
@@ -4278,6 +6261,46 @@ export type Mutation_RootUpdate_Qna_Questions_ManyArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdate_Requests_RequestsArgs = {
+  _set?: InputMaybe<Requests_Requests_Set_Input>;
+  where: Requests_Requests_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Requests_Requests_By_PkArgs = {
+  _set?: InputMaybe<Requests_Requests_Set_Input>;
+  pk_columns: Requests_Requests_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Requests_Requests_ManyArgs = {
+  updates: Array<Requests_Requests_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Requests_ResponsesArgs = {
+  _set?: InputMaybe<Requests_Responses_Set_Input>;
+  where: Requests_Responses_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Requests_Responses_By_PkArgs = {
+  _set?: InputMaybe<Requests_Responses_Set_Input>;
+  pk_columns: Requests_Responses_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Requests_Responses_ManyArgs = {
+  updates: Array<Requests_Responses_Updates>;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdate_Store_ProductsArgs = {
   _append?: InputMaybe<Store_Products_Append_Input>;
   _delete_at_path?: InputMaybe<Store_Products_Delete_At_Path_Input>;
@@ -4360,6 +6383,28 @@ export type Mutation_RootUpdate_Store_Theme_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Store_Theme_ManyArgs = {
   updates: Array<Store_Theme_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Tips_TipsArgs = {
+  _inc?: InputMaybe<Tips_Tips_Inc_Input>;
+  _set?: InputMaybe<Tips_Tips_Set_Input>;
+  where: Tips_Tips_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Tips_Tips_By_PkArgs = {
+  _inc?: InputMaybe<Tips_Tips_Inc_Input>;
+  _set?: InputMaybe<Tips_Tips_Set_Input>;
+  pk_columns: Tips_Tips_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Tips_Tips_ManyArgs = {
+  updates: Array<Tips_Tips_Updates>;
 };
 
 
@@ -6742,6 +8787,33 @@ export type Qna_Questions_Aggregate = {
   nodes: Array<Qna_Questions>;
 };
 
+export type Qna_Questions_Aggregate_Bool_Exp = {
+  bool_and?: InputMaybe<Qna_Questions_Aggregate_Bool_Exp_Bool_And>;
+  bool_or?: InputMaybe<Qna_Questions_Aggregate_Bool_Exp_Bool_Or>;
+  count?: InputMaybe<Qna_Questions_Aggregate_Bool_Exp_Count>;
+};
+
+export type Qna_Questions_Aggregate_Bool_Exp_Bool_And = {
+  arguments: Qna_Questions_Select_Column_Qna_Questions_Aggregate_Bool_Exp_Bool_And_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Qna_Questions_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Qna_Questions_Aggregate_Bool_Exp_Bool_Or = {
+  arguments: Qna_Questions_Select_Column_Qna_Questions_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Qna_Questions_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Qna_Questions_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Qna_Questions_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Qna_Questions_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
 /** aggregate fields of "qna.questions" */
 export type Qna_Questions_Aggregate_Fields = {
   __typename?: 'qna_questions_aggregate_fields';
@@ -6755,6 +8827,20 @@ export type Qna_Questions_Aggregate_Fields = {
 export type Qna_Questions_Aggregate_FieldsCountArgs = {
   columns?: InputMaybe<Array<Qna_Questions_Select_Column>>;
   distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** order by aggregate values of table "qna.questions" */
+export type Qna_Questions_Aggregate_Order_By = {
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Qna_Questions_Max_Order_By>;
+  min?: InputMaybe<Qna_Questions_Min_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "qna.questions" */
+export type Qna_Questions_Arr_Rel_Insert_Input = {
+  data: Array<Qna_Questions_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Qna_Questions_On_Conflict>;
 };
 
 /** Boolean expression to filter rows from the table "qna.questions". All fields are combined with a logical 'AND'. */
@@ -6808,6 +8894,19 @@ export type Qna_Questions_Max_Fields = {
   userEmail?: Maybe<Scalars['String']['output']>;
 };
 
+/** order by max() on columns of table "qna.questions" */
+export type Qna_Questions_Max_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  expiresAt?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  questionText?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
+};
+
 /** aggregate min on columns */
 export type Qna_Questions_Min_Fields = {
   __typename?: 'qna_questions_min_fields';
@@ -6820,6 +8919,19 @@ export type Qna_Questions_Min_Fields = {
   status?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   userEmail?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by min() on columns of table "qna.questions" */
+export type Qna_Questions_Min_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  expiresAt?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  questionText?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
 };
 
 /** response of any mutation on the table "qna.questions" */
@@ -6879,6 +8991,18 @@ export enum Qna_Questions_Select_Column {
   UpdatedAt = 'updatedAt',
   /** column name */
   UserEmail = 'userEmail'
+}
+
+/** select "qna_questions_aggregate_bool_exp_bool_and_arguments_columns" columns of table "qna.questions" */
+export enum Qna_Questions_Select_Column_Qna_Questions_Aggregate_Bool_Exp_Bool_And_Arguments_Columns {
+  /** column name */
+  IsPublic = 'isPublic'
+}
+
+/** select "qna_questions_aggregate_bool_exp_bool_or_arguments_columns" columns of table "qna.questions" */
+export enum Qna_Questions_Select_Column_Qna_Questions_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns {
+  /** column name */
+  IsPublic = 'isPublic'
 }
 
 /** input type for updating data in table "qna.questions" */
@@ -6975,6 +9099,7 @@ export type Query_Root = {
   calendar_exceptions_aggregate: Calendar_Exceptions_Aggregate;
   /** fetch data from the table: "calendar.exceptions" using primary key columns */
   calendar_exceptions_by_pk?: Maybe<Calendar_Exceptions>;
+  campaignCategories: Array<CampaignCategory>;
   /** fetch data from the table: "content.calendar_slots" */
   content_calendar_slots: Array<Content_Calendar_Slots>;
   /** fetch aggregated fields from the table: "content.calendar_slots" */
@@ -6999,7 +9124,38 @@ export type Query_Root = {
   content_pay_per_view_content_aggregate: Content_Pay_Per_View_Content_Aggregate;
   /** fetch data from the table: "content.pay_per_view_content" using primary key columns */
   content_pay_per_view_content_by_pk?: Maybe<Content_Pay_Per_View_Content>;
+  creatorFundraisingCampaigns: Array<FundraisingCampaign>;
   creatorQuestions: Array<Question>;
+  /** fetch data from the table: "fundraising.campaign_categories" */
+  fundraising_campaign_categories: Array<Fundraising_Campaign_Categories>;
+  /** fetch aggregated fields from the table: "fundraising.campaign_categories" */
+  fundraising_campaign_categories_aggregate: Fundraising_Campaign_Categories_Aggregate;
+  /** fetch data from the table: "fundraising.campaign_categories" using primary key columns */
+  fundraising_campaign_categories_by_pk?: Maybe<Fundraising_Campaign_Categories>;
+  /** fetch data from the table: "fundraising.campaign_category_relations" */
+  fundraising_campaign_category_relations: Array<Fundraising_Campaign_Category_Relations>;
+  /** fetch aggregated fields from the table: "fundraising.campaign_category_relations" */
+  fundraising_campaign_category_relations_aggregate: Fundraising_Campaign_Category_Relations_Aggregate;
+  /** fetch data from the table: "fundraising.campaign_category_relations" using primary key columns */
+  fundraising_campaign_category_relations_by_pk?: Maybe<Fundraising_Campaign_Category_Relations>;
+  /** fetch data from the table: "fundraising.campaign_updates" */
+  fundraising_campaign_updates: Array<Fundraising_Campaign_Updates>;
+  /** fetch aggregated fields from the table: "fundraising.campaign_updates" */
+  fundraising_campaign_updates_aggregate: Fundraising_Campaign_Updates_Aggregate;
+  /** fetch data from the table: "fundraising.campaign_updates" using primary key columns */
+  fundraising_campaign_updates_by_pk?: Maybe<Fundraising_Campaign_Updates>;
+  /** fetch data from the table: "fundraising.campaigns" */
+  fundraising_campaigns: Array<Fundraising_Campaigns>;
+  /** fetch aggregated fields from the table: "fundraising.campaigns" */
+  fundraising_campaigns_aggregate: Fundraising_Campaigns_Aggregate;
+  /** fetch data from the table: "fundraising.campaigns" using primary key columns */
+  fundraising_campaigns_by_pk?: Maybe<Fundraising_Campaigns>;
+  /** fetch data from the table: "fundraising.contributions" */
+  fundraising_contributions: Array<Fundraising_Contributions>;
+  /** fetch aggregated fields from the table: "fundraising.contributions" */
+  fundraising_contributions_aggregate: Fundraising_Contributions_Aggregate;
+  /** fetch data from the table: "fundraising.contributions" using primary key columns */
+  fundraising_contributions_by_pk?: Maybe<Fundraising_Contributions>;
   /** fetch data from the table: "oauth.users" */
   oauth_users: Array<Oauth_Users>;
   /** fetch aggregated fields from the table: "oauth.users" */
@@ -7058,6 +9214,18 @@ export type Query_Root = {
   qna_questions_aggregate: Qna_Questions_Aggregate;
   /** fetch data from the table: "qna.questions" using primary key columns */
   qna_questions_by_pk?: Maybe<Qna_Questions>;
+  /** fetch data from the table: "requests.requests" */
+  requests_requests: Array<Requests_Requests>;
+  /** fetch aggregated fields from the table: "requests.requests" */
+  requests_requests_aggregate: Requests_Requests_Aggregate;
+  /** fetch data from the table: "requests.requests" using primary key columns */
+  requests_requests_by_pk?: Maybe<Requests_Requests>;
+  /** fetch data from the table: "requests.responses" */
+  requests_responses: Array<Requests_Responses>;
+  /** fetch aggregated fields from the table: "requests.responses" */
+  requests_responses_aggregate: Requests_Responses_Aggregate;
+  /** fetch data from the table: "requests.responses" using primary key columns */
+  requests_responses_by_pk?: Maybe<Requests_Responses>;
   store: Store;
   /** fetch data from the table: "store.products" */
   store_products: Array<Store_Products>;
@@ -7077,6 +9245,12 @@ export type Query_Root = {
   store_theme_aggregate: Store_Theme_Aggregate;
   /** fetch data from the table: "store.theme" using primary key columns */
   store_theme_by_pk?: Maybe<Store_Theme>;
+  /** fetch data from the table: "tips.tips" */
+  tips_tips: Array<Tips_Tips>;
+  /** fetch aggregated fields from the table: "tips.tips" */
+  tips_tips_aggregate: Tips_Tips_Aggregate;
+  /** fetch data from the table: "tips.tips" using primary key columns */
+  tips_tips_by_pk?: Maybe<Tips_Tips>;
   updateProfile: Scalars['Boolean']['output'];
   whoami: User;
 };
@@ -7268,6 +9442,122 @@ export type Query_RootContent_Pay_Per_View_Content_AggregateArgs = {
 
 
 export type Query_RootContent_Pay_Per_View_Content_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootFundraising_Campaign_CategoriesArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Categories_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Categories_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Categories_Bool_Exp>;
+};
+
+
+export type Query_RootFundraising_Campaign_Categories_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Categories_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Categories_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Categories_Bool_Exp>;
+};
+
+
+export type Query_RootFundraising_Campaign_Categories_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootFundraising_Campaign_Category_RelationsArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+};
+
+
+export type Query_RootFundraising_Campaign_Category_Relations_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+};
+
+
+export type Query_RootFundraising_Campaign_Category_Relations_By_PkArgs = {
+  campaignID: Scalars['uuid']['input'];
+  categoryID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootFundraising_Campaign_UpdatesArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Updates_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Updates_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Updates_Bool_Exp>;
+};
+
+
+export type Query_RootFundraising_Campaign_Updates_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Updates_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Updates_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Updates_Bool_Exp>;
+};
+
+
+export type Query_RootFundraising_Campaign_Updates_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootFundraising_CampaignsArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaigns_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaigns_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaigns_Bool_Exp>;
+};
+
+
+export type Query_RootFundraising_Campaigns_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaigns_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaigns_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaigns_Bool_Exp>;
+};
+
+
+export type Query_RootFundraising_Campaigns_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootFundraising_ContributionsArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Contributions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Contributions_Order_By>>;
+  where?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+};
+
+
+export type Query_RootFundraising_Contributions_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Contributions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Contributions_Order_By>>;
+  where?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+};
+
+
+export type Query_RootFundraising_Contributions_By_PkArgs = {
   ID: Scalars['uuid']['input'];
 };
 
@@ -7494,6 +9784,52 @@ export type Query_RootQna_Questions_By_PkArgs = {
 };
 
 
+export type Query_RootRequests_RequestsArgs = {
+  distinct_on?: InputMaybe<Array<Requests_Requests_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Requests_Requests_Order_By>>;
+  where?: InputMaybe<Requests_Requests_Bool_Exp>;
+};
+
+
+export type Query_RootRequests_Requests_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Requests_Requests_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Requests_Requests_Order_By>>;
+  where?: InputMaybe<Requests_Requests_Bool_Exp>;
+};
+
+
+export type Query_RootRequests_Requests_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootRequests_ResponsesArgs = {
+  distinct_on?: InputMaybe<Array<Requests_Responses_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Requests_Responses_Order_By>>;
+  where?: InputMaybe<Requests_Responses_Bool_Exp>;
+};
+
+
+export type Query_RootRequests_Responses_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Requests_Responses_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Requests_Responses_Order_By>>;
+  where?: InputMaybe<Requests_Responses_Bool_Exp>;
+};
+
+
+export type Query_RootRequests_Responses_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
 export type Query_RootStoreArgs = {
   slug: Scalars['String']['input'];
 };
@@ -7568,9 +9904,497 @@ export type Query_RootStore_Theme_By_PkArgs = {
 };
 
 
+export type Query_RootTips_TipsArgs = {
+  distinct_on?: InputMaybe<Array<Tips_Tips_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Tips_Tips_Order_By>>;
+  where?: InputMaybe<Tips_Tips_Bool_Exp>;
+};
+
+
+export type Query_RootTips_Tips_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Tips_Tips_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Tips_Tips_Order_By>>;
+  where?: InputMaybe<Tips_Tips_Bool_Exp>;
+};
+
+
+export type Query_RootTips_Tips_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
 export type Query_RootUpdateProfileArgs = {
   fullName: Scalars['String']['input'];
   phoneNumber: Scalars['String']['input'];
+};
+
+/** columns and relationships of "requests.requests" */
+export type Requests_Requests = {
+  __typename?: 'requests_requests';
+  ID: Scalars['uuid']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  creatorID: Scalars['String']['output'];
+  description: Scalars['String']['output'];
+  fileURL?: Maybe<Scalars['String']['output']>;
+  productID: Scalars['uuid']['output'];
+  status: Scalars['String']['output'];
+  subject: Scalars['String']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+  userEmail: Scalars['String']['output'];
+};
+
+/** aggregated selection of "requests.requests" */
+export type Requests_Requests_Aggregate = {
+  __typename?: 'requests_requests_aggregate';
+  aggregate?: Maybe<Requests_Requests_Aggregate_Fields>;
+  nodes: Array<Requests_Requests>;
+};
+
+export type Requests_Requests_Aggregate_Bool_Exp = {
+  count?: InputMaybe<Requests_Requests_Aggregate_Bool_Exp_Count>;
+};
+
+export type Requests_Requests_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Requests_Requests_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Requests_Requests_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
+/** aggregate fields of "requests.requests" */
+export type Requests_Requests_Aggregate_Fields = {
+  __typename?: 'requests_requests_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Requests_Requests_Max_Fields>;
+  min?: Maybe<Requests_Requests_Min_Fields>;
+};
+
+
+/** aggregate fields of "requests.requests" */
+export type Requests_Requests_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Requests_Requests_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** order by aggregate values of table "requests.requests" */
+export type Requests_Requests_Aggregate_Order_By = {
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Requests_Requests_Max_Order_By>;
+  min?: InputMaybe<Requests_Requests_Min_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "requests.requests" */
+export type Requests_Requests_Arr_Rel_Insert_Input = {
+  data: Array<Requests_Requests_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Requests_Requests_On_Conflict>;
+};
+
+/** Boolean expression to filter rows from the table "requests.requests". All fields are combined with a logical 'AND'. */
+export type Requests_Requests_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Requests_Requests_Bool_Exp>>;
+  _not?: InputMaybe<Requests_Requests_Bool_Exp>;
+  _or?: InputMaybe<Array<Requests_Requests_Bool_Exp>>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
+  description?: InputMaybe<String_Comparison_Exp>;
+  fileURL?: InputMaybe<String_Comparison_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  status?: InputMaybe<String_Comparison_Exp>;
+  subject?: InputMaybe<String_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  userEmail?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "requests.requests" */
+export enum Requests_Requests_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  RequestsPkey = 'requests_pkey'
+}
+
+/** input type for inserting data into table "requests.requests" */
+export type Requests_Requests_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  fileURL?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  subject?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Requests_Requests_Max_Fields = {
+  __typename?: 'requests_requests_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  fileURL?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  subject?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userEmail?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by max() on columns of table "requests.requests" */
+export type Requests_Requests_Max_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  description?: InputMaybe<Order_By>;
+  fileURL?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
+  subject?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
+};
+
+/** aggregate min on columns */
+export type Requests_Requests_Min_Fields = {
+  __typename?: 'requests_requests_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  fileURL?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  subject?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userEmail?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by min() on columns of table "requests.requests" */
+export type Requests_Requests_Min_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  description?: InputMaybe<Order_By>;
+  fileURL?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
+  subject?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
+};
+
+/** response of any mutation on the table "requests.requests" */
+export type Requests_Requests_Mutation_Response = {
+  __typename?: 'requests_requests_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Requests_Requests>;
+};
+
+/** on_conflict condition type for table "requests.requests" */
+export type Requests_Requests_On_Conflict = {
+  constraint: Requests_Requests_Constraint;
+  update_columns?: Array<Requests_Requests_Update_Column>;
+  where?: InputMaybe<Requests_Requests_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "requests.requests". */
+export type Requests_Requests_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  description?: InputMaybe<Order_By>;
+  fileURL?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
+  subject?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: requests.requests */
+export type Requests_Requests_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "requests.requests" */
+export enum Requests_Requests_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Description = 'description',
+  /** column name */
+  FileUrl = 'fileURL',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  Subject = 'subject',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserEmail = 'userEmail'
+}
+
+/** input type for updating data in table "requests.requests" */
+export type Requests_Requests_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  fileURL?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  subject?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "requests_requests" */
+export type Requests_Requests_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Requests_Requests_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Requests_Requests_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  fileURL?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  subject?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "requests.requests" */
+export enum Requests_Requests_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Description = 'description',
+  /** column name */
+  FileUrl = 'fileURL',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  Subject = 'subject',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserEmail = 'userEmail'
+}
+
+export type Requests_Requests_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Requests_Requests_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Requests_Requests_Bool_Exp;
+};
+
+/** columns and relationships of "requests.responses" */
+export type Requests_Responses = {
+  __typename?: 'requests_responses';
+  ID: Scalars['uuid']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  description: Scalars['String']['output'];
+  fileURL?: Maybe<Scalars['String']['output']>;
+  requestID: Scalars['uuid']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+};
+
+/** aggregated selection of "requests.responses" */
+export type Requests_Responses_Aggregate = {
+  __typename?: 'requests_responses_aggregate';
+  aggregate?: Maybe<Requests_Responses_Aggregate_Fields>;
+  nodes: Array<Requests_Responses>;
+};
+
+/** aggregate fields of "requests.responses" */
+export type Requests_Responses_Aggregate_Fields = {
+  __typename?: 'requests_responses_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Requests_Responses_Max_Fields>;
+  min?: Maybe<Requests_Responses_Min_Fields>;
+};
+
+
+/** aggregate fields of "requests.responses" */
+export type Requests_Responses_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Requests_Responses_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "requests.responses". All fields are combined with a logical 'AND'. */
+export type Requests_Responses_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Requests_Responses_Bool_Exp>>;
+  _not?: InputMaybe<Requests_Responses_Bool_Exp>;
+  _or?: InputMaybe<Array<Requests_Responses_Bool_Exp>>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  description?: InputMaybe<String_Comparison_Exp>;
+  fileURL?: InputMaybe<String_Comparison_Exp>;
+  requestID?: InputMaybe<Uuid_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "requests.responses" */
+export enum Requests_Responses_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  ResponsesPkey = 'responses_pkey'
+}
+
+/** input type for inserting data into table "requests.responses" */
+export type Requests_Responses_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  fileURL?: InputMaybe<Scalars['String']['input']>;
+  requestID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Requests_Responses_Max_Fields = {
+  __typename?: 'requests_responses_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  fileURL?: Maybe<Scalars['String']['output']>;
+  requestID?: Maybe<Scalars['uuid']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Requests_Responses_Min_Fields = {
+  __typename?: 'requests_responses_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  fileURL?: Maybe<Scalars['String']['output']>;
+  requestID?: Maybe<Scalars['uuid']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "requests.responses" */
+export type Requests_Responses_Mutation_Response = {
+  __typename?: 'requests_responses_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Requests_Responses>;
+};
+
+/** on_conflict condition type for table "requests.responses" */
+export type Requests_Responses_On_Conflict = {
+  constraint: Requests_Responses_Constraint;
+  update_columns?: Array<Requests_Responses_Update_Column>;
+  where?: InputMaybe<Requests_Responses_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "requests.responses". */
+export type Requests_Responses_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  description?: InputMaybe<Order_By>;
+  fileURL?: InputMaybe<Order_By>;
+  requestID?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: requests.responses */
+export type Requests_Responses_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "requests.responses" */
+export enum Requests_Responses_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  Description = 'description',
+  /** column name */
+  FileUrl = 'fileURL',
+  /** column name */
+  RequestId = 'requestID',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+/** input type for updating data in table "requests.responses" */
+export type Requests_Responses_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  fileURL?: InputMaybe<Scalars['String']['input']>;
+  requestID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** Streaming cursor of the table "requests_responses" */
+export type Requests_Responses_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Requests_Responses_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Requests_Responses_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  fileURL?: InputMaybe<Scalars['String']['input']>;
+  requestID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** update columns of table "requests.responses" */
+export enum Requests_Responses_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  Description = 'description',
+  /** column name */
+  FileUrl = 'fileURL',
+  /** column name */
+  RequestId = 'requestID',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+export type Requests_Responses_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Requests_Responses_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Requests_Responses_Bool_Exp;
 };
 
 /** columns and relationships of "store.products" */
@@ -7587,6 +10411,8 @@ export type Store_Products = {
   calendar_slots: Array<Content_Calendar_Slots>;
   /** An aggregate relationship */
   calendar_slots_aggregate: Content_Calendar_Slots_Aggregate;
+  /** An object relationship */
+  campaign?: Maybe<Fundraising_Campaigns>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   ctaEnabled: Scalars['Boolean']['output'];
   ctaText?: Maybe<Scalars['String']['output']>;
@@ -7607,9 +10433,19 @@ export type Store_Products = {
   /** An aggregate relationship */
   pay_per_view_contents_aggregate: Content_Pay_Per_View_Content_Aggregate;
   price: Scalars['numeric']['output'];
+  /** An array relationship */
+  questions: Array<Qna_Questions>;
+  /** An aggregate relationship */
+  questions_aggregate: Qna_Questions_Aggregate;
+  /** An array relationship */
+  requests: Array<Requests_Requests>;
+  /** An aggregate relationship */
+  requests_aggregate: Requests_Requests_Aggregate;
   /** An object relationship */
   store: Store_Stores;
   storeID: Scalars['uuid']['output'];
+  /** An object relationship */
+  tip?: Maybe<Tips_Tips>;
   type?: Maybe<Scalars['product_type']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
@@ -7698,6 +10534,46 @@ export type Store_ProductsPay_Per_View_Contents_AggregateArgs = {
   offset?: InputMaybe<Scalars['Int']['input']>;
   order_by?: InputMaybe<Array<Content_Pay_Per_View_Content_Order_By>>;
   where?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.products" */
+export type Store_ProductsQuestionsArgs = {
+  distinct_on?: InputMaybe<Array<Qna_Questions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Qna_Questions_Order_By>>;
+  where?: InputMaybe<Qna_Questions_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.products" */
+export type Store_ProductsQuestions_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Qna_Questions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Qna_Questions_Order_By>>;
+  where?: InputMaybe<Qna_Questions_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.products" */
+export type Store_ProductsRequestsArgs = {
+  distinct_on?: InputMaybe<Array<Requests_Requests_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Requests_Requests_Order_By>>;
+  where?: InputMaybe<Requests_Requests_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.products" */
+export type Store_ProductsRequests_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Requests_Requests_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Requests_Requests_Order_By>>;
+  where?: InputMaybe<Requests_Requests_Bool_Exp>;
 };
 
 /** aggregated selection of "store.products" */
@@ -7808,6 +10684,7 @@ export type Store_Products_Bool_Exp = {
   bookings_aggregate?: InputMaybe<Calendar_Bookings_Aggregate_Bool_Exp>;
   calendar_slots?: InputMaybe<Content_Calendar_Slots_Bool_Exp>;
   calendar_slots_aggregate?: InputMaybe<Content_Calendar_Slots_Aggregate_Bool_Exp>;
+  campaign?: InputMaybe<Fundraising_Campaigns_Bool_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   ctaEnabled?: InputMaybe<Boolean_Comparison_Exp>;
   ctaText?: InputMaybe<String_Comparison_Exp>;
@@ -7823,8 +10700,13 @@ export type Store_Products_Bool_Exp = {
   pay_per_view_contents?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
   pay_per_view_contents_aggregate?: InputMaybe<Content_Pay_Per_View_Content_Aggregate_Bool_Exp>;
   price?: InputMaybe<Numeric_Comparison_Exp>;
+  questions?: InputMaybe<Qna_Questions_Bool_Exp>;
+  questions_aggregate?: InputMaybe<Qna_Questions_Aggregate_Bool_Exp>;
+  requests?: InputMaybe<Requests_Requests_Bool_Exp>;
+  requests_aggregate?: InputMaybe<Requests_Requests_Aggregate_Bool_Exp>;
   store?: InputMaybe<Store_Stores_Bool_Exp>;
   storeID?: InputMaybe<Uuid_Comparison_Exp>;
+  tip?: InputMaybe<Tips_Tips_Bool_Exp>;
   type?: InputMaybe<Product_Type_Comparison_Exp>;
   updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
 };
@@ -7862,6 +10744,7 @@ export type Store_Products_Insert_Input = {
   availability?: InputMaybe<Calendar_Availability_Obj_Rel_Insert_Input>;
   bookings?: InputMaybe<Calendar_Bookings_Arr_Rel_Insert_Input>;
   calendar_slots?: InputMaybe<Content_Calendar_Slots_Arr_Rel_Insert_Input>;
+  campaign?: InputMaybe<Fundraising_Campaigns_Obj_Rel_Insert_Input>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
@@ -7875,8 +10758,11 @@ export type Store_Products_Insert_Input = {
   orders?: InputMaybe<Payments_Orders_Arr_Rel_Insert_Input>;
   pay_per_view_contents?: InputMaybe<Content_Pay_Per_View_Content_Arr_Rel_Insert_Input>;
   price?: InputMaybe<Scalars['numeric']['input']>;
+  questions?: InputMaybe<Qna_Questions_Arr_Rel_Insert_Input>;
+  requests?: InputMaybe<Requests_Requests_Arr_Rel_Insert_Input>;
   store?: InputMaybe<Store_Stores_Obj_Rel_Insert_Input>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
+  tip?: InputMaybe<Tips_Tips_Obj_Rel_Insert_Input>;
   type?: InputMaybe<Scalars['product_type']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
@@ -7972,6 +10858,7 @@ export type Store_Products_Order_By = {
   availability?: InputMaybe<Calendar_Availability_Order_By>;
   bookings_aggregate?: InputMaybe<Calendar_Bookings_Aggregate_Order_By>;
   calendar_slots_aggregate?: InputMaybe<Content_Calendar_Slots_Aggregate_Order_By>;
+  campaign?: InputMaybe<Fundraising_Campaigns_Order_By>;
   createdAt?: InputMaybe<Order_By>;
   ctaEnabled?: InputMaybe<Order_By>;
   ctaText?: InputMaybe<Order_By>;
@@ -7985,8 +10872,11 @@ export type Store_Products_Order_By = {
   orders_aggregate?: InputMaybe<Payments_Orders_Aggregate_Order_By>;
   pay_per_view_contents_aggregate?: InputMaybe<Content_Pay_Per_View_Content_Aggregate_Order_By>;
   price?: InputMaybe<Order_By>;
+  questions_aggregate?: InputMaybe<Qna_Questions_Aggregate_Order_By>;
+  requests_aggregate?: InputMaybe<Requests_Requests_Aggregate_Order_By>;
   store?: InputMaybe<Store_Stores_Order_By>;
   storeID?: InputMaybe<Order_By>;
+  tip?: InputMaybe<Tips_Tips_Order_By>;
   type?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
 };
@@ -9143,6 +12033,46 @@ export type Subscription_Root = {
   content_pay_per_view_content_by_pk?: Maybe<Content_Pay_Per_View_Content>;
   /** fetch data from the table in a streaming manner: "content.pay_per_view_content" */
   content_pay_per_view_content_stream: Array<Content_Pay_Per_View_Content>;
+  /** fetch data from the table: "fundraising.campaign_categories" */
+  fundraising_campaign_categories: Array<Fundraising_Campaign_Categories>;
+  /** fetch aggregated fields from the table: "fundraising.campaign_categories" */
+  fundraising_campaign_categories_aggregate: Fundraising_Campaign_Categories_Aggregate;
+  /** fetch data from the table: "fundraising.campaign_categories" using primary key columns */
+  fundraising_campaign_categories_by_pk?: Maybe<Fundraising_Campaign_Categories>;
+  /** fetch data from the table in a streaming manner: "fundraising.campaign_categories" */
+  fundraising_campaign_categories_stream: Array<Fundraising_Campaign_Categories>;
+  /** fetch data from the table: "fundraising.campaign_category_relations" */
+  fundraising_campaign_category_relations: Array<Fundraising_Campaign_Category_Relations>;
+  /** fetch aggregated fields from the table: "fundraising.campaign_category_relations" */
+  fundraising_campaign_category_relations_aggregate: Fundraising_Campaign_Category_Relations_Aggregate;
+  /** fetch data from the table: "fundraising.campaign_category_relations" using primary key columns */
+  fundraising_campaign_category_relations_by_pk?: Maybe<Fundraising_Campaign_Category_Relations>;
+  /** fetch data from the table in a streaming manner: "fundraising.campaign_category_relations" */
+  fundraising_campaign_category_relations_stream: Array<Fundraising_Campaign_Category_Relations>;
+  /** fetch data from the table: "fundraising.campaign_updates" */
+  fundraising_campaign_updates: Array<Fundraising_Campaign_Updates>;
+  /** fetch aggregated fields from the table: "fundraising.campaign_updates" */
+  fundraising_campaign_updates_aggregate: Fundraising_Campaign_Updates_Aggregate;
+  /** fetch data from the table: "fundraising.campaign_updates" using primary key columns */
+  fundraising_campaign_updates_by_pk?: Maybe<Fundraising_Campaign_Updates>;
+  /** fetch data from the table in a streaming manner: "fundraising.campaign_updates" */
+  fundraising_campaign_updates_stream: Array<Fundraising_Campaign_Updates>;
+  /** fetch data from the table: "fundraising.campaigns" */
+  fundraising_campaigns: Array<Fundraising_Campaigns>;
+  /** fetch aggregated fields from the table: "fundraising.campaigns" */
+  fundraising_campaigns_aggregate: Fundraising_Campaigns_Aggregate;
+  /** fetch data from the table: "fundraising.campaigns" using primary key columns */
+  fundraising_campaigns_by_pk?: Maybe<Fundraising_Campaigns>;
+  /** fetch data from the table in a streaming manner: "fundraising.campaigns" */
+  fundraising_campaigns_stream: Array<Fundraising_Campaigns>;
+  /** fetch data from the table: "fundraising.contributions" */
+  fundraising_contributions: Array<Fundraising_Contributions>;
+  /** fetch aggregated fields from the table: "fundraising.contributions" */
+  fundraising_contributions_aggregate: Fundraising_Contributions_Aggregate;
+  /** fetch data from the table: "fundraising.contributions" using primary key columns */
+  fundraising_contributions_by_pk?: Maybe<Fundraising_Contributions>;
+  /** fetch data from the table in a streaming manner: "fundraising.contributions" */
+  fundraising_contributions_stream: Array<Fundraising_Contributions>;
   /** fetch data from the table: "oauth.users" */
   oauth_users: Array<Oauth_Users>;
   /** fetch aggregated fields from the table: "oauth.users" */
@@ -9215,6 +12145,22 @@ export type Subscription_Root = {
   qna_questions_by_pk?: Maybe<Qna_Questions>;
   /** fetch data from the table in a streaming manner: "qna.questions" */
   qna_questions_stream: Array<Qna_Questions>;
+  /** fetch data from the table: "requests.requests" */
+  requests_requests: Array<Requests_Requests>;
+  /** fetch aggregated fields from the table: "requests.requests" */
+  requests_requests_aggregate: Requests_Requests_Aggregate;
+  /** fetch data from the table: "requests.requests" using primary key columns */
+  requests_requests_by_pk?: Maybe<Requests_Requests>;
+  /** fetch data from the table in a streaming manner: "requests.requests" */
+  requests_requests_stream: Array<Requests_Requests>;
+  /** fetch data from the table: "requests.responses" */
+  requests_responses: Array<Requests_Responses>;
+  /** fetch aggregated fields from the table: "requests.responses" */
+  requests_responses_aggregate: Requests_Responses_Aggregate;
+  /** fetch data from the table: "requests.responses" using primary key columns */
+  requests_responses_by_pk?: Maybe<Requests_Responses>;
+  /** fetch data from the table in a streaming manner: "requests.responses" */
+  requests_responses_stream: Array<Requests_Responses>;
   /** fetch data from the table: "store.products" */
   store_products: Array<Store_Products>;
   /** fetch aggregated fields from the table: "store.products" */
@@ -9239,6 +12185,14 @@ export type Subscription_Root = {
   store_theme_by_pk?: Maybe<Store_Theme>;
   /** fetch data from the table in a streaming manner: "store.theme" */
   store_theme_stream: Array<Store_Theme>;
+  /** fetch data from the table: "tips.tips" */
+  tips_tips: Array<Tips_Tips>;
+  /** fetch aggregated fields from the table: "tips.tips" */
+  tips_tips_aggregate: Tips_Tips_Aggregate;
+  /** fetch data from the table: "tips.tips" using primary key columns */
+  tips_tips_by_pk?: Maybe<Tips_Tips>;
+  /** fetch data from the table in a streaming manner: "tips.tips" */
+  tips_tips_stream: Array<Tips_Tips>;
 };
 
 
@@ -9479,6 +12433,157 @@ export type Subscription_RootContent_Pay_Per_View_Content_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Content_Pay_Per_View_Content_Stream_Cursor_Input>>;
   where?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Campaign_CategoriesArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Categories_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Categories_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Categories_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Campaign_Categories_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Categories_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Categories_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Categories_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Campaign_Categories_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootFundraising_Campaign_Categories_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Fundraising_Campaign_Categories_Stream_Cursor_Input>>;
+  where?: InputMaybe<Fundraising_Campaign_Categories_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Campaign_Category_RelationsArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Campaign_Category_Relations_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Category_Relations_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Campaign_Category_Relations_By_PkArgs = {
+  campaignID: Scalars['uuid']['input'];
+  categoryID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootFundraising_Campaign_Category_Relations_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Fundraising_Campaign_Category_Relations_Stream_Cursor_Input>>;
+  where?: InputMaybe<Fundraising_Campaign_Category_Relations_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Campaign_UpdatesArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Updates_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Updates_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Updates_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Campaign_Updates_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaign_Updates_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaign_Updates_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaign_Updates_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Campaign_Updates_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootFundraising_Campaign_Updates_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Fundraising_Campaign_Updates_Stream_Cursor_Input>>;
+  where?: InputMaybe<Fundraising_Campaign_Updates_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_CampaignsArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaigns_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaigns_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaigns_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Campaigns_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Campaigns_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Campaigns_Order_By>>;
+  where?: InputMaybe<Fundraising_Campaigns_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Campaigns_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootFundraising_Campaigns_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Fundraising_Campaigns_Stream_Cursor_Input>>;
+  where?: InputMaybe<Fundraising_Campaigns_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_ContributionsArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Contributions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Contributions_Order_By>>;
+  where?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Contributions_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Fundraising_Contributions_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Fundraising_Contributions_Order_By>>;
+  where?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+};
+
+
+export type Subscription_RootFundraising_Contributions_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootFundraising_Contributions_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Fundraising_Contributions_Stream_Cursor_Input>>;
+  where?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
 };
 
 
@@ -9752,6 +12857,66 @@ export type Subscription_RootQna_Questions_StreamArgs = {
 };
 
 
+export type Subscription_RootRequests_RequestsArgs = {
+  distinct_on?: InputMaybe<Array<Requests_Requests_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Requests_Requests_Order_By>>;
+  where?: InputMaybe<Requests_Requests_Bool_Exp>;
+};
+
+
+export type Subscription_RootRequests_Requests_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Requests_Requests_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Requests_Requests_Order_By>>;
+  where?: InputMaybe<Requests_Requests_Bool_Exp>;
+};
+
+
+export type Subscription_RootRequests_Requests_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootRequests_Requests_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Requests_Requests_Stream_Cursor_Input>>;
+  where?: InputMaybe<Requests_Requests_Bool_Exp>;
+};
+
+
+export type Subscription_RootRequests_ResponsesArgs = {
+  distinct_on?: InputMaybe<Array<Requests_Responses_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Requests_Responses_Order_By>>;
+  where?: InputMaybe<Requests_Responses_Bool_Exp>;
+};
+
+
+export type Subscription_RootRequests_Responses_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Requests_Responses_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Requests_Responses_Order_By>>;
+  where?: InputMaybe<Requests_Responses_Bool_Exp>;
+};
+
+
+export type Subscription_RootRequests_Responses_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootRequests_Responses_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Requests_Responses_Stream_Cursor_Input>>;
+  where?: InputMaybe<Requests_Responses_Bool_Exp>;
+};
+
+
 export type Subscription_RootStore_ProductsArgs = {
   distinct_on?: InputMaybe<Array<Store_Products_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -9841,6 +13006,36 @@ export type Subscription_RootStore_Theme_StreamArgs = {
   where?: InputMaybe<Store_Theme_Bool_Exp>;
 };
 
+
+export type Subscription_RootTips_TipsArgs = {
+  distinct_on?: InputMaybe<Array<Tips_Tips_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Tips_Tips_Order_By>>;
+  where?: InputMaybe<Tips_Tips_Bool_Exp>;
+};
+
+
+export type Subscription_RootTips_Tips_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Tips_Tips_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Tips_Tips_Order_By>>;
+  where?: InputMaybe<Tips_Tips_Bool_Exp>;
+};
+
+
+export type Subscription_RootTips_Tips_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootTips_Tips_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Tips_Tips_Stream_Cursor_Input>>;
+  where?: InputMaybe<Tips_Tips_Bool_Exp>;
+};
+
 /** Boolean expression to compare columns of type "timestamp". All fields are combined with logical 'AND'. */
 export type Timestamp_Comparison_Exp = {
   _eq?: InputMaybe<Scalars['timestamp']['input']>;
@@ -9865,6 +13060,296 @@ export type Timestamptz_Comparison_Exp = {
   _lte?: InputMaybe<Scalars['timestamptz']['input']>;
   _neq?: InputMaybe<Scalars['timestamptz']['input']>;
   _nin?: InputMaybe<Array<Scalars['timestamptz']['input']>>;
+};
+
+/** columns and relationships of "tips.tips" */
+export type Tips_Tips = {
+  __typename?: 'tips_tips';
+  ID: Scalars['uuid']['output'];
+  amount: Scalars['Int']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  creatorID: Scalars['String']['output'];
+  message: Scalars['String']['output'];
+  productID: Scalars['uuid']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+  userEmail: Scalars['String']['output'];
+  youtubeURL: Scalars['String']['output'];
+};
+
+/** aggregated selection of "tips.tips" */
+export type Tips_Tips_Aggregate = {
+  __typename?: 'tips_tips_aggregate';
+  aggregate?: Maybe<Tips_Tips_Aggregate_Fields>;
+  nodes: Array<Tips_Tips>;
+};
+
+/** aggregate fields of "tips.tips" */
+export type Tips_Tips_Aggregate_Fields = {
+  __typename?: 'tips_tips_aggregate_fields';
+  avg?: Maybe<Tips_Tips_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Tips_Tips_Max_Fields>;
+  min?: Maybe<Tips_Tips_Min_Fields>;
+  stddev?: Maybe<Tips_Tips_Stddev_Fields>;
+  stddev_pop?: Maybe<Tips_Tips_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Tips_Tips_Stddev_Samp_Fields>;
+  sum?: Maybe<Tips_Tips_Sum_Fields>;
+  var_pop?: Maybe<Tips_Tips_Var_Pop_Fields>;
+  var_samp?: Maybe<Tips_Tips_Var_Samp_Fields>;
+  variance?: Maybe<Tips_Tips_Variance_Fields>;
+};
+
+
+/** aggregate fields of "tips.tips" */
+export type Tips_Tips_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Tips_Tips_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Tips_Tips_Avg_Fields = {
+  __typename?: 'tips_tips_avg_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "tips.tips". All fields are combined with a logical 'AND'. */
+export type Tips_Tips_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Tips_Tips_Bool_Exp>>;
+  _not?: InputMaybe<Tips_Tips_Bool_Exp>;
+  _or?: InputMaybe<Array<Tips_Tips_Bool_Exp>>;
+  amount?: InputMaybe<Int_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
+  message?: InputMaybe<String_Comparison_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  userEmail?: InputMaybe<String_Comparison_Exp>;
+  youtubeURL?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "tips.tips" */
+export enum Tips_Tips_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  TipsPkey = 'tips_pkey',
+  /** unique or primary key constraint on columns "productID" */
+  TipsProductIdKey = 'tips_productID_key'
+}
+
+/** input type for incrementing numeric columns in table "tips.tips" */
+export type Tips_Tips_Inc_Input = {
+  amount?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "tips.tips" */
+export type Tips_Tips_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  message?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
+  youtubeURL?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Tips_Tips_Max_Fields = {
+  __typename?: 'tips_tips_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  amount?: Maybe<Scalars['Int']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  message?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userEmail?: Maybe<Scalars['String']['output']>;
+  youtubeURL?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Tips_Tips_Min_Fields = {
+  __typename?: 'tips_tips_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  amount?: Maybe<Scalars['Int']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  message?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userEmail?: Maybe<Scalars['String']['output']>;
+  youtubeURL?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "tips.tips" */
+export type Tips_Tips_Mutation_Response = {
+  __typename?: 'tips_tips_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Tips_Tips>;
+};
+
+/** input type for inserting object relation for remote table "tips.tips" */
+export type Tips_Tips_Obj_Rel_Insert_Input = {
+  data: Tips_Tips_Insert_Input;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Tips_Tips_On_Conflict>;
+};
+
+/** on_conflict condition type for table "tips.tips" */
+export type Tips_Tips_On_Conflict = {
+  constraint: Tips_Tips_Constraint;
+  update_columns?: Array<Tips_Tips_Update_Column>;
+  where?: InputMaybe<Tips_Tips_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "tips.tips". */
+export type Tips_Tips_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  amount?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  message?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
+  youtubeURL?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: tips.tips */
+export type Tips_Tips_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "tips.tips" */
+export enum Tips_Tips_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Amount = 'amount',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Message = 'message',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserEmail = 'userEmail',
+  /** column name */
+  YoutubeUrl = 'youtubeURL'
+}
+
+/** input type for updating data in table "tips.tips" */
+export type Tips_Tips_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  message?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
+  youtubeURL?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Tips_Tips_Stddev_Fields = {
+  __typename?: 'tips_tips_stddev_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Tips_Tips_Stddev_Pop_Fields = {
+  __typename?: 'tips_tips_stddev_pop_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Tips_Tips_Stddev_Samp_Fields = {
+  __typename?: 'tips_tips_stddev_samp_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "tips_tips" */
+export type Tips_Tips_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Tips_Tips_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Tips_Tips_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  message?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userEmail?: InputMaybe<Scalars['String']['input']>;
+  youtubeURL?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Tips_Tips_Sum_Fields = {
+  __typename?: 'tips_tips_sum_fields';
+  amount?: Maybe<Scalars['Int']['output']>;
+};
+
+/** update columns of table "tips.tips" */
+export enum Tips_Tips_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Amount = 'amount',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Message = 'message',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserEmail = 'userEmail',
+  /** column name */
+  YoutubeUrl = 'youtubeURL'
+}
+
+export type Tips_Tips_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Tips_Tips_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Tips_Tips_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Tips_Tips_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Tips_Tips_Var_Pop_Fields = {
+  __typename?: 'tips_tips_var_pop_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Tips_Tips_Var_Samp_Fields = {
+  __typename?: 'tips_tips_var_samp_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Tips_Tips_Variance_Fields = {
+  __typename?: 'tips_tips_variance_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
 };
 
 /** Boolean expression to compare columns of type "user_role". All fields are combined with logical 'AND'. */
@@ -9900,6 +13385,13 @@ export type CreateAnswerMutationVariables = Exact<{
 
 export type CreateAnswerMutation = { __typename?: 'mutation_root', createAnswer: { __typename?: 'Answer', id: string, questionID: string, answerText: string } };
 
+export type CreateFundraisingCampaignMutationVariables = Exact<{
+  input: CreateFundraisingCampaignInput;
+}>;
+
+
+export type CreateFundraisingCampaignMutation = { __typename?: 'mutation_root', createFundraisingCampaign: { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline: any, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null } };
+
 export type CreateProductMutationVariables = Exact<{
   isActive: Scalars['Boolean']['input'];
   name: Scalars['String']['input'];
@@ -9933,6 +13425,11 @@ export type DeleteProductMutationVariables = Exact<{
 
 export type DeleteProductMutation = { __typename?: 'mutation_root', deleteProduct: boolean };
 
+export type GetFundraisingsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetFundraisingsQuery = { __typename?: 'query_root', creatorFundraisingCampaigns: Array<{ __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline: any, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null }> };
+
 export type PayPerViewContentFragment = { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string };
 
 export type PayPerViewContentQueryVariables = Exact<{
@@ -9954,7 +13451,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
 export type UpdateCalendarAvailabilityMutationVariables = Exact<{
   productID: Scalars['String']['input'];
@@ -9964,6 +13461,15 @@ export type UpdateCalendarAvailabilityMutationVariables = Exact<{
 
 
 export type UpdateCalendarAvailabilityMutation = { __typename?: 'mutation_root', updateCalendarAvailability: boolean };
+
+export type FundraisingCampaignFragment = { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline: any, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null };
+
+export type UpdateFundraisingCampaignMutationVariables = Exact<{
+  input: UpdateFundraisingCampaignInput;
+}>;
+
+
+export type UpdateFundraisingCampaignMutation = { __typename?: 'mutation_root', updateFundraisingCampaign: { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline: any, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null } };
 
 export type UpdateProductMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -10033,6 +13539,32 @@ export const QuestionFragmentDoc = gql`
   }
 }
     `;
+export const FundraisingCampaignFragmentDoc = gql`
+    fragment FundraisingCampaign on FundraisingCampaign {
+  id
+  title
+  description
+  goalAmount
+  currentAmount
+  deadline
+  imageURL
+  category {
+    id
+    name
+  }
+  createdAt
+  updatedAt
+  contributions {
+    id
+    amount
+    userEmail
+    isAnonymous
+    message
+    createdAt
+    updatedAt
+  }
+}
+    `;
 export const CreateAnswerDocument = gql`
     mutation CreateAnswer($input: CreateAnswerInput!) {
   createAnswer(input: $input) {
@@ -10068,6 +13600,39 @@ export function useCreateAnswerMutation(baseOptions?: Apollo.MutationHookOptions
 export type CreateAnswerMutationHookResult = ReturnType<typeof useCreateAnswerMutation>;
 export type CreateAnswerMutationResult = Apollo.MutationResult<CreateAnswerMutation>;
 export type CreateAnswerMutationOptions = Apollo.BaseMutationOptions<CreateAnswerMutation, CreateAnswerMutationVariables>;
+export const CreateFundraisingCampaignDocument = gql`
+    mutation CreateFundraisingCampaign($input: CreateFundraisingCampaignInput!) {
+  createFundraisingCampaign(input: $input) {
+    ...FundraisingCampaign
+  }
+}
+    ${FundraisingCampaignFragmentDoc}`;
+export type CreateFundraisingCampaignMutationFn = Apollo.MutationFunction<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>;
+
+/**
+ * __useCreateFundraisingCampaignMutation__
+ *
+ * To run a mutation, you first call `useCreateFundraisingCampaignMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateFundraisingCampaignMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createFundraisingCampaignMutation, { data, loading, error }] = useCreateFundraisingCampaignMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateFundraisingCampaignMutation(baseOptions?: Apollo.MutationHookOptions<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>(CreateFundraisingCampaignDocument, options);
+      }
+export type CreateFundraisingCampaignMutationHookResult = ReturnType<typeof useCreateFundraisingCampaignMutation>;
+export type CreateFundraisingCampaignMutationResult = Apollo.MutationResult<CreateFundraisingCampaignMutation>;
+export type CreateFundraisingCampaignMutationOptions = Apollo.BaseMutationOptions<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>;
 export const CreateProductDocument = gql`
     mutation CreateProduct($isActive: Boolean!, $name: String!, $price: Float!, $storeId: String!, $type: String!, $ctaEnabled: Boolean, $ctaText: String, $description: String, $imageUrl: String, $index: Int, $metadata: JSON) {
   createProduct(
@@ -10185,6 +13750,40 @@ export function useDeleteProductMutation(baseOptions?: Apollo.MutationHookOption
 export type DeleteProductMutationHookResult = ReturnType<typeof useDeleteProductMutation>;
 export type DeleteProductMutationResult = Apollo.MutationResult<DeleteProductMutation>;
 export type DeleteProductMutationOptions = Apollo.BaseMutationOptions<DeleteProductMutation, DeleteProductMutationVariables>;
+export const GetFundraisingsDocument = gql`
+    query GetFundraisings {
+  creatorFundraisingCampaigns {
+    ...FundraisingCampaign
+  }
+}
+    ${FundraisingCampaignFragmentDoc}`;
+
+/**
+ * __useGetFundraisingsQuery__
+ *
+ * To run a query within a React component, call `useGetFundraisingsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetFundraisingsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetFundraisingsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useGetFundraisingsQuery(baseOptions?: Apollo.QueryHookOptions<GetFundraisingsQuery, GetFundraisingsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetFundraisingsQuery, GetFundraisingsQueryVariables>(GetFundraisingsDocument, options);
+      }
+export function useGetFundraisingsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetFundraisingsQuery, GetFundraisingsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetFundraisingsQuery, GetFundraisingsQueryVariables>(GetFundraisingsDocument, options);
+        }
+export type GetFundraisingsQueryHookResult = ReturnType<typeof useGetFundraisingsQuery>;
+export type GetFundraisingsLazyQueryHookResult = ReturnType<typeof useGetFundraisingsLazyQuery>;
+export type GetFundraisingsQueryResult = Apollo.QueryResult<GetFundraisingsQuery, GetFundraisingsQueryVariables>;
 export const PayPerViewContentDocument = gql`
     query PayPerViewContent($productID: String!) {
   payPerViewContent(productID: $productID) {
@@ -10273,6 +13872,18 @@ export const StoreDetailsDocument = gql`
         productID
         rrulePattern
         slotDuration
+      }
+      campaign {
+        ID
+        amount
+        createdAt
+        creatorID
+        deadline
+        description
+        imageURL
+        productID
+        title
+        updatedAt
       }
     }
     ID
@@ -10368,6 +13979,39 @@ export function useUpdateCalendarAvailabilityMutation(baseOptions?: Apollo.Mutat
 export type UpdateCalendarAvailabilityMutationHookResult = ReturnType<typeof useUpdateCalendarAvailabilityMutation>;
 export type UpdateCalendarAvailabilityMutationResult = Apollo.MutationResult<UpdateCalendarAvailabilityMutation>;
 export type UpdateCalendarAvailabilityMutationOptions = Apollo.BaseMutationOptions<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>;
+export const UpdateFundraisingCampaignDocument = gql`
+    mutation UpdateFundraisingCampaign($input: UpdateFundraisingCampaignInput!) {
+  updateFundraisingCampaign(input: $input) {
+    ...FundraisingCampaign
+  }
+}
+    ${FundraisingCampaignFragmentDoc}`;
+export type UpdateFundraisingCampaignMutationFn = Apollo.MutationFunction<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>;
+
+/**
+ * __useUpdateFundraisingCampaignMutation__
+ *
+ * To run a mutation, you first call `useUpdateFundraisingCampaignMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateFundraisingCampaignMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateFundraisingCampaignMutation, { data, loading, error }] = useUpdateFundraisingCampaignMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateFundraisingCampaignMutation(baseOptions?: Apollo.MutationHookOptions<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>(UpdateFundraisingCampaignDocument, options);
+      }
+export type UpdateFundraisingCampaignMutationHookResult = ReturnType<typeof useUpdateFundraisingCampaignMutation>;
+export type UpdateFundraisingCampaignMutationResult = Apollo.MutationResult<UpdateFundraisingCampaignMutation>;
+export type UpdateFundraisingCampaignMutationOptions = Apollo.BaseMutationOptions<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>;
 export const UpdateProductDocument = gql`
     mutation UpdateProduct($id: String!, $ctaEnabled: Boolean, $ctaText: String, $description: String, $imageUrl: String, $isActive: Boolean, $metadata: JSON, $name: String, $price: Float) {
   updateProduct(

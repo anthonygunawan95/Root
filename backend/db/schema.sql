@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 13.16 (Debian 13.16-1.pgdg120+1)
--- Dumped by pg_dump version 13.16 (Debian 13.16-1.pgdg120+1)
+-- Dumped from database version 13.18 (Debian 13.18-1.pgdg120+1)
+-- Dumped by pg_dump version 13.18 (Debian 13.18-1.pgdg120+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -42,6 +42,15 @@ CREATE SCHEMA content;
 
 
 ALTER SCHEMA content OWNER TO postgres;
+
+--
+-- Name: fundraising; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA fundraising;
+
+
+ALTER SCHEMA fundraising OWNER TO postgres;
 
 --
 -- Name: hdb_catalog; Type: SCHEMA; Schema: -; Owner: postgres
@@ -89,6 +98,15 @@ CREATE SCHEMA qna;
 ALTER SCHEMA qna OWNER TO postgres;
 
 --
+-- Name: requests; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA requests;
+
+
+ALTER SCHEMA requests OWNER TO postgres;
+
+--
 -- Name: store; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
@@ -96,6 +114,15 @@ CREATE SCHEMA store;
 
 
 ALTER SCHEMA store OWNER TO postgres;
+
+--
+-- Name: tips; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA tips;
+
+
+ALTER SCHEMA tips OWNER TO postgres;
 
 --
 -- Name: pgcrypto; Type: EXTENSION; Schema: -; Owner: -
@@ -162,7 +189,10 @@ CREATE TYPE public.product_type AS ENUM (
     'course',
     'chat',
     'qa',
-    'content'
+    'content',
+    'fundraising',
+    'tips',
+    'request'
 );
 
 
@@ -422,6 +452,87 @@ ALTER SEQUENCE content.pay_per_view_content_index_seq OWNED BY content.pay_per_v
 
 
 --
+-- Name: campaign_categories; Type: TABLE; Schema: fundraising; Owner: postgres
+--
+
+CREATE TABLE fundraising.campaign_categories (
+    "ID" uuid NOT NULL,
+    name character varying NOT NULL,
+    description text NOT NULL,
+    "createdAt" timestamp with time zone NOT NULL,
+    "updatedAt" timestamp with time zone NOT NULL
+);
+
+
+ALTER TABLE fundraising.campaign_categories OWNER TO postgres;
+
+--
+-- Name: campaign_category_relations; Type: TABLE; Schema: fundraising; Owner: postgres
+--
+
+CREATE TABLE fundraising.campaign_category_relations (
+    "campaignID" uuid NOT NULL,
+    "categoryID" uuid NOT NULL
+);
+
+
+ALTER TABLE fundraising.campaign_category_relations OWNER TO postgres;
+
+--
+-- Name: campaign_updates; Type: TABLE; Schema: fundraising; Owner: postgres
+--
+
+CREATE TABLE fundraising.campaign_updates (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "campaignID" uuid NOT NULL,
+    title character varying NOT NULL,
+    content text NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE fundraising.campaign_updates OWNER TO postgres;
+
+--
+-- Name: campaigns; Type: TABLE; Schema: fundraising; Owner: postgres
+--
+
+CREATE TABLE fundraising.campaigns (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    title character varying NOT NULL,
+    description character varying NOT NULL,
+    "productID" uuid NOT NULL,
+    "creatorID" character varying NOT NULL,
+    "imageURL" character varying,
+    deadline timestamp with time zone,
+    amount bigint NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE fundraising.campaigns OWNER TO postgres;
+
+--
+-- Name: contributions; Type: TABLE; Schema: fundraising; Owner: postgres
+--
+
+CREATE TABLE fundraising.contributions (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "campaignID" uuid NOT NULL,
+    "userEmail" character varying NOT NULL,
+    amount integer NOT NULL,
+    message text NOT NULL,
+    "isAnonymous" boolean NOT NULL,
+    "createdAt" timestamp with time zone NOT NULL,
+    "updatedAt" timestamp with time zone NOT NULL
+);
+
+
+ALTER TABLE fundraising.contributions OWNER TO postgres;
+
+--
 -- Name: hdb_action_log; Type: TABLE; Schema: hdb_catalog; Owner: postgres
 --
 
@@ -585,10 +696,9 @@ CREATE TABLE payments.orders (
     "calendarSlotID" uuid,
     amount numeric(10,2) NOT NULL,
     "paymentProvider" character varying(50) NOT NULL,
-    "paymentStatus" text NOT NULL,
+    "paymentStatus" payments.payment_status DEFAULT 'pending'::payments.payment_status NOT NULL,
     "paymentDetails" jsonb DEFAULT '{}'::jsonb,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    "paymentLink" text
     "userID" character varying
 );
 
@@ -721,6 +831,42 @@ CREATE TABLE qna.questions (
 ALTER TABLE qna.questions OWNER TO postgres;
 
 --
+-- Name: requests; Type: TABLE; Schema: requests; Owner: postgres
+--
+
+CREATE TABLE requests.requests (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userEmail" character varying NOT NULL,
+    "creatorID" character varying NOT NULL,
+    subject character varying NOT NULL,
+    description text NOT NULL,
+    "fileURL" character varying,
+    status character varying DEFAULT 'pending'::character varying NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "productID" uuid NOT NULL
+);
+
+
+ALTER TABLE requests.requests OWNER TO postgres;
+
+--
+-- Name: responses; Type: TABLE; Schema: requests; Owner: postgres
+--
+
+CREATE TABLE requests.responses (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "requestID" uuid NOT NULL,
+    description text NOT NULL,
+    "fileURL" character varying,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE requests.responses OWNER TO postgres;
+
+--
 -- Name: products; Type: TABLE; Schema: store; Owner: postgres
 --
 
@@ -757,11 +903,67 @@ CREATE TABLE store.stores (
     "isActive" boolean DEFAULT true NOT NULL,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT now(),
-    "creatorID" character varying NOT NULL
+    "creatorID" character varying NOT NULL,
+    "themeID" integer DEFAULT 1 NOT NULL
 );
 
 
 ALTER TABLE store.stores OWNER TO postgres;
+
+--
+-- Name: theme; Type: TABLE; Schema: store; Owner: postgres
+--
+
+CREATE TABLE store.theme (
+    "ID" integer NOT NULL,
+    name character varying NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE store.theme OWNER TO postgres;
+
+--
+-- Name: theme_ID_seq; Type: SEQUENCE; Schema: store; Owner: postgres
+--
+
+CREATE SEQUENCE store."theme_ID_seq"
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE store."theme_ID_seq" OWNER TO postgres;
+
+--
+-- Name: theme_ID_seq; Type: SEQUENCE OWNED BY; Schema: store; Owner: postgres
+--
+
+ALTER SEQUENCE store."theme_ID_seq" OWNED BY store.theme."ID";
+
+
+--
+-- Name: tips; Type: TABLE; Schema: tips; Owner: postgres
+--
+
+CREATE TABLE tips.tips (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userEmail" character varying NOT NULL,
+    "creatorID" character varying NOT NULL,
+    amount integer NOT NULL,
+    "productID" uuid NOT NULL,
+    message text NOT NULL,
+    "youtubeURL" character varying NOT NULL,
+    "createdAt" timestamp with time zone NOT NULL,
+    "updatedAt" timestamp with time zone NOT NULL
+);
+
+
+ALTER TABLE tips.tips OWNER TO postgres;
 
 --
 -- Name: bookings index; Type: DEFAULT; Schema: calendar; Owner: postgres
@@ -775,6 +977,13 @@ ALTER TABLE ONLY calendar.bookings ALTER COLUMN index SET DEFAULT nextval('calen
 --
 
 ALTER TABLE ONLY content.pay_per_view_content ALTER COLUMN index SET DEFAULT nextval('content.pay_per_view_content_index_seq'::regclass);
+
+
+--
+-- Name: theme ID; Type: DEFAULT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.theme ALTER COLUMN "ID" SET DEFAULT nextval('store."theme_ID_seq"'::regclass);
 
 
 --
@@ -847,6 +1056,54 @@ ALTER TABLE ONLY content.course_sections
 
 ALTER TABLE ONLY content.pay_per_view_content
     ADD CONSTRAINT pay_per_view_content_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: campaign_categories campaign_categories_pkey; Type: CONSTRAINT; Schema: fundraising; Owner: postgres
+--
+
+ALTER TABLE ONLY fundraising.campaign_categories
+    ADD CONSTRAINT campaign_categories_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: campaign_category_relations campaign_category_relations_pkey; Type: CONSTRAINT; Schema: fundraising; Owner: postgres
+--
+
+ALTER TABLE ONLY fundraising.campaign_category_relations
+    ADD CONSTRAINT campaign_category_relations_pkey PRIMARY KEY ("campaignID", "categoryID");
+
+
+--
+-- Name: campaign_updates campaign_updates_pkey; Type: CONSTRAINT; Schema: fundraising; Owner: postgres
+--
+
+ALTER TABLE ONLY fundraising.campaign_updates
+    ADD CONSTRAINT campaign_updates_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: campaigns campaigns_pkey; Type: CONSTRAINT; Schema: fundraising; Owner: postgres
+--
+
+ALTER TABLE ONLY fundraising.campaigns
+    ADD CONSTRAINT campaigns_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: campaigns campaigns_productID_key; Type: CONSTRAINT; Schema: fundraising; Owner: postgres
+--
+
+ALTER TABLE ONLY fundraising.campaigns
+    ADD CONSTRAINT "campaigns_productID_key" UNIQUE ("productID");
+
+
+--
+-- Name: contributions contributions_pkey; Type: CONSTRAINT; Schema: fundraising; Owner: postgres
+--
+
+ALTER TABLE ONLY fundraising.contributions
+    ADD CONSTRAINT contributions_pkey PRIMARY KEY ("ID");
 
 
 --
@@ -1010,6 +1267,22 @@ ALTER TABLE ONLY qna.questions
 
 
 --
+-- Name: requests requests_pkey; Type: CONSTRAINT; Schema: requests; Owner: postgres
+--
+
+ALTER TABLE ONLY requests.requests
+    ADD CONSTRAINT requests_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: responses responses_pkey; Type: CONSTRAINT; Schema: requests; Owner: postgres
+--
+
+ALTER TABLE ONLY requests.responses
+    ADD CONSTRAINT responses_pkey PRIMARY KEY ("ID");
+
+
+--
 -- Name: products products_pkey; Type: CONSTRAINT; Schema: store; Owner: postgres
 --
 
@@ -1031,6 +1304,30 @@ ALTER TABLE ONLY store.stores
 
 ALTER TABLE ONLY store.stores
     ADD CONSTRAINT stores_slug_key UNIQUE (slug);
+
+
+--
+-- Name: theme theme_pkey; Type: CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.theme
+    ADD CONSTRAINT theme_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: tips tips_pkey; Type: CONSTRAINT; Schema: tips; Owner: postgres
+--
+
+ALTER TABLE ONLY tips.tips
+    ADD CONSTRAINT tips_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: tips tips_productID_key; Type: CONSTRAINT; Schema: tips; Owner: postgres
+--
+
+ALTER TABLE ONLY tips.tips
+    ADD CONSTRAINT "tips_productID_key" UNIQUE ("productID");
 
 
 --
@@ -1182,6 +1479,54 @@ ALTER TABLE ONLY content.pay_per_view_content
 
 
 --
+-- Name: campaign_category_relations campaign_category_relations_campaignID_fkey; Type: FK CONSTRAINT; Schema: fundraising; Owner: postgres
+--
+
+ALTER TABLE ONLY fundraising.campaign_category_relations
+    ADD CONSTRAINT "campaign_category_relations_campaignID_fkey" FOREIGN KEY ("campaignID") REFERENCES fundraising.campaigns("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: campaign_category_relations campaign_category_relations_categoryID_fkey; Type: FK CONSTRAINT; Schema: fundraising; Owner: postgres
+--
+
+ALTER TABLE ONLY fundraising.campaign_category_relations
+    ADD CONSTRAINT "campaign_category_relations_categoryID_fkey" FOREIGN KEY ("categoryID") REFERENCES fundraising.campaign_categories("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: campaign_updates campaign_updates_campaignID_fkey; Type: FK CONSTRAINT; Schema: fundraising; Owner: postgres
+--
+
+ALTER TABLE ONLY fundraising.campaign_updates
+    ADD CONSTRAINT "campaign_updates_campaignID_fkey" FOREIGN KEY ("campaignID") REFERENCES fundraising.campaigns("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: campaigns campaigns_creatorID_fkey; Type: FK CONSTRAINT; Schema: fundraising; Owner: postgres
+--
+
+ALTER TABLE ONLY fundraising.campaigns
+    ADD CONSTRAINT "campaigns_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: campaigns campaigns_productID_fkey; Type: FK CONSTRAINT; Schema: fundraising; Owner: postgres
+--
+
+ALTER TABLE ONLY fundraising.campaigns
+    ADD CONSTRAINT "campaigns_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: contributions contributions_campaignID_fkey; Type: FK CONSTRAINT; Schema: fundraising; Owner: postgres
+--
+
+ALTER TABLE ONLY fundraising.contributions
+    ADD CONSTRAINT "contributions_campaignID_fkey" FOREIGN KEY ("campaignID") REFERENCES fundraising.campaigns("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
 -- Name: hdb_cron_event_invocation_logs hdb_cron_event_invocation_logs_event_id_fkey; Type: FK CONSTRAINT; Schema: hdb_catalog; Owner: postgres
 --
 
@@ -1270,6 +1615,30 @@ ALTER TABLE ONLY qna.questions
 
 
 --
+-- Name: requests requests_creatorID_fkey; Type: FK CONSTRAINT; Schema: requests; Owner: postgres
+--
+
+ALTER TABLE ONLY requests.requests
+    ADD CONSTRAINT "requests_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: requests requests_productID_fkey; Type: FK CONSTRAINT; Schema: requests; Owner: postgres
+--
+
+ALTER TABLE ONLY requests.requests
+    ADD CONSTRAINT "requests_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: responses responses_requestID_fkey; Type: FK CONSTRAINT; Schema: requests; Owner: postgres
+--
+
+ALTER TABLE ONLY requests.responses
+    ADD CONSTRAINT "responses_requestID_fkey" FOREIGN KEY ("requestID") REFERENCES requests.requests("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
 -- Name: products products_storeid_fkey; Type: FK CONSTRAINT; Schema: store; Owner: postgres
 --
 
@@ -1283,6 +1652,30 @@ ALTER TABLE ONLY store.products
 
 ALTER TABLE ONLY store.stores
     ADD CONSTRAINT "stores_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: stores stores_themeID_fkey; Type: FK CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.stores
+    ADD CONSTRAINT "stores_themeID_fkey" FOREIGN KEY ("themeID") REFERENCES store.theme("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: tips tips_creatorID_fkey; Type: FK CONSTRAINT; Schema: tips; Owner: postgres
+--
+
+ALTER TABLE ONLY tips.tips
+    ADD CONSTRAINT "tips_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: tips tips_productID_fkey; Type: FK CONSTRAINT; Schema: tips; Owner: postgres
+--
+
+ALTER TABLE ONLY tips.tips
+    ADD CONSTRAINT "tips_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

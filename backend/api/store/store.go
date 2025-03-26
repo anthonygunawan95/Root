@@ -3,7 +3,6 @@ package store
 import (
 	"context"
 	"fmt"
-	"log"
 	"log/slog"
 
 	"github.com/darrenmuliawan/root-monorepo/backend/db"
@@ -152,7 +151,6 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 	defer sl.Info("create product")
 
 	// create product in the database.
-	log.Println("\n\nTESTING\n\n", productType)
 	params := db.CreateProductParams{
 		StoreID:     dbtype.New(storeID).UUID(),
 		Name:        name,
@@ -166,7 +164,6 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 		CtaText:    dbtype.New(ctaText).Text(),
 		CtaEnabled: ctaEnabled,
 	}
-	log.Println("\n\nTESTING\n\n", params.Type, "\n\n")
 	if metadata != nil {
 		params.Metadata = metadata
 	}

@@ -17,6 +17,18 @@ query storeDetails($creatorID: String_comparison_exp!) {
         rrulePattern
         slotDuration
       }
+      campaign {
+        ID
+        amount
+        createdAt
+        creatorID
+        deadline
+        description
+        imageURL
+        productID
+        title
+        updatedAt
+      }
     }
     ID
     themeID

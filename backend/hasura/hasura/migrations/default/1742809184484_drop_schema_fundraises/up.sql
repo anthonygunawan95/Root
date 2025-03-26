@@ -1,0 +1,1 @@
+drop schema "fundraises" cascade;

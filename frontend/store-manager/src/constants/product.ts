@@ -21,4 +21,16 @@ export const PRODUCT_TYPES = [
     label: "Course",
     value: ProductType.Course,
   },
+  {
+    label: "Fundraising",
+    value: ProductType.Fundraising,
+  },
+  {
+    label: "Tips",
+    value: ProductType.Tips,
+  },
+  {
+    label: "Request",
+    value: ProductType.Request,
+  },
 ];

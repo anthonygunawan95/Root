@@ -3,21 +3,29 @@ import { useParams } from "react-router-dom";
 
 import { useStore, useStoreState } from "@/state";
 import { Button } from "@setia/ui";
-import { Store_Products } from "@/queries/generated/graphql";
+import {
+  CreateFundraisingContributionInput,
+  Store_Products,
+} from "@/queries/generated/graphql";
 
 import SocialIcon from "./SocialIcon";
 import Forms from "./Forms";
+import { useFundraisingContributions } from "@/state/store/useFundraisingContributions";
+import { useEffect } from "react";
 
 const ProductCard = ({ product }: { product: Store_Products }) => {
   const { setSelectedProduct } = useStoreState();
   const { imageURL, name, description } = product;
 
   const handleClick = () => {
-    setSelectedProduct(product)
-  }
+    setSelectedProduct(product);
+  };
 
   return (
-    <div className="flex bg-white border border-[#eaecf0] rounded-lg overflow-hidden hover:shadow-md transition-shadow cursor-pointer" onClick={handleClick}>
+    <div
+      className="flex bg-white border border-[#eaecf0] rounded-lg overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
+      onClick={handleClick}
+    >
       <div className="w-20 h-full shrink-0 md:w-24 lg:w-28 p-2 rounded-md">
         <img
           src={imageURL || "/placeholder.svg"}
@@ -29,17 +37,21 @@ const ProductCard = ({ product }: { product: Store_Products }) => {
       </div>
       <div className="p-3 md:p-4 flex-1">
         <h3 className="font-bold text-md md:text-lg lg:text-xl">{name}</h3>
-        <p className="text-xs text-[#4b4b4b] mt-1 mb-2 md:text-sm md:mt-2 md:mb-3">{description}</p>
+        <p className="text-xs text-[#4b4b4b] mt-1 mb-2 md:text-sm md:mt-2 md:mb-3">
+          {description}
+        </p>
         <div className="flex justify-between items-center">
-          <div className="text-xs font-bold md:text-sm p-0">Interested? Purchase now!</div>
+          <div className="text-xs font-bold md:text-sm p-0">
+            Interested? Purchase now!
+          </div>
           <div className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-[#282828] text-white flex items-center justify-center text-xs md:text-sm">
             <ArrowRight className="w-4 h-4" />
           </div>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
 export const StorePage = () => {
   const { slug } = useParams();
@@ -48,6 +60,19 @@ export const StorePage = () => {
   const { store } = useStore();
   const products = store?.products || [];
   const user = store?.user || null;
+
+  // TODO: EXAMPLE ONLY DELETE LATER
+  const { createContribution } = useFundraisingContributions();
+  useEffect(() => {
+    const input: CreateFundraisingContributionInput = {
+      amount: 100,
+      campaignID: "8bd51533-1395-4451-9310-5c4f2751a396",
+      isAnonymous: false,
+      message: "Hello, world!",
+      userEmail: "darren@rootnow.online",
+    };
+    createContribution(input);
+  }, []);
 
   return (
     <div className="max-w-md mx-auto bg-white min-h-screen pb-8 sm:max-w-2xl md:max-w-3xl lg:max-w-4xl">
@@ -92,11 +117,15 @@ export const StorePage = () => {
             </div>
 
             <div className="absolute bottom-0 left-0 w-full p-6 text-white bg-gradient-to-t from-black/70 to-transparent">
-              <h1 className="text-3xl font-bold mb-1 md:text-4xl lg:text-5xl">{user?.fullName}</h1>
+              <h1 className="text-3xl font-bold mb-1 md:text-4xl lg:text-5xl">
+                {user?.fullName}
+              </h1>
               <p className="text-lg md:text-xl lg:text-2xl">
                 {store?.description}
               </p>
-              <p className="text-sm opacity-70 mt-1 md:text-base lg:mt-2">@{slug}</p>
+              <p className="text-sm opacity-70 mt-1 md:text-base lg:mt-2">
+                @{slug}
+              </p>
             </div>
           </div>
         </div>
@@ -147,9 +176,12 @@ export const StorePage = () => {
               <h3 className="text-lg font-bold md:text-xl">Mind Games</h3>
               <Bookmark className="ml-2 w-5 h-5 md:w-6 md:h-6 text-white" />
             </div>
-            <p className="text-sm font-medium mb-2 md:text-base md:mb-3">A Brain Puzzle Board Game</p>
+            <p className="text-sm font-medium mb-2 md:text-base md:mb-3">
+              A Brain Puzzle Board Game
+            </p>
             <p className="text-xs text-gray-300 md:text-sm mb-4">
-              A captivating board game that challenges your brain with fun puzzles and strategic mind games.
+              A captivating board game that challenges your brain with fun
+              puzzles and strategic mind games.
             </p>
 
             {/* Game board */}
@@ -175,7 +207,9 @@ export const StorePage = () => {
           <div className="bg-white rounded-lg p-4 md:p-5">
             <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-2 md:mb-3">
               <h3 className="font-bold md:text-lg">Fundraising Tracker</h3>
-              <span className="text-xs text-[#9d9fa1] mt-1 sm:mt-0 md:text-sm">Until 21 Oct 23</span>
+              <span className="text-xs text-[#9d9fa1] mt-1 sm:mt-0 md:text-sm">
+                Until 21 Oct 23
+              </span>
             </div>
 
             <div className="h-2 md:h-3 bg-[#eaecf0] rounded-full mb-3 md:mb-4">
@@ -215,7 +249,9 @@ export const StorePage = () => {
 
       {/* Recent updates */}
       <div className="px-4 mb-6 md:px-6 lg:px-8 md:mb-10">
-        <h2 className="font-bold mb-4 text-2xl lg:text-3xl md:mb-6 text-center">Recent updates</h2>
+        <h2 className="font-bold mb-4 text-2xl lg:text-3xl md:mb-6 text-center">
+          Recent updates
+        </h2>
 
         <div className="flex flex-col items-center">
           <div className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-56 lg:h-56 rounded-full overflow-hidden mb-6">
@@ -247,5 +283,5 @@ export const StorePage = () => {
         </Button>
       </div>
     </div>
-  )
-}
+  );
+};

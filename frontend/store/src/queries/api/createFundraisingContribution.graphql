@@ -1,0 +1,17 @@
+fragment FundraisingContribution on FundraisingContribution {
+  id
+  amount
+  message
+  isAnonymous
+  userEmail
+  createdAt
+  updatedAt
+}
+
+mutation CreateFundraisingContribution(
+  $input: CreateFundraisingContributionInput!
+) {
+  createFundraisingContribution(input: $input) {
+    ...FundraisingContribution
+  }
+}

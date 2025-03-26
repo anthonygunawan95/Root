@@ -1,0 +1,2 @@
+CREATE TABLE "requests"."responses" ("ID" uuid NOT NULL DEFAULT gen_random_uuid(), "requestID" uuid NOT NULL, "description" text NOT NULL, "fileURL" varchar, "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now(), PRIMARY KEY ("ID") , FOREIGN KEY ("requestID") REFERENCES "requests"."requests"("ID") ON UPDATE restrict ON DELETE restrict, UNIQUE ("ID"));
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

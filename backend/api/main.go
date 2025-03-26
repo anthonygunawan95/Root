@@ -14,10 +14,10 @@ import (
 	"github.com/darrenmuliawan/root-monorepo/backend/api/auth"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/calendar"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/content"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/fundraising"
 	root_google "github.com/darrenmuliawan/root-monorepo/backend/api/google"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/graph"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/payment"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/qna"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/store"
@@ -25,7 +25,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/linden/httplog"
 	"github.com/rs/cors"
-	"github.com/xendit/xendit-go/v6"
 )
 
 var (
@@ -182,6 +181,9 @@ func main() {
 	// QnA
 	qa := qna.New(db.NewPGX[qna.DB](pool), sg, sl)
 
+	// fundraising
+	f := fundraising.New(db.NewPGX[fundraising.DB](pool), sg, sl)
+
 	// register the graphQL handler
 	srv := graph.New(
 		s,
@@ -189,6 +191,7 @@ func main() {
 		c,
 		cn,
 		qa,
+		f,
 		auth,
 		sl.WithGroup("graphQL"),
 	)
@@ -197,11 +200,11 @@ func main() {
 
 	// Xendit
 	// Secret needs to be set in the environment variables
-	xc := xendit.NewClient(XenditApiKey)
-	p := payment.New(db.NewPGX[payment.DB](pool), sg, sl, xc, XenditRedirectUrl)
+	// xc := xendit.NewClient(XenditApiKey)
+	// p := payment.New(db.NewPGX[payment.DB](pool), sg, sl, xc, XenditRedirectUrl)
 
-	mux.HandleFunc("/api/create-payment", p.CreatePayment)
-	mux.HandleFunc("/api/payment-callback", p.UpdatePaymentOrderStatus)
+	// mux.HandleFunc("/api/create-payment", p.CreatePayment)
+	// mux.HandleFunc("/api/payment-callback", p.UpdatePaymentOrderStatus)
 
 	mux.Handle("/graphql", auth.AuthMiddleware(srv, jwkCache))
 

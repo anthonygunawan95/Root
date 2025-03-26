@@ -1,0 +1,5 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- alter type product_type add value 'fundraising';
+-- alter type product_type add value 'tips';
+-- alter type product_type add value 'request';

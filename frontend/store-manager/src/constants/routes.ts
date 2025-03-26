@@ -9,4 +9,5 @@ export const ROUTES = {
   SIGN_UP: "/register",
   ONBOARDING: "/onboarding",
   QUESTIONS: "/questions",
+  FUNDRAISING: "/fundraising",
 };

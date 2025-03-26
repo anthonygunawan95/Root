@@ -347,6 +347,8 @@ export const EditProductForm = (props: Props) => {
               disabled={loading}
             />
           </div>
+
+          {/** Calendar */}
           {product.type === ProductType.Calendar && (
             <>
               <div className="col-span-2 w-full">
@@ -465,6 +467,127 @@ export const EditProductForm = (props: Props) => {
               </div> */}
             </div>
           )}
+
+          {/** Fundraising */}
+          {product.type === ProductType.Fundraising && (
+            <div className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-2">
+              <div className="col-span-2 w-full">
+                <p className="text-lg font-bold">Fundraising Details</p>
+              </div>
+              <div className="col-span-2 w-full">
+                <p className="text-base mb-1">Title</p>
+                <Input
+                  value={formProduct.campaign?.title || ""}
+                  inputSize="lg"
+                  onChange={(e) => {
+                    const campaign = formProduct.campaign;
+                    setFormProduct({
+                      ...formProduct,
+                      // @ts-ignore
+                      campaign: {
+                        ...campaign,
+                        title: e.target.value,
+                      },
+                    });
+                  }}
+                  className="w-full"
+                  disabled={loading}
+                />
+              </div>
+              <div className="col-span-2">
+                <p className="text-base mb-1">Description</p>
+                <textarea
+                  value={formProduct.campaign?.description || ""}
+                  onChange={(e) => {
+                    const campaign = formProduct.campaign;
+                    setFormProduct({
+                      ...formProduct,
+                      // @ts-ignore
+                      campaign: {
+                        ...campaign,
+                        description: e.target.value,
+                      },
+                    });
+                  }}
+                  className="w-full py-3 px-4 bg-white focus:border-black rounded-md border border-neutral-300"
+                  rows={5}
+                  disabled={loading}
+                />
+              </div>
+              <div className="col-span-2">
+                <p className="text-base mb-1">Campaign Image</p>
+                <Input
+                  type="file"
+                  inputSize="lg"
+                  width="full"
+                  accept=".png,.jpg,.jpeg"
+                  onChange={(e) => {
+                    // const file = e.target.files?.[0];
+                    // if (file) {
+                    //   const campaign = formProduct.campaign;
+                    //   if (!campaign) return;
+                    //   setFormProduct({
+                    //     ...formProduct,
+                    //     campaign: {
+                    //       ...campaign,
+                    //       imageURL: file,
+                    //     },
+                    //   });
+                    // }
+                  }}
+                  disabled={loading}
+                />
+              </div>
+              <div className="w-full">
+                <p className="text-base mb-1">Target Amount (in Rupiah)</p>
+                <Input
+                  type="number"
+                  value={formProduct.campaign?.amount || ""}
+                  inputSize="lg"
+                  onChange={(e) => {
+                    const campaign = formProduct.campaign;
+                    if (!campaign) return;
+                    setFormProduct({
+                      ...formProduct,
+                      campaign: {
+                        ...campaign,
+                        amount: Number(e.target.value),
+                      },
+                    });
+                  }}
+                  className="w-full"
+                  disabled={loading}
+                />
+              </div>
+              <div>
+                <p className="text-base mb-1">Deadline</p>
+                <Input
+                  type="date"
+                  value={
+                    formProduct.campaign?.deadline
+                      ? new Date(formProduct.campaign.deadline)
+                          .toISOString()
+                          .split("T")[0]
+                      : ""
+                  }
+                  inputSize="lg"
+                  onChange={(e) => {
+                    const campaign = formProduct.campaign;
+                    if (!campaign) return;
+                    setFormProduct({
+                      ...formProduct,
+                      campaign: {
+                        ...campaign,
+                        deadline: e.target.value,
+                      },
+                    });
+                  }}
+                  className="w-full"
+                  disabled={loading}
+                />
+              </div>
+            </div>
+          )}
           <div className="col-span-2 w-full flex flex-col gap-2">
             {!isActive && (
               <Button
@@ -483,6 +606,7 @@ export const EditProductForm = (props: Props) => {
               size="xl"
               className="rounded-md"
               onClick={handleSubmit}
+              loading={loading}
               disabled={loading}
             >
               <p

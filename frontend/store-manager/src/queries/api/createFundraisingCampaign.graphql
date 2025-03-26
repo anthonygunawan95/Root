@@ -1,0 +1,5 @@
+mutation CreateFundraisingCampaign($input: CreateFundraisingCampaignInput!) {
+  createFundraisingCampaign(input: $input) {
+    ...FundraisingCampaign
+  }
+}

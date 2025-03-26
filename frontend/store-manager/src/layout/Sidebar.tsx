@@ -8,6 +8,7 @@ import {
   UsersIcon,
   ChartBarIcon,
   QuestionMarkCircleIcon,
+  BanknotesIcon,
 } from "@heroicons/react/24/outline";
 import { ROUTES } from "@/constants/routes";
 
@@ -63,6 +64,18 @@ export const Sidebar = () => {
           >
             <QuestionMarkCircleIcon className="w-6 h-6" strokeWidth={2} />
             <p className="hidden lg:flex">Questions</p>
+          </button>
+          <button
+            onClick={() => navigate(ROUTES.FUNDRAISING)}
+            className={classNames(
+              "px-4 py-3 rounded-r-full flex items-center gap-3",
+              pathname === ROUTES.FUNDRAISING
+                ? "bg-primary text-white font-bold"
+                : ""
+            )}
+          >
+            <BanknotesIcon className="w-6 h-6" strokeWidth={2} />
+            <p className="hidden lg:flex">Fundraising</p>
           </button>
           <button
             onClick={() => navigate(ROUTES.INCOME)}

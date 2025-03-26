@@ -14,6 +14,10 @@ type Query {
 
   # qna
   creatorQuestions: [Question!]!
+
+  # fundraising
+  creatorFundraisingCampaigns: [FundraisingCampaign!]!
+  campaignCategories: [CampaignCategory!]!
 }
 
 type Mutation {
@@ -69,6 +73,91 @@ type Mutation {
   # qna
   buyQnA(input: BuyQnAInput!): Boolean!
   createAnswer(input: CreateAnswerInput!): Answer!
+
+  # fundraising
+  createFundraisingCampaign(
+    input: CreateFundraisingCampaignInput!
+  ): FundraisingCampaign!
+  updateFundraisingCampaign(
+    input: UpdateFundraisingCampaignInput!
+  ): FundraisingCampaign!
+  createFundraisingContribution(
+    input: CreateFundraisingContributionInput!
+  ): FundraisingContribution!
+  createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
+}
+
+type CampaignCategory {
+  id: ID!
+  name: String!
+  description: String
+}
+
+type FundraisingCampaign {
+  id: ID!
+  title: String!
+  description: String
+  productID: ID!
+  category: CampaignCategory
+  goalAmount: Float!
+  currentAmount: Float!
+  deadline: DateTime!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  imageURL: String
+  contributions: [FundraisingContribution!]
+}
+
+type FundraisingContribution {
+  id: ID!
+  campaignID: ID!
+  amount: Int!
+  userEmail: String!
+  message: String!
+  isAnonymous: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type CampaignUpdate {
+  id: ID!
+  campaignID: ID!
+  title: String!
+  content: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+input CreateCampaignUpdateInput {
+  campaignID: ID!
+  title: String!
+  content: String!
+}
+
+input UpdateFundraisingCampaignInput {
+  id: ID!
+  title: String
+  description: String
+  amount: Float
+  deadline: DateTime
+  imageURL: String
+}
+
+input CreateFundraisingCampaignInput {
+  title: String!
+  description: String!
+  productID: ID!
+  goalAmount: Float!
+  imageURL: String
+  deadline: DateTime!
+}
+
+input CreateFundraisingContributionInput {
+  campaignID: ID!
+  userEmail: String!
+  amount: Int!
+  message: String!
+  isAnonymous: Boolean!
 }
 
 type Question {
@@ -175,4 +264,7 @@ enum ProductType {
   chat
   qa
   content
+  fundraising
+  tips
+  request
 }

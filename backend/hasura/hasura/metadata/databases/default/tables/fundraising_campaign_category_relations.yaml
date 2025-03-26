@@ -1,0 +1,10 @@
+table:
+  name: campaign_category_relations
+  schema: fundraising
+object_relationships:
+  - name: campaign
+    using:
+      foreign_key_constraint_on: campaignID
+  - name: campaign_category
+    using:
+      foreign_key_constraint_on: categoryID

@@ -1,0 +1,1 @@
+CREATE TABLE "fundraising"."campaign_categories" ("ID" uuid NOT NULL, "name" varchar NOT NULL, "description" text NOT NULL, "createdAt" timestamptz NOT NULL, "updatedAt" timestamptz NOT NULL, PRIMARY KEY ("ID") , UNIQUE ("ID"));

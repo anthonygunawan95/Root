@@ -1,0 +1,32 @@
+table:
+  name: contributions
+  schema: fundraising
+object_relationships:
+  - name: campaign
+    using:
+      foreign_key_constraint_on: campaignID
+select_permissions:
+  - role: public
+    permission:
+      columns:
+        - isAnonymous
+        - userEmail
+        - amount
+        - message
+        - createdAt
+        - updatedAt
+        - campaignID
+        - ID
+      filter: {}
+  - role: user
+    permission:
+      columns:
+        - isAnonymous
+        - userEmail
+        - amount
+        - message
+        - createdAt
+        - updatedAt
+        - campaignID
+        - ID
+      filter: {}

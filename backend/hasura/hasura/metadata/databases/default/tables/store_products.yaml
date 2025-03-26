@@ -9,6 +9,13 @@ object_relationships:
         table:
           name: availability
           schema: calendar
+  - name: campaign
+    using:
+      foreign_key_constraint_on:
+        column: productID
+        table:
+          name: campaigns
+          schema: fundraising
   - name: exception
     using:
       foreign_key_constraint_on:
@@ -19,6 +26,13 @@ object_relationships:
   - name: store
     using:
       foreign_key_constraint_on: storeID
+  - name: tip
+    using:
+      foreign_key_constraint_on:
+        column: productID
+        table:
+          name: tips
+          schema: tips
 array_relationships:
   - name: bookings
     using:
@@ -48,6 +62,20 @@ array_relationships:
         table:
           name: pay_per_view_content
           schema: content
+  - name: questions
+    using:
+      foreign_key_constraint_on:
+        column: productID
+        table:
+          name: questions
+          schema: qna
+  - name: requests
+    using:
+      foreign_key_constraint_on:
+        column: productID
+        table:
+          name: requests
+          schema: requests
 select_permissions:
   - role: public
     permission:

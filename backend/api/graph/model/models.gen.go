@@ -24,9 +24,73 @@ type BuyQnAInput struct {
 	IsPublic     *bool  `json:"isPublic,omitempty"`
 }
 
+type CampaignCategory struct {
+	ID          string  `json:"id"`
+	Name        string  `json:"name"`
+	Description *string `json:"description,omitempty"`
+}
+
+type CampaignUpdate struct {
+	ID         string `json:"id"`
+	CampaignID string `json:"campaignID"`
+	Title      string `json:"title"`
+	Content    string `json:"content"`
+	CreatedAt  string `json:"createdAt"`
+	UpdatedAt  string `json:"updatedAt"`
+}
+
 type CreateAnswerInput struct {
 	QuestionID string `json:"questionID"`
 	AnswerText string `json:"answerText"`
+}
+
+type CreateCampaignUpdateInput struct {
+	CampaignID string `json:"campaignID"`
+	Title      string `json:"title"`
+	Content    string `json:"content"`
+}
+
+type CreateFundraisingCampaignInput struct {
+	Title       string  `json:"title"`
+	Description string  `json:"description"`
+	ProductID   string  `json:"productID"`
+	GoalAmount  float64 `json:"goalAmount"`
+	ImageURL    *string `json:"imageURL,omitempty"`
+	Deadline    string  `json:"deadline"`
+}
+
+type CreateFundraisingContributionInput struct {
+	CampaignID  string `json:"campaignID"`
+	UserEmail   string `json:"userEmail"`
+	Amount      int    `json:"amount"`
+	Message     string `json:"message"`
+	IsAnonymous bool   `json:"isAnonymous"`
+}
+
+type FundraisingCampaign struct {
+	ID            string                     `json:"id"`
+	Title         string                     `json:"title"`
+	Description   *string                    `json:"description,omitempty"`
+	ProductID     string                     `json:"productID"`
+	Category      *CampaignCategory          `json:"category,omitempty"`
+	GoalAmount    float64                    `json:"goalAmount"`
+	CurrentAmount float64                    `json:"currentAmount"`
+	Deadline      string                     `json:"deadline"`
+	CreatedAt     string                     `json:"createdAt"`
+	UpdatedAt     string                     `json:"updatedAt"`
+	ImageURL      *string                    `json:"imageURL,omitempty"`
+	Contributions []*FundraisingContribution `json:"contributions,omitempty"`
+}
+
+type FundraisingContribution struct {
+	ID          string `json:"id"`
+	CampaignID  string `json:"campaignID"`
+	Amount      int    `json:"amount"`
+	UserEmail   string `json:"userEmail"`
+	Message     string `json:"message"`
+	IsAnonymous bool   `json:"isAnonymous"`
+	CreatedAt   string `json:"createdAt"`
+	UpdatedAt   string `json:"updatedAt"`
 }
 
 type Mutation struct {
@@ -91,6 +155,15 @@ type Store struct {
 	UpdatedAt   string  `json:"updatedAt"`
 }
 
+type UpdateFundraisingCampaignInput struct {
+	ID          string   `json:"id"`
+	Title       *string  `json:"title,omitempty"`
+	Description *string  `json:"description,omitempty"`
+	Amount      *float64 `json:"amount,omitempty"`
+	Deadline    *string  `json:"deadline,omitempty"`
+	ImageURL    *string  `json:"imageURL,omitempty"`
+}
+
 type User struct {
 	ID          string  `json:"id"`
 	Email       string  `json:"email"`
@@ -103,11 +176,14 @@ type User struct {
 type ProductType string
 
 const (
-	ProductTypeCalendar ProductType = "calendar"
-	ProductTypeCourse   ProductType = "course"
-	ProductTypeChat     ProductType = "chat"
-	ProductTypeQa       ProductType = "qa"
-	ProductTypeContent  ProductType = "content"
+	ProductTypeCalendar    ProductType = "calendar"
+	ProductTypeCourse      ProductType = "course"
+	ProductTypeChat        ProductType = "chat"
+	ProductTypeQa          ProductType = "qa"
+	ProductTypeContent     ProductType = "content"
+	ProductTypeFundraising ProductType = "fundraising"
+	ProductTypeTips        ProductType = "tips"
+	ProductTypeRequest     ProductType = "request"
 )
 
 var AllProductType = []ProductType{
@@ -116,11 +192,14 @@ var AllProductType = []ProductType{
 	ProductTypeChat,
 	ProductTypeQa,
 	ProductTypeContent,
+	ProductTypeFundraising,
+	ProductTypeTips,
+	ProductTypeRequest,
 }
 
 func (e ProductType) IsValid() bool {
 	switch e {
-	case ProductTypeCalendar, ProductTypeCourse, ProductTypeChat, ProductTypeQa, ProductTypeContent:
+	case ProductTypeCalendar, ProductTypeCourse, ProductTypeChat, ProductTypeQa, ProductTypeContent, ProductTypeFundraising, ProductTypeTips, ProductTypeRequest:
 		return true
 	}
 	return false

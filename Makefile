@@ -1,0 +1,15 @@
+PROJECT_ID = root-creator-project
+
+auth:
+	gcloud auth login
+	gcloud auth application-default login
+	gcloud config set project $(PROJECT_ID)
+
+deploy-api:
+	cd backend/api && make deploy-production
+
+deploy-dashboard:
+	cd frontend/store-manager && pnpm build && npx wrangler pages publish ./build --branch main
+
+deploy-store:
+	cd frontend/store && pnpm build && npx wrangler pages publish ./build --branch main

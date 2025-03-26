@@ -46,6 +46,7 @@ import { useUploadPayPerViewContent } from "@/hooks/store/useUploadPayPerViewCon
 import { getAccessToken } from "@/AuthProvider";
 import { CreateStoreForm } from "./CreateStoreForm";
 import { useCreateStore } from "@/hooks/store/useCreateStore";
+import { useFundraisingCampaigns } from "@/hooks/store/useFundraisingCampaigns";
 
 export default function StorePage() {
   // create store form
@@ -173,6 +174,9 @@ export default function StorePage() {
     error: uploadError,
   } = useUploadPayPerViewContent();
   const [loading, setLoading] = useState(false);
+  const { createFundraisingCampaign, updateFundraisingCampaign } =
+    useFundraisingCampaigns();
+
   const onSubmitEditProduct = async (product: ProductForm) => {
     console.log("edit: ", product);
     setLoading(true);
@@ -187,6 +191,42 @@ export default function StorePage() {
       ctaEnabled: product.ctaEnabled || undefined,
       ctaText: product.ctaText || undefined,
     });
+
+    // fundraising
+    if (product.type === "fundraising") {
+      if (product.campaign?.ID) {
+        try {
+          const res = await updateFundraisingCampaign({
+            id: product.campaign?.ID,
+            title: product.campaign?.title || "",
+            description: product.campaign?.description || "",
+            amount: product.campaign?.amount || 0,
+            deadline: `${product.campaign?.deadline || ""}T00:00:00`,
+            imageURL: product.campaign?.imageURL || "",
+          });
+          setLoading(false);
+        } catch (error) {
+          console.error("Error updating fundraising campaign:", error);
+          setLoading(false);
+        }
+      } else {
+        // if no campaign ID, create new campaign
+        try {
+          const res = await createFundraisingCampaign({
+            productID: product.ID,
+            title: product.campaign?.title || "",
+            description: product.campaign?.description || "",
+            goalAmount: product.campaign?.amount || 0,
+            deadline: `${product.campaign?.deadline || ""}T00:00:00`,
+            imageURL: product.campaign?.imageURL || "",
+          });
+          setLoading(false);
+        } catch (error) {
+          console.error("Error creating fundraising campaign:", error);
+          setLoading(false);
+        }
+      }
+    }
 
     // calendar
     if (product.type === "calendar") {
@@ -261,7 +301,6 @@ export default function StorePage() {
       refetchStore();
     }
   };
-  const storeSlug = "store-0";
   const link = `https://store.rootnow.online/${store?.slug}`;
 
   if (!store)
