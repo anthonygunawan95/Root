@@ -67,6 +67,15 @@ type CreateFundraisingContributionInput struct {
 	IsAnonymous bool   `json:"isAnonymous"`
 }
 
+type CreateTipInput struct {
+	UserEmail   string  `json:"userEmail"`
+	Amount      int     `json:"amount"`
+	ProductID   string  `json:"productID"`
+	Message     string  `json:"message"`
+	YoutubeURL  *string `json:"youtubeURL,omitempty"`
+	IsAnonymous bool    `json:"isAnonymous"`
+}
+
 type FundraisingCampaign struct {
 	ID            string                     `json:"id"`
 	Title         string                     `json:"title"`
@@ -115,6 +124,15 @@ type Product struct {
 	UpdatedAt   string      `json:"updatedAt"`
 }
 
+type ProductWithTips struct {
+	ID          string `json:"id"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	CreatedAt   string `json:"createdAt"`
+	UpdatedAt   string `json:"updatedAt"`
+	Tips        []*Tip `json:"tips,omitempty"`
+}
+
 type Query struct {
 }
 
@@ -151,6 +169,18 @@ type Store struct {
 	Slug        string  `json:"slug"`
 	Settings    JSON    `json:"settings,omitempty"`
 	IsActive    *bool   `json:"isActive,omitempty"`
+	CreatedAt   string  `json:"createdAt"`
+	UpdatedAt   string  `json:"updatedAt"`
+}
+
+type Tip struct {
+	ID          string  `json:"id"`
+	UserEmail   string  `json:"userEmail"`
+	Amount      int     `json:"amount"`
+	ProductID   string  `json:"productID"`
+	Message     string  `json:"message"`
+	YoutubeURL  *string `json:"youtubeURL,omitempty"`
+	IsAnonymous bool    `json:"isAnonymous"`
 	CreatedAt   string  `json:"createdAt"`
 	UpdatedAt   string  `json:"updatedAt"`
 }

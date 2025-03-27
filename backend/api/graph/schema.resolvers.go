@@ -473,6 +473,29 @@ func (r *mutationResolver) CreateCampaignUpdate(ctx context.Context, input model
 	panic(fmt.Errorf("not implemented: CreateCampaignUpdate - createCampaignUpdate"))
 }
 
+// CreateTip is the resolver for the createTip field.
+func (r *mutationResolver) CreateTip(ctx context.Context, input model.CreateTipInput) (bool, error) {
+	// find creator ID from product ID
+	product, err := r.store.GetProduct(ctx, input.ProductID)
+	if err != nil {
+		return false, err
+	}
+
+	// get store from product ID
+	store, err := r.store.GetStoreByID(ctx, UUIDToString(product.StoreID))
+	if err != nil {
+		return false, err
+	}
+
+	// create tip
+	_, err = r.tips.CreateTip(ctx, store.CreatorID, input.UserEmail, input.Amount, input.ProductID, input.Message, *input.YoutubeURL, input.IsAnonymous)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
+}
+
 // Ping is the resolver for the ping field.
 func (r *queryResolver) Ping(ctx context.Context) (string, error) {
 	return "pong", nil
@@ -717,6 +740,70 @@ func (r *queryResolver) CreatorFundraisingCampaigns(ctx context.Context) ([]*mod
 // CampaignCategories is the resolver for the campaignCategories field.
 func (r *queryResolver) CampaignCategories(ctx context.Context) ([]*model.CampaignCategory, error) {
 	panic(fmt.Errorf("not implemented: CampaignCategories - campaignCategories"))
+}
+
+// CreatorTips is the resolver for the creatorTips field.
+func (r *queryResolver) CreatorTips(ctx context.Context) ([]*model.ProductWithTips, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// get tips
+	tips, err := r.tips.GetTips(ctx, u.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	// make products with tips array
+	productsWithTips := make([]*model.ProductWithTips, 0)
+
+	// unique product IDs
+	productIDToTips := make(map[string][]*model.Tip)
+	for _, t := range tips {
+		// check if product ID is already in the map
+		_, ok := productIDToTips[UUIDToString(t.ProductID)]
+		if !ok {
+			// if not, then add it to the map and initialize the tips array
+			productIDToTips[UUIDToString(t.ProductID)] = []*model.Tip{}
+
+			// get product
+			product, err := r.store.GetProduct(ctx, UUIDToString(t.ProductID))
+			if err != nil {
+				return nil, err
+			}
+
+			// add product to productsWithTips
+			productsWithTips = append(productsWithTips, &model.ProductWithTips{
+				ID:          UUIDToString(product.ID),
+				Title:       product.Name,
+				Description: product.Description.String,
+				CreatedAt:   TimestampToString(product.CreatedAt),
+				UpdatedAt:   TimestampToString(product.UpdatedAt),
+			})
+		}
+
+		// add tips to productIDToTips
+		productIDToTips[UUIDToString(t.ProductID)] = append(productIDToTips[UUIDToString(t.ProductID)], &model.Tip{
+			ID:          UUIDToString(t.ID),
+			UserEmail:   t.UserEmail,
+			Amount:      int(t.Amount),
+			ProductID:   UUIDToString(t.ProductID),
+			Message:     t.Message,
+			YoutubeURL:  &t.YoutubeURL,
+			IsAnonymous: t.IsAnonymous,
+			CreatedAt:   TimestampToString(t.CreatedAt),
+			UpdatedAt:   TimestampToString(t.UpdatedAt),
+		})
+	}
+
+	// add tips array to productsWithTips
+	for _, p := range productsWithTips {
+		p.Tips = productIDToTips[p.ID]
+	}
+
+	return productsWithTips, nil
 }
 
 // Mutation returns MutationResolver implementation.

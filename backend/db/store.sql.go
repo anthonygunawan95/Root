@@ -83,6 +83,45 @@ func (q *Queries) DeleteProduct(ctx context.Context, id pgtype.UUID) error {
 	return err
 }
 
+const getCreatorProductTips = `-- name: GetCreatorProductTips :many
+SELECT "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled" FROM store.products WHERE "type" = 'tip' AND "storeID" = $1
+`
+
+func (q *Queries) GetCreatorProductTips(ctx context.Context, storeid pgtype.UUID) ([]StoreProduct, error) {
+	rows, err := q.db.Query(ctx, getCreatorProductTips, storeid)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []StoreProduct
+	for rows.Next() {
+		var i StoreProduct
+		if err := rows.Scan(
+			&i.ID,
+			&i.StoreID,
+			&i.Name,
+			&i.Description,
+			&i.Price,
+			&i.Metadata,
+			&i.IsActive,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.ImageURL,
+			&i.Type,
+			&i.CtaText,
+			&i.Index,
+			&i.CtaEnabled,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getProduct = `-- name: GetProduct :one
 SELECT "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled" FROM store.products WHERE "ID" = $1
 `
@@ -155,6 +194,28 @@ SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "update
 // store
 func (q *Queries) GetStore(ctx context.Context, slug string) (StoreStore, error) {
 	row := q.db.QueryRow(ctx, getStore, slug)
+	var i StoreStore
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Description,
+		&i.Slug,
+		&i.Settings,
+		&i.IsActive,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.CreatorID,
+		&i.ThemeID,
+	)
+	return i, err
+}
+
+const getStoreByCreatorID = `-- name: GetStoreByCreatorID :one
+SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID" FROM store.stores WHERE "creatorID" = $1
+`
+
+func (q *Queries) GetStoreByCreatorID(ctx context.Context, creatorid string) (StoreStore, error) {
+	row := q.db.QueryRow(ctx, getStoreByCreatorID, creatorid)
 	var i StoreStore
 	err := row.Scan(
 		&i.ID,

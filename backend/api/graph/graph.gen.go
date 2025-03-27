@@ -107,6 +107,7 @@ type ComplexityRoot struct {
 		CreateFundraisingContribution func(childComplexity int, input model.CreateFundraisingContributionInput) int
 		CreateProduct                 func(childComplexity int, name string, storeID string, description *string, price float64, typeArg string, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) int
 		CreateStore                   func(childComplexity int, name string, description *string, slug string) int
+		CreateTip                     func(childComplexity int, input model.CreateTipInput) int
 		DeleteProduct                 func(childComplexity int, id string) int
 		UpdateCalendarAvailability    func(childComplexity int, productID string, rrulePattern string, slotDuration int) int
 		UpdateFundraisingCampaign     func(childComplexity int, input model.UpdateFundraisingCampaignInput) int
@@ -134,11 +135,21 @@ type ComplexityRoot struct {
 		UpdatedAt   func(childComplexity int) int
 	}
 
+	ProductWithTips struct {
+		CreatedAt   func(childComplexity int) int
+		Description func(childComplexity int) int
+		ID          func(childComplexity int) int
+		Tips        func(childComplexity int) int
+		Title       func(childComplexity int) int
+		UpdatedAt   func(childComplexity int) int
+	}
+
 	Query struct {
 		AvailableTimeSlots          func(childComplexity int, productID string, date string) int
 		CampaignCategories          func(childComplexity int) int
 		CreatorFundraisingCampaigns func(childComplexity int) int
 		CreatorQuestions            func(childComplexity int) int
+		CreatorTips                 func(childComplexity int) int
 		PayPerViewContent           func(childComplexity int, productID string) int
 		Ping                        func(childComplexity int) int
 		Product                     func(childComplexity int, id string) int
@@ -172,6 +183,18 @@ type ComplexityRoot struct {
 		UpdatedAt   func(childComplexity int) int
 	}
 
+	Tip struct {
+		Amount      func(childComplexity int) int
+		CreatedAt   func(childComplexity int) int
+		ID          func(childComplexity int) int
+		IsAnonymous func(childComplexity int) int
+		Message     func(childComplexity int) int
+		ProductID   func(childComplexity int) int
+		UpdatedAt   func(childComplexity int) int
+		UserEmail   func(childComplexity int) int
+		YoutubeURL  func(childComplexity int) int
+	}
+
 	User struct {
 		Email       func(childComplexity int) int
 		FullName    func(childComplexity int) int
@@ -198,6 +221,7 @@ type MutationResolver interface {
 	UpdateFundraisingCampaign(ctx context.Context, input model.UpdateFundraisingCampaignInput) (*model.FundraisingCampaign, error)
 	CreateFundraisingContribution(ctx context.Context, input model.CreateFundraisingContributionInput) (*model.FundraisingContribution, error)
 	CreateCampaignUpdate(ctx context.Context, input model.CreateCampaignUpdateInput) (*model.CampaignUpdate, error)
+	CreateTip(ctx context.Context, input model.CreateTipInput) (bool, error)
 }
 type QueryResolver interface {
 	Ping(ctx context.Context) (string, error)
@@ -211,6 +235,7 @@ type QueryResolver interface {
 	CreatorQuestions(ctx context.Context) ([]*model.Question, error)
 	CreatorFundraisingCampaigns(ctx context.Context) ([]*model.FundraisingCampaign, error)
 	CampaignCategories(ctx context.Context) ([]*model.CampaignCategory, error)
+	CreatorTips(ctx context.Context) ([]*model.ProductWithTips, error)
 }
 
 type executableSchema struct {
@@ -585,6 +610,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.CreateStore(childComplexity, args["name"].(string), args["description"].(*string), args["slug"].(string)), true
 
+	case "Mutation.createTip":
+		if e.complexity.Mutation.CreateTip == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createTip_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.CreateTip(childComplexity, args["input"].(model.CreateTipInput)), true
+
 	case "Mutation.deleteProduct":
 		if e.complexity.Mutation.DeleteProduct == nil {
 			break
@@ -748,6 +785,48 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Product.UpdatedAt(childComplexity), true
 
+	case "ProductWithTips.createdAt":
+		if e.complexity.ProductWithTips.CreatedAt == nil {
+			break
+		}
+
+		return e.complexity.ProductWithTips.CreatedAt(childComplexity), true
+
+	case "ProductWithTips.description":
+		if e.complexity.ProductWithTips.Description == nil {
+			break
+		}
+
+		return e.complexity.ProductWithTips.Description(childComplexity), true
+
+	case "ProductWithTips.id":
+		if e.complexity.ProductWithTips.ID == nil {
+			break
+		}
+
+		return e.complexity.ProductWithTips.ID(childComplexity), true
+
+	case "ProductWithTips.tips":
+		if e.complexity.ProductWithTips.Tips == nil {
+			break
+		}
+
+		return e.complexity.ProductWithTips.Tips(childComplexity), true
+
+	case "ProductWithTips.title":
+		if e.complexity.ProductWithTips.Title == nil {
+			break
+		}
+
+		return e.complexity.ProductWithTips.Title(childComplexity), true
+
+	case "ProductWithTips.updatedAt":
+		if e.complexity.ProductWithTips.UpdatedAt == nil {
+			break
+		}
+
+		return e.complexity.ProductWithTips.UpdatedAt(childComplexity), true
+
 	case "Query.availableTimeSlots":
 		if e.complexity.Query.AvailableTimeSlots == nil {
 			break
@@ -780,6 +859,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Query.CreatorQuestions(childComplexity), true
+
+	case "Query.creatorTips":
+		if e.complexity.Query.CreatorTips == nil {
+			break
+		}
+
+		return e.complexity.Query.CreatorTips(childComplexity), true
 
 	case "Query.payPerViewContent":
 		if e.complexity.Query.PayPerViewContent == nil {
@@ -981,6 +1067,69 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Store.UpdatedAt(childComplexity), true
 
+	case "Tip.amount":
+		if e.complexity.Tip.Amount == nil {
+			break
+		}
+
+		return e.complexity.Tip.Amount(childComplexity), true
+
+	case "Tip.createdAt":
+		if e.complexity.Tip.CreatedAt == nil {
+			break
+		}
+
+		return e.complexity.Tip.CreatedAt(childComplexity), true
+
+	case "Tip.id":
+		if e.complexity.Tip.ID == nil {
+			break
+		}
+
+		return e.complexity.Tip.ID(childComplexity), true
+
+	case "Tip.isAnonymous":
+		if e.complexity.Tip.IsAnonymous == nil {
+			break
+		}
+
+		return e.complexity.Tip.IsAnonymous(childComplexity), true
+
+	case "Tip.message":
+		if e.complexity.Tip.Message == nil {
+			break
+		}
+
+		return e.complexity.Tip.Message(childComplexity), true
+
+	case "Tip.productID":
+		if e.complexity.Tip.ProductID == nil {
+			break
+		}
+
+		return e.complexity.Tip.ProductID(childComplexity), true
+
+	case "Tip.updatedAt":
+		if e.complexity.Tip.UpdatedAt == nil {
+			break
+		}
+
+		return e.complexity.Tip.UpdatedAt(childComplexity), true
+
+	case "Tip.userEmail":
+		if e.complexity.Tip.UserEmail == nil {
+			break
+		}
+
+		return e.complexity.Tip.UserEmail(childComplexity), true
+
+	case "Tip.youtubeURL":
+		if e.complexity.Tip.YoutubeURL == nil {
+			break
+		}
+
+		return e.complexity.Tip.YoutubeURL(childComplexity), true
+
 	case "User.email":
 		if e.complexity.User.Email == nil {
 			break
@@ -1036,6 +1185,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputCreateCampaignUpdateInput,
 		ec.unmarshalInputCreateFundraisingCampaignInput,
 		ec.unmarshalInputCreateFundraisingContributionInput,
+		ec.unmarshalInputCreateTipInput,
 		ec.unmarshalInputSocialLinkInput,
 		ec.unmarshalInputSocialLinkInputs,
 		ec.unmarshalInputUpdateFundraisingCampaignInput,
@@ -1423,6 +1573,21 @@ func (ec *executionContext) field_Mutation_createStore_args(ctx context.Context,
 		}
 	}
 	args["slug"] = arg2
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_createTip_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 model.CreateTipInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg0, err = ec.unmarshalNCreateTipInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateTipInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg0
 	return args, nil
 }
 
@@ -4312,6 +4477,61 @@ func (ec *executionContext) fieldContext_Mutation_createCampaignUpdate(ctx conte
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_createTip(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_createTip(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().CreateTip(rctx, fc.Args["input"].(model.CreateTipInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_createTip(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_createTip_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _PayPerViewContent_id(ctx context.Context, field graphql.CollectedField, obj *model.PayPerViewContent) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_PayPerViewContent_id(ctx, field)
 	if err != nil {
@@ -4870,6 +5090,287 @@ func (ec *executionContext) fieldContext_Product_updatedAt(ctx context.Context, 
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProductWithTips_id(ctx context.Context, field graphql.CollectedField, obj *model.ProductWithTips) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProductWithTips_id(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProductWithTips_id(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProductWithTips",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProductWithTips_title(ctx context.Context, field graphql.CollectedField, obj *model.ProductWithTips) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProductWithTips_title(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Title, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProductWithTips_title(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProductWithTips",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProductWithTips_description(ctx context.Context, field graphql.CollectedField, obj *model.ProductWithTips) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProductWithTips_description(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Description, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProductWithTips_description(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProductWithTips",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProductWithTips_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.ProductWithTips) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProductWithTips_createdAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CreatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNDateTime2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProductWithTips_createdAt(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProductWithTips",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProductWithTips_updatedAt(ctx context.Context, field graphql.CollectedField, obj *model.ProductWithTips) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProductWithTips_updatedAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.UpdatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNDateTime2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProductWithTips_updatedAt(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProductWithTips",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ProductWithTips_tips(ctx context.Context, field graphql.CollectedField, obj *model.ProductWithTips) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProductWithTips_tips(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Tips, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.([]*model.Tip)
+	fc.Result = res
+	return ec.marshalOTip2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐTipᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProductWithTips_tips(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProductWithTips",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_Tip_id(ctx, field)
+			case "userEmail":
+				return ec.fieldContext_Tip_userEmail(ctx, field)
+			case "amount":
+				return ec.fieldContext_Tip_amount(ctx, field)
+			case "productID":
+				return ec.fieldContext_Tip_productID(ctx, field)
+			case "message":
+				return ec.fieldContext_Tip_message(ctx, field)
+			case "youtubeURL":
+				return ec.fieldContext_Tip_youtubeURL(ctx, field)
+			case "isAnonymous":
+				return ec.fieldContext_Tip_isAnonymous(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_Tip_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_Tip_updatedAt(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Tip", field.Name)
 		},
 	}
 	return fc, nil
@@ -5560,6 +6061,64 @@ func (ec *executionContext) fieldContext_Query_campaignCategories(ctx context.Co
 				return ec.fieldContext_CampaignCategory_description(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type CampaignCategory", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_creatorTips(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_creatorTips(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().CreatorTips(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]*model.ProductWithTips)
+	fc.Result = res
+	return ec.marshalNProductWithTips2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductWithTipsᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_creatorTips(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_ProductWithTips_id(ctx, field)
+			case "title":
+				return ec.fieldContext_ProductWithTips_title(ctx, field)
+			case "description":
+				return ec.fieldContext_ProductWithTips_description(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_ProductWithTips_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_ProductWithTips_updatedAt(ctx, field)
+			case "tips":
+				return ec.fieldContext_ProductWithTips_tips(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type ProductWithTips", field.Name)
 		},
 	}
 	return fc, nil
@@ -6478,6 +7037,399 @@ func (ec *executionContext) _Store_updatedAt(ctx context.Context, field graphql.
 func (ec *executionContext) fieldContext_Store_updatedAt(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Store",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tip_id(ctx context.Context, field graphql.CollectedField, obj *model.Tip) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Tip_id(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Tip_id(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tip",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tip_userEmail(ctx context.Context, field graphql.CollectedField, obj *model.Tip) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Tip_userEmail(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.UserEmail, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Tip_userEmail(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tip",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tip_amount(ctx context.Context, field graphql.CollectedField, obj *model.Tip) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Tip_amount(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Amount, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Tip_amount(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tip",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tip_productID(ctx context.Context, field graphql.CollectedField, obj *model.Tip) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Tip_productID(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProductID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Tip_productID(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tip",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tip_message(ctx context.Context, field graphql.CollectedField, obj *model.Tip) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Tip_message(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Message, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Tip_message(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tip",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tip_youtubeURL(ctx context.Context, field graphql.CollectedField, obj *model.Tip) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Tip_youtubeURL(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.YoutubeURL, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*string)
+	fc.Result = res
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Tip_youtubeURL(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tip",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tip_isAnonymous(ctx context.Context, field graphql.CollectedField, obj *model.Tip) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Tip_isAnonymous(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.IsAnonymous, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Tip_isAnonymous(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tip",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tip_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.Tip) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Tip_createdAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CreatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNDateTime2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Tip_createdAt(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tip",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Tip_updatedAt(ctx context.Context, field graphql.CollectedField, obj *model.Tip) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Tip_updatedAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.UpdatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNDateTime2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Tip_updatedAt(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Tip",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
@@ -8759,6 +9711,68 @@ func (ec *executionContext) unmarshalInputCreateFundraisingContributionInput(ctx
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputCreateTipInput(ctx context.Context, obj interface{}) (model.CreateTipInput, error) {
+	var it model.CreateTipInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"userEmail", "amount", "productID", "message", "youtubeURL", "isAnonymous"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "userEmail":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("userEmail"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.UserEmail = data
+		case "amount":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("amount"))
+			data, err := ec.unmarshalNInt2int(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Amount = data
+		case "productID":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("productID"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ProductID = data
+		case "message":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("message"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Message = data
+		case "youtubeURL":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("youtubeURL"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.YoutubeURL = data
+		case "isAnonymous":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("isAnonymous"))
+			data, err := ec.unmarshalNBoolean2bool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.IsAnonymous = data
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputSocialLinkInput(ctx context.Context, obj interface{}) (model.SocialLinkInput, error) {
 	var it model.SocialLinkInput
 	asMap := map[string]interface{}{}
@@ -9372,6 +10386,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "createTip":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_createTip(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -9496,6 +10517,67 @@ func (ec *executionContext) _Product(ctx context.Context, sel ast.SelectionSet, 
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var productWithTipsImplementors = []string{"ProductWithTips"}
+
+func (ec *executionContext) _ProductWithTips(ctx context.Context, sel ast.SelectionSet, obj *model.ProductWithTips) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, productWithTipsImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ProductWithTips")
+		case "id":
+			out.Values[i] = ec._ProductWithTips_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "title":
+			out.Values[i] = ec._ProductWithTips_title(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "description":
+			out.Values[i] = ec._ProductWithTips_description(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createdAt":
+			out.Values[i] = ec._ProductWithTips_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updatedAt":
+			out.Values[i] = ec._ProductWithTips_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "tips":
+			out.Values[i] = ec._ProductWithTips_tips(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -9780,6 +10862,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "creatorTips":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_creatorTips(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___type(ctx, field)
@@ -9931,6 +11035,82 @@ func (ec *executionContext) _Store(ctx context.Context, sel ast.SelectionSet, ob
 			}
 		case "updatedAt":
 			out.Values[i] = ec._Store_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var tipImplementors = []string{"Tip"}
+
+func (ec *executionContext) _Tip(ctx context.Context, sel ast.SelectionSet, obj *model.Tip) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, tipImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Tip")
+		case "id":
+			out.Values[i] = ec._Tip_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "userEmail":
+			out.Values[i] = ec._Tip_userEmail(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "amount":
+			out.Values[i] = ec._Tip_amount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "productID":
+			out.Values[i] = ec._Tip_productID(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "message":
+			out.Values[i] = ec._Tip_message(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "youtubeURL":
+			out.Values[i] = ec._Tip_youtubeURL(ctx, field, obj)
+		case "isAnonymous":
+			out.Values[i] = ec._Tip_isAnonymous(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createdAt":
+			out.Values[i] = ec._Tip_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updatedAt":
+			out.Values[i] = ec._Tip_updatedAt(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -10463,6 +11643,11 @@ func (ec *executionContext) unmarshalNCreateFundraisingContributionInput2github�
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) unmarshalNCreateTipInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateTipInput(ctx context.Context, v interface{}) (model.CreateTipInput, error) {
+	res, err := ec.unmarshalInputCreateTipInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) unmarshalNDateTime2string(ctx context.Context, v interface{}) (string, error) {
 	res, err := graphql.UnmarshalString(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -10709,6 +11894,60 @@ func (ec *executionContext) marshalNProductType2githubᚗcomᚋdarrenmuliawanᚋ
 	return v
 }
 
+func (ec *executionContext) marshalNProductWithTips2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductWithTipsᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.ProductWithTips) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNProductWithTips2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductWithTips(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNProductWithTips2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductWithTips(ctx context.Context, sel ast.SelectionSet, v *model.ProductWithTips) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._ProductWithTips(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNQuestion2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestionᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Question) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
@@ -10800,6 +12039,16 @@ func (ec *executionContext) marshalNString2string(ctx context.Context, sel ast.S
 		}
 	}
 	return res
+}
+
+func (ec *executionContext) marshalNTip2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐTip(ctx context.Context, sel ast.SelectionSet, v *model.Tip) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._Tip(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNUpdateFundraisingCampaignInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐUpdateFundraisingCampaignInput(ctx context.Context, v interface{}) (model.UpdateFundraisingCampaignInput, error) {
@@ -11290,6 +12539,53 @@ func (ec *executionContext) marshalOString2ᚖstring(ctx context.Context, sel as
 	}
 	res := graphql.MarshalString(*v)
 	return res
+}
+
+func (ec *executionContext) marshalOTip2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐTipᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Tip) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNTip2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐTip(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) marshalO__EnumValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐEnumValueᚄ(ctx context.Context, sel ast.SelectionSet, v []introspection.EnumValue) graphql.Marshaler {

@@ -9,6 +9,8 @@ import { SignUpPage } from "./pages/Auth/SignUpPage";
 import { OnboardingPage } from "./pages/Onboarding/OnboardingPage";
 import { QuestionsPage } from "./pages/Question/QuestionsPage";
 import { FundraisingPage } from "./pages/Fundraising/FundraisingPage";
+import { TipsPage } from "./pages/Tips/TipsPage";
+
 export const App = () => {
   return (
     <ApolloProvider>
@@ -31,6 +33,7 @@ export const App = () => {
             <Route path={ROUTES.ANALYTICS} element={<div>ANALYTICS</div>} />
             <Route path={ROUTES.QUESTIONS} element={<QuestionsPage />} />
             <Route path={ROUTES.FUNDRAISING} element={<FundraisingPage />} />
+            <Route path={ROUTES.TIPS} element={<TipsPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

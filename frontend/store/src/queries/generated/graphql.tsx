@@ -108,6 +108,15 @@ export type CreateFundraisingContributionInput = {
   userEmail: Scalars['String']['input'];
 };
 
+export type CreateTipInput = {
+  amount: Scalars['Int']['input'];
+  isAnonymous: Scalars['Boolean']['input'];
+  message: Scalars['String']['input'];
+  productID: Scalars['ID']['input'];
+  userEmail: Scalars['String']['input'];
+  youtubeURL?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type FundraisingCampaign = {
   __typename?: 'FundraisingCampaign';
   category?: Maybe<CampaignCategory>;
@@ -160,6 +169,7 @@ export type Mutation = {
   createFundraisingContribution: FundraisingContribution;
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
+  createTip: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateFundraisingCampaign: FundraisingCampaign;
@@ -226,6 +236,11 @@ export type MutationCreateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   slug: Scalars['String']['input'];
+};
+
+
+export type MutationCreateTipArgs = {
+  input: CreateTipInput;
 };
 
 
@@ -313,6 +328,7 @@ export type Query = {
   campaignCategories: Array<CampaignCategory>;
   creatorFundraisingCampaigns: Array<FundraisingCampaign>;
   creatorQuestions: Array<Question>;
+  creatorTips: Array<Tip>;
   payPerViewContent: PayPerViewContent;
   ping: Scalars['String']['output'];
   product: Product;
@@ -431,6 +447,19 @@ export type String_Comparison_Exp = {
   _regex?: InputMaybe<Scalars['String']['input']>;
   /** does the column match the given SQL regular expression */
   _similar?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type Tip = {
+  __typename?: 'Tip';
+  amount: Scalars['Int']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  isAnonymous: Scalars['Boolean']['output'];
+  message: Scalars['String']['output'];
+  productID: Scalars['ID']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  userEmail: Scalars['String']['output'];
+  youtubeURL?: Maybe<Scalars['String']['output']>;
 };
 
 export type UpdateFundraisingCampaignInput = {
@@ -4523,6 +4552,7 @@ export type Mutation_Root = {
   createFundraisingContribution: FundraisingContribution;
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
+  createTip: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   /** delete data from the table: "analytics.store_metrics" */
   delete_analytics_store_metrics?: Maybe<Analytics_Store_Metrics_Mutation_Response>;
@@ -4990,6 +5020,12 @@ export type Mutation_RootCreateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   slug: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootCreateTipArgs = {
+  input: CreateTipInput;
 };
 
 
@@ -9126,6 +9162,7 @@ export type Query_Root = {
   content_pay_per_view_content_by_pk?: Maybe<Content_Pay_Per_View_Content>;
   creatorFundraisingCampaigns: Array<FundraisingCampaign>;
   creatorQuestions: Array<Question>;
+  creatorTips: Array<Tip>;
   /** fetch data from the table: "fundraising.campaign_categories" */
   fundraising_campaign_categories: Array<Fundraising_Campaign_Categories>;
   /** fetch aggregated fields from the table: "fundraising.campaign_categories" */
@@ -13069,6 +13106,7 @@ export type Tips_Tips = {
   amount: Scalars['Int']['output'];
   createdAt: Scalars['timestamptz']['output'];
   creatorID: Scalars['String']['output'];
+  isAnonymous: Scalars['Boolean']['output'];
   message: Scalars['String']['output'];
   productID: Scalars['uuid']['output'];
   updatedAt: Scalars['timestamptz']['output'];
@@ -13121,6 +13159,7 @@ export type Tips_Tips_Bool_Exp = {
   amount?: InputMaybe<Int_Comparison_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   creatorID?: InputMaybe<String_Comparison_Exp>;
+  isAnonymous?: InputMaybe<Boolean_Comparison_Exp>;
   message?: InputMaybe<String_Comparison_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
   updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
@@ -13147,6 +13186,7 @@ export type Tips_Tips_Insert_Input = {
   amount?: InputMaybe<Scalars['Int']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
+  isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
   message?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -13211,6 +13251,7 @@ export type Tips_Tips_Order_By = {
   amount?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
+  isAnonymous?: InputMaybe<Order_By>;
   message?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
@@ -13234,6 +13275,8 @@ export enum Tips_Tips_Select_Column {
   /** column name */
   CreatorId = 'creatorID',
   /** column name */
+  IsAnonymous = 'isAnonymous',
+  /** column name */
   Message = 'message',
   /** column name */
   ProductId = 'productID',
@@ -13251,6 +13294,7 @@ export type Tips_Tips_Set_Input = {
   amount?: InputMaybe<Scalars['Int']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
+  isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
   message?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -13290,6 +13334,7 @@ export type Tips_Tips_Stream_Cursor_Value_Input = {
   amount?: InputMaybe<Scalars['Int']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
+  isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
   message?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -13313,6 +13358,8 @@ export enum Tips_Tips_Update_Column {
   CreatedAt = 'createdAt',
   /** column name */
   CreatorId = 'creatorID',
+  /** column name */
+  IsAnonymous = 'isAnonymous',
   /** column name */
   Message = 'message',
   /** column name */
@@ -13418,6 +13465,13 @@ export type CreateFundraisingContributionMutationVariables = Exact<{
 
 
 export type CreateFundraisingContributionMutation = { __typename?: 'mutation_root', createFundraisingContribution: { __typename?: 'FundraisingContribution', id: string, amount: number, message: string, isAnonymous: boolean, userEmail: string, createdAt: any, updatedAt: any } };
+
+export type CreateTipMutationVariables = Exact<{
+  input: CreateTipInput;
+}>;
+
+
+export type CreateTipMutation = { __typename?: 'mutation_root', createTip: boolean };
 
 export type ProductFragment = { __typename?: 'Product', id: string, name: string, description?: string | null, price: number, type: ProductType, metadata?: any | null, isActive?: boolean | null };
 
@@ -13640,6 +13694,37 @@ export function useCreateFundraisingContributionMutation(baseOptions?: Apollo.Mu
 export type CreateFundraisingContributionMutationHookResult = ReturnType<typeof useCreateFundraisingContributionMutation>;
 export type CreateFundraisingContributionMutationResult = Apollo.MutationResult<CreateFundraisingContributionMutation>;
 export type CreateFundraisingContributionMutationOptions = Apollo.BaseMutationOptions<CreateFundraisingContributionMutation, CreateFundraisingContributionMutationVariables>;
+export const CreateTipDocument = gql`
+    mutation CreateTip($input: CreateTipInput!) {
+  createTip(input: $input)
+}
+    `;
+export type CreateTipMutationFn = Apollo.MutationFunction<CreateTipMutation, CreateTipMutationVariables>;
+
+/**
+ * __useCreateTipMutation__
+ *
+ * To run a mutation, you first call `useCreateTipMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateTipMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createTipMutation, { data, loading, error }] = useCreateTipMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateTipMutation(baseOptions?: Apollo.MutationHookOptions<CreateTipMutation, CreateTipMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateTipMutation, CreateTipMutationVariables>(CreateTipDocument, options);
+      }
+export type CreateTipMutationHookResult = ReturnType<typeof useCreateTipMutation>;
+export type CreateTipMutationResult = Apollo.MutationResult<CreateTipMutation>;
+export type CreateTipMutationOptions = Apollo.BaseMutationOptions<CreateTipMutation, CreateTipMutationVariables>;
 export const ProductsDocument = gql`
     query products($slug: String!) {
   products(slug: $slug) {

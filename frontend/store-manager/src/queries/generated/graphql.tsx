@@ -108,6 +108,15 @@ export type CreateFundraisingContributionInput = {
   userEmail: Scalars['String']['input'];
 };
 
+export type CreateTipInput = {
+  amount: Scalars['Int']['input'];
+  isAnonymous: Scalars['Boolean']['input'];
+  message: Scalars['String']['input'];
+  productID: Scalars['ID']['input'];
+  userEmail: Scalars['String']['input'];
+  youtubeURL?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type FundraisingCampaign = {
   __typename?: 'FundraisingCampaign';
   category?: Maybe<CampaignCategory>;
@@ -160,6 +169,7 @@ export type Mutation = {
   createFundraisingContribution: FundraisingContribution;
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
+  createTip: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateFundraisingCampaign: FundraisingCampaign;
@@ -226,6 +236,11 @@ export type MutationCreateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   slug: Scalars['String']['input'];
+};
+
+
+export type MutationCreateTipArgs = {
+  input: CreateTipInput;
 };
 
 
@@ -307,12 +322,23 @@ export enum ProductType {
   Tips = 'tips'
 }
 
+export type ProductWithTips = {
+  __typename?: 'ProductWithTips';
+  createdAt: Scalars['DateTime']['output'];
+  description: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  tips?: Maybe<Array<Tip>>;
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
 export type Query = {
   __typename?: 'Query';
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
   campaignCategories: Array<CampaignCategory>;
   creatorFundraisingCampaigns: Array<FundraisingCampaign>;
   creatorQuestions: Array<Question>;
+  creatorTips: Array<ProductWithTips>;
   payPerViewContent: PayPerViewContent;
   ping: Scalars['String']['output'];
   product: Product;
@@ -431,6 +457,19 @@ export type String_Comparison_Exp = {
   _regex?: InputMaybe<Scalars['String']['input']>;
   /** does the column match the given SQL regular expression */
   _similar?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type Tip = {
+  __typename?: 'Tip';
+  amount: Scalars['Int']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  isAnonymous: Scalars['Boolean']['output'];
+  message: Scalars['String']['output'];
+  productID: Scalars['ID']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  userEmail: Scalars['String']['output'];
+  youtubeURL?: Maybe<Scalars['String']['output']>;
 };
 
 export type UpdateFundraisingCampaignInput = {
@@ -4523,6 +4562,7 @@ export type Mutation_Root = {
   createFundraisingContribution: FundraisingContribution;
   createProduct: Scalars['Boolean']['output'];
   createStore: Scalars['Boolean']['output'];
+  createTip: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   /** delete data from the table: "analytics.store_metrics" */
   delete_analytics_store_metrics?: Maybe<Analytics_Store_Metrics_Mutation_Response>;
@@ -4990,6 +5030,12 @@ export type Mutation_RootCreateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   slug: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootCreateTipArgs = {
+  input: CreateTipInput;
 };
 
 
@@ -9126,6 +9172,7 @@ export type Query_Root = {
   content_pay_per_view_content_by_pk?: Maybe<Content_Pay_Per_View_Content>;
   creatorFundraisingCampaigns: Array<FundraisingCampaign>;
   creatorQuestions: Array<Question>;
+  creatorTips: Array<ProductWithTips>;
   /** fetch data from the table: "fundraising.campaign_categories" */
   fundraising_campaign_categories: Array<Fundraising_Campaign_Categories>;
   /** fetch aggregated fields from the table: "fundraising.campaign_categories" */
@@ -13069,6 +13116,7 @@ export type Tips_Tips = {
   amount: Scalars['Int']['output'];
   createdAt: Scalars['timestamptz']['output'];
   creatorID: Scalars['String']['output'];
+  isAnonymous: Scalars['Boolean']['output'];
   message: Scalars['String']['output'];
   productID: Scalars['uuid']['output'];
   updatedAt: Scalars['timestamptz']['output'];
@@ -13121,6 +13169,7 @@ export type Tips_Tips_Bool_Exp = {
   amount?: InputMaybe<Int_Comparison_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   creatorID?: InputMaybe<String_Comparison_Exp>;
+  isAnonymous?: InputMaybe<Boolean_Comparison_Exp>;
   message?: InputMaybe<String_Comparison_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
   updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
@@ -13131,9 +13180,7 @@ export type Tips_Tips_Bool_Exp = {
 /** unique or primary key constraints on table "tips.tips" */
 export enum Tips_Tips_Constraint {
   /** unique or primary key constraint on columns "ID" */
-  TipsPkey = 'tips_pkey',
-  /** unique or primary key constraint on columns "productID" */
-  TipsProductIdKey = 'tips_productID_key'
+  TipsPkey = 'tips_pkey'
 }
 
 /** input type for incrementing numeric columns in table "tips.tips" */
@@ -13147,6 +13194,7 @@ export type Tips_Tips_Insert_Input = {
   amount?: InputMaybe<Scalars['Int']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
+  isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
   message?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -13211,6 +13259,7 @@ export type Tips_Tips_Order_By = {
   amount?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
+  isAnonymous?: InputMaybe<Order_By>;
   message?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
@@ -13234,6 +13283,8 @@ export enum Tips_Tips_Select_Column {
   /** column name */
   CreatorId = 'creatorID',
   /** column name */
+  IsAnonymous = 'isAnonymous',
+  /** column name */
   Message = 'message',
   /** column name */
   ProductId = 'productID',
@@ -13251,6 +13302,7 @@ export type Tips_Tips_Set_Input = {
   amount?: InputMaybe<Scalars['Int']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
+  isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
   message?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -13290,6 +13342,7 @@ export type Tips_Tips_Stream_Cursor_Value_Input = {
   amount?: InputMaybe<Scalars['Int']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
+  isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
   message?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -13313,6 +13366,8 @@ export enum Tips_Tips_Update_Column {
   CreatedAt = 'createdAt',
   /** column name */
   CreatorId = 'creatorID',
+  /** column name */
+  IsAnonymous = 'isAnonymous',
   /** column name */
   Message = 'message',
   /** column name */
@@ -13439,6 +13494,15 @@ export type PayPerViewContentQueryVariables = Exact<{
 
 export type PayPerViewContentQuery = { __typename?: 'query_root', payPerViewContent: { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string } };
 
+export type ProductWithTipsFragment = { __typename?: 'ProductWithTips', id: string, title: string, description: string, createdAt: any, updatedAt: any, tips?: Array<{ __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any }> | null };
+
+export type TipFragment = { __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any };
+
+export type GetProductWithTipsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetProductWithTipsQuery = { __typename?: 'query_root', creatorTips: Array<{ __typename?: 'ProductWithTips', id: string, title: string, description: string, createdAt: any, updatedAt: any, tips?: Array<{ __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any }> | null }> };
+
 export type QuestionFragment = { __typename?: 'Question', id: string, userEmail: string, creatorID: string, productID: string, questionText: string, status: QuestionStatus, createdAt: any, updatedAt: any, answer?: { __typename?: 'Answer', id: string, questionID: string, creatorID: string, answerText: string, createdAt: any, updatedAt: any } | null };
 
 export type GetQuestionsQueryVariables = Exact<{ [key: string]: never; }>;
@@ -13519,6 +13583,31 @@ export const PayPerViewContentFragmentDoc = gql`
   fileURL
 }
     `;
+export const TipFragmentDoc = gql`
+    fragment Tip on Tip {
+  id
+  userEmail
+  amount
+  productID
+  message
+  youtubeURL
+  isAnonymous
+  createdAt
+  updatedAt
+}
+    `;
+export const ProductWithTipsFragmentDoc = gql`
+    fragment ProductWithTips on ProductWithTips {
+  id
+  title
+  description
+  tips {
+    ...Tip
+  }
+  createdAt
+  updatedAt
+}
+    ${TipFragmentDoc}`;
 export const QuestionFragmentDoc = gql`
     fragment Question on Question {
   id
@@ -13819,6 +13908,40 @@ export function usePayPerViewContentLazyQuery(baseOptions?: Apollo.LazyQueryHook
 export type PayPerViewContentQueryHookResult = ReturnType<typeof usePayPerViewContentQuery>;
 export type PayPerViewContentLazyQueryHookResult = ReturnType<typeof usePayPerViewContentLazyQuery>;
 export type PayPerViewContentQueryResult = Apollo.QueryResult<PayPerViewContentQuery, PayPerViewContentQueryVariables>;
+export const GetProductWithTipsDocument = gql`
+    query GetProductWithTips {
+  creatorTips {
+    ...ProductWithTips
+  }
+}
+    ${ProductWithTipsFragmentDoc}`;
+
+/**
+ * __useGetProductWithTipsQuery__
+ *
+ * To run a query within a React component, call `useGetProductWithTipsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetProductWithTipsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetProductWithTipsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useGetProductWithTipsQuery(baseOptions?: Apollo.QueryHookOptions<GetProductWithTipsQuery, GetProductWithTipsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetProductWithTipsQuery, GetProductWithTipsQueryVariables>(GetProductWithTipsDocument, options);
+      }
+export function useGetProductWithTipsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetProductWithTipsQuery, GetProductWithTipsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetProductWithTipsQuery, GetProductWithTipsQueryVariables>(GetProductWithTipsDocument, options);
+        }
+export type GetProductWithTipsQueryHookResult = ReturnType<typeof useGetProductWithTipsQuery>;
+export type GetProductWithTipsLazyQueryHookResult = ReturnType<typeof useGetProductWithTipsLazyQuery>;
+export type GetProductWithTipsQueryResult = Apollo.QueryResult<GetProductWithTipsQuery, GetProductWithTipsQueryVariables>;
 export const GetQuestionsDocument = gql`
     query GetQuestions {
   creatorQuestions {

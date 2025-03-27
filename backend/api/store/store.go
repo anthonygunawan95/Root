@@ -26,6 +26,7 @@ type DB interface {
 	CreateProduct(ctx context.Context, params db.CreateProductParams) error
 	UpdateProduct(ctx context.Context, params db.UpdateProductParams) error
 	DeleteProduct(ctx context.Context, id dbtype.UUID) error
+	GetStoreByCreatorID(ctx context.Context, creatorID string) (db.StoreStore, error)
 }
 
 // Get store
@@ -240,6 +241,16 @@ func (s *Store) IsProductOwner(ctx context.Context, productID string, userID str
 
 	// get store
 	return s.IsOwner(ctx, s.UUIDToString(product.StoreID), userID)
+}
+
+// Get creator store
+func (s *Store) GetCreatorStore(ctx context.Context, creatorID string) (*db.StoreStore, error) {
+	store, err := s.db.GetStoreByCreatorID(ctx, creatorID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &store, nil
 }
 
 func (s *Store) UUIDToString(uuid dbtype.UUID) string {

@@ -5,6 +5,7 @@ import { useStore, useStoreState } from "@/state";
 import { Button } from "@setia/ui";
 import {
   CreateFundraisingContributionInput,
+  CreateTipInput,
   Store_Products,
 } from "@/queries/generated/graphql";
 
@@ -12,6 +13,7 @@ import SocialIcon from "./SocialIcon";
 import Forms from "./Forms";
 import { useFundraisingContributions } from "@/state/store/useFundraisingContributions";
 import { useEffect } from "react";
+import { useTips } from "@/state/store/useTips";
 
 const ProductCard = ({ product }: { product: Store_Products }) => {
   const { setSelectedProduct } = useStoreState();
@@ -72,6 +74,20 @@ export const StorePage = () => {
       userEmail: "darren@rootnow.online",
     };
     createContribution(input);
+  }, []);
+
+  // TODO (TIPS): EXAMPLE ONLY DELETE LATER
+  const { createTip } = useTips();
+  useEffect(() => {
+    const input: CreateTipInput = {
+      amount: 100,
+      isAnonymous: false,
+      message: "Hello, world!",
+      productID: "75a9502e-5b7e-4631-a9c8-6c95e6ae2e31",
+      userEmail: "darrenmuliawan8@gmail.com",
+      youtubeURL: "",
+    };
+    createTip(input);
   }, []);
 
   return (

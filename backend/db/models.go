@@ -632,13 +632,14 @@ type StoreTheme struct {
 }
 
 type TipsTip struct {
-	ID         pgtype.UUID
-	UserEmail  string
-	CreatorID  string
-	Amount     int32
-	ProductID  pgtype.UUID
-	Message    string
-	YoutubeURL string
-	CreatedAt  pgtype.Timestamptz
-	UpdatedAt  pgtype.Timestamptz
+	ID          pgtype.UUID
+	UserEmail   string
+	Amount      int32
+	ProductID   pgtype.UUID
+	Message     string
+	YoutubeURL  string
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
+	IsAnonymous bool
+	CreatorID   string
 }

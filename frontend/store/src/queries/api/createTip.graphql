@@ -1,0 +1,3 @@
+mutation CreateTip($input: CreateTipInput!) {
+  createTip(input: $input)
+}

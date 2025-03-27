@@ -5,6 +5,9 @@ SELECT * FROM store.stores WHERE "slug" = $1;
 -- name: GetStoreByID :one
 SELECT * FROM store.stores WHERE "ID" = $1;
 
+-- name: GetStoreByCreatorID :one
+SELECT * FROM store.stores WHERE "creatorID" = $1;
+
 -- name: UpdateStore :exec
 UPDATE store.stores
 SET "name" = $2, "description" = $3, "slug" = $4, "isActive" = $5
@@ -37,3 +40,6 @@ RETURNING *;
 
 -- name: DeleteProduct :exec
 DELETE FROM store.products WHERE "ID" = $1;
+
+-- name: GetCreatorProductTips :many
+SELECT * FROM store.products WHERE "type" = 'tip' AND "storeID" = $1;

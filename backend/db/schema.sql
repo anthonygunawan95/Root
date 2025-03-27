@@ -525,8 +525,8 @@ CREATE TABLE fundraising.contributions (
     amount integer NOT NULL,
     message text NOT NULL,
     "isAnonymous" boolean NOT NULL,
-    "createdAt" timestamp with time zone NOT NULL,
-    "updatedAt" timestamp with time zone NOT NULL
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -953,13 +953,14 @@ ALTER SEQUENCE store."theme_ID_seq" OWNED BY store.theme."ID";
 CREATE TABLE tips.tips (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
     "userEmail" character varying NOT NULL,
-    "creatorID" character varying NOT NULL,
     amount integer NOT NULL,
     "productID" uuid NOT NULL,
     message text NOT NULL,
     "youtubeURL" character varying NOT NULL,
-    "createdAt" timestamp with time zone NOT NULL,
-    "updatedAt" timestamp with time zone NOT NULL
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "isAnonymous" boolean NOT NULL,
+    "creatorID" character varying NOT NULL
 );
 
 
@@ -1320,14 +1321,6 @@ ALTER TABLE ONLY store.theme
 
 ALTER TABLE ONLY tips.tips
     ADD CONSTRAINT tips_pkey PRIMARY KEY ("ID");
-
-
---
--- Name: tips tips_productID_key; Type: CONSTRAINT; Schema: tips; Owner: postgres
---
-
-ALTER TABLE ONLY tips.tips
-    ADD CONSTRAINT "tips_productID_key" UNIQUE ("productID");
 
 
 --

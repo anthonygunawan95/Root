@@ -10,4 +10,5 @@ export const ROUTES = {
   ONBOARDING: "/onboarding",
   QUESTIONS: "/questions",
   FUNDRAISING: "/fundraising",
+  TIPS: "/tips",
 };

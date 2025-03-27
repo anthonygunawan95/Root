@@ -21,6 +21,7 @@ import (
 	"github.com/darrenmuliawan/root-monorepo/backend/api/qna"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/store"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/tips"
 	"github.com/darrenmuliawan/root-monorepo/backend/db"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/linden/httplog"
@@ -184,6 +185,9 @@ func main() {
 	// fundraising
 	f := fundraising.New(db.NewPGX[fundraising.DB](pool), sg, sl)
 
+	// tips
+	t := tips.New(db.NewPGX[tips.DB](pool), sg, sl)
+
 	// register the graphQL handler
 	srv := graph.New(
 		s,
@@ -192,6 +196,7 @@ func main() {
 		cn,
 		qa,
 		f,
+		t,
 		auth,
 		sl.WithGroup("graphQL"),
 	)

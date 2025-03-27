@@ -1,0 +1,27 @@
+fragment ProductWithTips on ProductWithTips {
+  id
+  title
+  description
+  tips {
+    ...Tip
+  }
+  createdAt
+  updatedAt
+}
+fragment Tip on Tip {
+  id
+  userEmail
+  amount
+  productID
+  message
+  youtubeURL
+  isAnonymous
+  createdAt
+  updatedAt
+}
+
+query GetProductWithTips {
+  creatorTips {
+    ...ProductWithTips
+  }
+}

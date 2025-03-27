@@ -18,6 +18,9 @@ type Query {
   # fundraising
   creatorFundraisingCampaigns: [FundraisingCampaign!]!
   campaignCategories: [CampaignCategory!]!
+
+  # tips
+  creatorTips: [ProductWithTips!]!
 }
 
 type Mutation {
@@ -85,6 +88,39 @@ type Mutation {
     input: CreateFundraisingContributionInput!
   ): FundraisingContribution!
   createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
+
+  # tips
+  createTip(input: CreateTipInput!): Boolean!
+}
+
+type ProductWithTips {
+  id: ID!
+  title: String!
+  description: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  tips: [Tip!]
+}
+
+type Tip {
+  id: ID!
+  userEmail: String!
+  amount: Int!
+  productID: ID!
+  message: String!
+  youtubeURL: String
+  isAnonymous: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+input CreateTipInput {
+  userEmail: String!
+  amount: Int!
+  productID: ID!
+  message: String!
+  youtubeURL: String
+  isAnonymous: Boolean!
 }
 
 type CampaignCategory {

@@ -78,6 +78,16 @@ export const Sidebar = () => {
             <p className="hidden lg:flex">Fundraising</p>
           </button>
           <button
+            onClick={() => navigate(ROUTES.TIPS)}
+            className={classNames(
+              "px-4 py-3 rounded-r-full flex items-center gap-3",
+              pathname === ROUTES.TIPS ? "bg-primary text-white font-bold" : ""
+            )}
+          >
+            <BanknotesIcon className="w-6 h-6" strokeWidth={2} />
+            <p className="hidden lg:flex">Tips</p>
+          </button>
+          <button
             onClick={() => navigate(ROUTES.INCOME)}
             className={classNames(
               "px-4 py-3 rounded-r-full flex items-center gap-3",

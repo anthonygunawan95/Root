@@ -5,106 +5,6 @@
     customization: {}
     forward_client_headers: true
   permissions:
-    - role: public
-      definition:
-        schema: |
-          schema {
-            query: Query
-            mutation: Mutation
-          }
-          scalar DateTime
-          scalar JSON
-          scalar Upload
-          type FundraisingContribution {
-            amount: Int!
-            campaignID: ID!
-            createdAt: DateTime!
-            id: ID!
-            isAnonymous: Boolean!
-            message: String!
-            updatedAt: DateTime!
-            userEmail: String!
-          }
-          type Mutation {
-            buyContent(productID: String!, email: String!): Boolean!
-            buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
-            buyQnA(input: BuyQnAInput!): Boolean!
-            createFundraisingContribution(input: CreateFundraisingContributionInput!): FundraisingContribution!
-            createProduct(name: String!, storeID: String!, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: String, ctaText: String, ctaEnabled: Boolean, index: Int): Boolean!
-            deleteProduct(ID: String!): Boolean!
-            updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
-            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
-            updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
-            uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
-          }
-          type PayPerViewContent {
-            fileURL: String!
-            id: ID!
-            productID: ID!
-          }
-          type Product {
-            createdAt: DateTime!
-            description: String
-            id: ID!
-            isActive: Boolean
-            metadata: JSON
-            name: String!
-            price: Float!
-            storeID: ID!
-            type: ProductType!
-            updatedAt: DateTime!
-          }
-          type Query {
-            availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
-            payPerViewContent(productID: String!): PayPerViewContent!
-            ping: String!
-            product(ID: String!): Product!
-            products(slug: String!): [Product!]!
-            updateProfile(fullName: String!, phoneNumber: String!): Boolean!
-            whoami: User!
-          }
-          type User {
-            email: String!
-            fullName: String!
-            id: ID!
-            onboarded: Boolean
-            phoneNumber: String
-            role: String!
-          }
-          enum ProductType {
-            calendar
-            chat
-            content
-            course
-            fundraising
-            qa
-            request
-            tips
-          }
-          input BuyQnAInput {
-            isPublic: Boolean
-            productID: ID!
-            questionText: String!
-            userEmail: String!
-          }
-          input CreateFundraisingContributionInput {
-            amount: Int!
-            campaignID: ID!
-            isAnonymous: Boolean!
-            message: String!
-            userEmail: String!
-          }
-          input SocialLinkInput {
-            id: ID!
-            isActive: Boolean!
-            isVerified: Boolean
-            platform: String!
-            url: String!
-            username: String!
-          }
-          input SocialLinkInputs {
-            socials: [SocialLinkInput]
-          }
     - role: user
       definition:
         schema: |
@@ -191,10 +91,19 @@
             type: ProductType!
             updatedAt: DateTime!
           }
+          type ProductWithTips {
+            createdAt: DateTime!
+            description: String!
+            id: ID!
+            tips: [Tip!]
+            title: String!
+            updatedAt: DateTime!
+          }
           type Query {
             campaignCategories: [CampaignCategory!]!
             creatorFundraisingCampaigns: [FundraisingCampaign!]!
             creatorQuestions: [Question!]!
+            creatorTips: [ProductWithTips!]!
             ping: String!
             product(ID: String!): Product!
             products(slug: String!): [Product!]!
@@ -211,6 +120,17 @@
             status: QuestionStatus!
             updatedAt: DateTime!
             userEmail: String!
+          }
+          type Tip {
+            amount: Int!
+            createdAt: DateTime!
+            id: ID!
+            isAnonymous: Boolean!
+            message: String!
+            productID: ID!
+            updatedAt: DateTime!
+            userEmail: String!
+            youtubeURL: String
           }
           type User {
             email: String!
@@ -278,6 +198,126 @@
             id: ID!
             imageURL: String
             title: String
+          }
+    - role: public
+      definition:
+        schema: |
+          schema {
+            query: Query
+            mutation: Mutation
+          }
+          scalar DateTime
+          scalar JSON
+          scalar Upload
+          type FundraisingContribution {
+            amount: Int!
+            campaignID: ID!
+            createdAt: DateTime!
+            id: ID!
+            isAnonymous: Boolean!
+            message: String!
+            updatedAt: DateTime!
+            userEmail: String!
+          }
+          type Mutation {
+            buyContent(productID: String!, email: String!): Boolean!
+            buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
+            buyQnA(input: BuyQnAInput!): Boolean!
+            createFundraisingContribution(input: CreateFundraisingContributionInput!): FundraisingContribution!
+            createProduct(name: String!, storeID: String!, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: String, ctaText: String, ctaEnabled: Boolean, index: Int): Boolean!
+            createTip(input: CreateTipInput!): Boolean!
+            deleteProduct(ID: String!): Boolean!
+            updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
+            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
+            updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
+            uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
+          }
+          type PayPerViewContent {
+            fileURL: String!
+            id: ID!
+            productID: ID!
+          }
+          type Product {
+            createdAt: DateTime!
+            description: String
+            id: ID!
+            isActive: Boolean
+            metadata: JSON
+            name: String!
+            price: Float!
+            storeID: ID!
+            type: ProductType!
+            updatedAt: DateTime!
+          }
+          type Query {
+            availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
+            payPerViewContent(productID: String!): PayPerViewContent!
+            ping: String!
+            product(ID: String!): Product!
+            products(slug: String!): [Product!]!
+            updateProfile(fullName: String!, phoneNumber: String!): Boolean!
+            whoami: User!
+          }
+          type Tip {
+            amount: Int!
+            createdAt: DateTime!
+            id: ID!
+            isAnonymous: Boolean!
+            message: String!
+            productID: ID!
+            updatedAt: DateTime!
+            userEmail: String!
+            youtubeURL: String
+          }
+          type User {
+            email: String!
+            fullName: String!
+            id: ID!
+            onboarded: Boolean
+            phoneNumber: String
+            role: String!
+          }
+          enum ProductType {
+            calendar
+            chat
+            content
+            course
+            fundraising
+            qa
+            request
+            tips
+          }
+          input BuyQnAInput {
+            isPublic: Boolean
+            productID: ID!
+            questionText: String!
+            userEmail: String!
+          }
+          input CreateFundraisingContributionInput {
+            amount: Int!
+            campaignID: ID!
+            isAnonymous: Boolean!
+            message: String!
+            userEmail: String!
+          }
+          input CreateTipInput {
+            amount: Int!
+            isAnonymous: Boolean!
+            message: String!
+            productID: ID!
+            userEmail: String!
+            youtubeURL: String
+          }
+          input SocialLinkInput {
+            id: ID!
+            isActive: Boolean!
+            isVerified: Boolean
+            platform: String!
+            url: String!
+            username: String!
+          }
+          input SocialLinkInputs {
+            socials: [SocialLinkInput]
           }
     - role: creator
       definition:
