@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as ToastPrimitives from "@radix-ui/react-toast";
-import { X, XIcon, CheckIcon, MessageCircleX, XCircleIcon, CheckCircleIcon, CheckCircle2Icon } from "lucide-react";
+import { XIcon, XCircleIcon, CheckCircle2Icon } from "lucide-react";
 import tw, { styled } from "twin.macro";
 import { classNames } from "../../utility";
 import { MAX_Z_INDEX } from "../../constants/style";
@@ -29,8 +29,8 @@ ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
 const toastVariants = {
 	default: tw`bg-black text-foreground`,
-	destructive: tw`bg-black text-foreground`,
-	success: tw`bg-black text-foreground`,
+	destructive: tw`bg-red-400 text-foreground`,
+	success: tw`bg-green-600 text-foreground`,
 };
 
 const toastSizes = {

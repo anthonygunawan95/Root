@@ -322,13 +322,23 @@ export enum ProductType {
   Tips = 'tips'
 }
 
+export type ProductWithTips = {
+  __typename?: 'ProductWithTips';
+  createdAt: Scalars['DateTime']['output'];
+  description: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  tips?: Maybe<Array<Tip>>;
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
 export type Query = {
   __typename?: 'Query';
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
   campaignCategories: Array<CampaignCategory>;
   creatorFundraisingCampaigns: Array<FundraisingCampaign>;
   creatorQuestions: Array<Question>;
-  creatorTips: Array<Tip>;
+  creatorTips: Array<ProductWithTips>;
   payPerViewContent: PayPerViewContent;
   ping: Scalars['String']['output'];
   product: Product;
@@ -9162,7 +9172,7 @@ export type Query_Root = {
   content_pay_per_view_content_by_pk?: Maybe<Content_Pay_Per_View_Content>;
   creatorFundraisingCampaigns: Array<FundraisingCampaign>;
   creatorQuestions: Array<Question>;
-  creatorTips: Array<Tip>;
+  creatorTips: Array<ProductWithTips>;
   /** fetch data from the table: "fundraising.campaign_categories" */
   fundraising_campaign_categories: Array<Fundraising_Campaign_Categories>;
   /** fetch aggregated fields from the table: "fundraising.campaign_categories" */
@@ -13170,9 +13180,7 @@ export type Tips_Tips_Bool_Exp = {
 /** unique or primary key constraints on table "tips.tips" */
 export enum Tips_Tips_Constraint {
   /** unique or primary key constraint on columns "ID" */
-  TipsPkey = 'tips_pkey',
-  /** unique or primary key constraint on columns "productID" */
-  TipsProductIdKey = 'tips_productID_key'
+  TipsPkey = 'tips_pkey'
 }
 
 /** input type for incrementing numeric columns in table "tips.tips" */

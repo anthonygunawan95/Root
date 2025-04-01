@@ -344,6 +344,7 @@ export type Query = {
   product: Product;
   products: Array<Product>;
   store: Store;
+  storeDetails: Store;
   updateProfile: Scalars['Boolean']['output'];
   whoami: User;
 };
@@ -374,6 +375,10 @@ export type QueryStoreArgs = {
   slug: Scalars['String']['input'];
 };
 
+
+export type QueryStoreDetailsArgs = {
+  slug: Scalars['String']['input'];
+};
 
 export type QueryUpdateProfileArgs = {
   fullName: Scalars['String']['input'];
@@ -9274,6 +9279,7 @@ export type Query_Root = {
   /** fetch data from the table: "requests.responses" using primary key columns */
   requests_responses_by_pk?: Maybe<Requests_Responses>;
   store: Store;
+  storeDetails: Store;
   /** fetch data from the table: "store.products" */
   store_products: Array<Store_Products>;
   /** fetch aggregated fields from the table: "store.products" */
@@ -9878,6 +9884,11 @@ export type Query_RootRequests_Responses_By_PkArgs = {
 
 
 export type Query_RootStoreArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
+export type Query_RootStoreDetailsArgs = {
   slug: Scalars['String']['input'];
 };
 

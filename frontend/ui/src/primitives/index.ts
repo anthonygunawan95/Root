@@ -18,3 +18,4 @@ export * from "./Checkbox";
 export * from "./Popover";
 export * from "./Switch";
 export * from "./Icon";
+export * from "./Progress";

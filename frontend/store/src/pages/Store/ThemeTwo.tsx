@@ -1,23 +1,25 @@
 import { ChevronRight } from "lucide-react";
 import { useParams } from "react-router-dom";
 
-import { Store_Products } from "@/queries/generated/graphql";
+import { Store_Products, Store_Stores } from "@/queries/generated/graphql";
 
-import { useStore, useStoreState } from "@/state";
+import { useStoreState } from "@/state";
 
-import SocialIcon from "../SocialIcon";
-import Forms from "../Forms";
+import SocialIcon from "./SocialIcon";
+import Forms from "./Forms";
 
-export const StoreSecondPage = () => {
+interface Props {
+  store: Store_Stores
+}
+
+export const ThemeTwo = ({ store }: Props) => {
   const { slug } = useParams();
   const { selectedProduct, setSelectedProduct } = useStoreState();
 
-  const { store } = useStore();
   const products = store?.products || [];
   const user = store?.user || null;
 
   const handleClick = (product: Store_Products) => {
-    console.log(product)
     setSelectedProduct(product)
   }
 
@@ -78,7 +80,7 @@ export const StoreSecondPage = () => {
 
             <div className="space-y-4 mt-4 md:space-y-6">
               {products.map((product) => (
-                <div className="flex bg-[#333333] rounded-lg border border-[#444444] overflow-hidden">
+                <div className="flex bg-[#333333] rounded-lg border border-[#444444] overflow-hidden cursor-pointer" onClick={() => handleClick(product as Store_Products)}>
                   <img
                     src="/placeholder.svg?height=100&width=100"
                     alt="Weight loss program"
@@ -93,7 +95,7 @@ export const StoreSecondPage = () => {
                     </p>
                     <div className="flex justify-between items-center mt-1">
                       <span className="text-xs md:text-sm text-[#d9d9d9]">Interested? Purchase now!</span>
-                      <button className="bg-[#a27035] text-white rounded-full p-1 md:p-2" onClick={() => handleClick(product as Store_Products)}>
+                      <button className="bg-[#a27035] text-white rounded-full p-1 md:p-2">
                         <ChevronRight size={16} />
                       </button>
                     </div>

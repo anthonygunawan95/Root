@@ -696,9 +696,10 @@ CREATE TABLE payments.orders (
     "calendarSlotID" uuid,
     amount numeric(10,2) NOT NULL,
     "paymentProvider" character varying(50) NOT NULL,
-    "paymentStatus" payments.payment_status DEFAULT 'pending'::payments.payment_status NOT NULL,
+    "paymentStatus" text NOT NULL,
     "paymentDetails" jsonb DEFAULT '{}'::jsonb,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    "paymentLink" text
     "userID" character varying
 );
 
