@@ -26,15 +26,15 @@ SELECT * FROM store.products WHERE "storeID" = $1;
 -- name: GetProduct :one
 SELECT * FROM store.products WHERE "ID" = $1;
 
--- name: CreateProduct :exec
+-- name: CreateProduct :one
 INSERT INTO store.products
-    ("storeID", name, description, price, type, metadata, "imageURL", "isActive", "ctaText", "ctaEnabled")
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+    ("storeID", name, "shortDescription", description, price, type, metadata, "imageURL", "isActive", "ctaText", "ctaEnabled")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 RETURNING *;
 
 -- name: UpdateProduct :exec
 UPDATE store.products
-SET name = $2, description = $3, price = $4, metadata = $5, "imageURL" = $6, "isActive" = $7, "ctaText" = $8, "ctaEnabled" = $9
+SET name = $2, "shortDescription" = $3, description = $4, price = $5, metadata = $6, "imageURL" = $7, "isActive" = $8, "ctaText" = $9, "ctaEnabled" = $10
 WHERE "ID" = $1
 RETURNING *;
 

@@ -278,14 +278,75 @@ func (ns NullUserRole) Value() (driver.Value, error) {
 	return string(ns.UserRole), nil
 }
 
+type AnalyticsDailyStoreMetric struct {
+	ID        pgtype.UUID
+	CreatorID string
+	Date      pgtype.Timestamptz
+	Views     int32
+	Clicks    int32
+	Orders    int32
+	Revenues  pgtype.Numeric
+	CreatedAt pgtype.Timestamptz
+}
+
+type AnalyticsMonthlyStoreMetric struct {
+	ID        pgtype.UUID
+	CreatorID string
+	Month     int32
+	Year      int32
+	Views     int32
+	Clicks    int32
+	Orders    int32
+	Revenues  int32
+	CreatedAt pgtype.Timestamptz
+}
+
+type AnalyticsProductView struct {
+	ID        pgtype.UUID
+	ProductID pgtype.UUID
+	SessionID string
+	IpAddress string
+	UserAgent string
+	Referrer  string
+	CreatedAt pgtype.Timestamptz
+	Date      pgtype.Date
+}
+
 type AnalyticsStoreMetric struct {
-	ID      pgtype.UUID
-	StoreID pgtype.UUID
-	Date    pgtype.Date
-	Views   pgtype.Int4
-	Orders  pgtype.Int4
-	Revenue pgtype.Numeric
-	Metrics []byte
+	ID        pgtype.UUID
+	StoreID   pgtype.UUID
+	UpdatedAt pgtype.Timestamptz
+	Views     pgtype.Int4
+	Orders    pgtype.Int4
+	Revenues  pgtype.Numeric
+	Metrics   []byte
+	Clicks    pgtype.Int4
+}
+
+type AnalyticsStoreView struct {
+	ID              pgtype.UUID
+	StoreID         pgtype.UUID
+	SessionID       string
+	IpAddress       string
+	UserAgent       string
+	Referrer        string
+	ViewedAt        pgtype.Timestamptz
+	DurationSeconds int32
+	Country         string
+	City            string
+	Date            pgtype.Date
+}
+
+type AnalyticsWeeklyStoreMetric struct {
+	ID            pgtype.UUID
+	CreatorID     string
+	WeekStartDate pgtype.Timestamptz
+	WeekNumber    int32
+	Views         int32
+	Clicks        int32
+	Orders        int32
+	Revenues      pgtype.Numeric
+	CreatedAt     pgtype.Timestamptz
 }
 
 type CalendarAvailability struct {
@@ -485,17 +546,15 @@ type OauthUser struct {
 }
 
 type PaymentsOrder struct {
-	ID                 pgtype.UUID
-	UserID             pgtype.UUID
-	ProductID          pgtype.UUID
-	CalendarSlotID     pgtype.UUID
-	Amount             pgtype.Numeric
-	PaymentProvider    string
-	PaymentStatus      string
-	PaymentDetails     []byte
-	CreatedAt          pgtype.Timestamptz
-	PaymentLink        pgtype.Text
-	PaymentInformation []byte
+	ID              pgtype.UUID
+	ProductID       pgtype.UUID
+	CalendarSlotID  pgtype.UUID
+	Amount          pgtype.Numeric
+	PaymentProvider string
+	PaymentStatus   PaymentsPaymentStatus
+	PaymentDetails  []byte
+	CreatedAt       pgtype.Timestamptz
+	UserID          pgtype.Text
 }
 
 type PaymentsSubscription struct {
@@ -597,20 +656,21 @@ type RequestsResponse struct {
 }
 
 type StoreProduct struct {
-	ID          pgtype.UUID
-	StoreID     pgtype.UUID
-	Name        string
-	Description pgtype.Text
-	Price       pgtype.Numeric
-	Metadata    []byte
-	IsActive    bool
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
-	ImageURL    pgtype.Text
-	Type        NullProductType
-	CtaText     pgtype.Text
-	Index       int32
-	CtaEnabled  bool
+	ID               pgtype.UUID
+	StoreID          pgtype.UUID
+	Name             string
+	Description      pgtype.Text
+	Price            pgtype.Numeric
+	Metadata         []byte
+	IsActive         bool
+	CreatedAt        pgtype.Timestamptz
+	UpdatedAt        pgtype.Timestamptz
+	ImageURL         pgtype.Text
+	Type             NullProductType
+	CtaText          pgtype.Text
+	Index            int32
+	CtaEnabled       bool
+	ShortDescription pgtype.Text
 }
 
 type StoreStore struct {

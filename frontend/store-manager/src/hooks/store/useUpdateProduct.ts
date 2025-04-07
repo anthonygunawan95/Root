@@ -6,6 +6,7 @@ export const useUpdateProduct = () => {
   const updateProduct = async ({
     id,
     name,
+    shortDescription,
     description,
     price,
     isActive,
@@ -15,6 +16,7 @@ export const useUpdateProduct = () => {
   }: {
     id: string;
     name?: string;
+    shortDescription?: string;
     description?: string;
     price?: number;
     isActive?: boolean;
@@ -28,6 +30,7 @@ export const useUpdateProduct = () => {
           id: id,
           name: name,
           description: description,
+          shortDescription: shortDescription,
           price: price,
           isActive: isActive,
           imageUrl: imageURL,

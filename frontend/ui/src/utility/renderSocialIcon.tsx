@@ -1,3 +1,4 @@
+import { LinkedInLogoIcon } from "@radix-ui/react-icons";
 import {
   EmailLogo,
   InstagramLogo,
@@ -6,7 +7,7 @@ import {
   WebsiteLogo,
   YoutubeLogo,
 } from "../primitives";
-
+import { FaLinkedin } from "react-icons/fa";
 export const renderSocialIcon = (
   platform: string,
   color?: string,
@@ -22,7 +23,13 @@ export const renderSocialIcon = (
     return <YoutubeLogo color={color} height={height} />;
   } else if (platform === "email") {
     return <EmailLogo color={color} height={height} />;
-  } else if (platform === "website") {
+  } else if (platform === "personal_website") {
     return <WebsiteLogo color={color} height={height} />;
+  } else if (platform === "personal_website_2") {
+    return <WebsiteLogo color={color} height={height} />;
+  } else if (platform === "personal_website_3") {
+    return <WebsiteLogo color={color} height={height} />;
+  } else if (platform === "linkedin") {
+    return <FaLinkedin color={color} height={height} />;
   }
 };

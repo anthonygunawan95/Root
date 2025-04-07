@@ -62,15 +62,16 @@
           }
           type Mutation {
             createAnswer(input: CreateAnswerInput!): Answer!
+            createCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
             createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
             createFundraisingCampaign(input: CreateFundraisingCampaignInput!): FundraisingCampaign!
             createFundraisingContribution(input: CreateFundraisingContributionInput!): FundraisingContribution!
-            createProduct(name: String!, storeID: String!, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: String, ctaText: String, ctaEnabled: Boolean, index: Int): Boolean!
+            createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int): Product!
             createStore(name: String!, description: String, slug: String!): Boolean!
             deleteProduct(ID: String!): Boolean!
             updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
             updateFundraisingCampaign(input: UpdateFundraisingCampaignInput!): FundraisingCampaign!
-            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
+            updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
             updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
             uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
@@ -224,12 +225,11 @@
             buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
             buyQnA(input: BuyQnAInput!): Boolean!
             createFundraisingContribution(input: CreateFundraisingContributionInput!): FundraisingContribution!
-            createProduct(name: String!, storeID: String!, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: String, ctaText: String, ctaEnabled: Boolean, index: Int): Boolean!
+            createProduct(name: String!, storeID: String!, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int): Product!
             createTip(input: CreateTipInput!): Boolean!
             deleteProduct(ID: String!): Boolean!
             updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
-            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
-            updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
+            updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
             uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
           type PayPerViewContent {

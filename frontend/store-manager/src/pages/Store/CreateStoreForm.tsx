@@ -3,9 +3,11 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
+  EditIcon,
   Input,
   classNames,
 } from "@setia/ui";
+import { ImageIcon } from "lucide-react";
 import { useState } from "react";
 
 interface Props {
@@ -15,6 +17,7 @@ interface Props {
     name: string;
     description: string;
     slug: string;
+    imageFile?: File;
   }) => void;
   loading?: boolean;
 }
@@ -27,11 +30,21 @@ export const CreateStoreForm = (props: Props) => {
     slug: "",
   });
 
+  // image upload
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log("handle file change");
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+    }
+  };
+
   const handleSubmit = () => {
     if (!formStore.name || !formStore.slug) {
       return;
     }
-    onSubmit(formStore);
+    onSubmit({ ...formStore, imageFile: selectedFile || undefined });
   };
 
   return (
@@ -41,6 +54,57 @@ export const CreateStoreForm = (props: Props) => {
           <DialogTitle>Create Store</DialogTitle>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="col-span-2 flex flex-row gap-4">
+            <div>
+              <Input
+                id="image-upload"
+                type="file"
+                inputSize="lg"
+                width="full"
+                accept=".png,.jpg,.jpeg"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    if (file.size > 5 * 1024 * 1024) {
+                      alert(
+                        "File size exceeds 5MB limit. Please select a smaller file."
+                      );
+                      e.target.value = "";
+                    } else {
+                      handleFileChange(e);
+                    }
+                  }
+                }}
+                className="hidden"
+              />
+              <Button
+                className="group h-auto !p-0 relative"
+                disabled={loading}
+                onClick={() => document.getElementById("image-upload")?.click()}
+              >
+                <div className="relative">
+                  {selectedFile ? (
+                    <img
+                      src={URL.createObjectURL(selectedFile)}
+                      className="h-24 w-24 rounded-lg"
+                    />
+                  ) : (
+                    <ImageIcon className="h-24 w-24 rounded-lg" />
+                  )}
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
+                  <EditIcon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 font-bold text-neutral-200 opacity-0 group-hover:opacity-100 transition-opacity z-10" />
+                </div>
+              </Button>
+            </div>
+            <div className="flex flex-col items-start justify-center">
+              <p className="text-base mb-0">
+                You can upload image for your store
+              </p>
+              <p className="text-sm text-neutral-500">
+                max. 5MB (accepts .png, .jpg, .jpeg)
+              </p>
+            </div>
+          </div>
           <div className="col-span-2">
             <p className="text-base mb-1">Store Name</p>
             <Input

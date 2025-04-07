@@ -21,10 +21,14 @@ export const useStore = () => {
   //     skip: !slug,
   //   });
 
+  const handleRefetchStore = () => {
+    refetch();
+  };
+
   return {
     store: data?.store_stores[0] || null,
     storeLoading: loading,
     storeError: error,
-    refetchStore: refetch,
+    refetchStore: handleRefetchStore,
   };
 };

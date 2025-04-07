@@ -2,6 +2,7 @@ mutation UpdateProduct(
   $id: String!
   $ctaEnabled: Boolean
   $ctaText: String
+  $shortDescription: String
   $description: String
   $imageUrl: String
   $isActive: Boolean
@@ -19,5 +20,6 @@ mutation UpdateProduct(
     metadata: $metadata
     name: $name
     price: $price
+    shortDescription: $shortDescription
   )
 }

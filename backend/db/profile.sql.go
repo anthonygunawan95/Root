@@ -151,3 +151,19 @@ func (q *Queries) UpdateSocialLink(ctx context.Context, arg UpdateSocialLinkPara
 	)
 	return err
 }
+
+const updateUserAvatar = `-- name: UpdateUserAvatar :exec
+UPDATE profile.user_profiles
+SET "avatarURL" = $1
+WHERE "userID" = $2
+`
+
+type UpdateUserAvatarParams struct {
+	AvatarURL pgtype.Text
+	UserID    string
+}
+
+func (q *Queries) UpdateUserAvatar(ctx context.Context, arg UpdateUserAvatarParams) error {
+	_, err := q.db.Exec(ctx, updateUserAvatar, arg.AvatarURL, arg.UserID)
+	return err
+}

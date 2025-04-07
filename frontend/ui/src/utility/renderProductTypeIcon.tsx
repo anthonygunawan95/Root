@@ -6,6 +6,7 @@ import {
   QuestionMarkCircleIcon,
 } from "@heroicons/react/24/outline";
 import { classNames } from "./joinClassNames";
+import { ImageIcon } from "@radix-ui/react-icons";
 
 // render product type logo
 export const renderProductTypeLogo = (type: string, className?: string) => {
@@ -23,5 +24,7 @@ export const renderProductTypeLogo = (type: string, className?: string) => {
     return <LockClosedIcon className={classNames("h-12 w-12", className)} />;
   } else if (type === "course") {
     return <AcademicCapIcon className={classNames("h-12 w-12", className)} />;
+  } else {
+    return <ImageIcon className={classNames("h-12 w-12", className)} />;
   }
 };

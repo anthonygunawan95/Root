@@ -9,6 +9,7 @@ export const useCreateProduct = () => {
   const createProduct = async ({
     name,
     storeID,
+    shortDescription,
     description,
     price,
     type,
@@ -21,6 +22,7 @@ export const useCreateProduct = () => {
   }: {
     name: string;
     storeID: string;
+    shortDescription?: string;
     description?: string;
     price: number;
     type: ProductType;
@@ -37,6 +39,7 @@ export const useCreateProduct = () => {
           name: name,
           storeId: storeID,
           description: description,
+          shortDescription: shortDescription,
           price: price,
           metadata: metadata,
           isActive: isActive,
@@ -50,7 +53,7 @@ export const useCreateProduct = () => {
       return response.data?.createProduct;
     } catch (e) {
       console.log("create product error: ", e);
-      return false;
+      return null;
     }
   };
 

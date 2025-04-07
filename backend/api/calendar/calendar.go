@@ -265,6 +265,26 @@ func (c *Calendar) GetAvailability(ctx context.Context, productID string) (*db.C
 	return &availability, nil
 }
 
+// Create availability
+func (c *Calendar) CreateAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) error {
+	logger := c.logger.With("product_id", productID, "rrule_pattern", rrulePattern, "slot_duration", slotDuration)
+
+	defer logger.Info("create calendar availability")
+
+	// create calendar availability
+	_, err := c.db.CreateCalendarAvailability(ctx, db.CreateCalendarAvailabilityParams{
+		ProductID:    dbtype.New(productID).UUID(),
+		RrulePattern: rrulePattern,
+		SlotDuration: int32(slotDuration),
+	})
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
+
+	return nil
+}
+
 // Update availability
 func (c *Calendar) UpdateAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) error {
 	logger := c.logger.With("product_id", productID, "rrule_pattern", rrulePattern, "slot_duration", slotDuration)

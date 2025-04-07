@@ -1,6 +1,7 @@
 query storeDetails($slug: String_comparison_exp!) {
   store_stores(where: { slug: $slug }) {
     products {
+      shortDescription
       description
       imageURL
       isActive

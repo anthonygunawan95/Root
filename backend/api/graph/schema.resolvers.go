@@ -31,36 +31,43 @@ func (r *mutationResolver) CreateStore(ctx context.Context, name string, descrip
 }
 
 // CreateProduct is the resolver for the createProduct field.
-func (r *mutationResolver) CreateProduct(ctx context.Context, name string, storeID string, description *string, price float64, typeArg string, metadata model.JSON, isActive bool, imageURL *string, ctaText *string, ctaEnabled *bool, index *int) (bool, error) {
+func (r *mutationResolver) CreateProduct(ctx context.Context, name string, storeID string, shortDescription *string, description *string, price float64, typeArg string, metadata model.JSON, isActive bool, imageURL *graphql.Upload, ctaText *string, ctaEnabled *bool, index *int) (*model.Product, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
 
 	// check ownership
 	isOwner, err := r.store.IsOwner(ctx, storeID, u.UserID)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
 	if !isOwner {
-		return false, fmt.Errorf("user is not an owner")
+		return nil, fmt.Errorf("user is not an owner")
 	}
 
 	// convert JSON to string
 	metadataBytes, err := json.Marshal(metadata)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
-	err = r.store.CreateProduct(ctx, storeID, name, *description, price, typeArg, metadataBytes, nil, isActive, *ctaText, *ctaEnabled)
+	p, err := r.store.CreateProduct(ctx, storeID, name, *shortDescription, *description, price, typeArg, metadataBytes, nil, isActive, *ctaText, *ctaEnabled)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
 
-	return true, nil
+	return &model.Product{
+		ID:          UUIDToString(p.ID),
+		Name:        p.Name,
+		Description: &p.Description.String,
+		Type:        model.ProductType(p.Type.ProductType),
+		Metadata:    metadata,
+		IsActive:    &p.IsActive,
+	}, nil
 }
 
 // UpdateProduct is the resolver for the updateProduct field.
-func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *string, description *string, price *float64, metadata model.JSON, isActive *bool, imageURL *string, ctaText *string, ctaEnabled *bool) (bool, error) {
+func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *string, shortDescription *string, description *string, price *float64, metadata model.JSON, isActive *bool, imageURL *string, ctaText *string, ctaEnabled *bool) (bool, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return false, err
@@ -81,16 +88,20 @@ func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *s
 		return false, err
 	}
 	var (
-		nameVal        string
-		descriptionVal string
-		priceVal       float64
-		imageURLVal    string
-		isActiveVal    bool
-		ctaTextVal     string
-		ctaEnabledVal  bool
+		nameVal             string
+		shortDescriptionVal string
+		descriptionVal      string
+		priceVal            float64
+		imageURLVal         string
+		isActiveVal         bool
+		ctaTextVal          string
+		ctaEnabledVal       bool
 	)
 	if name != nil {
 		nameVal = *name
+	}
+	if shortDescription != nil {
+		shortDescriptionVal = *shortDescription
 	}
 	if description != nil {
 		descriptionVal = *description
@@ -110,7 +121,7 @@ func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *s
 	if ctaEnabled != nil {
 		ctaEnabledVal = *ctaEnabled
 	}
-	err = r.store.UpdateProduct(ctx, id, nameVal, descriptionVal, priceVal, metadataBytes, imageURLVal, isActiveVal, ctaTextVal, ctaEnabledVal)
+	err = r.store.UpdateProduct(ctx, id, nameVal, shortDescriptionVal, descriptionVal, priceVal, metadataBytes, imageURLVal, isActiveVal, ctaTextVal, ctaEnabledVal)
 	if err != nil {
 		return false, err
 	}
@@ -145,7 +156,6 @@ func (r *mutationResolver) DeleteProduct(ctx context.Context, id string) (bool, 
 
 // UpdateStore is the resolver for the updateStore field.
 func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) (bool, error) {
-	log.Println("UPDATING STORE!!!")
 	// check if store exists
 	store, err := r.store.GetStoreByID(ctx, storeID)
 	if err != nil {
@@ -162,7 +172,7 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 	}
 
 	// update store
-	err = r.store.UpdateStore(ctx, storeID, slug, name, description, *isActive, "")
+	err = r.store.UpdateStore(ctx, storeID, slug, name, description, *isActive, *imageURL)
 	if err != nil {
 		return false, err
 	}
@@ -225,6 +235,37 @@ func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, dat
 		return false, fmt.Errorf("invalid date format: %v", err)
 	}
 	err = r.calendar.Book(ctx, email, productID, parsedDate)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
+}
+
+// CreateCalendarAvailability is the resolver for the createCalendarAvailability field.
+func (r *mutationResolver) CreateCalendarAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) (bool, error) {
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// check if product exists
+	_, err = r.store.GetProduct(ctx, productID)
+	if err != nil {
+		return false, err
+	}
+
+	// check if owner
+	isOwner, err := r.store.IsProductOwner(ctx, productID, u.UserID)
+	if err != nil {
+		return false, err
+	}
+	if !isOwner {
+		return false, fmt.Errorf("user is not the owner")
+	}
+
+	// create calendar availability
+	err = r.calendar.CreateAvailability(ctx, productID, rrulePattern, slotDuration)
 	if err != nil {
 		return false, err
 	}
@@ -308,12 +349,6 @@ func (r *mutationResolver) UploadPayPerViewContent(ctx context.Context, productI
 	}
 	log.Println("user is owner")
 	log.Println("Uploading file:", file.File)
-
-	// Upload the file
-	_, err = r.content.Upload(ctx, u.UserID, productID, file.File)
-	if err != nil {
-		return nil, fmt.Errorf("failed to upload file: %w", err)
-	}
 
 	// Get the uploaded content
 	content, err := r.content.GetPayPerViewContent(ctx, productID)

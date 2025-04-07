@@ -9,18 +9,18 @@ export const PRODUCT_TYPES = [
     label: "Q&A",
     value: ProductType.Qa,
   },
-  {
-    label: "Exclusive Chat",
-    value: ProductType.Chat,
-  },
+  // {
+  //   label: "Exclusive Chat",
+  //   value: ProductType.Chat,
+  // },
   {
     label: "Exclusive Content",
     value: ProductType.Content,
   },
-  {
-    label: "Course",
-    value: ProductType.Course,
-  },
+  // {
+  //   label: "Course",
+  //   value: ProductType.Course,
+  // },
   {
     label: "Fundraising",
     value: ProductType.Fundraising,
@@ -29,8 +29,8 @@ export const PRODUCT_TYPES = [
     label: "Tips",
     value: ProductType.Tips,
   },
-  {
-    label: "Request",
-    value: ProductType.Request,
-  },
+  // {
+  //   label: "Request",
+  //   value: ProductType.Request,
+  // },
 ];

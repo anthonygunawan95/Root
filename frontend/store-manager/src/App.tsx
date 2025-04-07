@@ -10,7 +10,7 @@ import { OnboardingPage } from "./pages/Onboarding/OnboardingPage";
 import { QuestionsPage } from "./pages/Question/QuestionsPage";
 import { FundraisingPage } from "./pages/Fundraising/FundraisingPage";
 import { TipsPage } from "./pages/Tips/TipsPage";
-
+import { Toaster } from "@setia/ui";
 export const App = () => {
   return (
     <ApolloProvider>
@@ -37,6 +37,7 @@ export const App = () => {
           </Route>
         </Routes>
       </BrowserRouter>
+      <Toaster />
     </ApolloProvider>
   );
 };

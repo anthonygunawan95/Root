@@ -21,6 +21,7 @@ import {
   renderProductTypeLogo,
   MultiSelect,
   parseRRule,
+  useToast,
 } from "@setia/ui";
 import { useEffect, useState } from "react";
 
@@ -36,11 +37,32 @@ export interface ProductForm extends Store_Products {
   rrule: string;
   duration: number;
   file?: File;
+
+  // image
+  imageFile?: File;
 }
 
 export const EditProductForm = (props: Props) => {
   const { open, onOpenChange, product, onSubmit, loading } = props;
   const [formProduct, setFormProduct] = useState(product);
+
+  const { toast } = useToast();
+  // product image
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // max 5 mb
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "File size must be less than 5MB",
+          description: "Please try again",
+        });
+        return;
+      }
+      setImageFile(file);
+    }
+  };
 
   // File URL
   const { getPayPerViewContentURL } = usePayPerViewContent();
@@ -68,7 +90,10 @@ export const EditProductForm = (props: Props) => {
       const to = parsed.byHour
         ? parsed.byHour[parsed.byHour.length - 1] + 1
         : 17;
-      const duration = 60 - (parsed.byMinute ? parsed.byMinute[0] : 0);
+      const duration =
+        60 -
+        (parsed.byMinute ? parsed.byMinute[parsed.byMinute.length - 1] : 0);
+      console.log("duration: ", duration);
       setFrom(`${from}:00`);
       setTo(`${to}:00`);
       setDuration(duration === 15 ? "15m" : duration === 30 ? "30m" : "1h");
@@ -193,6 +218,7 @@ export const EditProductForm = (props: Props) => {
       duration: numDuration,
       rrule: rrule,
       file: selectedFile || undefined,
+      imageFile: imageFile || undefined,
     });
   };
 
@@ -269,19 +295,47 @@ export const EditProductForm = (props: Props) => {
           )}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="col-span-2">
-            <Button className="group h-auto !p-0 relative" disabled={loading}>
-              {formProduct.imageURL ? (
-                <img
-                  src={formProduct.imageURL}
-                  className="h-24 w-24 rounded-lg"
-                />
-              ) : (
-                renderProductTypeLogo(formProduct.type, "h-24 w-24")
-              )}
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
-              <EditIcon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 font-bold text-neutral-200 group-hover:opacity-100 opacity-0 z-10" />
-            </Button>
+          <div className="col-span-2 flex flex-row gap-4">
+            <div>
+              <Input
+                id="image-upload"
+                type="file"
+                inputSize="lg"
+                width="full"
+                accept=".png,.jpg,.jpeg"
+                onChange={handleImageFileChange}
+                className="hidden"
+              />
+              <Button
+                className="group h-auto !p-0 relative"
+                disabled={loading}
+                onClick={() => document.getElementById("image-upload")?.click()}
+              >
+                {imageFile ? (
+                  <img
+                    src={URL.createObjectURL(imageFile)}
+                    className="h-24 w-24 rounded-lg"
+                  />
+                ) : formProduct.imageURL ? (
+                  <img
+                    src={formProduct.imageURL}
+                    className="h-24 w-24 rounded-lg"
+                  />
+                ) : (
+                  renderProductTypeLogo(formProduct.type, "h-24 w-24")
+                )}
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
+                <EditIcon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 font-bold text-neutral-200 group-hover:opacity-100 opacity-0 z-10" />
+              </Button>
+            </div>
+            <div className="flex flex-col items-start justify-center">
+              <p className="text-base mb-0">
+                You can upload image for your product
+              </p>
+              <p className="text-sm text-neutral-500">
+                max. 5MB (accepts .png, .jpg, .jpeg)
+              </p>
+            </div>
           </div>
           <div>
             <p className="text-base mb-1">Name</p>
@@ -291,10 +345,16 @@ export const EditProductForm = (props: Props) => {
               onChange={(e) => {
                 setFormProduct({ ...formProduct, name: e.target.value });
               }}
+              className="w-full"
               disabled={loading}
             />
           </div>
-          <div>
+          <div
+            className={classNames(
+              formProduct.type === "fundraising" ? "hidden" : "",
+              formProduct.type === "tips" ? "hidden" : ""
+            )}
+          >
             <p className="text-base mb-1">Price (in Rupiah)</p>
             <Input
               value={formProduct.price}
@@ -305,10 +365,11 @@ export const EditProductForm = (props: Props) => {
                   price: Number(e.target.value),
                 });
               }}
+              className="w-full"
               disabled={loading}
             />
           </div>
-          <div>
+          <div className="col-span-1 w-full">
             <p className="text-base mb-1">Call-to-action Text</p>
             <Input
               value={formProduct.ctaText || ""}
@@ -319,10 +380,11 @@ export const EditProductForm = (props: Props) => {
                   ctaText: e.target.value,
                 });
               }}
+              className="w-full"
               disabled={!formProduct.ctaEnabled || loading}
             />
           </div>
-          <div>
+          {/* <div>
             <p className="text-base mb-1">Enable call-to-action text</p>
             <div className="flex items-center justify-start h-10">
               <Switch
@@ -334,6 +396,38 @@ export const EditProductForm = (props: Props) => {
                 disabled={loading}
               />
             </div>
+          </div> */}
+          <div className="col-span-2 w-full">
+            <p
+              className={classNames(
+                "text-base mb-1",
+                formProduct.shortDescription?.length &&
+                  formProduct.shortDescription?.length > 160
+                  ? "text-red-500"
+                  : ""
+              )}
+            >
+              Short Description ({formProduct.shortDescription?.length || 0}
+              /160 characters)
+            </p>
+            <Input
+              value={formProduct.shortDescription || ""}
+              onChange={(e) => {
+                setFormProduct({
+                  ...formProduct,
+                  shortDescription: e.target.value,
+                });
+              }}
+              inputSize="lg"
+              className={classNames(
+                "w-full py-3 px-4 bg-white focus:border-black rounded-md border border-neutral-300",
+                formProduct.shortDescription?.length &&
+                  formProduct.shortDescription?.length > 160
+                  ? "border-red-500 text-red-500 border ring-0 focus:ring-0 focus:outline-none"
+                  : ""
+              )}
+              disabled={loading}
+            />
           </div>
           <div className="col-span-2 w-full">
             <p className="text-base mb-1">Description</p>
@@ -438,9 +532,15 @@ export const EditProductForm = (props: Props) => {
                   Current:{" "}
                   <a
                     className="text-blue-500 hover:underline underline-offset-2"
-                    href={fileURL}
+                    href={
+                      product.pay_per_view_contents.length > 0
+                        ? product.pay_per_view_contents[0].fileURL
+                        : ""
+                    }
                   >
-                    {fileURL}
+                    {product.pay_per_view_contents.length > 0
+                      ? product.pay_per_view_contents[0].fileURL
+                      : ""}
                   </a>
                 </p>
               </div>
@@ -474,7 +574,7 @@ export const EditProductForm = (props: Props) => {
               <div className="col-span-2 w-full">
                 <p className="text-lg font-bold">Fundraising Details</p>
               </div>
-              <div className="col-span-2 w-full">
+              {/* <div className="col-span-2 w-full">
                 <p className="text-base mb-1">Title</p>
                 <Input
                   value={formProduct.campaign?.title || ""}
@@ -513,31 +613,7 @@ export const EditProductForm = (props: Props) => {
                   rows={5}
                   disabled={loading}
                 />
-              </div>
-              <div className="col-span-2">
-                <p className="text-base mb-1">Campaign Image</p>
-                <Input
-                  type="file"
-                  inputSize="lg"
-                  width="full"
-                  accept=".png,.jpg,.jpeg"
-                  onChange={(e) => {
-                    // const file = e.target.files?.[0];
-                    // if (file) {
-                    //   const campaign = formProduct.campaign;
-                    //   if (!campaign) return;
-                    //   setFormProduct({
-                    //     ...formProduct,
-                    //     campaign: {
-                    //       ...campaign,
-                    //       imageURL: file,
-                    //     },
-                    //   });
-                    // }
-                  }}
-                  disabled={loading}
-                />
-              </div>
+              </div> */}
               <div className="w-full">
                 <p className="text-base mb-1">Target Amount (in Rupiah)</p>
                 <Input

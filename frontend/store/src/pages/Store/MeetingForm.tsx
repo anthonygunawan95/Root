@@ -135,6 +135,7 @@ export const MeetingForm = () => {
         </Button>
       </div>
       <div className="flex flex-col gap-4">
+        <p>{selectedProduct?.description}</p>
         <div className="flex flex-col gap-1">
           <DatePicker
             rrule={selectedProduct?.availability?.rrulePattern || ""}

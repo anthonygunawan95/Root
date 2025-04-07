@@ -14,16 +14,21 @@ import {
   YoutubeLogo,
   classNames,
 } from "@setia/ui";
+import { Linkedin, LinkedinIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { FaLinkedin } from "react-icons/fa";
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   store: Store_Stores;
-  onSubmit: (store: Store_Stores) => void;
+  onSubmit: (store: StoreForm) => void;
   loading: boolean;
 }
 
+export interface StoreForm extends Store_Stores {
+  imageFile?: File;
+}
 interface SocialLinkInput {
   platform: string;
   username: string;
@@ -31,25 +36,42 @@ interface SocialLinkInput {
 }
 export const EditStoreForm = (props: Props) => {
   const { open, onOpenChange, store, loading } = props;
-  const [formStore, setFormStore] = useState(store);
+  const [formStore, setFormStore] = useState<StoreForm>(store);
   useEffect(() => {
     setFormStore({ ...store });
   }, [store]);
 
+  // image upload
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log("handle file change");
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+    }
+  };
+
+  // handle submit
+  const handleSubmit = () => {
+    props.onSubmit({ ...formStore, imageFile: selectedFile || undefined });
+  };
+
   const updateSocialLink = (value: SocialLinkInput) => {
-    console.log("value: ", value);
     const updatedSocialLinks = formStore.user.social_links.map((socialLink) => {
       if (socialLink.platform === value.platform) {
         return {
           ...socialLink,
           username: value.username,
           isActive: value.active,
-          url: `https://${value.platform}.com/${value.username}`,
+          url: value.platform.includes("personal_website")
+            ? `https://${value.username}`
+            : value.platform.includes("linkedin")
+            ? `https://linkedin.com/in/${value.username}`
+            : `https://${value.platform}.com/${value.username}`,
         };
       }
       return socialLink;
     });
-    console.log("updatedSocialLinks: ", updatedSocialLinks);
     setFormStore({
       ...formStore,
       user: {
@@ -74,19 +96,61 @@ export const EditStoreForm = (props: Props) => {
           )}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="col-span-2">
-            <Button className="group h-auto !p-0 relative" disabled={loading}>
-              <div className="relative">
-                <img
-                  src={formStore.user.user_profile?.avatarURL || ""}
-                  className="h-24 w-24 rounded-lg"
-                />
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
-                <EditIcon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 font-bold text-neutral-200 opacity-0 group-hover:opacity-100 transition-opacity z-10" />
-              </div>
-            </Button>
+          <div className="col-span-2 flex flex-row gap-4">
+            <div>
+              <Input
+                id="image-upload"
+                type="file"
+                inputSize="lg"
+                width="full"
+                accept=".png,.jpg,.jpeg"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    if (file.size > 5 * 1024 * 1024) {
+                      alert(
+                        "File size exceeds 5MB limit. Please select a smaller file."
+                      );
+                      e.target.value = "";
+                    } else {
+                      handleFileChange(e);
+                    }
+                  }
+                }}
+                className="hidden"
+              />
+              <Button
+                className="group h-auto !p-0 relative"
+                disabled={loading}
+                onClick={() => document.getElementById("image-upload")?.click()}
+              >
+                <div className="relative">
+                  {selectedFile ? (
+                    <img
+                      src={URL.createObjectURL(selectedFile)}
+                      className="h-24 w-24 rounded-lg"
+                    />
+                  ) : (
+                    <img
+                      src={formStore.user.user_profiles[0].avatarURL || ""}
+                      className="h-24 w-24 rounded-lg"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
+                  <EditIcon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 font-bold text-neutral-200 opacity-0 group-hover:opacity-100 transition-opacity z-10" />
+                </div>
+              </Button>
+            </div>
+            <div className="flex flex-col items-start justify-center">
+              <p className="text-base mb-0">
+                You can upload image for your store
+              </p>
+              <p className="text-sm text-neutral-500">
+                max. 5MB (accepts .png, .jpg, .jpeg)
+              </p>
+            </div>
           </div>
-          <div>
+          <div className="col-span-1 w-full">
             <p className="text-base mb-1">Name</p>
             <Input
               value={formStore.name}
@@ -95,6 +159,7 @@ export const EditStoreForm = (props: Props) => {
                 setFormStore({ ...formStore, name: e.target.value });
               }}
               disabled={loading}
+              className="w-full"
             />
           </div>
           <div>
@@ -108,6 +173,7 @@ export const EditStoreForm = (props: Props) => {
                   slug: e.target.value,
                 });
               }}
+              className="w-full"
               disabled={loading}
             />
           </div>
@@ -302,18 +368,18 @@ export const EditStoreForm = (props: Props) => {
             />
           </div>
           <div className="col-span-2 flex flex-row justify-between gap-4 items-center w-full">
-            <WebsiteLogo className="h-8 w-8" />
+            <FaLinkedin className="w-8 h-8" />
             <Input
-              prefix="https://"
+              prefix="https://linkedin.com/in/"
               value={
                 formStore.user.social_links.find(
-                  (s) => s.platform === "website"
+                  (s) => s.platform === "linkedin"
                 )?.username || ""
               }
               inputSize="lg"
               onChange={(e) => {
                 updateSocialLink({
-                  platform: "website",
+                  platform: "linkedin",
                   username: e.target.value,
                   active: true,
                 });
@@ -322,22 +388,155 @@ export const EditStoreForm = (props: Props) => {
               className="!w-full"
               disabled={
                 !formStore.user.social_links.find(
-                  (s) => s.platform === "website"
+                  (s) => s.platform === "linkedin"
                 )?.isActive || loading
               }
             />
             <Switch
               checked={
                 formStore.user.social_links.find(
-                  (s) => s.platform === "website"
+                  (s) => s.platform === "linkedin"
+                )?.isActive || false
+              }
+              onCheckedChange={(checked) => {
+                console.log("checked: ", checked);
+                updateSocialLink({
+                  platform: "linkedin",
+                  username:
+                    formStore.user.social_links.find(
+                      (s) => s.platform === "linkedin"
+                    )?.username || "",
+                  active: checked,
+                });
+              }}
+              disabled={loading}
+            />
+          </div>
+          <div className="col-span-2 flex flex-row justify-between gap-4 items-center w-full">
+            <WebsiteLogo className="h-8 w-8" />
+            <Input
+              prefix="https://"
+              value={
+                formStore.user.social_links.find(
+                  (s) => s.platform === "personal_website"
+                )?.username || ""
+              }
+              inputSize="lg"
+              onChange={(e) => {
+                updateSocialLink({
+                  platform: "personal_website",
+                  username: e.target.value,
+                  active: true,
+                });
+              }}
+              width="full"
+              className="!w-full"
+              disabled={
+                !formStore.user.social_links.find(
+                  (s) => s.platform === "personal_website"
+                )?.isActive || loading
+              }
+            />
+            <Switch
+              checked={
+                formStore.user.social_links.find(
+                  (s) => s.platform === "personal_website"
                 )?.isActive || false
               }
               onCheckedChange={(checked) => {
                 updateSocialLink({
-                  platform: "website",
+                  platform: "personal_website",
                   username:
                     formStore.user.social_links.find(
-                      (s) => s.platform === "website"
+                      (s) => s.platform === "personal_website"
+                    )?.username || "",
+                  active: checked,
+                });
+              }}
+              disabled={loading}
+            />
+          </div>
+          <div className="col-span-2 flex flex-row justify-between gap-4 items-center w-full">
+            <WebsiteLogo className="h-8 w-8" />
+            <Input
+              prefix="https://"
+              value={
+                formStore.user.social_links.find(
+                  (s) => s.platform === "personal_website_2"
+                )?.username || ""
+              }
+              inputSize="lg"
+              onChange={(e) => {
+                updateSocialLink({
+                  platform: "personal_website_2",
+                  username: e.target.value,
+                  active: true,
+                });
+              }}
+              width="full"
+              className="!w-full"
+              disabled={
+                !formStore.user.social_links.find(
+                  (s) => s.platform === "personal_website_2"
+                )?.isActive || loading
+              }
+            />
+            <Switch
+              checked={
+                formStore.user.social_links.find(
+                  (s) => s.platform === "personal_website_2"
+                )?.isActive || false
+              }
+              onCheckedChange={(checked) => {
+                updateSocialLink({
+                  platform: "personal_website_2",
+                  username:
+                    formStore.user.social_links.find(
+                      (s) => s.platform === "personal_website_2"
+                    )?.username || "",
+                  active: checked,
+                });
+              }}
+              disabled={loading}
+            />
+          </div>
+          <div className="col-span-2 flex flex-row justify-between gap-4 items-center w-full">
+            <WebsiteLogo className="h-8 w-8" />
+            <Input
+              prefix="https://"
+              value={
+                formStore.user.social_links.find(
+                  (s) => s.platform === "personal_website_3"
+                )?.username || ""
+              }
+              inputSize="lg"
+              onChange={(e) => {
+                updateSocialLink({
+                  platform: "personal_website_3",
+                  username: e.target.value,
+                  active: true,
+                });
+              }}
+              width="full"
+              className="!w-full"
+              disabled={
+                !formStore.user.social_links.find(
+                  (s) => s.platform === "personal_website_3"
+                )?.isActive || loading
+              }
+            />
+            <Switch
+              checked={
+                formStore.user.social_links.find(
+                  (s) => s.platform === "personal_website_3"
+                )?.isActive || false
+              }
+              onCheckedChange={(checked) => {
+                updateSocialLink({
+                  platform: "personal_website_3",
+                  username:
+                    formStore.user.social_links.find(
+                      (s) => s.platform === "personal_website_3"
                     )?.username || "",
                   active: checked,
                 });
@@ -362,9 +561,7 @@ export const EditStoreForm = (props: Props) => {
               width="full"
               size="xl"
               className="rounded-md"
-              onClick={() => {
-                props.onSubmit(formStore);
-              }}
+              onClick={handleSubmit}
               disabled={loading}
               loading={loading}
             >

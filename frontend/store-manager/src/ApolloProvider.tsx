@@ -56,8 +56,7 @@ const link = split(
 
 export const ApolloProvider = (props: { children: any }) => {
   // auth event listener handler
-  const { setIsAuthenticated } = useAuthState();
-  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const { setIsAuthenticated, setAccessToken, accessToken } = useAuthState();
   const { getToken, isSignedIn } = useAuth();
 
   useEffect(() => {

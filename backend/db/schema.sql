@@ -279,21 +279,117 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
+-- Name: daily_store_metrics; Type: TABLE; Schema: analytics; Owner: postgres
+--
+
+CREATE TABLE analytics.daily_store_metrics (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "creatorID" character varying NOT NULL,
+    date timestamp with time zone NOT NULL,
+    views integer NOT NULL,
+    clicks integer NOT NULL,
+    orders integer NOT NULL,
+    revenues numeric NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE analytics.daily_store_metrics OWNER TO postgres;
+
+--
+-- Name: monthly_store_metrics; Type: TABLE; Schema: analytics; Owner: postgres
+--
+
+CREATE TABLE analytics.monthly_store_metrics (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "creatorID" character varying NOT NULL,
+    month integer NOT NULL,
+    year integer NOT NULL,
+    views integer NOT NULL,
+    clicks integer NOT NULL,
+    orders integer NOT NULL,
+    revenues integer NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE analytics.monthly_store_metrics OWNER TO postgres;
+
+--
+-- Name: product_views; Type: TABLE; Schema: analytics; Owner: postgres
+--
+
+CREATE TABLE analytics.product_views (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "productID" uuid NOT NULL,
+    "sessionID" character varying NOT NULL,
+    "ipAddress" character varying NOT NULL,
+    "userAgent" character varying NOT NULL,
+    referrer character varying NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    date date DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE analytics.product_views OWNER TO postgres;
+
+--
 -- Name: store_metrics; Type: TABLE; Schema: analytics; Owner: postgres
 --
 
 CREATE TABLE analytics.store_metrics (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
     "storeID" uuid NOT NULL,
-    date date NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
     views integer DEFAULT 0,
     orders integer DEFAULT 0,
-    revenue numeric(10,2) DEFAULT 0,
-    metrics jsonb DEFAULT '{}'::jsonb
+    revenues numeric(10,2) DEFAULT 0,
+    metrics jsonb DEFAULT '{}'::jsonb,
+    clicks integer DEFAULT 0
 );
 
 
 ALTER TABLE analytics.store_metrics OWNER TO postgres;
+
+--
+-- Name: store_views; Type: TABLE; Schema: analytics; Owner: postgres
+--
+
+CREATE TABLE analytics.store_views (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "storeID" uuid NOT NULL,
+    "sessionID" character varying NOT NULL,
+    "ipAddress" character varying NOT NULL,
+    "userAgent" character varying NOT NULL,
+    referrer character varying NOT NULL,
+    "viewedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "durationSeconds" integer NOT NULL,
+    country character varying NOT NULL,
+    city character varying NOT NULL,
+    date date DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE analytics.store_views OWNER TO postgres;
+
+--
+-- Name: weekly_store_metrics; Type: TABLE; Schema: analytics; Owner: postgres
+--
+
+CREATE TABLE analytics.weekly_store_metrics (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "creatorID" character varying NOT NULL,
+    "weekStartDate" timestamp with time zone NOT NULL,
+    "weekNumber" integer NOT NULL,
+    views integer NOT NULL,
+    clicks integer NOT NULL,
+    orders integer NOT NULL,
+    revenues numeric NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE analytics.weekly_store_metrics OWNER TO postgres;
 
 --
 -- Name: availability; Type: TABLE; Schema: calendar; Owner: postgres
@@ -696,10 +792,9 @@ CREATE TABLE payments.orders (
     "calendarSlotID" uuid,
     amount numeric(10,2) NOT NULL,
     "paymentProvider" character varying(50) NOT NULL,
-    "paymentStatus" text NOT NULL,
+    "paymentStatus" payments.payment_status DEFAULT 'pending'::payments.payment_status NOT NULL,
     "paymentDetails" jsonb DEFAULT '{}'::jsonb,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    "paymentLink" text
     "userID" character varying
 );
 
@@ -885,7 +980,8 @@ CREATE TABLE store.products (
     type public.product_type,
     "ctaText" text,
     index integer DEFAULT 0 NOT NULL,
-    "ctaEnabled" boolean DEFAULT false NOT NULL
+    "ctaEnabled" boolean DEFAULT false NOT NULL,
+    "shortDescription" character varying
 );
 
 
@@ -989,6 +1085,54 @@ ALTER TABLE ONLY store.theme ALTER COLUMN "ID" SET DEFAULT nextval('store."theme
 
 
 --
+-- Name: daily_store_metrics daily_store_metrics_ID_key; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.daily_store_metrics
+    ADD CONSTRAINT "daily_store_metrics_ID_key" UNIQUE ("ID");
+
+
+--
+-- Name: daily_store_metrics daily_store_metrics_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.daily_store_metrics
+    ADD CONSTRAINT daily_store_metrics_pkey PRIMARY KEY ("ID", "creatorID");
+
+
+--
+-- Name: monthly_store_metrics monthly_store_metrics_ID_key; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.monthly_store_metrics
+    ADD CONSTRAINT "monthly_store_metrics_ID_key" UNIQUE ("ID");
+
+
+--
+-- Name: monthly_store_metrics monthly_store_metrics_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.monthly_store_metrics
+    ADD CONSTRAINT monthly_store_metrics_pkey PRIMARY KEY ("ID", "creatorID");
+
+
+--
+-- Name: product_views product_views_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.product_views
+    ADD CONSTRAINT product_views_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: product_views product_views_sessionID_key; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.product_views
+    ADD CONSTRAINT "product_views_sessionID_key" UNIQUE ("sessionID");
+
+
+--
 -- Name: store_metrics store_metrics_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
 --
 
@@ -1001,7 +1145,39 @@ ALTER TABLE ONLY analytics.store_metrics
 --
 
 ALTER TABLE ONLY analytics.store_metrics
-    ADD CONSTRAINT store_metrics_storeid_date_key UNIQUE ("storeID", date);
+    ADD CONSTRAINT store_metrics_storeid_date_key UNIQUE ("storeID", "updatedAt");
+
+
+--
+-- Name: store_views store_views_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.store_views
+    ADD CONSTRAINT store_views_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: store_views store_views_sessionID_key; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.store_views
+    ADD CONSTRAINT "store_views_sessionID_key" UNIQUE ("sessionID");
+
+
+--
+-- Name: weekly_store_metrics weekly_store_metrics_ID_key; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.weekly_store_metrics
+    ADD CONSTRAINT "weekly_store_metrics_ID_key" UNIQUE ("ID");
+
+
+--
+-- Name: weekly_store_metrics weekly_store_metrics_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.weekly_store_metrics
+    ADD CONSTRAINT weekly_store_metrics_pkey PRIMARY KEY ("ID", "creatorID");
 
 
 --
@@ -1325,6 +1501,13 @@ ALTER TABLE ONLY tips.tips
 
 
 --
+-- Name: product_views_date; Type: INDEX; Schema: analytics; Owner: postgres
+--
+
+CREATE INDEX product_views_date ON analytics.product_views USING btree (date);
+
+
+--
 -- Name: pay_per_view_content_product_id; Type: INDEX; Schema: content; Owner: postgres
 --
 
@@ -1409,11 +1592,51 @@ COMMENT ON TRIGGER "set_store_stores_updatedAt" ON store.stores IS 'trigger to s
 
 
 --
+-- Name: daily_store_metrics daily_store_metrics_creatorID_fkey; Type: FK CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.daily_store_metrics
+    ADD CONSTRAINT "daily_store_metrics_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: monthly_store_metrics monthly_store_metrics_creatorID_fkey; Type: FK CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.monthly_store_metrics
+    ADD CONSTRAINT "monthly_store_metrics_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: product_views product_views_productID_fkey; Type: FK CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.product_views
+    ADD CONSTRAINT "product_views_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
 -- Name: store_metrics store_metrics_storeid_fkey; Type: FK CONSTRAINT; Schema: analytics; Owner: postgres
 --
 
 ALTER TABLE ONLY analytics.store_metrics
     ADD CONSTRAINT store_metrics_storeid_fkey FOREIGN KEY ("storeID") REFERENCES store.stores("ID");
+
+
+--
+-- Name: store_views store_views_storeID_fkey; Type: FK CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.store_views
+    ADD CONSTRAINT "store_views_storeID_fkey" FOREIGN KEY ("storeID") REFERENCES store.stores("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: weekly_store_metrics weekly_store_metrics_creatorID_fkey; Type: FK CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.weekly_store_metrics
+    ADD CONSTRAINT "weekly_store_metrics_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

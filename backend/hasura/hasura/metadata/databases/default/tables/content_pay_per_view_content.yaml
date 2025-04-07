@@ -16,3 +16,13 @@ select_permissions:
         - ID
         - productID
       filter: {}
+  - role: user
+    permission:
+      columns:
+        - index
+        - fileURL
+        - createdAt
+        - updatedAt
+        - ID
+        - productID
+      filter: {}

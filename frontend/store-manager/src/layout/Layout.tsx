@@ -1,6 +1,5 @@
 import { Outlet, useNavigate } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
-import { Header } from "./Header";
 import { useAuth } from "@clerk/clerk-react";
 import { useEffect, useState } from "react";
 import { useWhoami } from "@/hooks/auth/useWhoami";
@@ -48,16 +47,24 @@ export const Layout = () => {
     }
   }, [data]);
 
+  // clerk auth
+  const { isSignedIn, isLoaded } = useAuth();
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!isSignedIn) {
+      navigate(ROUTES.SIGN_IN);
+    }
+  }, [isSignedIn, isLoaded]);
+
   if (tokenLoading) return <p>Loading...</p>;
   if (tokenError) return <p>Error: {tokenError}</p>;
 
   return (
-    <div className="min-h-screen w-full bg-gray-50 overflow-x-hidden">
-      <Header />
+    <div className="flex h-screen bg-white">
       <Sidebar />
-      <main className="flex flex-row pl-24 lg:pl-64 overflow-x-hidden w-full py-16">
+      <div className="flex-1 overflow-auto">
         <Outlet />
-      </main>
+      </div>
     </div>
   );
 };

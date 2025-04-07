@@ -14,8 +14,10 @@
     "graphql": "^16.8.0",
     "graphql-ws": "^5.16.0",
     "jotai": "^2.4.0",
+    "lucide-react": "^0.302.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "react-icons": "^5.5.0",
     "react-router-dom": "^6.15.0",
     "tailwind-merge": "^1.14.0",
     "twin.macro": "^3.4.0"

@@ -2,6 +2,7 @@ query storeDetails($creatorID: String_comparison_exp!) {
   store_stores(where: { creatorID: $creatorID }) {
     products {
       ID
+      shortDescription
       description
       imageURL
       isActive
@@ -28,6 +29,9 @@ query storeDetails($creatorID: String_comparison_exp!) {
         productID
         title
         updatedAt
+      }
+      pay_per_view_contents {
+        fileURL
       }
     }
     ID

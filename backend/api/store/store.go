@@ -23,7 +23,7 @@ type DB interface {
 	CreateStore(ctx context.Context, params db.CreateStoreParams) error
 	GetProducts(ctx context.Context, storeID dbtype.UUID) ([]db.StoreProduct, error)
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
-	CreateProduct(ctx context.Context, params db.CreateProductParams) error
+	CreateProduct(ctx context.Context, params db.CreateProductParams) (db.StoreProduct, error)
 	UpdateProduct(ctx context.Context, params db.UpdateProductParams) error
 	DeleteProduct(ctx context.Context, id dbtype.UUID) error
 	GetStoreByCreatorID(ctx context.Context, creatorID string) (db.StoreStore, error)
@@ -146,17 +146,18 @@ func (s *Store) GetProduct(ctx context.Context, id string) (*db.StoreProduct, er
 }
 
 // Add product
-func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, description string, price float64, productType string, metadata []byte, imageURL *string, isActive bool, ctaText string, ctaEnabled bool) error {
+func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, shortDescription string, description string, price float64, productType string, metadata []byte, imageURL *string, isActive bool, ctaText string, ctaEnabled bool) (*db.StoreProduct, error) {
 	sl := s.logger.With("store_id", storeID)
 
 	defer sl.Info("create product")
 
 	// create product in the database.
 	params := db.CreateProductParams{
-		StoreID:     dbtype.New(storeID).UUID(),
-		Name:        name,
-		Description: dbtype.New(description).Text(),
-		Price:       dbtype.New(price).Numeric(),
+		StoreID:          dbtype.New(storeID).UUID(),
+		Name:             name,
+		Description:      dbtype.New(description).Text(),
+		ShortDescription: dbtype.New(shortDescription).Text(),
+		Price:            dbtype.New(price).Numeric(),
 		Type: db.NullProductType{
 			ProductType: db.ProductType(productType),
 			Valid:       true,
@@ -171,32 +172,33 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 	if imageURL != nil {
 		params.ImageURL = dbtype.New(*imageURL).Text()
 	}
-	err := s.db.CreateProduct(ctx, params)
+	product, err := s.db.CreateProduct(ctx, params)
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to create product: %v", err))
-		return err
+		return nil, err
 	}
 
-	return nil
+	return &product, nil
 }
 
 // Update product
-func (s *Store) UpdateProduct(ctx context.Context, id string, name string, description string, price float64, metadata []byte, imageURL string, isActive bool, ctaText string, ctaEnabled bool) error {
-	sl := s.logger.With("product_id", id, "name", name, "price", price, "image_url", imageURL, "metadata", metadata, "description", description, "isActive", isActive, "ctaText", ctaText, "ctaEnabled", ctaEnabled)
+func (s *Store) UpdateProduct(ctx context.Context, id string, name string, shortDescription string, description string, price float64, metadata []byte, imageURL string, isActive bool, ctaText string, ctaEnabled bool) error {
+	sl := s.logger.With("product_id", id, "name", name, "price", price, "image_url", imageURL, "metadata", metadata, "short_description", shortDescription, "description", description, "isActive", isActive, "ctaText", ctaText, "ctaEnabled", ctaEnabled)
 
 	defer sl.Info("update product")
 
 	// update product in the database.
 	err := s.db.UpdateProduct(ctx, db.UpdateProductParams{
-		ID:          dbtype.New(id).UUID(),
-		Name:        name,
-		Description: dbtype.New(description).Text(),
-		Price:       dbtype.New(price).Numeric(),
-		Metadata:    metadata,
-		ImageURL:    dbtype.New(imageURL).Text(),
-		IsActive:    isActive,
-		CtaText:     dbtype.New(ctaText).Text(),
-		CtaEnabled:  ctaEnabled,
+		ID:               dbtype.New(id).UUID(),
+		Name:             name,
+		ShortDescription: dbtype.New(shortDescription).Text(),
+		Description:      dbtype.New(description).Text(),
+		Price:            dbtype.New(price).Numeric(),
+		Metadata:         metadata,
+		ImageURL:         dbtype.New(imageURL).Text(),
+		IsActive:         isActive,
+		CtaText:          dbtype.New(ctaText).Text(),
+		CtaEnabled:       ctaEnabled,
 	})
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to update product: %v", err))

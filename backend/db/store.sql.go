@@ -11,30 +11,32 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const createProduct = `-- name: CreateProduct :exec
+const createProduct = `-- name: CreateProduct :one
 INSERT INTO store.products
-    ("storeID", name, description, price, type, metadata, "imageURL", "isActive", "ctaText", "ctaEnabled")
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-RETURNING "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled"
+    ("storeID", name, "shortDescription", description, price, type, metadata, "imageURL", "isActive", "ctaText", "ctaEnabled")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+RETURNING "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription"
 `
 
 type CreateProductParams struct {
-	StoreID     pgtype.UUID
-	Name        string
-	Description pgtype.Text
-	Price       pgtype.Numeric
-	Type        NullProductType
-	Metadata    []byte
-	ImageURL    pgtype.Text
-	IsActive    bool
-	CtaText     pgtype.Text
-	CtaEnabled  bool
+	StoreID          pgtype.UUID
+	Name             string
+	ShortDescription pgtype.Text
+	Description      pgtype.Text
+	Price            pgtype.Numeric
+	Type             NullProductType
+	Metadata         []byte
+	ImageURL         pgtype.Text
+	IsActive         bool
+	CtaText          pgtype.Text
+	CtaEnabled       bool
 }
 
-func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) error {
-	_, err := q.db.Exec(ctx, createProduct,
+func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) (StoreProduct, error) {
+	row := q.db.QueryRow(ctx, createProduct,
 		arg.StoreID,
 		arg.Name,
+		arg.ShortDescription,
 		arg.Description,
 		arg.Price,
 		arg.Type,
@@ -44,7 +46,25 @@ func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) er
 		arg.CtaText,
 		arg.CtaEnabled,
 	)
-	return err
+	var i StoreProduct
+	err := row.Scan(
+		&i.ID,
+		&i.StoreID,
+		&i.Name,
+		&i.Description,
+		&i.Price,
+		&i.Metadata,
+		&i.IsActive,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.ImageURL,
+		&i.Type,
+		&i.CtaText,
+		&i.Index,
+		&i.CtaEnabled,
+		&i.ShortDescription,
+	)
+	return i, err
 }
 
 const createStore = `-- name: CreateStore :exec
@@ -84,7 +104,7 @@ func (q *Queries) DeleteProduct(ctx context.Context, id pgtype.UUID) error {
 }
 
 const getCreatorProductTips = `-- name: GetCreatorProductTips :many
-SELECT "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled" FROM store.products WHERE "type" = 'tip' AND "storeID" = $1
+SELECT "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription" FROM store.products WHERE "type" = 'tip' AND "storeID" = $1
 `
 
 func (q *Queries) GetCreatorProductTips(ctx context.Context, storeid pgtype.UUID) ([]StoreProduct, error) {
@@ -111,6 +131,7 @@ func (q *Queries) GetCreatorProductTips(ctx context.Context, storeid pgtype.UUID
 			&i.CtaText,
 			&i.Index,
 			&i.CtaEnabled,
+			&i.ShortDescription,
 		); err != nil {
 			return nil, err
 		}
@@ -123,7 +144,7 @@ func (q *Queries) GetCreatorProductTips(ctx context.Context, storeid pgtype.UUID
 }
 
 const getProduct = `-- name: GetProduct :one
-SELECT "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled" FROM store.products WHERE "ID" = $1
+SELECT "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription" FROM store.products WHERE "ID" = $1
 `
 
 func (q *Queries) GetProduct(ctx context.Context, id pgtype.UUID) (StoreProduct, error) {
@@ -144,12 +165,13 @@ func (q *Queries) GetProduct(ctx context.Context, id pgtype.UUID) (StoreProduct,
 		&i.CtaText,
 		&i.Index,
 		&i.CtaEnabled,
+		&i.ShortDescription,
 	)
 	return i, err
 }
 
 const getProducts = `-- name: GetProducts :many
-SELECT "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled" FROM store.products WHERE "storeID" = $1
+SELECT "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription" FROM store.products WHERE "storeID" = $1
 `
 
 func (q *Queries) GetProducts(ctx context.Context, storeid pgtype.UUID) ([]StoreProduct, error) {
@@ -176,6 +198,7 @@ func (q *Queries) GetProducts(ctx context.Context, storeid pgtype.UUID) ([]Store
 			&i.CtaText,
 			&i.Index,
 			&i.CtaEnabled,
+			&i.ShortDescription,
 		); err != nil {
 			return nil, err
 		}
@@ -256,27 +279,29 @@ func (q *Queries) GetStoreByID(ctx context.Context, id pgtype.UUID) (StoreStore,
 
 const updateProduct = `-- name: UpdateProduct :exec
 UPDATE store.products
-SET name = $2, description = $3, price = $4, metadata = $5, "imageURL" = $6, "isActive" = $7, "ctaText" = $8, "ctaEnabled" = $9
+SET name = $2, "shortDescription" = $3, description = $4, price = $5, metadata = $6, "imageURL" = $7, "isActive" = $8, "ctaText" = $9, "ctaEnabled" = $10
 WHERE "ID" = $1
-RETURNING "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled"
+RETURNING "ID", "storeID", name, description, price, metadata, "isActive", "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription"
 `
 
 type UpdateProductParams struct {
-	ID          pgtype.UUID
-	Name        string
-	Description pgtype.Text
-	Price       pgtype.Numeric
-	Metadata    []byte
-	ImageURL    pgtype.Text
-	IsActive    bool
-	CtaText     pgtype.Text
-	CtaEnabled  bool
+	ID               pgtype.UUID
+	Name             string
+	ShortDescription pgtype.Text
+	Description      pgtype.Text
+	Price            pgtype.Numeric
+	Metadata         []byte
+	ImageURL         pgtype.Text
+	IsActive         bool
+	CtaText          pgtype.Text
+	CtaEnabled       bool
 }
 
 func (q *Queries) UpdateProduct(ctx context.Context, arg UpdateProductParams) error {
 	_, err := q.db.Exec(ctx, updateProduct,
 		arg.ID,
 		arg.Name,
+		arg.ShortDescription,
 		arg.Description,
 		arg.Price,
 		arg.Metadata,

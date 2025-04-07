@@ -21,3 +21,8 @@ WHERE "ID" = $1;
 -- name: CreateUserProfile :exec
 INSERT INTO profile.user_profiles ("userID", "username", "gender", "birthdate", "phoneNumber", "avatarURL", "website", "bio")
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+
+-- name: UpdateUserAvatar :exec
+UPDATE profile.user_profiles
+SET "avatarURL" = $1
+WHERE "userID" = $2;

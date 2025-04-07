@@ -1,8 +1,11 @@
 import { ROUTES } from "@/constants/routes";
-import { SignInButton } from "@clerk/clerk-react";
+import { SignInButton, useAuth } from "@clerk/clerk-react";
 import { SignedOut } from "@clerk/clerk-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { FcGoogle } from "react-icons/fc"; // Google icon with colors
+import { FaFacebook } from "react-icons/fa"; // Facebook icon
+import { FaTiktok } from "react-icons/fa"; // TikTok icon
 
 export const SignInPage = () => {
   const [email, setEmail] = useState("");
@@ -18,10 +21,18 @@ export const SignInPage = () => {
   // navigation
   const navigate = useNavigate();
 
+  // check auth
+  const { isSignedIn } = useAuth();
+  useEffect(() => {
+    if (isSignedIn) {
+      navigate(ROUTES.HOME);
+    }
+  }, [isSignedIn]);
+
   return (
     <div className="min-h-screen bg-[#ccc] flex items-center justify-center">
       {/* Main Content */}
-      <div className="bg-white relative rounded-2xl rounded-tl-none container mx-auto px-8 py-12 flex flex-col md:flex-row gap-8 max-w-6xl">
+      <div className="bg-white relative rounded-2xl rounded-tl-none container mx-auto px-8 py-12 flex flex-col md:flex-row gap-8 max-w-6xl lg:h-[450px]">
         {/** Tabs */}
         <div className="absolute -top-12 left-0 h-12">
           <div className="flex items-center justify-center gap-1 h-12">
@@ -85,90 +96,59 @@ export const SignInPage = () => {
         </div>
 
         {/* Right section - Login form */}
-        <div className="w-full md:w-1/2">
-          <div className="bg-primary text-white p-8 rounded-2xl shadow-md">
+        <div className="w-full md:w-1/2 h-full">
+          <div className="bg-primary text-white p-8 rounded-2xl shadow-md h-full flex flex-col justify-center">
             <h2 className="text-3xl font-bold mb-6 text-center">
               Hey! Welcome back
             </h2>
-
-            <form onSubmit={handleSubmit}>
-              <div className="mb-4">
-                <input
-                  type="text"
-                  placeholder="Username or Email"
-                  className="w-full h-10 p-3 rounded-full text-black"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-
-              <div className="mb-4">
-                <input
-                  type="password"
-                  placeholder="Password"
-                  className="w-full h-10 p-3 rounded-full text-black"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-
-              <div className="mb-6 w-full">
-                <div className="flex h-10 items-center bg-white rounded-full p-1 w-full">
-                  <span className="ml-2 text-gray-700 w-full">
-                    Stay logged in?
-                  </span>
-                  <button
-                    type="button"
-                    className={`py-1 px-4 rounded-full ${
-                      stayLoggedIn ? "bg-green-800 text-white" : "text-gray-700"
-                    }`}
-                    onClick={() => setStayLoggedIn(true)}
+            <div className="flex flex-col w-full items-center justify-center gap-2 h-full">
+              <SignedOut>
+                <div className="w-[300px] flex items-center justify-center bg-white text-primary font-bold h-10 rounded-full cursor-pointer transition-all hover:opacity-80">
+                  <SignInButton
+                    mode="modal"
+                    appearance={{
+                      elements: {},
+                    }}
+                    forceRedirectUrl={ROUTES.HOME}
                   >
-                    YES
-                  </button>
-                  <button
-                    type="button"
-                    className={`py-1 px-4 rounded-full ${
-                      !stayLoggedIn
-                        ? "bg-gray-300 text-gray-700"
-                        : "text-gray-700"
-                    }`}
-                    onClick={() => setStayLoggedIn(false)}
-                  >
-                    NO
-                  </button>
+                    <div className="flex items-center justify-center gap-2">
+                      <FcGoogle size={20} />
+                      <p className="w-full text-center flex items-center justify-center gap-2">
+                        LOG IN WITH GOOGLE
+                      </p>
+                    </div>
+                  </SignInButton>
                 </div>
-              </div>
-
-              <div className="flex flex-col items-center justify-center gap-3">
-                <button
-                  type="submit"
-                  className="w-[300px] h-10 bg-white text-green-800 font-bold rounded-full"
-                >
-                  LOG IN
-                </button>
-
-                <SignedOut>
-                  <div className="w-[300px] flex items-center justify-center bg-white text-primary font-bold h-10 rounded-full cursor-pointer transition-all hover:opacity-80">
-                    <SignInButton
-                      mode="modal"
-                      appearance={{
-                        elements: {},
-                      }}
-                      forceRedirectUrl={ROUTES.HOME}
-                    >
-                      <p className="w-full text-center">LOG IN WITH GOOGLE</p>
-                    </SignInButton>
-                  </div>
-                </SignedOut>
-              </div>
-
-              <div className="text-center mt-6">
-                <a href="#" className="text-white hover:underline">
-                  Forgot your password?
-                </a>
-              </div>
-            </form>
+                <div className="w-[300px] flex items-center justify-center bg-white text-primary font-bold h-10 rounded-full cursor-pointer transition-all hover:opacity-80">
+                  <SignInButton
+                    mode="modal"
+                    appearance={{
+                      elements: {},
+                    }}
+                    forceRedirectUrl={ROUTES.HOME}
+                  >
+                    <div className="flex items-center justify-center gap-2">
+                      <FaFacebook size={20} />
+                      <p className="w-full text-center">LOG IN WITH FACEBOOK</p>
+                    </div>
+                  </SignInButton>
+                </div>
+                <div className="w-[300px] flex items-center justify-center bg-white text-primary font-bold h-10 rounded-full cursor-pointer transition-all hover:opacity-80">
+                  <SignInButton
+                    mode="modal"
+                    appearance={{
+                      elements: {},
+                    }}
+                    forceRedirectUrl={ROUTES.HOME}
+                  >
+                    <div className="flex items-center justify-center gap-2">
+                      <FaTiktok size={20} />
+                      <p className="w-full text-center">LOG IN WITH TIKTOK</p>
+                    </div>
+                  </SignInButton>
+                </div>
+              </SignedOut>
+            </div>
           </div>
         </div>
       </div>

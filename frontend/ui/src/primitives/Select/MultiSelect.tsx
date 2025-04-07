@@ -2,6 +2,7 @@ import React from "react";
 import { ChevronDown, X } from "lucide-react";
 import { Select, SelectContent, SelectTrigger } from "./Select";
 import { StyledSelectProps } from "./style";
+import { classNames } from "../../utility";
 
 interface MultiSelectProps extends StyledSelectProps {
   options: Array<{
@@ -12,6 +13,7 @@ interface MultiSelectProps extends StyledSelectProps {
   onChange: (value: string[]) => void;
   placeholder?: string;
   searchEnabled?: boolean;
+  className?: string;
 }
 
 export const MultiSelect: React.FC<MultiSelectProps> = ({
@@ -24,6 +26,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   width = "default",
   variant = "default",
   selectColor = "default",
+  className,
 }) => {
   const [open, setOpen] = React.useState(false);
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -54,7 +57,9 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
         variant={variant}
         selectColor={selectColor}
       >
-        <SelectTrigger className="w-full justify-between">
+        <SelectTrigger
+          className={classNames("w-full justify-between", className)}
+        >
           {value.length === 0 ? placeholder : `${value.length} selected`}
         </SelectTrigger>
         <SelectContent className="w-full p-0" align="start">

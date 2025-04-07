@@ -76,6 +76,13 @@ array_relationships:
         table:
           name: requests
           schema: requests
+  - name: tips
+    using:
+      foreign_key_constraint_on:
+        column: productID
+        table:
+          name: tips
+          schema: tips
 select_permissions:
   - role: public
     permission:
@@ -91,6 +98,7 @@ select_permissions:
         - metadata
         - name
         - price
+        - shortDescription
         - storeID
         - type
         - updatedAt
@@ -100,19 +108,20 @@ select_permissions:
     permission:
       columns:
         - ID
-        - storeID
-        - name
-        - description
-        - price
-        - metadata
-        - isActive
         - createdAt
-        - updatedAt
-        - imageURL
-        - type
-        - ctaText
-        - index
         - ctaEnabled
+        - ctaText
+        - description
+        - imageURL
+        - index
+        - isActive
+        - metadata
+        - name
+        - price
+        - shortDescription
+        - storeID
+        - type
+        - updatedAt
       filter: {}
       allow_aggregations: true
 update_permissions:

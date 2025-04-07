@@ -36,19 +36,25 @@ import {
   classNames,
   formatLocaleCurrency,
   renderSocialIcon,
+  useToast,
 } from "@setia/ui";
 import { useState } from "react";
 import { EditProductForm, ProductForm } from "./EditProductForm";
-import { AddProductForm } from "./AddProductForm";
-import { EditStoreForm } from "./EditStoreProfileForm";
+import { AddProductForm, FormProduct } from "./AddProductForm";
+import { EditStoreForm, StoreForm } from "./EditStoreProfileForm";
 import { useUpdateCalendarAvailability } from "@/hooks/store/useUpdateCalendarAvailability";
 import { useUploadPayPerViewContent } from "@/hooks/store/useUploadPayPerViewContent";
 import { getAccessToken } from "@/AuthProvider";
 import { CreateStoreForm } from "./CreateStoreForm";
 import { useCreateStore } from "@/hooks/store/useCreateStore";
 import { useFundraisingCampaigns } from "@/hooks/store/useFundraisingCampaigns";
+import { useUploadImage } from "@/hooks/store/useUploadImage";
+import { useCalendarAvailability } from "@/hooks/store/useCalendarAvailability";
 
 export default function StorePage() {
+  // toast
+  const { toast } = useToast();
+
   // create store form
   const [isCreateStoreFormOpen, setIsCreateStoreFormOpen] = useState(false);
   const { createStore, isLoading: isCreatingStore } = useCreateStore();
@@ -56,11 +62,35 @@ export default function StorePage() {
     name: string;
     description: string;
     slug: string;
+    imageFile?: File;
   }) => {
+    setLoading(true);
     console.log("create store: ", store);
     await createStore(store);
+
+    // if imageFile is a file, upload it
+    if (store.imageFile) {
+      try {
+        const fileURL = await uploadProfilePicture(store.imageFile);
+      } catch (error) {
+        console.error("error uploading image: ", error);
+        setLoading(false);
+        toast({
+          title: "Error creating store",
+          description: "Please try again. Error code: 9",
+        });
+        return;
+      }
+    }
+
+    toast({
+      title: "Store created successfully",
+      description: "Your store has been created successfully",
+    });
     setIsCreateStoreFormOpen(false);
-    await refetchStore();
+    setTimeout(async () => {
+      await refetchStore();
+    }, 500);
   };
 
   // copy
@@ -98,30 +128,64 @@ export default function StorePage() {
   const onClickEditStore = () => {
     setIsEditStoreFormOpen(true);
   };
-  const onSubmitEditStore = async (store: Store_Stores) => {
+  const onSubmitEditStore = async (store: StoreForm) => {
+    setLoading(true);
     // console.log("edit: ", store);
 
     // update store
-    const success = await updateStore({
-      storeID: store.ID,
-      description: store.description || undefined,
-      imageUrl: store.user.user_profiles[0]?.avatarURL || undefined,
-      isActive: store.isActive,
-      name: store.name,
-      slug: store.slug,
-      socials: {
-        socials: store.user.social_links.map((link) => ({
-          id: link.ID,
-          platform: link.platform,
-          url: link.url,
-          username: link.username,
-          isActive: link.isActive,
-        })),
-      },
-    });
+    var success: boolean = false;
+    try {
+      await updateStore({
+        storeID: store.ID,
+        description: store.description || undefined,
+        imageUrl: store.user.user_profiles[0]?.avatarURL || undefined,
+        isActive: store.isActive,
+        name: store.name,
+        slug: store.slug,
+        socials: {
+          socials: store.user.social_links.map((link) => ({
+            id: link.ID,
+            platform: link.platform,
+            url: link.url,
+            username: link.username,
+            isActive: link.isActive,
+          })),
+        },
+      });
+      success = true;
+    } catch (error) {
+      console.error("error updating store: ", error);
+      setLoading(false);
+      toast({
+        title: "Error updating store",
+        description: "Please try again. Error code: 8",
+      });
+      return;
+    }
+
+    // if imageURL is a file, upload it
+    if (store.imageFile) {
+      try {
+        const fileURL = await uploadProfilePicture(store.imageFile);
+      } catch (error) {
+        console.error("error uploading image: ", error);
+        setLoading(false);
+        toast({
+          title: "Error updating store",
+          description: "Please try again. Error code: 7",
+        });
+        return;
+      }
+    }
+
     if (success) {
       setIsEditStoreFormOpen(false);
       refetchStore();
+      setLoading(false);
+      toast({
+        title: "Store updated successfully",
+        description: "Your store has been updated successfully",
+      });
     }
   };
 
@@ -131,29 +195,110 @@ export default function StorePage() {
   const onClickAddProduct = () => {
     setIsAddProductFormOpen(true);
   };
-  const onSubmitAddProduct = async (product: Store_Products_Insert_Input) => {
+  const {
+    uploadImage,
+    loading: uploadImageLoading,
+    uploadProfilePicture,
+    uploadPayPerViewContentFile,
+  } = useUploadImage();
+  const { createCalendarAvailability } = useCalendarAvailability();
+  const onSubmitAddProduct = async (product: FormProduct) => {
+    setLoading(true);
     console.log("add: ", product);
 
     // create product
     const lastProductIndex = store?.products.length || 0;
-    const success = await createProduct({
-      name: product.name || "",
-      storeID: store?.ID,
-      description: product.description || undefined,
-      price: product.price,
-      type: product.type,
-      metadata: product.metadata,
-      isActive: product.isActive || false,
-      imageURL: product.imageURL || undefined,
-      ctaEnabled: product.ctaEnabled || false,
-      ctaText: product.ctaText || undefined,
-      index: lastProductIndex + 1,
-    });
+    var p: any;
+    try {
+      p = await createProduct({
+        name: product.name || "",
+        storeID: store?.ID,
+        shortDescription: product.shortDescription || undefined,
+        description: product.description || undefined,
+        price: product.price,
+        type: product.type,
+        metadata: product.metadata,
+        isActive: product.isActive || false,
+        ctaEnabled: product.ctaEnabled || false,
+        ctaText: product.ctaText || undefined,
+        index: lastProductIndex + 1,
+      });
+    } catch (error) {
+      console.error("error creating product: ", error);
+      setLoading(false);
+      return false;
+    }
+    console.log("success create product: ", p);
 
-    if (success) {
+    // if imageURL is a file, upload it
+    if (product.imageURL && product.imageURL instanceof File) {
+      console.log("uploading image: ", product.imageURL, p.id);
+      const fileURL = await uploadImage(product.imageURL, p.id);
+      product.imageURL = fileURL;
+    }
+
+    // if type is calendar, then create calendar availability
+    if (product.type === "calendar") {
+      console.log(
+        "creating calendar availability: ",
+        p.id,
+        product.rrule,
+        product.duration
+      );
+      try {
+        await createCalendarAvailability({
+          productID: p.id,
+          rrulePattern: product.rrule || "",
+          slotDuration: product.duration || 0,
+        });
+      } catch (error) {
+        console.error("error creating calendar availability: ", error);
+        setLoading(false);
+        return false;
+      }
+    }
+
+    // if type is fundraising, then create fundraising campaign
+    if (product.type === "fundraising" && product.fundraising) {
+      try {
+        await createFundraisingCampaign({
+          productID: p.id,
+          title: product.name || "",
+          description: product.description || "",
+          goalAmount: product.fundraising.amount,
+          deadline: `${product.fundraising.deadline}T00:00:00`,
+          imageURL:
+            typeof product.imageURL === "string" ? product.imageURL : "",
+        });
+      } catch (error) {
+        console.error("error creating fundraising campaign: ", error);
+        setLoading(false);
+        return false;
+      }
+    }
+
+    // if type is content, then upload pay-per-view content
+    if (product.type === "content" && product.content && product.content.file) {
+      try {
+        await uploadPayPerViewContentFile(product.content.file, p.id);
+      } catch (error) {
+        console.error("error uploading pay-per-view content: ", error);
+        setLoading(false);
+        return false;
+      }
+    }
+
+    if (p) {
       refetchStore();
       setIsAddProductFormOpen(false);
+      setLoading(false);
+      toast({
+        title: "Product created successfully",
+        description: "Your product has been created successfully",
+      });
+      return true;
     }
+    return false;
   };
 
   // edit product
@@ -181,16 +326,45 @@ export default function StorePage() {
     console.log("edit: ", product);
     setLoading(true);
     // edit product
-    const success = await updateProduct({
-      id: product.ID,
-      name: product.name,
-      description: product.description || undefined,
-      price: product.price,
-      isActive: product.isActive || undefined,
-      imageURL: product.imageURL || undefined,
-      ctaEnabled: product.ctaEnabled || undefined,
-      ctaText: product.ctaText || undefined,
-    });
+    var success: boolean = false;
+    try {
+      await updateProduct({
+        id: product.ID,
+        name: product.name,
+        shortDescription: product.shortDescription || undefined,
+        description: product.description || undefined,
+        price: product.price,
+        isActive: product.isActive || undefined,
+        imageURL: product.imageURL || undefined,
+        ctaEnabled: product.ctaEnabled || undefined,
+        ctaText: product.ctaText || undefined,
+      });
+      success = true;
+    } catch (error) {
+      console.error("error updating product: ", error);
+      setLoading(false);
+      toast({
+        title: "Error updating product",
+        description: "Please try again. Error code: 1",
+      });
+      return;
+    }
+
+    // if imageURL is a file, upload it
+    if (product.imageFile) {
+      try {
+        const fileURL = await uploadImage(product.imageFile, product.ID);
+        product.imageURL = fileURL;
+      } catch (error) {
+        console.error("error uploading image: ", error);
+        setLoading(false);
+        toast({
+          title: "Error uploading image",
+          description: "Please try again. Error code: 2",
+        });
+        return;
+      }
+    }
 
     // fundraising
     if (product.type === "fundraising") {
@@ -208,6 +382,11 @@ export default function StorePage() {
         } catch (error) {
           console.error("Error updating fundraising campaign:", error);
           setLoading(false);
+          toast({
+            title: "Error updating fundraising campaign",
+            description: "Please try again. Error code: 3",
+          });
+          return;
         }
       } else {
         // if no campaign ID, create new campaign
@@ -224,59 +403,62 @@ export default function StorePage() {
         } catch (error) {
           console.error("Error creating fundraising campaign:", error);
           setLoading(false);
+          toast({
+            title: "Error creating fundraising campaign",
+            description: "Please try again. Error code: 4",
+          });
+          return;
         }
       }
     }
 
     // calendar
     if (product.type === "calendar") {
-      updateCalendarAvailability({
-        productID: product.ID,
-        rrulePattern: product.rrule || "",
-        slotDuration: product.duration || 0,
-      });
+      try {
+        await updateCalendarAvailability({
+          productID: product.ID,
+          rrulePattern: product.rrule || "",
+          slotDuration: product.duration || 0,
+        });
+        setLoading(false);
+      } catch (error) {
+        console.error("error updating calendar availability: ", error);
+        setLoading(false);
+        toast({
+          title: "Error updating calendar availability",
+          description: "Please try again. Error code: 5",
+        });
+        return;
+      }
     }
 
     // pay-per-view content
     if (product.type === "content" && product.file) {
       try {
-        const formData = new FormData();
-        formData.append("file", product.file);
-        formData.append("productID", product.ID);
-
-        const response = await fetch(
-          "http://localhost:9999/api/content/upload",
-          {
-            method: "POST",
-            body: formData,
-            headers: {
-              Authorization: `Bearer fca1c052-efeb-4dcb-8bed-942fa2130b26`,
-            },
-            // The auth header will be added by your API client automatically
-          }
+        const fileURL = await uploadPayPerViewContentFile(
+          product.file,
+          product.ID
         );
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          console.error("Upload failed:", errorData.error);
-          // Optionally show error to user
-          return;
-        }
-
-        const data = await response.json();
-        console.log("Upload successful:", data.fileUrl);
-        // Optionally update UI with new file URL
         setLoading(false);
       } catch (error) {
-        console.error("Upload error:", error);
-        // Optionally show error to user
+        console.error("error uploading pay-per-view content: ", error);
         setLoading(false);
+        toast({
+          title: "Error uploading pay-per-view content",
+          description: "Please try again. Error code: 6",
+        });
+        return;
       }
     }
 
     if (success) {
       setIsEditProductFormOpen(false);
       refetchStore();
+      setLoading(false);
+      toast({
+        title: "Product updated successfully",
+        description: "Your product has been updated successfully",
+      });
     }
   };
 
@@ -335,6 +517,7 @@ export default function StorePage() {
           open={isCreateStoreFormOpen}
           onOpenChange={(value: boolean) => setIsCreateStoreFormOpen(value)}
           onSubmit={onSubmitCreateStore}
+          loading={loading || uploadImageLoading}
         />
       </div>
     );
@@ -447,7 +630,13 @@ export default function StorePage() {
               <p className="text-foreground font-bold text-lg">
                 {product.name}
               </p>
-              <p className="text-primary">
+              <p
+                className={classNames(
+                  "text-primary",
+                  product.type === "tips" && "hidden",
+                  product.type === "fundraising" && "hidden"
+                )}
+              >
                 {formatLocaleCurrency(product.price, "en-id", "idr")}
               </p>
             </div>
@@ -487,6 +676,7 @@ export default function StorePage() {
         open={isEditStoreFormOpen}
         onOpenChange={(value: boolean) => setIsEditStoreFormOpen(value)}
         onSubmit={onSubmitEditStore}
+        loading={updateStoreLoading || loading || uploadImageLoading}
       />
 
       {/** Add product form */}
@@ -494,6 +684,7 @@ export default function StorePage() {
         open={isAddProductFormOpen}
         onOpenChange={(value: boolean) => setIsAddProductFormOpen(value)}
         onSubmit={onSubmitAddProduct}
+        loading={loading || createProductLoading || uploadImageLoading}
       />
 
       {/** Edit product form */}

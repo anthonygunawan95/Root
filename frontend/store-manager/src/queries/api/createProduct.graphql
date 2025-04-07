@@ -1,3 +1,11 @@
+fragment Product on Product {
+  id
+  name
+  description
+  price
+  type
+}
+
 mutation CreateProduct(
   $isActive: Boolean!
   $name: String!
@@ -6,8 +14,9 @@ mutation CreateProduct(
   $type: String!
   $ctaEnabled: Boolean
   $ctaText: String
+  $shortDescription: String
   $description: String
-  $imageUrl: String
+  $imageUrl: Upload
   $index: Int
   $metadata: JSON
 ) {
@@ -20,8 +29,11 @@ mutation CreateProduct(
     ctaEnabled: $ctaEnabled
     ctaText: $ctaText
     description: $description
+    shortDescription: $shortDescription
     imageURL: $imageUrl
     index: $index
     metadata: $metadata
-  )
+  ) {
+    ...Product
+  }
 }

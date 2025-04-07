@@ -98,6 +98,17 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 		log.Printf("\n\nFailed to create IG social link: %v\n\n", err)
 	}
 
+	// create IG entry
+	err = a.db.CreateSocialLink(r.Context(), db.CreateSocialLinkParams{
+		UserID:   event.Data.ID,
+		Platform: "linkedin",
+		Username: "",
+		IsActive: false,
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create LinkedIn social link: %v\n\n", err)
+	}
+
 	// create TikTok entry
 	err = a.db.CreateSocialLink(r.Context(), db.CreateSocialLinkParams{
 		UserID:   event.Data.ID,
@@ -140,6 +151,28 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 	})
 	if err != nil {
 		log.Printf("\n\nFailed to create Personal Website social link: %v\n\n", err)
+	}
+
+	// create personal website 2 entry
+	err = a.db.CreateSocialLink(r.Context(), db.CreateSocialLinkParams{
+		UserID:   event.Data.ID,
+		Platform: "personal_website_2",
+		Username: "",
+		IsActive: false,
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create Personal Website 2 social link: %v\n\n", err)
+	}
+
+	// create personal website 3 entry
+	err = a.db.CreateSocialLink(r.Context(), db.CreateSocialLinkParams{
+		UserID:   event.Data.ID,
+		Platform: "personal_website_3",
+		Username: "",
+		IsActive: false,
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create Personal Website 3 social link: %v\n\n", err)
 	}
 
 	// create user profile

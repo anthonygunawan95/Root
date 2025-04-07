@@ -122,6 +122,102 @@ func init() {
 func main() {
 	ctx := context.Background()
 
+	// hasura
+	HasuraURL = os.Getenv("HASURA_URL")
+	if HasuraURL == "" {
+		HasuraURL = "http://localhost:8080/v1/graphql"
+	}
+
+	PostgresURL = os.Getenv("POSTGRES_URL")
+	if PostgresURL == "" {
+		PostgresURL = "postgres://postgres:postgres@localhost:5433/postgres"
+	}
+
+	JWTSecret = os.Getenv("JWT_SECRET")
+	if JWTSecret == "" {
+		JWTSecret = "0f987876650b4a085e64594fae9219e7781b17506bec02489ad061fba8cb22db"
+	}
+
+	// google
+	GoogleProjectID = os.Getenv("GOOGLE_PROJECT_ID")
+	if GoogleProjectID == "" {
+		GoogleProjectID = "your-project-id"
+	}
+
+	GoogleCredKey = os.Getenv("GOOGLE_CRED_KEY")
+	if GoogleCredKey == "" {
+		GoogleCredKey = "service-account-key"
+	}
+
+	// cloudflare R2
+	CloudflareAccountID = os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+	if CloudflareAccountID == "" {
+		CloudflareAccountID = "your-cloudflare-account-id"
+	}
+
+	CloudflareAccessKey = os.Getenv("CLOUDFLARE_ACCESS_KEY")
+	if CloudflareAccessKey == "" {
+		CloudflareAccessKey = "your-cloudflare-access-key"
+	}
+
+	CloudflareSecretKey = os.Getenv("CLOUDFLARE_SECRET_KEY")
+	if CloudflareSecretKey == "" {
+		CloudflareSecretKey = "your-cloudflare-secret-key"
+	}
+
+	CloudflareBucketName = os.Getenv("CLOUDFLARE_BUCKET_NAME")
+	if CloudflareBucketName == "" {
+		CloudflareBucketName = "your-cloudflare-bucket-name"
+	}
+
+	CloudflarePublicR2URL = os.Getenv("CLOUDFLARE_PUBLIC_R2_URL")
+	if CloudflarePublicR2URL == "" {
+		CloudflarePublicR2URL = "https://your-cloudflare-account-id.r2.cloudflarestorage.com"
+	}
+
+	// sendgrid
+	SendgridSecret = os.Getenv("SENDGRID_SECRET")
+	if SendgridSecret == "" {
+		SendgridSecret = "your-sendgrid-secret"
+	}
+
+	SendgridOrderStatusTemplateID = os.Getenv("SENDGRID_ORDER_STATUS_TEMPLATE_ID")
+	if SendgridOrderStatusTemplateID == "" {
+		SendgridOrderStatusTemplateID = "your-sendgrid-order-status-template-id"
+	}
+
+	SendgridCreatorCalendarInviteTemplateID = os.Getenv("SENDGRID_CREATOR_CALENDAR_INVITE_TEMPLATE_ID")
+	if SendgridCreatorCalendarInviteTemplateID == "" {
+		SendgridCreatorCalendarInviteTemplateID = "your-sendgrid-creator-calendar-invite-template-id"
+	}
+
+	SendgridCreatorOrderTemplateID = os.Getenv("SENDGRID_CREATOR_ORDER_TEMPLATE_ID")
+	if SendgridCreatorOrderTemplateID == "" {
+		SendgridCreatorOrderTemplateID = "your-sendgrid-creator-order-template-id"
+	}
+
+	SendgridContentOrderStatusTemplateID = os.Getenv("SENDGRID_CONTENT_ORDER_STATUS_TEMPLATE_ID")
+	if SendgridContentOrderStatusTemplateID == "" {
+		SendgridContentOrderStatusTemplateID = "your-sendgrid-content-order-status-template-id"
+	}
+
+	// clerk
+	ClerkIssuer = os.Getenv("CLERK_ISSUER")
+	if ClerkIssuer == "" {
+		ClerkIssuer = "your-clerk-issuer"
+	}
+
+	// xendit
+	XenditApiKey = os.Getenv("XENDIT_API_KEY")
+	if XenditApiKey == "" {
+		XenditApiKey = "your-xendit-api-key"
+	}
+
+	XenditRedirectUrl = os.Getenv("XENDIT_REDIRECT_URL")
+	if XenditRedirectUrl == "" {
+		XenditRedirectUrl = "xendit-redirect-url"
+	}
+
 	pool, err := pgxpool.New(ctx, PostgresURL)
 	if err != nil {
 		log.Fatal(err)
@@ -170,8 +266,10 @@ func main() {
 	c := calendar.New(db.NewPGX[calendar.DB](pool), g, sg, SendgridOrderStatusTemplateID, SendgridCreatorCalendarInviteTemplateID, sl)
 
 	// content
-	cn := content.New(db.NewPGX[content.DB](pool), CloudflareAccountID, CloudflareAccessKey, CloudflareSecretKey, CloudflareBucketName, CloudflarePublicR2URL, sg, SendgridCreatorOrderTemplateID, SendgridContentOrderStatusTemplateID, sl)
+	cn := content.New(db.NewPGX[content.DB](pool), CloudflareAccountID, CloudflareAccessKey, CloudflareSecretKey, CloudflareBucketName, CloudflarePublicR2URL, sg, SendgridCreatorOrderTemplateID, SendgridContentOrderStatusTemplateID, sl, ClerkIssuer)
 	mux.HandleFunc("/api/content/upload", cn.HandleUpload)
+	mux.HandleFunc("/api/images/upload", cn.HandleUploadImage)
+	mux.HandleFunc("/api/avatar/upload", cn.HandleUploadAvatar)
 
 	// store
 	s := store.New(db.NewPGX[store.DB](pool), sl)

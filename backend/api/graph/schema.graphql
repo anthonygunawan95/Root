@@ -28,19 +28,21 @@ type Mutation {
   createProduct(
     name: String!
     storeID: String!
+    shortDescription: String
     description: String
     price: Float!
     type: String!
     metadata: JSON
     isActive: Boolean!
-    imageURL: String
+    imageURL: Upload
     ctaText: String
     ctaEnabled: Boolean
     index: Int
-  ): Boolean!
+  ): Product!
   updateProduct(
     ID: String!
     name: String
+    shortDescription: String
     description: String
     price: Float
     metadata: JSON
@@ -64,6 +66,11 @@ type Mutation {
   # calendar
   buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
   updateCalendarAvailability(
+    productID: String!
+    rrulePattern: String!
+    slotDuration: Int!
+  ): Boolean!
+  createCalendarAvailability(
     productID: String!
     rrulePattern: String!
     slotDuration: Int!
