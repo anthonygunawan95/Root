@@ -16,7 +16,8 @@ export const ThemeTwo = ({ store }: Props) => {
   const { slug } = useParams();
   const { selectedProduct, setSelectedProduct } = useStoreState();
 
-  const products = store?.products || [];
+  const publishedProducts = store?.products?.filter((val) => val.isActive);
+  const products = publishedProducts || [];
   const user = store?.user || null;
 
   const handleClick = (product: Store_Products) => {

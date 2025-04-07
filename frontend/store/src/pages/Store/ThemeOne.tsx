@@ -55,8 +55,9 @@ const ProductCard = ({ product }: { product: Store_Products }) => {
 
 const ThemeOne = ({ store }: Props) => {
   const { slug } = useParams();
+  const publishedProducts = store?.products?.filter((val) => val.isActive);
   const products =
-    store?.products?.filter(
+    publishedProducts.filter(
       (val) => val.type !== "fundraising" && val.type !== "tips"
     ) || [];
   const user = store?.user || null;
