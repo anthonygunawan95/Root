@@ -235,6 +235,7 @@ export type MutationCreateProductArgs = {
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
+  shortDescription?: InputMaybe<Scalars['String']['input']>;
   storeID: Scalars['String']['input'];
   type: Scalars['String']['input'];
 };
@@ -285,7 +286,7 @@ export type MutationUpdateProductArgs = {
 
 export type MutationUpdateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
-  imageURL?: InputMaybe<Scalars['Upload']['input']>;
+  imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   slug: Scalars['String']['input'];
@@ -509,12 +510,11 @@ export enum UserRole {
 export type Analytics_Store_Metrics = {
   __typename?: 'analytics_store_metrics';
   ID: Scalars['uuid']['output'];
-  clicks?: Maybe<Scalars['Int']['output']>;
+  date: Scalars['date']['output'];
   metrics?: Maybe<Scalars['jsonb']['output']>;
   orders?: Maybe<Scalars['Int']['output']>;
-  revenues?: Maybe<Scalars['numeric']['output']>;
+  revenue?: Maybe<Scalars['numeric']['output']>;
   storeID: Scalars['uuid']['output'];
-  updatedAt: Scalars['timestamptz']['output'];
   views?: Maybe<Scalars['Int']['output']>;
 };
 
@@ -595,17 +595,15 @@ export type Analytics_Store_Metrics_Arr_Rel_Insert_Input = {
 /** aggregate avg on columns */
 export type Analytics_Store_Metrics_Avg_Fields = {
   __typename?: 'analytics_store_metrics_avg_fields';
-  clicks?: Maybe<Scalars['Float']['output']>;
   orders?: Maybe<Scalars['Float']['output']>;
-  revenues?: Maybe<Scalars['Float']['output']>;
+  revenue?: Maybe<Scalars['Float']['output']>;
   views?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by avg() on columns of table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Avg_Order_By = {
-  clicks?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
-  revenues?: InputMaybe<Order_By>;
+  revenue?: InputMaybe<Order_By>;
   views?: InputMaybe<Order_By>;
 };
 
@@ -615,12 +613,11 @@ export type Analytics_Store_Metrics_Bool_Exp = {
   _and?: InputMaybe<Array<Analytics_Store_Metrics_Bool_Exp>>;
   _not?: InputMaybe<Analytics_Store_Metrics_Bool_Exp>;
   _or?: InputMaybe<Array<Analytics_Store_Metrics_Bool_Exp>>;
-  clicks?: InputMaybe<Int_Comparison_Exp>;
+  date?: InputMaybe<Date_Comparison_Exp>;
   metrics?: InputMaybe<Jsonb_Comparison_Exp>;
   orders?: InputMaybe<Int_Comparison_Exp>;
-  revenues?: InputMaybe<Numeric_Comparison_Exp>;
+  revenue?: InputMaybe<Numeric_Comparison_Exp>;
   storeID?: InputMaybe<Uuid_Comparison_Exp>;
-  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   views?: InputMaybe<Int_Comparison_Exp>;
 };
 
@@ -628,7 +625,7 @@ export type Analytics_Store_Metrics_Bool_Exp = {
 export enum Analytics_Store_Metrics_Constraint {
   /** unique or primary key constraint on columns "ID" */
   StoreMetricsPkey = 'store_metrics_pkey',
-  /** unique or primary key constraint on columns "storeID", "updatedAt" */
+  /** unique or primary key constraint on columns "date", "storeID" */
   StoreMetricsStoreidDateKey = 'store_metrics_storeid_date_key'
 }
 
@@ -649,21 +646,19 @@ export type Analytics_Store_Metrics_Delete_Key_Input = {
 
 /** input type for incrementing numeric columns in table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Inc_Input = {
-  clicks?: InputMaybe<Scalars['Int']['input']>;
   orders?: InputMaybe<Scalars['Int']['input']>;
-  revenues?: InputMaybe<Scalars['numeric']['input']>;
+  revenue?: InputMaybe<Scalars['numeric']['input']>;
   views?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** input type for inserting data into table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
-  clicks?: InputMaybe<Scalars['Int']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
   metrics?: InputMaybe<Scalars['jsonb']['input']>;
   orders?: InputMaybe<Scalars['Int']['input']>;
-  revenues?: InputMaybe<Scalars['numeric']['input']>;
+  revenue?: InputMaybe<Scalars['numeric']['input']>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
-  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   views?: InputMaybe<Scalars['Int']['input']>;
 };
 
@@ -671,22 +666,20 @@ export type Analytics_Store_Metrics_Insert_Input = {
 export type Analytics_Store_Metrics_Max_Fields = {
   __typename?: 'analytics_store_metrics_max_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
-  clicks?: Maybe<Scalars['Int']['output']>;
+  date?: Maybe<Scalars['date']['output']>;
   orders?: Maybe<Scalars['Int']['output']>;
-  revenues?: Maybe<Scalars['numeric']['output']>;
+  revenue?: Maybe<Scalars['numeric']['output']>;
   storeID?: Maybe<Scalars['uuid']['output']>;
-  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   views?: Maybe<Scalars['Int']['output']>;
 };
 
 /** order by max() on columns of table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Max_Order_By = {
   ID?: InputMaybe<Order_By>;
-  clicks?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
-  revenues?: InputMaybe<Order_By>;
+  revenue?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
-  updatedAt?: InputMaybe<Order_By>;
   views?: InputMaybe<Order_By>;
 };
 
@@ -694,22 +687,20 @@ export type Analytics_Store_Metrics_Max_Order_By = {
 export type Analytics_Store_Metrics_Min_Fields = {
   __typename?: 'analytics_store_metrics_min_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
-  clicks?: Maybe<Scalars['Int']['output']>;
+  date?: Maybe<Scalars['date']['output']>;
   orders?: Maybe<Scalars['Int']['output']>;
-  revenues?: Maybe<Scalars['numeric']['output']>;
+  revenue?: Maybe<Scalars['numeric']['output']>;
   storeID?: Maybe<Scalars['uuid']['output']>;
-  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   views?: Maybe<Scalars['Int']['output']>;
 };
 
 /** order by min() on columns of table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Min_Order_By = {
   ID?: InputMaybe<Order_By>;
-  clicks?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
-  revenues?: InputMaybe<Order_By>;
+  revenue?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
-  updatedAt?: InputMaybe<Order_By>;
   views?: InputMaybe<Order_By>;
 };
 
@@ -732,12 +723,11 @@ export type Analytics_Store_Metrics_On_Conflict = {
 /** Ordering options when selecting data from "analytics.store_metrics". */
 export type Analytics_Store_Metrics_Order_By = {
   ID?: InputMaybe<Order_By>;
-  clicks?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
   metrics?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
-  revenues?: InputMaybe<Order_By>;
+  revenue?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
-  updatedAt?: InputMaybe<Order_By>;
   views?: InputMaybe<Order_By>;
 };
 
@@ -756,17 +746,15 @@ export enum Analytics_Store_Metrics_Select_Column {
   /** column name */
   Id = 'ID',
   /** column name */
-  Clicks = 'clicks',
+  Date = 'date',
   /** column name */
   Metrics = 'metrics',
   /** column name */
   Orders = 'orders',
   /** column name */
-  Revenues = 'revenues',
+  Revenue = 'revenue',
   /** column name */
   StoreId = 'storeID',
-  /** column name */
-  UpdatedAt = 'updatedAt',
   /** column name */
   Views = 'views'
 }
@@ -774,63 +762,56 @@ export enum Analytics_Store_Metrics_Select_Column {
 /** input type for updating data in table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
-  clicks?: InputMaybe<Scalars['Int']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
   metrics?: InputMaybe<Scalars['jsonb']['input']>;
   orders?: InputMaybe<Scalars['Int']['input']>;
-  revenues?: InputMaybe<Scalars['numeric']['input']>;
+  revenue?: InputMaybe<Scalars['numeric']['input']>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
-  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   views?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** aggregate stddev on columns */
 export type Analytics_Store_Metrics_Stddev_Fields = {
   __typename?: 'analytics_store_metrics_stddev_fields';
-  clicks?: Maybe<Scalars['Float']['output']>;
   orders?: Maybe<Scalars['Float']['output']>;
-  revenues?: Maybe<Scalars['Float']['output']>;
+  revenue?: Maybe<Scalars['Float']['output']>;
   views?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by stddev() on columns of table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Stddev_Order_By = {
-  clicks?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
-  revenues?: InputMaybe<Order_By>;
+  revenue?: InputMaybe<Order_By>;
   views?: InputMaybe<Order_By>;
 };
 
 /** aggregate stddev_pop on columns */
 export type Analytics_Store_Metrics_Stddev_Pop_Fields = {
   __typename?: 'analytics_store_metrics_stddev_pop_fields';
-  clicks?: Maybe<Scalars['Float']['output']>;
   orders?: Maybe<Scalars['Float']['output']>;
-  revenues?: Maybe<Scalars['Float']['output']>;
+  revenue?: Maybe<Scalars['Float']['output']>;
   views?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by stddev_pop() on columns of table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Stddev_Pop_Order_By = {
-  clicks?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
-  revenues?: InputMaybe<Order_By>;
+  revenue?: InputMaybe<Order_By>;
   views?: InputMaybe<Order_By>;
 };
 
 /** aggregate stddev_samp on columns */
 export type Analytics_Store_Metrics_Stddev_Samp_Fields = {
   __typename?: 'analytics_store_metrics_stddev_samp_fields';
-  clicks?: Maybe<Scalars['Float']['output']>;
   orders?: Maybe<Scalars['Float']['output']>;
-  revenues?: Maybe<Scalars['Float']['output']>;
+  revenue?: Maybe<Scalars['Float']['output']>;
   views?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by stddev_samp() on columns of table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Stddev_Samp_Order_By = {
-  clicks?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
-  revenues?: InputMaybe<Order_By>;
+  revenue?: InputMaybe<Order_By>;
   views?: InputMaybe<Order_By>;
 };
 
@@ -845,29 +826,26 @@ export type Analytics_Store_Metrics_Stream_Cursor_Input = {
 /** Initial value of the column from where the streaming should start */
 export type Analytics_Store_Metrics_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
-  clicks?: InputMaybe<Scalars['Int']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
   metrics?: InputMaybe<Scalars['jsonb']['input']>;
   orders?: InputMaybe<Scalars['Int']['input']>;
-  revenues?: InputMaybe<Scalars['numeric']['input']>;
+  revenue?: InputMaybe<Scalars['numeric']['input']>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
-  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   views?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** aggregate sum on columns */
 export type Analytics_Store_Metrics_Sum_Fields = {
   __typename?: 'analytics_store_metrics_sum_fields';
-  clicks?: Maybe<Scalars['Int']['output']>;
   orders?: Maybe<Scalars['Int']['output']>;
-  revenues?: Maybe<Scalars['numeric']['output']>;
+  revenue?: Maybe<Scalars['numeric']['output']>;
   views?: Maybe<Scalars['Int']['output']>;
 };
 
 /** order by sum() on columns of table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Sum_Order_By = {
-  clicks?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
-  revenues?: InputMaybe<Order_By>;
+  revenue?: InputMaybe<Order_By>;
   views?: InputMaybe<Order_By>;
 };
 
@@ -876,17 +854,15 @@ export enum Analytics_Store_Metrics_Update_Column {
   /** column name */
   Id = 'ID',
   /** column name */
-  Clicks = 'clicks',
+  Date = 'date',
   /** column name */
   Metrics = 'metrics',
   /** column name */
   Orders = 'orders',
   /** column name */
-  Revenues = 'revenues',
+  Revenue = 'revenue',
   /** column name */
   StoreId = 'storeID',
-  /** column name */
-  UpdatedAt = 'updatedAt',
   /** column name */
   Views = 'views'
 }
@@ -913,51 +889,45 @@ export type Analytics_Store_Metrics_Updates = {
 /** aggregate var_pop on columns */
 export type Analytics_Store_Metrics_Var_Pop_Fields = {
   __typename?: 'analytics_store_metrics_var_pop_fields';
-  clicks?: Maybe<Scalars['Float']['output']>;
   orders?: Maybe<Scalars['Float']['output']>;
-  revenues?: Maybe<Scalars['Float']['output']>;
+  revenue?: Maybe<Scalars['Float']['output']>;
   views?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by var_pop() on columns of table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Var_Pop_Order_By = {
-  clicks?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
-  revenues?: InputMaybe<Order_By>;
+  revenue?: InputMaybe<Order_By>;
   views?: InputMaybe<Order_By>;
 };
 
 /** aggregate var_samp on columns */
 export type Analytics_Store_Metrics_Var_Samp_Fields = {
   __typename?: 'analytics_store_metrics_var_samp_fields';
-  clicks?: Maybe<Scalars['Float']['output']>;
   orders?: Maybe<Scalars['Float']['output']>;
-  revenues?: Maybe<Scalars['Float']['output']>;
+  revenue?: Maybe<Scalars['Float']['output']>;
   views?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by var_samp() on columns of table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Var_Samp_Order_By = {
-  clicks?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
-  revenues?: InputMaybe<Order_By>;
+  revenue?: InputMaybe<Order_By>;
   views?: InputMaybe<Order_By>;
 };
 
 /** aggregate variance on columns */
 export type Analytics_Store_Metrics_Variance_Fields = {
   __typename?: 'analytics_store_metrics_variance_fields';
-  clicks?: Maybe<Scalars['Float']['output']>;
   orders?: Maybe<Scalars['Float']['output']>;
-  revenues?: Maybe<Scalars['Float']['output']>;
+  revenue?: Maybe<Scalars['Float']['output']>;
   views?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by variance() on columns of table "analytics.store_metrics" */
 export type Analytics_Store_Metrics_Variance_Order_By = {
-  clicks?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
-  revenues?: InputMaybe<Order_By>;
+  revenue?: InputMaybe<Order_By>;
   views?: InputMaybe<Order_By>;
 };
 
@@ -5069,6 +5039,7 @@ export type Mutation_RootCreateProductArgs = {
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
+  shortDescription?: InputMaybe<Scalars['String']['input']>;
   storeID: Scalars['String']['input'];
   type: Scalars['String']['input'];
 };
@@ -5855,7 +5826,7 @@ export type Mutation_RootUpdateProductArgs = {
 /** mutation root */
 export type Mutation_RootUpdateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
-  imageURL?: InputMaybe<Scalars['Upload']['input']>;
+  imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   slug: Scalars['String']['input'];
@@ -10544,6 +10515,10 @@ export type Store_Products = {
   storeID: Scalars['uuid']['output'];
   /** An object relationship */
   tip?: Maybe<Tips_Tips>;
+  /** An array relationship */
+  tips: Array<Tips_Tips>;
+  /** An aggregate relationship */
+  tips_aggregate: Tips_Tips_Aggregate;
   type?: Maybe<Scalars['product_type']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
@@ -10672,6 +10647,26 @@ export type Store_ProductsRequests_AggregateArgs = {
   offset?: InputMaybe<Scalars['Int']['input']>;
   order_by?: InputMaybe<Array<Requests_Requests_Order_By>>;
   where?: InputMaybe<Requests_Requests_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.products" */
+export type Store_ProductsTipsArgs = {
+  distinct_on?: InputMaybe<Array<Tips_Tips_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Tips_Tips_Order_By>>;
+  where?: InputMaybe<Tips_Tips_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.products" */
+export type Store_ProductsTips_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Tips_Tips_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Tips_Tips_Order_By>>;
+  where?: InputMaybe<Tips_Tips_Bool_Exp>;
 };
 
 /** aggregated selection of "store.products" */
@@ -10806,6 +10801,8 @@ export type Store_Products_Bool_Exp = {
   store?: InputMaybe<Store_Stores_Bool_Exp>;
   storeID?: InputMaybe<Uuid_Comparison_Exp>;
   tip?: InputMaybe<Tips_Tips_Bool_Exp>;
+  tips?: InputMaybe<Tips_Tips_Bool_Exp>;
+  tips_aggregate?: InputMaybe<Tips_Tips_Aggregate_Bool_Exp>;
   type?: InputMaybe<Product_Type_Comparison_Exp>;
   updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
 };
@@ -10863,6 +10860,7 @@ export type Store_Products_Insert_Input = {
   store?: InputMaybe<Store_Stores_Obj_Rel_Insert_Input>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
   tip?: InputMaybe<Tips_Tips_Obj_Rel_Insert_Input>;
+  tips?: InputMaybe<Tips_Tips_Arr_Rel_Insert_Input>;
   type?: InputMaybe<Scalars['product_type']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
@@ -10982,6 +10980,7 @@ export type Store_Products_Order_By = {
   store?: InputMaybe<Store_Stores_Order_By>;
   storeID?: InputMaybe<Order_By>;
   tip?: InputMaybe<Tips_Tips_Order_By>;
+  tips_aggregate?: InputMaybe<Tips_Tips_Aggregate_Order_By>;
   type?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
 };
@@ -13195,6 +13194,33 @@ export type Tips_Tips_Aggregate = {
   nodes: Array<Tips_Tips>;
 };
 
+export type Tips_Tips_Aggregate_Bool_Exp = {
+  bool_and?: InputMaybe<Tips_Tips_Aggregate_Bool_Exp_Bool_And>;
+  bool_or?: InputMaybe<Tips_Tips_Aggregate_Bool_Exp_Bool_Or>;
+  count?: InputMaybe<Tips_Tips_Aggregate_Bool_Exp_Count>;
+};
+
+export type Tips_Tips_Aggregate_Bool_Exp_Bool_And = {
+  arguments: Tips_Tips_Select_Column_Tips_Tips_Aggregate_Bool_Exp_Bool_And_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Tips_Tips_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Tips_Tips_Aggregate_Bool_Exp_Bool_Or = {
+  arguments: Tips_Tips_Select_Column_Tips_Tips_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Tips_Tips_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Tips_Tips_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Tips_Tips_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Tips_Tips_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
 /** aggregate fields of "tips.tips" */
 export type Tips_Tips_Aggregate_Fields = {
   __typename?: 'tips_tips_aggregate_fields';
@@ -13218,10 +13244,37 @@ export type Tips_Tips_Aggregate_FieldsCountArgs = {
   distinct?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+/** order by aggregate values of table "tips.tips" */
+export type Tips_Tips_Aggregate_Order_By = {
+  avg?: InputMaybe<Tips_Tips_Avg_Order_By>;
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Tips_Tips_Max_Order_By>;
+  min?: InputMaybe<Tips_Tips_Min_Order_By>;
+  stddev?: InputMaybe<Tips_Tips_Stddev_Order_By>;
+  stddev_pop?: InputMaybe<Tips_Tips_Stddev_Pop_Order_By>;
+  stddev_samp?: InputMaybe<Tips_Tips_Stddev_Samp_Order_By>;
+  sum?: InputMaybe<Tips_Tips_Sum_Order_By>;
+  var_pop?: InputMaybe<Tips_Tips_Var_Pop_Order_By>;
+  var_samp?: InputMaybe<Tips_Tips_Var_Samp_Order_By>;
+  variance?: InputMaybe<Tips_Tips_Variance_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "tips.tips" */
+export type Tips_Tips_Arr_Rel_Insert_Input = {
+  data: Array<Tips_Tips_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Tips_Tips_On_Conflict>;
+};
+
 /** aggregate avg on columns */
 export type Tips_Tips_Avg_Fields = {
   __typename?: 'tips_tips_avg_fields';
   amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by avg() on columns of table "tips.tips" */
+export type Tips_Tips_Avg_Order_By = {
+  amount?: InputMaybe<Order_By>;
 };
 
 /** Boolean expression to filter rows from the table "tips.tips". All fields are combined with a logical 'AND'. */
@@ -13280,6 +13333,19 @@ export type Tips_Tips_Max_Fields = {
   youtubeURL?: Maybe<Scalars['String']['output']>;
 };
 
+/** order by max() on columns of table "tips.tips" */
+export type Tips_Tips_Max_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  amount?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  message?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
+  youtubeURL?: InputMaybe<Order_By>;
+};
+
 /** aggregate min on columns */
 export type Tips_Tips_Min_Fields = {
   __typename?: 'tips_tips_min_fields';
@@ -13292,6 +13358,19 @@ export type Tips_Tips_Min_Fields = {
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   userEmail?: Maybe<Scalars['String']['output']>;
   youtubeURL?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by min() on columns of table "tips.tips" */
+export type Tips_Tips_Min_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  amount?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  message?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userEmail?: InputMaybe<Order_By>;
+  youtubeURL?: InputMaybe<Order_By>;
 };
 
 /** response of any mutation on the table "tips.tips" */
@@ -13360,6 +13439,18 @@ export enum Tips_Tips_Select_Column {
   YoutubeUrl = 'youtubeURL'
 }
 
+/** select "tips_tips_aggregate_bool_exp_bool_and_arguments_columns" columns of table "tips.tips" */
+export enum Tips_Tips_Select_Column_Tips_Tips_Aggregate_Bool_Exp_Bool_And_Arguments_Columns {
+  /** column name */
+  IsAnonymous = 'isAnonymous'
+}
+
+/** select "tips_tips_aggregate_bool_exp_bool_or_arguments_columns" columns of table "tips.tips" */
+export enum Tips_Tips_Select_Column_Tips_Tips_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns {
+  /** column name */
+  IsAnonymous = 'isAnonymous'
+}
+
 /** input type for updating data in table "tips.tips" */
 export type Tips_Tips_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
@@ -13380,16 +13471,31 @@ export type Tips_Tips_Stddev_Fields = {
   amount?: Maybe<Scalars['Float']['output']>;
 };
 
+/** order by stddev() on columns of table "tips.tips" */
+export type Tips_Tips_Stddev_Order_By = {
+  amount?: InputMaybe<Order_By>;
+};
+
 /** aggregate stddev_pop on columns */
 export type Tips_Tips_Stddev_Pop_Fields = {
   __typename?: 'tips_tips_stddev_pop_fields';
   amount?: Maybe<Scalars['Float']['output']>;
 };
 
+/** order by stddev_pop() on columns of table "tips.tips" */
+export type Tips_Tips_Stddev_Pop_Order_By = {
+  amount?: InputMaybe<Order_By>;
+};
+
 /** aggregate stddev_samp on columns */
 export type Tips_Tips_Stddev_Samp_Fields = {
   __typename?: 'tips_tips_stddev_samp_fields';
   amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_samp() on columns of table "tips.tips" */
+export type Tips_Tips_Stddev_Samp_Order_By = {
+  amount?: InputMaybe<Order_By>;
 };
 
 /** Streaming cursor of the table "tips_tips" */
@@ -13418,6 +13524,11 @@ export type Tips_Tips_Stream_Cursor_Value_Input = {
 export type Tips_Tips_Sum_Fields = {
   __typename?: 'tips_tips_sum_fields';
   amount?: Maybe<Scalars['Int']['output']>;
+};
+
+/** order by sum() on columns of table "tips.tips" */
+export type Tips_Tips_Sum_Order_By = {
+  amount?: InputMaybe<Order_By>;
 };
 
 /** update columns of table "tips.tips" */
@@ -13459,16 +13570,31 @@ export type Tips_Tips_Var_Pop_Fields = {
   amount?: Maybe<Scalars['Float']['output']>;
 };
 
+/** order by var_pop() on columns of table "tips.tips" */
+export type Tips_Tips_Var_Pop_Order_By = {
+  amount?: InputMaybe<Order_By>;
+};
+
 /** aggregate var_samp on columns */
 export type Tips_Tips_Var_Samp_Fields = {
   __typename?: 'tips_tips_var_samp_fields';
   amount?: Maybe<Scalars['Float']['output']>;
 };
 
+/** order by var_samp() on columns of table "tips.tips" */
+export type Tips_Tips_Var_Samp_Order_By = {
+  amount?: InputMaybe<Order_By>;
+};
+
 /** aggregate variance on columns */
 export type Tips_Tips_Variance_Fields = {
   __typename?: 'tips_tips_variance_fields';
   amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by variance() on columns of table "tips.tips" */
+export type Tips_Tips_Variance_Order_By = {
+  amount?: InputMaybe<Order_By>;
 };
 
 /** Boolean expression to compare columns of type "user_role". All fields are combined with logical 'AND'. */

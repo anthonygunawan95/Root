@@ -13,7 +13,7 @@ const Forms = () => {
   }
 
   return ( 
-    <div className="fixed inset-0">
+    <div className="fixed inset-0 z-10">
       <div className="fixed inset-0 bg-black/50 h-screen w-screen"></div>
       <div className="bg-white p-6 rounded-t-xl z-10 fixed w-screen bottom-0">
         {selectedProduct?.type === ProductType.Calendar && <MeetingForm />}

@@ -4,19 +4,21 @@ import { Store_Stores } from "@/queries/generated/graphql";
 import LoadingStore from "./LoadingStore";
 import ThemeOne from "./ThemeOne";
 import { ThemeTwo } from "./ThemeTwo";
+import { useParams } from "react-router-dom";
 
 export const StorePage = () => {
   const { store, storeLoading } = useStore();
+  const { themeId = "1" } = useParams();
 
   if (storeLoading) {
     return <LoadingStore />;
   }
 
-  if (store?.themeID === 1) {
+  if (parseInt(themeId) === 1) {
     return <ThemeOne store={store as Store_Stores} />;
   }
 
-  if (store?.themeID === 2) {
+  if (parseInt(themeId) === 2) {
     return <ThemeTwo store={store as Store_Stores} />;
   }
 

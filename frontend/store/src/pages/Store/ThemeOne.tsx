@@ -1,4 +1,4 @@
-import { ChevronDown, Bell, ArrowRight } from "lucide-react";
+import { ChevronDown, Bell, ArrowRight, Star } from "lucide-react";
 import { useParams } from "react-router-dom";
 import * as motion from "motion/react-client";
 
@@ -8,8 +8,11 @@ import { useStoreState } from "@/state";
 
 import SocialIcon from "./SocialIcon";
 import Forms from "./Forms";
-import Fundraising from "./Fundraising";
-import Tip from "./Tip";
+import Fundraising from "./ThemeOne/Fundraising";
+import Tip from "./ThemeOne/Tip";
+import MeetingSection from "./ThemeOne/MeetingSection";
+import QnASection from "./ThemeOne/QnASection";
+import ArticlesTips from "./ThemeOne/ArticlesTips";
 
 interface Props {
   store: Store_Stores;
@@ -17,7 +20,7 @@ interface Props {
 
 const ProductCard = ({ product }: { product: Store_Products }) => {
   const { setSelectedProduct } = useStoreState();
-  const { imageURL, name, description, ctaText } = product;
+  const { imageURL, name, shortDescription, ctaText } = product;
 
   const handleClick = () => {
     setSelectedProduct(product);
@@ -40,7 +43,7 @@ const ProductCard = ({ product }: { product: Store_Products }) => {
       <div className="p-3 md:p-4 flex-1">
         <h3 className="font-bold text-md md:text-lg lg:text-xl">{name}</h3>
         <p className="text-xs text-[#4b4b4b] mt-1 mb-2 md:text-sm md:mt-2 md:mb-3">
-          {product.shortDescription}
+          {shortDescription}
         </p>
         <div className="flex justify-between items-center">
           <div className="text-xs font-bold md:text-sm p-0">{ctaText}</div>
@@ -55,17 +58,16 @@ const ProductCard = ({ product }: { product: Store_Products }) => {
 
 const ThemeOne = ({ store }: Props) => {
   const { slug } = useParams();
-  const publishedProducts = store?.products?.filter((val) => val.isActive);
-  const products =
-    publishedProducts.filter(
-      (val) => val.type !== "fundraising" && val.type !== "tips"
-    ) || [];
+
+  const filteredProducts = store?.products?.filter((product) => product.isActive && !['fundraising', 'tips', 'calendar', 'qa'].includes(product.type));
   const user = store?.user || null;
 
   const fundraising = store?.products?.find(
     (val) => val.type === "fundraising"
   );
   const tip = store?.products?.find((val) => val.type === "tips");
+  const qa = store?.products?.find((val) => val.type === "qa");
+  const calendar = store?.products?.find((val) => val.type === "calendar");
 
   const { selectedProduct } = useStoreState();
 
@@ -139,19 +141,22 @@ const ThemeOne = ({ store }: Props) => {
         <ChevronDown className="mx-auto mt-2 w-5 h-5 text-[#9d9fa1] md:w-6 md:h-6" />
       </div>
 
-      <div className="px-4 mb-8 md:px-6 lg:px-8 md:mb-12">
-        <div className="flex flex-col sm:flex-row justify-between items-center mb-4 md:mb-6">
+      <div className="px-4 mb-2 md:px-6 lg:px-8 md:mb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-center">
           <h2 className="text-2xl font-bold lg:text-3xl">Current products</h2>
-          <div className="bg-[#282828] text-white text-sm px-3 py-1 rounded-full mt-2 sm:mt-0">
-            Total of {products.length} products by @{slug}
-          </div>
         </div>
+      </div>
 
+      <div className="px-4 mb-2 md:px-6 lg:px-8 md:mb-12">
+        <div className="bg-[#282828] text-white text-sm text-center py-1 md:py-1.5 rounded-full">
+          Total of {filteredProducts.length} products by @{slug}
+        </div>
+      </div>
+
+      <div className="px-4 mb-8 md:px-6 lg:px-8 md:mb-12">
         <div className="space-y-3 md:space-y-0 grid md:gap-4 lg:gap-6">
           {selectedProduct && <Forms />}
-          {products
-            .filter((product) => product.isActive)
-            .map((product) => (
+          {filteredProducts.map((product) => (
               <motion.div
                 key={product.ID}
                 initial={{ opacity: 0 }}
@@ -167,9 +172,6 @@ const ThemeOne = ({ store }: Props) => {
       <div className="px-4 mb-8 md:px-6 lg:px-8 md:mb-12">
         <div className="flex flex-col sm:flex-row justify-between items-center mb-4 md:mb-6">
           <h2 className="font-bold text-2xl lg:text-3xl">Join the fun!</h2>
-          <div className="bg-[#282828] text-white text-sm px-3 py-1 rounded-full mt-2 sm:mt-0">
-            Total of {products.length} products by @{slug}
-          </div>
         </div>
 
         {fundraising && (
@@ -200,7 +202,7 @@ const ThemeOne = ({ store }: Props) => {
           <div className="flex flex-col items-center">
             <div className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-56 lg:h-56 rounded-full overflow-hidden mb-6">
               <img
-                src={store.user.user_profile?.avatarURL || "/placeholder.svg"}
+                src={user.user_profile?.avatarURL || "/placeholder.svg"}
                 alt={user?.fullName}
                 width={400}
                 height={400}
@@ -216,9 +218,32 @@ const ThemeOne = ({ store }: Props) => {
             </div>
           </div>
         </div>
-
-        <Tip tip={tip as Store_Products} />
       </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1, transition: { duration: 1 } }}
+      >
+        <MeetingSection calendar={calendar as Store_Products} />
+      </motion.div>
+
+      {qa && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1, transition: { duration: 1 } }}
+        >
+          <QnASection avatarURL={user?.user_profile?.avatarURL || "/placeholder.svg"} qa={qa as Store_Products} />
+        </motion.div>
+      )}
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1, transition: { duration: 1 } }}
+      >
+        <ArticlesTips />
+      </motion.div>
+
+      <Tip tip={tip as Store_Products} />
     </div>
   );
 };
