@@ -11,6 +11,7 @@ import { QuestionsPage } from "./pages/Question/QuestionsPage";
 import { FundraisingPage } from "./pages/Fundraising/FundraisingPage";
 import { TipsPage } from "./pages/Tips/TipsPage";
 import { Toaster } from "@setia/ui";
+import { AnalyticsPage } from "./pages/Analytics/AnalyticsPage";
 export const App = () => {
   return (
     <ApolloProvider>
@@ -30,7 +31,7 @@ export const App = () => {
             />
             <Route path={ROUTES.INCOME} element={<div>INCOME</div>} />
             <Route path={ROUTES.AUDIENCE} element={<div>AUDIENCE</div>} />
-            <Route path={ROUTES.ANALYTICS} element={<div>ANALYTICS</div>} />
+            <Route path={ROUTES.ANALYTICS} element={<AnalyticsPage />} />
             <Route path={ROUTES.QUESTIONS} element={<QuestionsPage />} />
             <Route path={ROUTES.FUNDRAISING} element={<FundraisingPage />} />
             <Route path={ROUTES.TIPS} element={<TipsPage />} />

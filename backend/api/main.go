@@ -2,15 +2,19 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"log"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
+	"github.com/darrenmuliawan/root-monorepo/backend/api/analytics"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/auth"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/calendar"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/content"
@@ -18,6 +22,7 @@ import (
 	root_google "github.com/darrenmuliawan/root-monorepo/backend/api/google"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/graph"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/payment"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/qna"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/store"
@@ -262,6 +267,9 @@ func main() {
 	// mailer
 	sg := mailer.NewSendgrid(SendgridSecret)
 
+	// analytics
+	a := analytics.New(db.NewPGX[analytics.DB](pool), sl)
+
 	// calendar
 	c := calendar.New(db.NewPGX[calendar.DB](pool), g, sg, SendgridOrderStatusTemplateID, SendgridCreatorCalendarInviteTemplateID, sl)
 
@@ -286,6 +294,9 @@ func main() {
 	// tips
 	t := tips.New(db.NewPGX[tips.DB](pool), sg, sl)
 
+	// payment
+	p := payment.New(db.NewPGX[payment.DB](pool), sg, sl, nil, "")
+
 	// register the graphQL handler
 	srv := graph.New(
 		s,
@@ -295,6 +306,8 @@ func main() {
 		qa,
 		f,
 		t,
+		p,
+		a,
 		auth,
 		sl.WithGroup("graphQL"),
 	)
@@ -331,8 +344,118 @@ func main() {
 	// webhooks
 	mux.HandleFunc("/webhooks/clerk/registration", auth.HandleRegistration)
 
+	// ip
+	mux.HandleFunc("/ip", func(w http.ResponseWriter, r *http.Request) {
+		// generate random uuid for sessionID
+		ip := getIP(r)
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(ip))
+	})
+
+	// tracking
+	mux.HandleFunc("/track/store", func(w http.ResponseWriter, r *http.Request) {
+		// get slug from body
+		var body struct {
+			Slug string `json:"slug"`
+		}
+		err := json.NewDecoder(r.Body).Decode(&body)
+		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			w.Write([]byte(err.Error()))
+			return
+		}
+
+		// create analytics entry
+		err = a.CreateStoreView(ctx, getIP(r), getUserAgent(r), body.Slug)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			w.Write([]byte(err.Error()))
+			return
+		}
+
+		// return ok
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("ok"))
+	})
+	mux.HandleFunc("/track/product", func(w http.ResponseWriter, r *http.Request) {
+		// get slug from body
+		var body struct {
+			ProductID string `json:"productID"`
+		}
+		err := json.NewDecoder(r.Body).Decode(&body)
+		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			w.Write([]byte(err.Error()))
+			return
+		}
+
+		// create analytics entry
+		err = a.CreateProductView(ctx, getIP(r), getUserAgent(r), body.ProductID)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			w.Write([]byte(err.Error()))
+			return
+		}
+
+		// return ok
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("ok"))
+	})
+
 	err = http.ListenAndServe(fmt.Sprintf(":%d", Port), middleware.Handler(mux))
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+func getIP(r *http.Request) string {
+	// Check for X-Forwarded-For header first (for clients behind proxy/load balancer)
+	forwardedFor := r.Header.Get("X-Forwarded-For")
+	if forwardedFor != "" {
+		// The first IP in the list is the client's IP
+		ips := strings.Split(forwardedFor, ",")
+		return strings.TrimSpace(ips[0])
+	}
+
+	// Check for X-Real-IP header (often set by Nginx)
+	realIP := r.Header.Get("X-Real-IP")
+	if realIP != "" {
+		return realIP
+	}
+
+	// Fall back to RemoteAddr if headers aren't present
+	// RemoteAddr is in the format "IP:port", so we need to split it
+	ip, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		// If SplitHostPort fails, return the whole RemoteAddr
+		return r.RemoteAddr
+	}
+
+	return ip
+}
+
+func getOriginatingURL(r *http.Request) string {
+	// Check the Referer header
+	referer := r.Header.Get("Referer")
+	if referer != "" {
+		return referer
+	}
+
+	// If Referer is not available, try Origin header
+	// (Origin doesn't include path, only scheme+host)
+	origin := r.Header.Get("Origin")
+	if origin != "" {
+		return origin
+	}
+
+	// Neither header is available
+	return "Unknown origin"
+}
+
+func getUserAgent(r *http.Request) string {
+	userAgent := r.Header.Get("User-Agent")
+
+	// TODO: use https://github.com/mssola/useragent to validate which user agent is valid
+
+	return userAgent
 }

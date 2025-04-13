@@ -1,9 +1,13 @@
 -- name: CreatePaymentOrder :one
-INSERT INTO payments.orders ("userID", "productID", "amount", "paymentProvider", "paymentStatus", "paymentDetails")
-VALUES ($1, $2, $3, $4, $5, $6)
-RETURNING "ID", "userID", "productID", "amount", "paymentProvider", "paymentStatus", "paymentDetails";
+INSERT INTO payments.orders ("productID", "amount", "paymentProvider", "paymentStatus", "paymentDetails", "productType", "creatorID", "userEmail")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+RETURNING *;
 
 -- name: UpdatePaymentOrderStatus :exec
 UPDATE payments.orders
 SET "paymentStatus" = $2
 WHERE "ID" = $1;
+
+-- name: GetPaymentOrders :many
+SELECT * FROM payments.orders
+WHERE "creatorID" = $1;

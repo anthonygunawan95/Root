@@ -322,12 +322,12 @@ ALTER TABLE analytics.monthly_store_metrics OWNER TO postgres;
 CREATE TABLE analytics.product_views (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
     "productID" uuid NOT NULL,
-    "sessionID" character varying NOT NULL,
     "ipAddress" character varying NOT NULL,
     "userAgent" character varying NOT NULL,
-    referrer character varying NOT NULL,
+    referrer character varying,
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
-    date date DEFAULT now() NOT NULL
+    date date DEFAULT now() NOT NULL,
+    "creatorID" character varying DEFAULT ' '::character varying NOT NULL
 );
 
 
@@ -345,7 +345,8 @@ CREATE TABLE analytics.store_metrics (
     orders integer DEFAULT 0,
     revenues numeric(10,2) DEFAULT 0,
     metrics jsonb DEFAULT '{}'::jsonb,
-    clicks integer DEFAULT 0
+    clicks integer DEFAULT 0,
+    "creatorID" character varying DEFAULT ' '::character varying NOT NULL
 );
 
 
@@ -358,15 +359,15 @@ ALTER TABLE analytics.store_metrics OWNER TO postgres;
 CREATE TABLE analytics.store_views (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
     "storeID" uuid NOT NULL,
-    "sessionID" character varying NOT NULL,
     "ipAddress" character varying NOT NULL,
     "userAgent" character varying NOT NULL,
-    referrer character varying NOT NULL,
+    referrer character varying,
     "viewedAt" timestamp with time zone DEFAULT now() NOT NULL,
-    "durationSeconds" integer NOT NULL,
-    country character varying NOT NULL,
-    city character varying NOT NULL,
-    date date DEFAULT now() NOT NULL
+    "durationSeconds" integer,
+    country character varying,
+    city character varying,
+    date date DEFAULT now() NOT NULL,
+    "creatorID" character varying DEFAULT ' '::character varying NOT NULL
 );
 
 
@@ -461,22 +462,6 @@ CREATE TABLE calendar.exceptions (
 
 
 ALTER TABLE calendar.exceptions OWNER TO postgres;
-
---
--- Name: calendar_slots; Type: TABLE; Schema: content; Owner: postgres
---
-
-CREATE TABLE content.calendar_slots (
-    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
-    "productID" uuid NOT NULL,
-    "startTime" timestamp with time zone NOT NULL,
-    "endTime" timestamp with time zone NOT NULL,
-    "isBooked" boolean DEFAULT false NOT NULL,
-    "googleMeetURL" text
-);
-
-
-ALTER TABLE content.calendar_slots OWNER TO postgres;
 
 --
 -- Name: course_details; Type: TABLE; Schema: content; Owner: postgres
@@ -789,13 +774,14 @@ ALTER TABLE oauth.users OWNER TO postgres;
 CREATE TABLE payments.orders (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
     "productID" uuid NOT NULL,
-    "calendarSlotID" uuid,
     amount numeric(10,2) NOT NULL,
     "paymentProvider" character varying(50) NOT NULL,
     "paymentStatus" payments.payment_status DEFAULT 'pending'::payments.payment_status NOT NULL,
     "paymentDetails" jsonb DEFAULT '{}'::jsonb,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    "userID" character varying
+    "creatorID" character varying NOT NULL,
+    "productType" character varying NOT NULL,
+    "userEmail" character varying NOT NULL
 );
 
 
@@ -1125,14 +1111,6 @@ ALTER TABLE ONLY analytics.product_views
 
 
 --
--- Name: product_views product_views_sessionID_key; Type: CONSTRAINT; Schema: analytics; Owner: postgres
---
-
-ALTER TABLE ONLY analytics.product_views
-    ADD CONSTRAINT "product_views_sessionID_key" UNIQUE ("sessionID");
-
-
---
 -- Name: store_metrics store_metrics_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
 --
 
@@ -1154,14 +1132,6 @@ ALTER TABLE ONLY analytics.store_metrics
 
 ALTER TABLE ONLY analytics.store_views
     ADD CONSTRAINT store_views_pkey PRIMARY KEY ("ID");
-
-
---
--- Name: store_views store_views_sessionID_key; Type: CONSTRAINT; Schema: analytics; Owner: postgres
---
-
-ALTER TABLE ONLY analytics.store_views
-    ADD CONSTRAINT "store_views_sessionID_key" UNIQUE ("sessionID");
 
 
 --
@@ -1202,14 +1172,6 @@ ALTER TABLE ONLY calendar.bookings
 
 ALTER TABLE ONLY calendar.exceptions
     ADD CONSTRAINT exceptions_pkey PRIMARY KEY ("productID");
-
-
---
--- Name: calendar_slots calendar_slots_pkey; Type: CONSTRAINT; Schema: content; Owner: postgres
---
-
-ALTER TABLE ONLY content.calendar_slots
-    ADD CONSTRAINT calendar_slots_pkey PRIMARY KEY ("ID");
 
 
 --
@@ -1664,14 +1626,6 @@ ALTER TABLE ONLY calendar.exceptions
 
 
 --
--- Name: calendar_slots calendar_slots_productID_fkey; Type: FK CONSTRAINT; Schema: content; Owner: postgres
---
-
-ALTER TABLE ONLY content.calendar_slots
-    ADD CONSTRAINT "calendar_slots_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
-
-
---
 -- Name: course_details course_details_productid_fkey; Type: FK CONSTRAINT; Schema: content; Owner: postgres
 --
 
@@ -1760,11 +1714,11 @@ ALTER TABLE ONLY hdb_catalog.hdb_scheduled_event_invocation_logs
 
 
 --
--- Name: orders orders_calendarslotid_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
+-- Name: orders orders_creatorID_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
 --
 
 ALTER TABLE ONLY payments.orders
-    ADD CONSTRAINT orders_calendarslotid_fkey FOREIGN KEY ("calendarSlotID") REFERENCES content.calendar_slots("ID");
+    ADD CONSTRAINT "orders_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

@@ -41,13 +41,6 @@ array_relationships:
         table:
           name: bookings
           schema: calendar
-  - name: calendar_slots
-    using:
-      foreign_key_constraint_on:
-        column: productID
-        table:
-          name: calendar_slots
-          schema: content
   - name: orders
     using:
       foreign_key_constraint_on:

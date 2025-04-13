@@ -1,8 +1,9 @@
 import { useStoreState } from "@/state";
+import { useTracking } from "@/state/analytics/useTracking";
 import { useBuyQnA } from "@/state/store/useBuyQnA";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import { Button, formatCurrency, Input } from "@setia/ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface QnAForm {
   email: string;
@@ -23,6 +24,16 @@ export const QnAForm = () => {
     question: "",
   });
 
+  // track product view
+  const { trackProductView } = useTracking();
+  useEffect(() => {
+    const track = async () => {
+      await trackProductView(selectedProduct?.ID);
+    };
+
+    track();
+  }, [selectedProduct]);
+
   const onSubmit = async () => {
     try {
       if (selectedProduct) {
@@ -39,7 +50,7 @@ export const QnAForm = () => {
       console.log(e);
     }
   };
-  console.log('selectedProduct', selectedProduct)
+  console.log("selectedProduct", selectedProduct);
 
   return (
     <div className="flex flex-col gap-4">

@@ -47,6 +47,11 @@ type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
+	AnalyticsContributor struct {
+		Amount func(childComplexity int) int
+		Email  func(childComplexity int) int
+	}
+
 	Answer struct {
 		AnswerText func(childComplexity int) int
 		CreatedAt  func(childComplexity int) int
@@ -69,6 +74,14 @@ type ComplexityRoot struct {
 		ID         func(childComplexity int) int
 		Title      func(childComplexity int) int
 		UpdatedAt  func(childComplexity int) int
+	}
+
+	CreatorAnalytics struct {
+		Contributors func(childComplexity int) int
+		Orders       func(childComplexity int) int
+		ProductViews func(childComplexity int) int
+		Revenues     func(childComplexity int) int
+		StoreViews   func(childComplexity int) int
 	}
 
 	FundraisingCampaign struct {
@@ -148,6 +161,7 @@ type ComplexityRoot struct {
 	Query struct {
 		AvailableTimeSlots          func(childComplexity int, productID string, date string) int
 		CampaignCategories          func(childComplexity int) int
+		CreatorAnalytics            func(childComplexity int) int
 		CreatorFundraisingCampaigns func(childComplexity int) int
 		CreatorQuestions            func(childComplexity int) int
 		CreatorTips                 func(childComplexity int) int
@@ -238,6 +252,7 @@ type QueryResolver interface {
 	CreatorFundraisingCampaigns(ctx context.Context) ([]*model.FundraisingCampaign, error)
 	CampaignCategories(ctx context.Context) ([]*model.CampaignCategory, error)
 	CreatorTips(ctx context.Context) ([]*model.ProductWithTips, error)
+	CreatorAnalytics(ctx context.Context) (*model.CreatorAnalytics, error)
 }
 
 type executableSchema struct {
@@ -258,6 +273,20 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 	ec := executionContext{nil, e, 0, 0, nil}
 	_ = ec
 	switch typeName + "." + field {
+
+	case "AnalyticsContributor.amount":
+		if e.complexity.AnalyticsContributor.Amount == nil {
+			break
+		}
+
+		return e.complexity.AnalyticsContributor.Amount(childComplexity), true
+
+	case "AnalyticsContributor.email":
+		if e.complexity.AnalyticsContributor.Email == nil {
+			break
+		}
+
+		return e.complexity.AnalyticsContributor.Email(childComplexity), true
 
 	case "Answer.answerText":
 		if e.complexity.Answer.AnswerText == nil {
@@ -363,6 +392,41 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.CampaignUpdate.UpdatedAt(childComplexity), true
+
+	case "CreatorAnalytics.contributors":
+		if e.complexity.CreatorAnalytics.Contributors == nil {
+			break
+		}
+
+		return e.complexity.CreatorAnalytics.Contributors(childComplexity), true
+
+	case "CreatorAnalytics.orders":
+		if e.complexity.CreatorAnalytics.Orders == nil {
+			break
+		}
+
+		return e.complexity.CreatorAnalytics.Orders(childComplexity), true
+
+	case "CreatorAnalytics.productViews":
+		if e.complexity.CreatorAnalytics.ProductViews == nil {
+			break
+		}
+
+		return e.complexity.CreatorAnalytics.ProductViews(childComplexity), true
+
+	case "CreatorAnalytics.revenues":
+		if e.complexity.CreatorAnalytics.Revenues == nil {
+			break
+		}
+
+		return e.complexity.CreatorAnalytics.Revenues(childComplexity), true
+
+	case "CreatorAnalytics.storeViews":
+		if e.complexity.CreatorAnalytics.StoreViews == nil {
+			break
+		}
+
+		return e.complexity.CreatorAnalytics.StoreViews(childComplexity), true
 
 	case "FundraisingCampaign.category":
 		if e.complexity.FundraisingCampaign.Category == nil {
@@ -859,6 +923,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Query.CampaignCategories(childComplexity), true
+
+	case "Query.creatorAnalytics":
+		if e.complexity.Query.CreatorAnalytics == nil {
+			break
+		}
+
+		return e.complexity.Query.CreatorAnalytics(childComplexity), true
 
 	case "Query.creatorFundraisingCampaigns":
 		if e.complexity.Query.CreatorFundraisingCampaigns == nil {
@@ -2060,6 +2131,94 @@ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArg
 
 // region    **************************** field.gotpl *****************************
 
+func (ec *executionContext) _AnalyticsContributor_email(ctx context.Context, field graphql.CollectedField, obj *model.AnalyticsContributor) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_AnalyticsContributor_email(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Email, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_AnalyticsContributor_email(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AnalyticsContributor",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AnalyticsContributor_amount(ctx context.Context, field graphql.CollectedField, obj *model.AnalyticsContributor) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_AnalyticsContributor_amount(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Amount, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_AnalyticsContributor_amount(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AnalyticsContributor",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Answer_id(ctx context.Context, field graphql.CollectedField, obj *model.Answer) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Answer_id(ctx, field)
 	if err != nil {
@@ -2712,6 +2871,232 @@ func (ec *executionContext) fieldContext_CampaignUpdate_updatedAt(ctx context.Co
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type DateTime does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CreatorAnalytics_storeViews(ctx context.Context, field graphql.CollectedField, obj *model.CreatorAnalytics) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CreatorAnalytics_storeViews(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.StoreViews, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CreatorAnalytics_storeViews(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CreatorAnalytics",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CreatorAnalytics_productViews(ctx context.Context, field graphql.CollectedField, obj *model.CreatorAnalytics) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CreatorAnalytics_productViews(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProductViews, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CreatorAnalytics_productViews(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CreatorAnalytics",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CreatorAnalytics_revenues(ctx context.Context, field graphql.CollectedField, obj *model.CreatorAnalytics) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CreatorAnalytics_revenues(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Revenues, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CreatorAnalytics_revenues(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CreatorAnalytics",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CreatorAnalytics_orders(ctx context.Context, field graphql.CollectedField, obj *model.CreatorAnalytics) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CreatorAnalytics_orders(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Orders, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CreatorAnalytics_orders(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CreatorAnalytics",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CreatorAnalytics_contributors(ctx context.Context, field graphql.CollectedField, obj *model.CreatorAnalytics) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CreatorAnalytics_contributors(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Contributors, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]*model.AnalyticsContributor)
+	fc.Result = res
+	return ec.marshalNAnalyticsContributor2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnalyticsContributorᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CreatorAnalytics_contributors(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CreatorAnalytics",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "email":
+				return ec.fieldContext_AnalyticsContributor_email(ctx, field)
+			case "amount":
+				return ec.fieldContext_AnalyticsContributor_amount(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type AnalyticsContributor", field.Name)
 		},
 	}
 	return fc, nil
@@ -6261,6 +6646,62 @@ func (ec *executionContext) fieldContext_Query_creatorTips(ctx context.Context, 
 				return ec.fieldContext_ProductWithTips_tips(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type ProductWithTips", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_creatorAnalytics(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_creatorAnalytics(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().CreatorAnalytics(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.CreatorAnalytics)
+	fc.Result = res
+	return ec.marshalNCreatorAnalytics2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreatorAnalytics(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_creatorAnalytics(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "storeViews":
+				return ec.fieldContext_CreatorAnalytics_storeViews(ctx, field)
+			case "productViews":
+				return ec.fieldContext_CreatorAnalytics_productViews(ctx, field)
+			case "revenues":
+				return ec.fieldContext_CreatorAnalytics_revenues(ctx, field)
+			case "orders":
+				return ec.fieldContext_CreatorAnalytics_orders(ctx, field)
+			case "contributors":
+				return ec.fieldContext_CreatorAnalytics_contributors(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type CreatorAnalytics", field.Name)
 		},
 	}
 	return fc, nil
@@ -10074,6 +10515,50 @@ func (ec *executionContext) unmarshalInputUpdateFundraisingCampaignInput(ctx con
 
 // region    **************************** object.gotpl ****************************
 
+var analyticsContributorImplementors = []string{"AnalyticsContributor"}
+
+func (ec *executionContext) _AnalyticsContributor(ctx context.Context, sel ast.SelectionSet, obj *model.AnalyticsContributor) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, analyticsContributorImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AnalyticsContributor")
+		case "email":
+			out.Values[i] = ec._AnalyticsContributor_email(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "amount":
+			out.Values[i] = ec._AnalyticsContributor_amount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var answerImplementors = []string{"Answer"}
 
 func (ec *executionContext) _Answer(ctx context.Context, sel ast.SelectionSet, obj *model.Answer) graphql.Marshaler {
@@ -10222,6 +10707,65 @@ func (ec *executionContext) _CampaignUpdate(ctx context.Context, sel ast.Selecti
 			}
 		case "updatedAt":
 			out.Values[i] = ec._CampaignUpdate_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var creatorAnalyticsImplementors = []string{"CreatorAnalytics"}
+
+func (ec *executionContext) _CreatorAnalytics(ctx context.Context, sel ast.SelectionSet, obj *model.CreatorAnalytics) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, creatorAnalyticsImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("CreatorAnalytics")
+		case "storeViews":
+			out.Values[i] = ec._CreatorAnalytics_storeViews(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "productViews":
+			out.Values[i] = ec._CreatorAnalytics_productViews(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "revenues":
+			out.Values[i] = ec._CreatorAnalytics_revenues(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "orders":
+			out.Values[i] = ec._CreatorAnalytics_orders(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "contributors":
+			out.Values[i] = ec._CreatorAnalytics_contributors(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -11033,6 +11577,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "creatorAnalytics":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_creatorAnalytics(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___type(ctx, field)
@@ -11670,6 +12236,60 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 
 // region    ***************************** type.gotpl *****************************
 
+func (ec *executionContext) marshalNAnalyticsContributor2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnalyticsContributorᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.AnalyticsContributor) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNAnalyticsContributor2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnalyticsContributor(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNAnalyticsContributor2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnalyticsContributor(ctx context.Context, sel ast.SelectionSet, v *model.AnalyticsContributor) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._AnalyticsContributor(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNAnswer2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnswer(ctx context.Context, sel ast.SelectionSet, v model.Answer) graphql.Marshaler {
 	return ec._Answer(ctx, sel, &v)
 }
@@ -11795,6 +12415,20 @@ func (ec *executionContext) unmarshalNCreateFundraisingContributionInput2github�
 func (ec *executionContext) unmarshalNCreateTipInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateTipInput(ctx context.Context, v interface{}) (model.CreateTipInput, error) {
 	res, err := ec.unmarshalInputCreateTipInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNCreatorAnalytics2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreatorAnalytics(ctx context.Context, sel ast.SelectionSet, v model.CreatorAnalytics) graphql.Marshaler {
+	return ec._CreatorAnalytics(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNCreatorAnalytics2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreatorAnalytics(ctx context.Context, sel ast.SelectionSet, v *model.CreatorAnalytics) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._CreatorAnalytics(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNDateTime2string(ctx context.Context, v interface{}) (string, error) {

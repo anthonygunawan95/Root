@@ -1,0 +1,16 @@
+fragment CreatorAnalytics on CreatorAnalytics {
+  storeViews
+  productViews
+  revenues
+  orders
+  contributors {
+    email
+    amount
+  }
+}
+
+query CreatorAnalytics {
+  creatorAnalytics {
+    ...CreatorAnalytics
+  }
+}

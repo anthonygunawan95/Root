@@ -1,5 +1,6 @@
 import { DatePicker } from "@/components";
 import { useAvailableTimeSlots, useBuyMeeting, useStoreState } from "@/state";
+import { useTracking } from "@/state/analytics/useTracking";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import {
   Button,
@@ -29,6 +30,17 @@ export const MeetingForm = () => {
     setPaymentPopupOpen,
     setProductType,
   } = useStoreState();
+
+  // track product view
+  const { trackProductView } = useTracking();
+  useEffect(() => {
+    const track = async () => {
+      await trackProductView(selectedProduct?.ID);
+    };
+
+    track();
+  }, [selectedProduct]);
+
   const { buyMeeting, buyMeetingLoading } = useBuyMeeting();
   const [formProduct, setFormProduct] = useState<MeetingForm>({
     date: null,

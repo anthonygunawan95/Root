@@ -1,67 +1,97 @@
 import { Bookmark, Info } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { Button, Checkbox, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, Input, Progress, useToast } from "@setia/ui";
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Input,
+  Progress,
+  useToast,
+} from "@setia/ui";
 import { Store_Products } from "@/queries/generated/graphql";
 import { useFundraisingContributions } from "@/state/store/useFundraisingContributions";
+import { useTracking } from "@/state/analytics/useTracking";
 
 interface Props {
-  fundraising: Store_Products
+  fundraising: Store_Products;
 }
 
 const formatDate = (date: string | Date) => {
-  const d = new Date(date)
-  return d.toLocaleDateString('id-ID')
-}
+  const d = new Date(date);
+  return d.toLocaleDateString("id-ID");
+};
 
-const formatIDR = (number: number)=>{
+const formatIDR = (number: number) => {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(number);
-}
+};
 
 const Fundraising = ({ fundraising }: Props) => {
-  const campaign = fundraising.campaign
+  const campaign = fundraising.campaign;
 
   const amountRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
-  
+
   const [isOpen, setIsOpen] = useState(false);
   const [isAnonymous, setIsAnonymous] = useState(false);
 
-  const totalFund = campaign?.contributions?.reduce((acc, val) => acc + val.amount, 0) || 0;
+  const totalFund =
+    campaign?.contributions?.reduce((acc, val) => acc + val.amount, 0) || 0;
 
   const { createContribution, loading } = useFundraisingContributions();
-  const { toast } = useToast()
+  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (messageRef.current?.value === '' || emailRef.current?.value === '' || amountRef.current?.value === '') {
+    if (
+      messageRef.current?.value === "" ||
+      emailRef.current?.value === "" ||
+      amountRef.current?.value === ""
+    ) {
       toast({
         title: "Failed",
         description: "Please fill in all fields",
-        variant: 'destructive',
-      })
-      return
+        variant: "destructive",
+      });
+      return;
     }
-    
+
     await createContribution({
-      amount: parseInt(amountRef.current?.value || '0'),
+      amount: parseInt(amountRef.current?.value || "0"),
       campaignID: campaign?.ID,
       isAnonymous,
-      message: messageRef.current?.value || '',
-      userEmail: emailRef.current?.value || ''
-    })
+      message: messageRef.current?.value || "",
+      userEmail: emailRef.current?.value || "",
+    });
 
-    setIsOpen(false)
-  }
+    setIsOpen(false);
+  };
 
-  return ( 
+  // track product view
+  const { trackProductView } = useTracking();
+  useEffect(() => {
+    const track = async () => {
+      await trackProductView(fundraising.ID);
+    };
+
+    if (isOpen) {
+      track();
+    }
+  }, [fundraising, isOpen]);
+
+  return (
     <div className="bg-[#282828] rounded-lg overflow-hidden p-4 md:p-5">
       <div className="text-white mb-6 md:mb-8">
         <div className="flex items-center mb-2">
@@ -143,7 +173,11 @@ const Fundraising = ({ fundraising }: Props) => {
                     className="w-full"
                   />
                   <div className="space-x-2">
-                    <Checkbox checked={isAnonymous} onChange={() => setIsAnonymous(!isAnonymous)} /> <span>Anonymous</span>
+                    <Checkbox
+                      checked={isAnonymous}
+                      onChange={() => setIsAnonymous(!isAnonymous)}
+                    />{" "}
+                    <span>Anonymous</span>
                   </div>
                   <Button
                     type="submit"
@@ -160,6 +194,6 @@ const Fundraising = ({ fundraising }: Props) => {
       )}
     </div>
   );
-}
- 
+};
+
 export default Fundraising;

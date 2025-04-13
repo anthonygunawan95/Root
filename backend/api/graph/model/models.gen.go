@@ -8,6 +8,11 @@ import (
 	"strconv"
 )
 
+type AnalyticsContributor struct {
+	Email  string `json:"email"`
+	Amount int    `json:"amount"`
+}
+
 type Answer struct {
 	ID         string `json:"id"`
 	QuestionID string `json:"questionID"`
@@ -74,6 +79,14 @@ type CreateTipInput struct {
 	Message     string  `json:"message"`
 	YoutubeURL  *string `json:"youtubeURL,omitempty"`
 	IsAnonymous bool    `json:"isAnonymous"`
+}
+
+type CreatorAnalytics struct {
+	StoreViews   int                     `json:"storeViews"`
+	ProductViews int                     `json:"productViews"`
+	Revenues     int                     `json:"revenues"`
+	Orders       int                     `json:"orders"`
+	Contributors []*AnalyticsContributor `json:"contributors"`
 }
 
 type FundraisingCampaign struct {

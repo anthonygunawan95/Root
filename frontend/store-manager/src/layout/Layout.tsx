@@ -16,6 +16,7 @@ export const Layout = () => {
       try {
         // Get the JWT token from Clerk
         const token = await getToken();
+        console.log("token", token);
 
         if (!token) {
           // not authenticated, redirect to sign in page

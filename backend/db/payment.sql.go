@@ -12,50 +12,83 @@ import (
 )
 
 const createPaymentOrder = `-- name: CreatePaymentOrder :one
-INSERT INTO payments.orders ("userID", "productID", "amount", "paymentProvider", "paymentStatus", "paymentDetails")
-VALUES ($1, $2, $3, $4, $5, $6)
-RETURNING "ID", "userID", "productID", "amount", "paymentProvider", "paymentStatus", "paymentDetails"
+INSERT INTO payments.orders ("productID", "amount", "paymentProvider", "paymentStatus", "paymentDetails", "productType", "creatorID", "userEmail")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+RETURNING "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail"
 `
 
 type CreatePaymentOrderParams struct {
-	UserID          pgtype.Text
 	ProductID       pgtype.UUID
 	Amount          pgtype.Numeric
 	PaymentProvider string
 	PaymentStatus   PaymentsPaymentStatus
 	PaymentDetails  []byte
+	ProductType     string
+	CreatorID       string
+	UserEmail       string
 }
 
-type CreatePaymentOrderRow struct {
-	ID              pgtype.UUID
-	UserID          pgtype.Text
-	ProductID       pgtype.UUID
-	Amount          pgtype.Numeric
-	PaymentProvider string
-	PaymentStatus   PaymentsPaymentStatus
-	PaymentDetails  []byte
-}
-
-func (q *Queries) CreatePaymentOrder(ctx context.Context, arg CreatePaymentOrderParams) (CreatePaymentOrderRow, error) {
+func (q *Queries) CreatePaymentOrder(ctx context.Context, arg CreatePaymentOrderParams) (PaymentsOrder, error) {
 	row := q.db.QueryRow(ctx, createPaymentOrder,
-		arg.UserID,
 		arg.ProductID,
 		arg.Amount,
 		arg.PaymentProvider,
 		arg.PaymentStatus,
 		arg.PaymentDetails,
+		arg.ProductType,
+		arg.CreatorID,
+		arg.UserEmail,
 	)
-	var i CreatePaymentOrderRow
+	var i PaymentsOrder
 	err := row.Scan(
 		&i.ID,
-		&i.UserID,
 		&i.ProductID,
 		&i.Amount,
 		&i.PaymentProvider,
 		&i.PaymentStatus,
 		&i.PaymentDetails,
+		&i.CreatedAt,
+		&i.CreatorID,
+		&i.ProductType,
+		&i.UserEmail,
 	)
 	return i, err
+}
+
+const getPaymentOrders = `-- name: GetPaymentOrders :many
+SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail" FROM payments.orders
+WHERE "creatorID" = $1
+`
+
+func (q *Queries) GetPaymentOrders(ctx context.Context, creatorid string) ([]PaymentsOrder, error) {
+	rows, err := q.db.Query(ctx, getPaymentOrders, creatorid)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []PaymentsOrder
+	for rows.Next() {
+		var i PaymentsOrder
+		if err := rows.Scan(
+			&i.ID,
+			&i.ProductID,
+			&i.Amount,
+			&i.PaymentProvider,
+			&i.PaymentStatus,
+			&i.PaymentDetails,
+			&i.CreatedAt,
+			&i.CreatorID,
+			&i.ProductType,
+			&i.UserEmail,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const updatePaymentOrderStatus = `-- name: UpdatePaymentOrderStatus :exec

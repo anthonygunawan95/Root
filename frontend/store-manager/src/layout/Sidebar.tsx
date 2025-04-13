@@ -72,7 +72,7 @@ const NavItem = ({
     <Link
       to={route || "#"}
       className={`flex items-center gap-3 px-2 py-2 rounded-md ${
-        active ? "bg-[#0d2815]" : "hover:bg-[#0d2815]/50"
+        active ? "bg-white/[0.15]" : "hover:bg-[#0d2815]/50"
       }`}
     >
       <div className="w-6 h-6 flex items-center justify-center">
@@ -94,6 +94,8 @@ const NavItem = ({
 export const Sidebar = () => {
   const { signOut } = useAuth();
   const { store, storeError, storeLoading, refetchStore } = useStore();
+
+  const pathname = window.location.pathname;
 
   return (
     <div className="w-64 bg-[#1b381e] text-white flex flex-col">
@@ -137,7 +139,11 @@ export const Sidebar = () => {
 
         <nav className="space-y-1">
           {menus.map((menu) => (
-            <NavItem key={menu.icon} {...menu} />
+            <NavItem
+              key={menu.icon}
+              {...menu}
+              active={pathname === menu.route}
+            />
           ))}
         </nav>
       </div>

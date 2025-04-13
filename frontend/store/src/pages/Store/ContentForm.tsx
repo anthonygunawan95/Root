@@ -1,5 +1,6 @@
 import { DatePicker } from "@/components";
 import { useStoreState } from "@/state";
+import { useTracking } from "@/state/analytics/useTracking";
 import { useBuyContent } from "@/state/store/useBuyContent";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import {
@@ -30,6 +31,16 @@ export const ContentForm = () => {
   const [formProduct, setFormProduct] = useState<ContentForm>({
     email: "",
   });
+
+  // track product view
+  const { trackProductView } = useTracking();
+  useEffect(() => {
+    const track = async () => {
+      await trackProductView(selectedProduct?.ID);
+    };
+
+    track();
+  }, [selectedProduct]);
 
   const onSubmit = async () => {
     try {

@@ -1,0 +1,2 @@
+CREATE TABLE "analytics"."weekly_store_metrics" ("ID" uuid NOT NULL DEFAULT gen_random_uuid(), "creatorID" varchar NOT NULL, "weekStartDate" timestamptz NOT NULL, "weekNumber" integer NOT NULL, "views" integer NOT NULL, "clicks" integer NOT NULL, "orders" integer NOT NULL, "revenues" numeric NOT NULL, "createdAt" timestamptz NOT NULL DEFAULT now(), PRIMARY KEY ("ID","creatorID") , FOREIGN KEY ("creatorID") REFERENCES "oauth"."users"("ID") ON UPDATE restrict ON DELETE restrict, UNIQUE ("ID"));
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

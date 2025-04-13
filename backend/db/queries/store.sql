@@ -8,6 +8,9 @@ SELECT * FROM store.stores WHERE "ID" = $1;
 -- name: GetStoreByCreatorID :one
 SELECT * FROM store.stores WHERE "creatorID" = $1;
 
+-- name: GetStoreBySlug :one
+SELECT * FROM store.stores WHERE "slug" = $1;
+
 -- name: UpdateStore :exec
 UPDATE store.stores
 SET "name" = $2, "description" = $3, "slug" = $4, "isActive" = $5

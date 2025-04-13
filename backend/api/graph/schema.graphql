@@ -21,6 +21,22 @@ type Query {
 
   # tips
   creatorTips: [ProductWithTips!]!
+
+  # analytics
+  creatorAnalytics: CreatorAnalytics!
+}
+
+type CreatorAnalytics {
+  storeViews: Int!
+  productViews: Int!
+  revenues: Int!
+  orders: Int!
+  contributors: [AnalyticsContributor!]!
+}
+
+type AnalyticsContributor {
+  email: String!
+  amount: Int!
 }
 
 type Mutation {

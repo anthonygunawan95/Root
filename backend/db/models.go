@@ -304,12 +304,12 @@ type AnalyticsMonthlyStoreMetric struct {
 type AnalyticsProductView struct {
 	ID        pgtype.UUID
 	ProductID pgtype.UUID
-	SessionID string
 	IpAddress string
 	UserAgent string
-	Referrer  string
+	Referrer  pgtype.Text
 	CreatedAt pgtype.Timestamptz
 	Date      pgtype.Date
+	CreatorID string
 }
 
 type AnalyticsStoreMetric struct {
@@ -321,20 +321,21 @@ type AnalyticsStoreMetric struct {
 	Revenues  pgtype.Numeric
 	Metrics   []byte
 	Clicks    pgtype.Int4
+	CreatorID string
 }
 
 type AnalyticsStoreView struct {
 	ID              pgtype.UUID
 	StoreID         pgtype.UUID
-	SessionID       string
 	IpAddress       string
 	UserAgent       string
-	Referrer        string
+	Referrer        pgtype.Text
 	ViewedAt        pgtype.Timestamptz
-	DurationSeconds int32
-	Country         string
-	City            string
+	DurationSeconds pgtype.Int4
+	Country         pgtype.Text
+	City            pgtype.Text
 	Date            pgtype.Date
+	CreatorID       string
 }
 
 type AnalyticsWeeklyStoreMetric struct {
@@ -375,15 +376,6 @@ type CalendarException struct {
 	End       pgtype.Timestamptz
 	Type      string
 	CreatedAt pgtype.Timestamptz
-}
-
-type ContentCalendarSlot struct {
-	ID            pgtype.UUID
-	ProductID     pgtype.UUID
-	StartTime     pgtype.Timestamptz
-	EndTime       pgtype.Timestamptz
-	IsBooked      bool
-	GoogleMeetURL pgtype.Text
 }
 
 type ContentCourseDetail struct {
@@ -548,13 +540,14 @@ type OauthUser struct {
 type PaymentsOrder struct {
 	ID              pgtype.UUID
 	ProductID       pgtype.UUID
-	CalendarSlotID  pgtype.UUID
 	Amount          pgtype.Numeric
 	PaymentProvider string
 	PaymentStatus   PaymentsPaymentStatus
 	PaymentDetails  []byte
 	CreatedAt       pgtype.Timestamptz
-	UserID          pgtype.Text
+	CreatorID       string
+	ProductType     string
+	UserEmail       string
 }
 
 type PaymentsSubscription struct {

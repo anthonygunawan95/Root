@@ -8,6 +8,7 @@ import (
 
 	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
 	"github.com/darrenmuliawan/root-monorepo/backend/db"
+	"github.com/darrenmuliawan/root-monorepo/backend/db/dbtype"
 	"github.com/xendit/xendit-go/v6"
 )
 
@@ -22,8 +23,9 @@ type Payment struct {
 type DB interface {
 	db.TxCreator[DB]
 
-	CreatePaymentOrder(ctx context.Context, params db.CreatePaymentOrderParams) (db.CreatePaymentOrderRow, error)
+	CreatePaymentOrder(ctx context.Context, params db.CreatePaymentOrderParams) (db.PaymentsOrder, error)
 	UpdatePaymentOrderStatus(ctx context.Context, params db.UpdatePaymentOrderStatusParams) error
+	GetPaymentOrders(ctx context.Context, creatorID string) ([]db.PaymentsOrder, error)
 }
 
 type ErrorResponse struct {
@@ -58,6 +60,23 @@ type CreatePaymentBody struct {
 	PaymentMethod string  `json:"payment_method"`
 	ExternalID    string  `json:"external_id"`
 	UserID        string  `json:"user_id"`
+}
+
+func (c *Payment) CreatePaymentOrderEntry(ctx context.Context, productID string, amount int, paymentProvider string, paymentStatus string, paymentDetails []byte, productType string, creatorID string, userEmail string) (db.PaymentsOrder, error) {
+	return c.db.CreatePaymentOrder(ctx, db.CreatePaymentOrderParams{
+		ProductID:       dbtype.New(productID).UUID(),
+		Amount:          dbtype.New(amount).Numeric(),
+		PaymentProvider: paymentProvider,
+		PaymentStatus:   db.PaymentsPaymentStatus(paymentStatus),
+		// PaymentDetails:  paymentDetails,
+		ProductType: productType,
+		CreatorID:   creatorID,
+		UserEmail:   userEmail,
+	})
+}
+
+func (c *Payment) GetPaymentOrders(ctx context.Context, creatorID string) ([]db.PaymentsOrder, error) {
+	return c.db.GetPaymentOrders(ctx, creatorID)
 }
 
 // func (c *Payment) CreatePayment(w http.ResponseWriter, r *http.Request) {

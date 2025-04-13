@@ -1,0 +1,2 @@
+CREATE TABLE "analytics"."monthly_store_metrics" ("ID" uuid NOT NULL DEFAULT gen_random_uuid(), "creatorID" varchar NOT NULL, "month" integer NOT NULL, "year" integer NOT NULL, "views" integer NOT NULL, "clicks" integer NOT NULL, "orders" integer NOT NULL, "revenues" integer NOT NULL, "createdAt" timestamptz NOT NULL DEFAULT now(), PRIMARY KEY ("ID","creatorID") , FOREIGN KEY ("creatorID") REFERENCES "oauth"."users"("ID") ON UPDATE restrict ON DELETE restrict, UNIQUE ("ID"));
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

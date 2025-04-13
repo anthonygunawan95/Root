@@ -1,0 +1,2 @@
+CREATE TABLE "analytics"."store_views" ("ID" uuid NOT NULL DEFAULT gen_random_uuid(), "storeID" uuid NOT NULL, "sessionID" varchar NOT NULL, "ipAddress" varchar NOT NULL, "userAgent" varchar NOT NULL, "referrer" varchar NOT NULL, "viewedAt" timestamptz NOT NULL DEFAULT now(), "durationSeconds" integer NOT NULL, "country" varchar NOT NULL, "city" varchar NOT NULL, PRIMARY KEY ("ID") , FOREIGN KEY ("storeID") REFERENCES "store"."stores"("ID") ON UPDATE restrict ON DELETE restrict, UNIQUE ("ID"), UNIQUE ("sessionID"));
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

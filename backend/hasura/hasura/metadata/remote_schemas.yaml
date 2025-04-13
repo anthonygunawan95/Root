@@ -15,6 +15,10 @@
           scalar DateTime
           scalar JSON
           scalar Upload
+          type AnalyticsContributor {
+            amount: Int!
+            email: String!
+          }
           type Answer {
             answerText: String!
             createdAt: DateTime!
@@ -35,6 +39,13 @@
             id: ID!
             title: String!
             updatedAt: DateTime!
+          }
+          type CreatorAnalytics {
+            contributors: [AnalyticsContributor!]!
+            orders: Int!
+            productViews: Int!
+            revenues: Int!
+            storeViews: Int!
           }
           type FundraisingCampaign {
             category: CampaignCategory
@@ -102,6 +113,7 @@
           }
           type Query {
             campaignCategories: [CampaignCategory!]!
+            creatorAnalytics: CreatorAnalytics!
             creatorFundraisingCampaigns: [FundraisingCampaign!]!
             creatorQuestions: [Question!]!
             creatorTips: [ProductWithTips!]!

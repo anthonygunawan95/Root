@@ -13,10 +13,12 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/handler/transport"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/analytics"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/auth"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/calendar"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/content"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/fundraising"
+	"github.com/darrenmuliawan/root-monorepo/backend/api/payment"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/qna"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/social_link"
 	"github.com/darrenmuliawan/root-monorepo/backend/api/store"
@@ -36,6 +38,8 @@ type Resolver struct {
 	qna         *qna.QnA
 	fundraising *fundraising.Fundraising
 	tips        *tips.Tip
+	payment     *payment.Payment
+	analytics   *analytics.Analytics
 	logger      *slog.Logger
 	auth        *auth.Auth
 }
@@ -49,9 +53,9 @@ var SafeErrors = []error{
 	calendar.ErrCalendarIsNotAvailable,
 }
 
-func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, qna *qna.QnA, fundraising *fundraising.Fundraising, tips *tips.Tip, auth *auth.Auth, logger *slog.Logger) *handler.Server {
+func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, qna *qna.QnA, fundraising *fundraising.Fundraising, tips *tips.Tip, payment *payment.Payment, analytics *analytics.Analytics, auth *auth.Auth, logger *slog.Logger) *handler.Server {
 	srv := handler.NewDefaultServer(NewExecutableSchema(Config{
-		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, qna: qna, fundraising: fundraising, tips: tips, auth: auth, logger: logger},
+		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, qna: qna, fundraising: fundraising, tips: tips, payment: payment, analytics: analytics, auth: auth, logger: logger},
 	}))
 
 	srv.AddTransport(&transport.MultipartForm{

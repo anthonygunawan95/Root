@@ -223,6 +223,13 @@ func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, dat
 		return false, err
 	}
 
+	// get owner
+	store, err := r.store.GetStoreByID(ctx, UUIDToString(product.StoreID))
+	if err != nil {
+		return false, err
+	}
+	creatorID := store.CreatorID
+
 	// make sure product is "calendar" type
 	if model.ProductType(product.Type.ProductType) != model.ProductTypeCalendar {
 		return false, fmt.Errorf("product is not a calendar")
@@ -239,33 +246,12 @@ func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, dat
 		return false, err
 	}
 
-	return true, nil
-}
-
-// CreateCalendarAvailability is the resolver for the createCalendarAvailability field.
-func (r *mutationResolver) CreateCalendarAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) (bool, error) {
-	u, err := auth.UserFromContext(ctx)
+	// add to payment.orders
+	priceInt, err := product.Price.Int64Value()
 	if err != nil {
 		return false, err
 	}
-
-	// check if product exists
-	_, err = r.store.GetProduct(ctx, productID)
-	if err != nil {
-		return false, err
-	}
-
-	// check if owner
-	isOwner, err := r.store.IsProductOwner(ctx, productID, u.UserID)
-	if err != nil {
-		return false, err
-	}
-	if !isOwner {
-		return false, fmt.Errorf("user is not the owner")
-	}
-
-	// create calendar availability
-	err = r.calendar.CreateAvailability(ctx, productID, rrulePattern, slotDuration)
+	_, err = r.payment.CreatePaymentOrderEntry(ctx, productID, int(priceInt.Int64), "xendit", "pending", []byte{}, "calendar", creatorID, email)
 	if err != nil {
 		return false, err
 	}
@@ -309,6 +295,37 @@ func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, produ
 	return true, nil
 }
 
+// CreateCalendarAvailability is the resolver for the createCalendarAvailability field.
+func (r *mutationResolver) CreateCalendarAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) (bool, error) {
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// check if product exists
+	_, err = r.store.GetProduct(ctx, productID)
+	if err != nil {
+		return false, err
+	}
+
+	// check if owner
+	isOwner, err := r.store.IsProductOwner(ctx, productID, u.UserID)
+	if err != nil {
+		return false, err
+	}
+	if !isOwner {
+		return false, fmt.Errorf("user is not the owner")
+	}
+
+	// create calendar availability
+	err = r.calendar.CreateAvailability(ctx, productID, rrulePattern, slotDuration)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
+}
+
 // BuyContent is the resolver for the buyContent field.
 func (r *mutationResolver) BuyContent(ctx context.Context, productID string, email string) (bool, error) {
 	// check if product exists
@@ -317,6 +334,13 @@ func (r *mutationResolver) BuyContent(ctx context.Context, productID string, ema
 		return false, err
 	}
 
+	// get owner
+	store, err := r.store.GetStoreByID(ctx, UUIDToString(product.StoreID))
+	if err != nil {
+		return false, err
+	}
+	creatorID := store.CreatorID
+
 	// make sure product is "content" type
 	if model.ProductType(product.Type.ProductType) != model.ProductTypeContent {
 		return false, fmt.Errorf("product is not a content")
@@ -324,6 +348,16 @@ func (r *mutationResolver) BuyContent(ctx context.Context, productID string, ema
 
 	// buy content
 	err = r.content.BuyProduct(ctx, email, productID)
+	if err != nil {
+		return false, err
+	}
+
+	// add to payment.orders
+	priceInt, err := product.Price.Int64Value()
+	if err != nil {
+		return false, err
+	}
+	_, err = r.payment.CreatePaymentOrderEntry(ctx, productID, int(priceInt.Int64), "xendit", "pending", []byte{}, "calendar", creatorID, email)
 	if err != nil {
 		return false, err
 	}
@@ -365,9 +399,32 @@ func (r *mutationResolver) UploadPayPerViewContent(ctx context.Context, productI
 
 // BuyQnA is the resolver for the buyQnA field.
 func (r *mutationResolver) BuyQnA(ctx context.Context, input model.BuyQnAInput) (bool, error) {
+	// get product
+	product, err := r.store.GetProduct(ctx, input.ProductID)
+	if err != nil {
+		return false, err
+	}
+
+	// get owner
+	store, err := r.store.GetStoreByID(ctx, UUIDToString(product.StoreID))
+	if err != nil {
+		return false, err
+	}
+	creatorID := store.CreatorID
+
 	// create question
 	// TODO: now `isPublic` is always false
-	_, err := r.qna.CreateQuestion(ctx, input.UserEmail, input.ProductID, input.QuestionText, false)
+	_, err = r.qna.CreateQuestion(ctx, input.UserEmail, input.ProductID, input.QuestionText, false)
+	if err != nil {
+		return false, err
+	}
+
+	// add to payment.orders
+	priceInt, err := product.Price.Int64Value()
+	if err != nil {
+		return false, err
+	}
+	_, err = r.payment.CreatePaymentOrderEntry(ctx, input.ProductID, int(priceInt.Int64), "xendit", "pending", []byte{}, "calendar", creatorID, input.UserEmail)
 	if err != nil {
 		return false, err
 	}
@@ -488,8 +545,36 @@ func (r *mutationResolver) UpdateFundraisingCampaign(ctx context.Context, input 
 
 // CreateFundraisingContribution is the resolver for the createFundraisingContribution field.
 func (r *mutationResolver) CreateFundraisingContribution(ctx context.Context, input model.CreateFundraisingContributionInput) (*model.FundraisingContribution, error) {
+	// get fundraisign campaign
+	campaign, err := r.fundraising.GetFundraisingCampaign(ctx, input.CampaignID, input.UserEmail)
+	if err != nil {
+		return nil, err
+	}
+
+	// get product
+	product, err := r.store.GetProduct(ctx, UUIDToString(campaign.ProductID))
+	if err != nil {
+		return nil, err
+	}
+
+	// get owner
+	store, err := r.store.GetStoreByID(ctx, UUIDToString(product.StoreID))
+	if err != nil {
+		return nil, err
+	}
+
 	// create contribution
 	contribution, err := r.fundraising.CreateFundraisingContribution(ctx, input.CampaignID, input.Amount, input.Message, input.IsAnonymous, input.UserEmail)
+	if err != nil {
+		return nil, err
+	}
+
+	// add to payment.orders
+	priceInt, err := product.Price.Int64Value()
+	if err != nil {
+		return nil, err
+	}
+	_, err = r.payment.CreatePaymentOrderEntry(ctx, UUIDToString(product.ID), int(priceInt.Int64), "xendit", "pending", []byte{}, "calendar", store.CreatorID, input.UserEmail)
 	if err != nil {
 		return nil, err
 	}
@@ -524,6 +609,16 @@ func (r *mutationResolver) CreateTip(ctx context.Context, input model.CreateTipI
 
 	// create tip
 	_, err = r.tips.CreateTip(ctx, store.CreatorID, input.UserEmail, input.Amount, input.ProductID, input.Message, *input.YoutubeURL, input.IsAnonymous)
+	if err != nil {
+		return false, err
+	}
+
+	// add to payment.orders
+	priceInt, err := product.Price.Int64Value()
+	if err != nil {
+		return false, err
+	}
+	_, err = r.payment.CreatePaymentOrderEntry(ctx, input.ProductID, int(priceInt.Int64), "xendit", "pending", []byte{}, "calendar", store.CreatorID, input.UserEmail)
 	if err != nil {
 		return false, err
 	}
@@ -839,6 +934,68 @@ func (r *queryResolver) CreatorTips(ctx context.Context) ([]*model.ProductWithTi
 	}
 
 	return productsWithTips, nil
+}
+
+// CreatorAnalytics is the resolver for the creatorAnalytics field.
+func (r *queryResolver) CreatorAnalytics(ctx context.Context) (*model.CreatorAnalytics, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// get store views
+	storeViews, err := r.analytics.GetStoreViews(ctx, u.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	// get product views
+	productViews, err := r.analytics.GetProductViews(ctx, u.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	// get payment orders
+	paymentOrders, err := r.payment.GetPaymentOrders(ctx, u.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	// get total orders
+	totalOrders := len(paymentOrders)
+	revenues := 0
+	contributors := map[string]*model.AnalyticsContributor{}
+	for _, v := range paymentOrders {
+		amt, _ := v.Amount.Int64Value()
+		revenues += int(amt.Int64)
+
+		// check if contributor already exists
+		_, ok := contributors[v.UserEmail]
+		if !ok {
+			contributors[v.UserEmail] = &model.AnalyticsContributor{
+				Email:  v.UserEmail,
+				Amount: int(amt.Int64),
+			}
+		} else {
+			contributors[v.UserEmail].Amount += int(amt.Int64)
+		}
+	}
+
+	// convert contributors to array
+	contributorsArr := make([]*model.AnalyticsContributor, 0)
+	for _, v := range contributors {
+		contributorsArr = append(contributorsArr, v)
+	}
+
+	return &model.CreatorAnalytics{
+		StoreViews:   len(storeViews),
+		ProductViews: len(productViews),
+
+		Orders:       totalOrders,
+		Revenues:     revenues,
+		Contributors: contributorsArr,
+	}, nil
 }
 
 // Mutation returns MutationResolver implementation.

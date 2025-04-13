@@ -277,6 +277,28 @@ func (q *Queries) GetStoreByID(ctx context.Context, id pgtype.UUID) (StoreStore,
 	return i, err
 }
 
+const getStoreBySlug = `-- name: GetStoreBySlug :one
+SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID" FROM store.stores WHERE "slug" = $1
+`
+
+func (q *Queries) GetStoreBySlug(ctx context.Context, slug string) (StoreStore, error) {
+	row := q.db.QueryRow(ctx, getStoreBySlug, slug)
+	var i StoreStore
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Description,
+		&i.Slug,
+		&i.Settings,
+		&i.IsActive,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.CreatorID,
+		&i.ThemeID,
+	)
+	return i, err
+}
+
 const updateProduct = `-- name: UpdateProduct :exec
 UPDATE store.products
 SET name = $2, "shortDescription" = $3, description = $4, price = $5, metadata = $6, "imageURL" = $7, "isActive" = $8, "ctaText" = $9, "ctaEnabled" = $10
