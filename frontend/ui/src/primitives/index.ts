@@ -19,3 +19,4 @@ export * from "./Popover";
 export * from "./Switch";
 export * from "./Icon";
 export * from "./Progress";
+export * from "./Tooltip";

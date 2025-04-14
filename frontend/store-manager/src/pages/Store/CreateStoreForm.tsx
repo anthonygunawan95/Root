@@ -5,6 +5,7 @@ import {
   DialogTitle,
   EditIcon,
   Input,
+  TooltipButton,
   classNames,
 } from "@setia/ui";
 import { ImageIcon } from "lucide-react";
@@ -119,7 +120,18 @@ export const CreateStoreForm = (props: Props) => {
             />
           </div>
           <div className="col-span-2">
-            <p className="text-base mb-1">Store URL</p>
+            <div className="flex flex-row items-center gap-1 mb-1">
+              <p className="text-base mb-0">Store URL</p>
+              <TooltipButton>
+                <p>
+                  Your store URL will be{" "}
+                  <span className="font-semibold text-blue-500">
+                    https://store.rootnow.online/
+                    {formStore.slug === "" ? "your-store-url" : formStore.slug}
+                  </span>
+                </p>
+              </TooltipButton>
+            </div>
             <Input
               value={formStore.slug}
               inputSize="lg"

@@ -37,6 +37,10 @@ import {
   formatDate,
   formatLocaleCurrency,
   renderSocialIcon,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
   useToast,
 } from "@setia/ui";
 import { useState } from "react";
@@ -51,6 +55,7 @@ import { useCreateStore } from "@/hooks/store/useCreateStore";
 import { useFundraisingCampaigns } from "@/hooks/store/useFundraisingCampaigns";
 import { useUploadImage } from "@/hooks/store/useUploadImage";
 import { useCalendarAvailability } from "@/hooks/store/useCalendarAvailability";
+import { InfoIcon } from "lucide-react";
 
 export default function StorePage() {
   // toast
@@ -527,7 +532,20 @@ export default function StorePage() {
     <div className="h-full w-full">
       {/** Header */}
       <div className="py-4 px-6 w-full border-b border-neutral-200 flex flex-row items-center justify-between">
-        <h2 className="text-2xl font-bold text-foreground">My Store</h2>
+        <div className="flex flex-row items-center gap-2">
+          <h2 className="text-2xl font-bold text-foreground">My Store</h2>
+
+          <TooltipProvider delayDuration={100}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <InfoIcon className="w-4 h-4" />
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Add to library</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
         <div className="flex flex-row items-center gap-4">
           <a
             href={link}

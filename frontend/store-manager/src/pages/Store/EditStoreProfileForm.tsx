@@ -9,12 +9,17 @@ import {
   InstagramLogo,
   Switch,
   TiktokLogo,
+  Tooltip,
+  TooltipButton,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
   TwitterLogo,
   WebsiteLogo,
   YoutubeLogo,
   classNames,
 } from "@setia/ui";
-import { Linkedin, LinkedinIcon } from "lucide-react";
+import { InfoIcon, Linkedin, LinkedinIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FaLinkedin } from "react-icons/fa";
 
@@ -150,7 +155,7 @@ export const EditStoreForm = (props: Props) => {
               </p>
             </div>
           </div>
-          <div className="col-span-1 w-full">
+          <div className="col-span-2 w-full">
             <p className="text-base mb-1">Name</p>
             <Input
               value={formStore.name}
@@ -162,11 +167,23 @@ export const EditStoreForm = (props: Props) => {
               className="w-full"
             />
           </div>
-          <div>
-            <p className="text-base mb-1">Slug</p>
+          <div className="col-span-2">
+            <div className="flex flex-row items-center gap-1 mb-1">
+              <p className="text-base">Store URL</p>
+              <TooltipButton>
+                <p>
+                  Your store URL will be{" "}
+                  <span className="font-semibold text-blue-500">
+                    https://store.rootnow.online/
+                    {formStore.slug === "" ? "your-store-url" : formStore.slug}
+                  </span>
+                </p>
+              </TooltipButton>
+            </div>
             <Input
               value={formStore.slug}
               inputSize="lg"
+              prefix="https://store.rootnow.online/"
               onChange={(e) => {
                 setFormStore({
                   ...formStore,
