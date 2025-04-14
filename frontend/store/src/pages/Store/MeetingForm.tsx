@@ -82,6 +82,15 @@ export const MeetingForm = () => {
         date: date,
       });
 
+      if (timeSlots.length === 0) {
+        setSelectedTimeSlot({
+          label: "No time slots available",
+          value: "",
+        });
+        setTimeSlotOptions([]);
+        return;
+      }
+
       // generate options
       const timeSlotOptions: { label: string; value: string }[] = [];
       for (let i = 0; i < timeSlots.length; i++) {
