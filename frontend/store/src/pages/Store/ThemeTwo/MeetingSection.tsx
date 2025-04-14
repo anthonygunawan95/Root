@@ -11,10 +11,10 @@ const MeetingSection = ({ calendar }: Props) => {
 
   return (
     <section className="px-4 pt-6 pb-10 bg-[#282828] text-white md:p-8 lg:p-12 rounded-b-3xl mb-4">
-      <h3 className="font-semibold text-center text-xl">
+      <h3 className="font-semibold text-center text-xl mb-2">
         {calendar?.name}
       </h3>
-      <p className="text-sm text-center text-[#9d9fa1] md:text-base">
+      <p className="text-sm text-center text-[#9d9fa1] md:text-base mb-2">
         {calendar?.description}
       </p>
 

@@ -13,6 +13,7 @@ import Tip from "./ThemeOne/Tip";
 import MeetingSection from "./ThemeOne/MeetingSection";
 import QnASection from "./ThemeOne/QnASection";
 import ArticlesTips from "./ThemeOne/ArticlesTips";
+import EmptyProducts from "./EmptyProduct";
 
 interface Props {
   store: Store_Stores;
@@ -157,32 +158,33 @@ const ThemeOne = ({ store }: Props) => {
         <div className="space-y-3 md:space-y-0 grid md:gap-4 lg:gap-6">
           {selectedProduct && <Forms />}
           {filteredProducts.map((product) => (
-              <motion.div
-                key={product.ID}
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1, transition: { duration: 1 } }}
-                viewport={{ amount: "some" }}
-              >
-                <ProductCard product={product as Store_Products} />
-              </motion.div>
-            ))}
+            <motion.div
+              key={product.ID}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1, transition: { duration: 1 } }}
+              viewport={{ amount: "some" }}
+            >
+              <ProductCard product={product as Store_Products} />
+            </motion.div>
+          ))}
+          {filteredProducts.length === 0 && <EmptyProducts />}
         </div>
       </div>
 
-      <div className="px-4 mb-8 md:px-6 lg:px-8 md:mb-12">
-        <div className="flex flex-col sm:flex-row justify-between items-center mb-4 md:mb-6">
-          <h2 className="font-bold text-2xl lg:text-3xl">Join the fun!</h2>
-        </div>
+      {fundraising && (
+        <div className="px-4 mb-8 md:px-6 lg:px-8 md:mb-12">
+          <div className="flex flex-col sm:flex-row justify-between items-center mb-4 md:mb-6">
+            <h2 className="font-bold text-2xl lg:text-3xl">Join the fun!</h2>
+          </div>
 
-        {fundraising && (
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1, transition: { duration: 1 } }}
           >
             <Fundraising fundraising={fundraising as Store_Products} />
           </motion.div>
-        )}
-      </div>
+        </div>
+      )}
 
       <motion.div
         initial={{ opacity: 0 }}
@@ -220,12 +222,14 @@ const ThemeOne = ({ store }: Props) => {
         </div>
       </motion.div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1, transition: { duration: 1 } }}
-      >
-        <MeetingSection calendar={calendar as Store_Products} />
-      </motion.div>
+      {calendar && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1, transition: { duration: 1 } }}
+        >
+          <MeetingSection calendar={calendar as Store_Products} />
+        </motion.div>
+      )}
 
       {qa && (
         <motion.div
@@ -243,7 +247,9 @@ const ThemeOne = ({ store }: Props) => {
         <ArticlesTips />
       </motion.div>
 
-      <Tip tip={tip as Store_Products} />
+      {tip && (
+        <Tip tip={tip as Store_Products} />
+      )}
     </div>
   );
 };

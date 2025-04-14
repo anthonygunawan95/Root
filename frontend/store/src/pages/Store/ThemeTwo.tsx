@@ -10,6 +10,7 @@ import Forms from "./Forms";
 import QnASection from "./ThemeTwo/QnASection";
 import MeetingSection from "./ThemeTwo/MeetingSection";
 import TipSection from "./ThemeTwo/TipSection";
+import EmptyProducts from "./EmptyProduct";
 
 interface Props {
   store: Store_Stores;
@@ -123,10 +124,13 @@ export const ThemeTwo = ({ store }: Props) => {
                   </div>
                 </div>
               ))}
+              {products.length === 0 && <EmptyProducts />}
             </div>
           </section>
 
-          <QnASection avatarURL={user?.user_profile?.avatarURL || "/placeholder.svg"} qa={qa as Store_Products} />
+          {qa && (
+            <QnASection avatarURL={user?.user_profile?.avatarURL || "/placeholder.svg"} qa={qa as Store_Products} />
+          )}
 
           <section className="px-4 py-6 bg-[#282828] text-white md:p-8 lg:p-12">
             <h3 className="text-sm font-normal text-center md:text-base">
@@ -171,9 +175,13 @@ export const ThemeTwo = ({ store }: Props) => {
             </p>
           </section>
 
-          <MeetingSection calendar={calendar as Store_Products} />
+          {calendar && (
+            <MeetingSection calendar={calendar as Store_Products} />
+          )}
 
-          <TipSection fullName={user?.fullName} tip={tip as Store_Products} />
+          {tip && (
+            <TipSection fullName={user?.fullName} tip={tip as Store_Products} />
+          )}
         </div>
       </main>
 
