@@ -22,6 +22,7 @@ import {
 import { DropdownMenu } from "@setia/ui";
 import { useAuth } from "@clerk/clerk-react";
 import { useStore } from "@/hooks";
+import { useWhoami } from "@/hooks/auth/useWhoami";
 
 const menus = [
   { icon: "dashboard", label: "Dashboard", route: ROUTES.HOME },
@@ -94,11 +95,12 @@ const NavItem = ({
 export const Sidebar = () => {
   const { signOut } = useAuth();
   const { store, storeError, storeLoading, refetchStore } = useStore();
+  const { data: whoami } = useWhoami();
 
   const pathname = window.location.pathname;
 
   return (
-    <div className="w-64 bg-[#1b381e] text-white flex flex-col">
+    <div className="w-[288px] bg-[#1b381e] text-white flex flex-col">
       <div className="p-2 py-4 border-b border-[#406744]">
         <div className="flex items-center gap-3 bg-white/10 p-2 rounded-md cursor-pointer">
           <div className="bg-black rounded-md w-10 h-10 flex items-center justify-center">
@@ -113,7 +115,7 @@ export const Sidebar = () => {
             )}
           </div>
           <div>
-            <h2 className="font-medium">{store?.name}</h2>
+            <h2 className="font-medium">{store?.name || "No store yet"}</h2>
             <p className="text-xs opacity-70">Free Plan</p>
           </div>
           {/* <button className="ml-auto text-white">
@@ -173,26 +175,36 @@ export const Sidebar = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-gray-300 overflow-hidden">
-            <img
-              src={
-                store?.user.user_profiles[0].avatarURL ||
-                "/placeholder.svg?height=32&width=32"
-              }
-              alt="Profile"
-              width={32}
-              height={32}
-            />
+          <div className="w-8 h-8 rounded-full bg-gray-300">
+            {store?.user.user_profiles[0].avatarURL ? (
+              <img
+                src={
+                  store?.user.user_profiles[0].avatarURL ||
+                  "/placeholder.svg?height=32&width=32"
+                }
+                alt="Profile"
+                width={32}
+                height={32}
+                className="min-w-8 min-h-8 w-8 h-8"
+              />
+            ) : (
+              <div className="h-8 w-8 min-h-8 min-w-8 bg-neutral-200 rounded-full items-center justify-center flex flex-col">
+                <p className="text-xs text-black opacity-70">
+                  {whoami?.whoami.fullName.split(" ")[0][0] || ""}
+                  {whoami?.whoami.fullName.split(" ")[1][0] || ""}
+                </p>
+              </div>
+            )}
           </div>
-          <div>
-            <p className="text-sm font-medium">
-              {store?.user.user_profiles[0].username}
+          <div className="w-full max-w-[200px]">
+            <p className="text-sm font-medium">{whoami?.whoami.fullName}</p>
+            <p className="text-xs opacity-70 text-ellipsis w-full">
+              {whoami?.whoami.email}
             </p>
-            <p className="text-xs opacity-70">{store?.user.email}</p>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="ml-auto">
+              <button className="flex flex-col items-center justify-center min-w-5">
                 <Ellipsis />
               </button>
             </DropdownMenuTrigger>

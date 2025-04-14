@@ -65,6 +65,11 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	log.Printf("\n\nEvent: %v\n\n", event.Data)
+	log.Printf("\n\nEvent: %v\n\n", event.Data.FirstName)
+	log.Printf("\n\nEvent: %v\n\n", event.Data.LastName)
+	log.Printf("\n\nEvent: %v\n\n", event.Data.EmailAddresses)
+
 	// Extract the required fields
 	email := ""
 	if len(event.Data.EmailAddresses) > 0 {
