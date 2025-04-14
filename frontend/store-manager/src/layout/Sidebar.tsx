@@ -25,14 +25,14 @@ import { useStore } from "@/hooks";
 
 const menus = [
   { icon: "dashboard", label: "Dashboard", route: ROUTES.HOME },
+  { icon: "store", label: "My Store", route: ROUTES.STORE },
   { icon: "calendar", label: "Calendar", route: ROUTES.APPOINTMENTS },
   { icon: "fundraising", label: "Fundraising", route: ROUTES.FUNDRAISING },
   { icon: "tips", label: "Tips", route: ROUTES.TIPS },
-  { icon: "income", label: "Income", route: ROUTES.AUDIENCE },
-  { icon: "audience", label: "Audience", route: ROUTES.AUDIENCE },
+  { icon: "income", label: "Income", route: ROUTES.INCOME },
+  // { icon: "audience", label: "Audience", route: ROUTES.AUDIENCE },
   { icon: "analytics", label: "Analytics", route: ROUTES.ANALYTICS },
   { icon: "question", label: "Questions", route: ROUTES.QUESTIONS },
-  { icon: "store", label: "Store", route: ROUTES.STORE },
 ];
 
 const Ellipsis = () => {
@@ -72,11 +72,12 @@ const NavItem = ({
     <Link
       to={route || "#"}
       className={`flex items-center gap-3 px-2 py-2 rounded-md ${
-        active ? "bg-white/[0.15]" : "hover:bg-[#0d2815]/50"
+        active ? "bg-white/[0.15]" : "hover:bg-white/5"
       }`}
     >
       <div className="w-6 h-6 flex items-center justify-center">
         {icon === "dashboard" && <LayoutDashboard />}
+        {icon === "store" && <Store />}
         {icon === "calendar" && <Calendar />}
         {icon === "fundraising" && <HandIcon />}
         {icon === "tips" && <Coins />}
@@ -84,7 +85,6 @@ const NavItem = ({
         {icon === "audience" && <PersonStanding />}
         {icon === "analytics" && <BarChart />}
         {icon === "question" && <ExclamationCircleIcon />}
-        {icon === "store" && <Store />}
       </div>
       <span className="text-sm">{label}</span>
     </Link>
@@ -99,18 +99,26 @@ export const Sidebar = () => {
 
   return (
     <div className="w-64 bg-[#1b381e] text-white flex flex-col">
-      <div className="p-4 border-b border-[#406744]">
-        <div className="flex items-center gap-3">
+      <div className="p-2 py-4 border-b border-[#406744]">
+        <div className="flex items-center gap-3 bg-white/10 p-2 rounded-md cursor-pointer">
           <div className="bg-black rounded-md w-10 h-10 flex items-center justify-center">
-            <span className="text-white font-bold">R</span>
+            {store?.user.user_profiles[0].avatarURL ? (
+              <img
+                src={store?.user.user_profiles[0].avatarURL}
+                alt="Profile"
+                className="w-full h-full object-cover rounded-md"
+              />
+            ) : (
+              <span className="text-white font-bold">{store?.name[0]}</span>
+            )}
           </div>
           <div>
-            <h2 className="font-medium">Nuara Store</h2>
+            <h2 className="font-medium">{store?.name}</h2>
             <p className="text-xs opacity-70">Free Plan</p>
           </div>
-          <button className="ml-auto text-white">
+          {/* <button className="ml-auto text-white">
             <ChevronDown size={20} />
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -188,10 +196,10 @@ export const Sidebar = () => {
                 <Ellipsis />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="bg-primary">
               <DropdownMenuItem>
                 <div
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-2 bg-primary text-white cursor-pointer hover:opacity-80"
                   onClick={() => signOut()}
                 >
                   <LogOut size={16} />

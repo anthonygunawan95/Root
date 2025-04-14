@@ -34,6 +34,7 @@ import {
   AlertDialogTitle,
   Button,
   classNames,
+  formatDate,
   formatLocaleCurrency,
   renderSocialIcon,
   useToast,
@@ -375,7 +376,7 @@ export default function StorePage() {
             title: product.campaign?.title || "",
             description: product.campaign?.description || "",
             amount: product.campaign?.amount || 0,
-            deadline: `${product.campaign?.deadline || ""}T00:00:00`,
+            deadline: formatDate(product.campaign?.deadline || new Date()),
             imageURL: product.campaign?.imageURL || "",
           });
           setLoading(false);

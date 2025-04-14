@@ -107,6 +107,14 @@ export const MeetingForm = () => {
     try {
       if (selectedProduct && formProduct.date) {
         formProduct.timeslot = selectedTimeSlot.value;
+
+        // check if am/pm
+        if (selectedTimeSlot.label.includes("PM")) {
+          var curTimeslot = formProduct.timeslot.split(":");
+          curTimeslot[0] = (parseInt(curTimeslot[0]) + 12).toString();
+          formProduct.timeslot = curTimeslot.join(":");
+        }
+        console.log("timeslot: ", formProduct.timeslot, selectedTimeSlot);
         formProduct.formattedDate = formatDateForBackend(
           formProduct.date!,
           formProduct.timeslot

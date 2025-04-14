@@ -3,7 +3,6 @@ export const ROUTES = {
   STORE: "/store",
   APPOINTMENTS: "/appointments",
   INCOME: "/income",
-  AUDIENCE: "/audience",
   ANALYTICS: "/analytics",
   SIGN_IN: "/login",
   SIGN_UP: "/register",
