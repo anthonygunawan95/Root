@@ -2,7 +2,7 @@
   kind: postgres
   configuration:
     connection_info:
-      database_url: postgres://postgres:postgres@postgres:5432/postgres
+      database_url: postgresql://postgres:Threaten2-Taste3-Batch9-Encounter1-Tall2@/postgres?host=/cloudsql/root-creator-project:asia-southeast2:postgres-api-1
       isolation_level: read-committed
       use_prepared_statements: false
   tables: "!include default/tables/tables.yaml"

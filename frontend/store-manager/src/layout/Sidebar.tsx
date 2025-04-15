@@ -3,8 +3,10 @@ import {
   BarChart,
   Calendar,
   ChevronDown,
+  ChevronDownIcon,
   Coins,
   DollarSign,
+  DollarSignIcon,
   HandIcon,
   LayoutDashboard,
   LogOut,
@@ -13,8 +15,16 @@ import {
   Store,
 } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
-import { ExclamationCircleIcon } from "@heroicons/react/24/outline";
 import {
+  ChartBarIcon,
+  ChartPieIcon,
+  ExclamationCircleIcon,
+} from "@heroicons/react/24/outline";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
@@ -58,36 +68,35 @@ const Ellipsis = () => {
   );
 };
 
+const analyticsMenus = [{ label: "Analytics", route: ROUTES.ANALYTICS }];
+const incomeMenus = [{ label: "Income", route: ROUTES.INCOME }];
+const myStoreMenus = [
+  { label: "Themes", route: ROUTES.THEMES },
+  { label: "Product Listing", route: ROUTES.STORE },
+  { label: "Calendar Booking", route: ROUTES.APPOINTMENTS },
+  { label: "Fundraising", route: ROUTES.FUNDRAISING },
+  { label: "Tips", route: ROUTES.TIPS },
+  { label: "QnA", route: ROUTES.QUESTIONS },
+];
 const NavItem = ({
-  icon,
   label,
   route,
   active = false,
 }: {
-  icon: string;
   label: string;
-  route?: string;
-  active?: boolean;
+  route: string;
+  active: boolean;
 }) => {
   return (
     <Link
-      to={route || "#"}
-      className={`flex items-center gap-3 px-2 py-2 rounded-md ${
-        active ? "bg-white/[0.15]" : "hover:bg-white/5"
+      to={route}
+      className={`flex items-center gap-3 px-3 pl-10 py-2 rounded-md transition-all duration-300 ${
+        active
+          ? "bg-white/[0.15] opacity-100"
+          : "hover:bg-white/5 opacity-70 hover:opacity-100"
       }`}
     >
-      <div className="w-6 h-6 flex items-center justify-center">
-        {icon === "dashboard" && <LayoutDashboard />}
-        {icon === "store" && <Store />}
-        {icon === "calendar" && <Calendar />}
-        {icon === "fundraising" && <HandIcon />}
-        {icon === "tips" && <Coins />}
-        {icon === "income" && <DollarSign />}
-        {icon === "audience" && <PersonStanding />}
-        {icon === "analytics" && <BarChart />}
-        {icon === "question" && <ExclamationCircleIcon />}
-      </div>
-      <span className="text-sm">{label}</span>
+      <span>{label}</span>
     </Link>
   );
 };
@@ -124,8 +133,8 @@ export const Sidebar = () => {
         </div>
       </div>
 
-      <div className="p-2">
-        <div className="bg-[#0d2815] rounded-md p-2 flex items-center mb-4">
+      <div className="p-2 pb-0">
+        <div className="bg-[#0d2815] rounded-md p-2 flex items-center mb-2">
           <svg
             className="w-5 h-5 text-white opacity-70"
             fill="none"
@@ -146,20 +155,82 @@ export const Sidebar = () => {
             className="bg-transparent border-none text-white placeholder-white placeholder-opacity-70 focus:outline-none text-sm w-full pl-2"
           />
         </div>
-
+      </div>
+      <div className="p-2 pt-0 h-full overflow-y-auto">
         <nav className="space-y-1">
-          {menus.map((menu) => (
-            <NavItem
-              key={menu.icon}
-              {...menu}
-              active={pathname === menu.route}
-            />
-          ))}
+          {/** Dashboard link */}
+          <Link
+            to={ROUTES.HOME}
+            className={`flex items-center gap-3 px-2 py-2 rounded-md ${
+              pathname === ROUTES.HOME ? "bg-white/[0.15]" : "hover:bg-white/5"
+            }`}
+          >
+            <img src="/dashboard.svg" alt="Dashboard" className="h-5 w-5" />
+            <span>Dashboard</span>
+          </Link>
+
+          {/** My store accordion */}
+          <Accordion type="multiple" className="border-0">
+            <AccordionItem value="store" className="border-0">
+              <AccordionTrigger className="w-full p-2 flex flex-row items-center justify-between border-0">
+                <div className="flex flex-row items-center gap-3">
+                  <img src="/store.svg" alt="Store" className="h-5 w-5" />
+                  <span>My Store</span>
+                </div>
+                <ChevronDownIcon className="h-5 w-5 transition-all duration-300" />
+              </AccordionTrigger>
+              <AccordionContent className="flex flex-col gap-1">
+                {myStoreMenus.map((menu) => (
+                  <NavItem
+                    key={menu.label}
+                    {...menu}
+                    active={pathname === menu.route}
+                  />
+                ))}
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="fund" className="border-0">
+              <AccordionTrigger className="w-full p-2 flex flex-row items-center justify-between border-0">
+                <div className="flex flex-row items-center gap-3">
+                  <DollarSignIcon className="h-5 w-5" />
+                  <span>Income</span>
+                </div>
+                <ChevronDownIcon className="h-5 w-5 transition-all duration-300" />
+              </AccordionTrigger>
+              <AccordionContent className="flex flex-col gap-1">
+                {incomeMenus.map((menu) => (
+                  <NavItem
+                    key={menu.label}
+                    {...menu}
+                    active={pathname === menu.route}
+                  />
+                ))}
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="analytics" className="border-0">
+              <AccordionTrigger className="w-full p-2 flex flex-row items-center justify-between border-0">
+                <div className="flex flex-row items-center gap-3">
+                  <ChartBarIcon className="h-5 w-5" />
+                  <span>Analytics</span>
+                </div>
+                <ChevronDownIcon className="h-5 w-5 transition-all duration-300" />
+              </AccordionTrigger>
+              <AccordionContent className="flex flex-col gap-1">
+                {analyticsMenus.map((menu) => (
+                  <NavItem
+                    key={menu.label}
+                    {...menu}
+                    active={pathname === menu.route}
+                  />
+                ))}
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </nav>
       </div>
 
       <div className="mt-auto p-4 space-y-6">
-        <div className="rounded-lg mb-4">
+        <div className="rounded-lg mb-0">
           <div className="flex items-center gap-3">
             <div className="bg-white rounded-full p-2">
               <MessageCircle size={16} className="text-[#1b381e]" />

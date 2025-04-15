@@ -30,11 +30,11 @@ export const App = () => {
               element={<div>APPOINTMENTS</div>}
             />
             <Route path={ROUTES.INCOME} element={<div>INCOME</div>} />
-            <Route path={ROUTES.AUDIENCE} element={<div>AUDIENCE</div>} />
             <Route path={ROUTES.ANALYTICS} element={<AnalyticsPage />} />
             <Route path={ROUTES.QUESTIONS} element={<QuestionsPage />} />
             <Route path={ROUTES.FUNDRAISING} element={<FundraisingPage />} />
             <Route path={ROUTES.TIPS} element={<TipsPage />} />
+            <Route path={ROUTES.THEMES} element={<div>THEMES</div>} />
           </Route>
         </Routes>
       </BrowserRouter>
