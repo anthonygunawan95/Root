@@ -14,20 +14,20 @@ import (
 	"strings"
 	"time"
 
-	"github.com/darrenmuliawan/root-monorepo/backend/api/analytics"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/auth"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/calendar"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/content"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/fundraising"
-	root_google "github.com/darrenmuliawan/root-monorepo/backend/api/google"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/graph"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/payment"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/qna"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/social_link"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/store"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/tips"
-	"github.com/darrenmuliawan/root-monorepo/backend/db"
+	"github.com/RootCreatorID/monorepo/backend/api/analytics"
+	"github.com/RootCreatorID/monorepo/backend/api/auth"
+	"github.com/RootCreatorID/monorepo/backend/api/calendar"
+	"github.com/RootCreatorID/monorepo/backend/api/content"
+	"github.com/RootCreatorID/monorepo/backend/api/fundraising"
+	root_google "github.com/RootCreatorID/monorepo/backend/api/google"
+	"github.com/RootCreatorID/monorepo/backend/api/graph"
+	"github.com/RootCreatorID/monorepo/backend/api/mailer"
+	"github.com/RootCreatorID/monorepo/backend/api/payment"
+	"github.com/RootCreatorID/monorepo/backend/api/qna"
+	"github.com/RootCreatorID/monorepo/backend/api/social_link"
+	"github.com/RootCreatorID/monorepo/backend/api/store"
+	"github.com/RootCreatorID/monorepo/backend/api/tips"
+	"github.com/RootCreatorID/monorepo/backend/db"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/linden/httplog"
 	"github.com/rs/cors"
@@ -227,6 +227,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	log.Println("pool", pool)
 	// Initialize router
 	mux := http.NewServeMux()
 

@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/darrenmuliawan/root-monorepo/backend/api/mailer"
-	"github.com/darrenmuliawan/root-monorepo/backend/db"
-	"github.com/darrenmuliawan/root-monorepo/backend/db/dbtype"
+	"github.com/RootCreatorID/monorepo/backend/api/mailer"
+	"github.com/RootCreatorID/monorepo/backend/db"
+	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
 	"github.com/golang-jwt/jwt/v4"
 	"github.com/lestrrat-go/jwx/jwk"
 )

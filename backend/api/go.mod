@@ -1,17 +1,17 @@
-module github.com/darrenmuliawan/root-monorepo/backend/api
+module github.com/RootCreatorID/monorepo/backend/api
 
-replace github.com/darrenmuliawan/root-monorepo/backend/db => ../db
+replace github.com/RootCreatorID/monorepo/backend/db => ../db
 
 go 1.23.7
 
 require (
 	cloud.google.com/go/secretmanager v1.14.2
 	github.com/99designs/gqlgen v0.17.55
+	github.com/RootCreatorID/monorepo/backend/db v0.0.0-00010101000000-000000000000
 	github.com/aws/aws-sdk-go-v2 v1.32.6
 	github.com/aws/aws-sdk-go-v2/config v1.28.6
 	github.com/aws/aws-sdk-go-v2/credentials v1.17.47
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.71.0
-	github.com/darrenmuliawan/root-monorepo/backend/db v0.0.0-00010101000000-000000000000
 	github.com/golang-jwt/jwt/v4 v4.5.1
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.6.0

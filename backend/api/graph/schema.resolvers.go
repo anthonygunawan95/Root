@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/99designs/gqlgen/graphql"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/auth"
-	"github.com/darrenmuliawan/root-monorepo/backend/api/graph/model"
+	"github.com/RootCreatorID/monorepo/backend/api/auth"
+	"github.com/RootCreatorID/monorepo/backend/api/graph/model"
 )
 
 // CreateStore is the resolver for the createStore field.
