@@ -227,7 +227,6 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	log.Println("pool", pool)
 	// Initialize router
 	mux := http.NewServeMux()
 

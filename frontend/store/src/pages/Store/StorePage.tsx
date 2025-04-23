@@ -10,7 +10,7 @@ import { useParams } from "react-router-dom";
 
 export const StorePage = () => {
   const { store, storeLoading } = useStore();
-  const { themeId = "1" } = useParams();
+  const themeId = store?.themeID;
 
   // track store view
   const { slug } = useParams();
@@ -30,11 +30,11 @@ export const StorePage = () => {
     return <LoadingStore />;
   }
 
-  if (parseInt(themeId) === 1) {
+  if (themeId == 1) {
     return <ThemeOne store={store as Store_Stores} />;
   }
 
-  if (parseInt(themeId) === 2) {
+  if (themeId == 2) {
     return <ThemeTwo store={store as Store_Stores} />;
   }
 

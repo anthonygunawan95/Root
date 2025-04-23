@@ -61,10 +61,12 @@ export const Layout = () => {
   if (tokenError) return <p>Error: {tokenError}</p>;
 
   return (
-    <div className="flex h-screen bg-white">
+    <div className="flex h-screen bg-primary">
       <Sidebar />
-      <div className="flex-1 overflow-auto">
-        <Outlet />
+      <div className="flex-1 h-full p-4 pb-0">
+        <div className="flex-1 overflow-auto bg-white h-full rounded-t-3xl">
+          <Outlet />
+        </div>
       </div>
     </div>
   );

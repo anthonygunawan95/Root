@@ -69,6 +69,7 @@ type Mutation {
   ): Boolean!
   deleteProduct(ID: String!): Boolean!
 
+  # store
   updateStore(
     storeID: String!
     slug: String!
@@ -78,6 +79,7 @@ type Mutation {
     imageURL: String
     socials: SocialLinkInputs
   ): Boolean!
+  updateTheme(storeID: String!, themeID: String!): Boolean!
 
   # calendar
   buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!

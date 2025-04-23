@@ -1,0 +1,3 @@
+mutation UpdateTheme($storeID: String!, $themeID: String!) {
+  updateTheme(storeID: $storeID, themeID: $themeID)
+}

@@ -27,6 +27,7 @@ type DB interface {
 	UpdateProduct(ctx context.Context, params db.UpdateProductParams) error
 	DeleteProduct(ctx context.Context, id dbtype.UUID) error
 	GetStoreByCreatorID(ctx context.Context, creatorID string) (db.StoreStore, error)
+	UpdateTheme(ctx context.Context, params db.UpdateThemeParams) error
 }
 
 // Get store
@@ -57,6 +58,24 @@ func (s *Store) GetStoreByID(ctx context.Context, id string) (*db.StoreStore, er
 		return nil, err
 	}
 	return &store, nil
+}
+
+// Update theme
+func (s *Store) UpdateTheme(ctx context.Context, storeID string, themeID int) error {
+	sl := s.logger.With("store_id", storeID, "theme_id", themeID)
+
+	defer sl.Info("update theme")
+
+	// update theme
+	err := s.db.UpdateTheme(ctx, db.UpdateThemeParams{
+		ID:      dbtype.New(storeID).UUID(),
+		ThemeID: int32(themeID),
+	})
+	if err != nil {
+		*sl = *sl.With("error", fmt.Sprintf("failed to update theme: %v", err))
+		return err
+	}
+	return nil
 }
 
 // Update store

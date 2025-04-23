@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"strconv"
 	"time"
 
 	"github.com/99designs/gqlgen/graphql"
@@ -204,6 +205,40 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 				return false, err
 			}
 		}
+	}
+
+	return true, nil
+}
+
+// UpdateTheme is the resolver for the updateTheme field.
+func (r *mutationResolver) UpdateTheme(ctx context.Context, storeID string, themeID string) (bool, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// check if store exists
+	store, err := r.store.GetStoreByID(ctx, storeID)
+	if err != nil {
+		return false, err
+	}
+
+	// check if user is the owner
+	if store.CreatorID != u.UserID {
+		return false, fmt.Errorf("user is not the owner")
+	}
+
+	// convert theme ID to int
+	themeIDInt, err := strconv.Atoi(themeID)
+	if err != nil {
+		return false, fmt.Errorf("failed to convert theme ID to int: %v", err)
+	}
+
+	// update theme
+	err = r.store.UpdateTheme(ctx, storeID, themeIDInt)
+	if err != nil {
+		return false, err
 	}
 
 	return true, nil

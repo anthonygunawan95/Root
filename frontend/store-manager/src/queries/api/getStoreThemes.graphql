@@ -1,0 +1,11 @@
+fragment StoreTheme on store_theme {
+  ID
+  createdAt
+  name
+}
+
+query StoreThemes {
+  store_theme {
+    ...StoreTheme
+  }
+}

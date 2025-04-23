@@ -8,9 +8,13 @@ export default {
   theme: {
     extend: {
       colors: {
+        gray: {
+          200: "#EAECF0",
+        },
         primary: {
           100: "#e6f5eb",
-          DEFAULT: "#21442c",
+          border: "#3E9A6F",
+          DEFAULT: "#1b381e",
         },
         foreground: {
           DEFAULT: "#051a51",

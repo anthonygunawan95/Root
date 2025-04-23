@@ -20,3 +20,4 @@ export * from "./Switch";
 export * from "./Icon";
 export * from "./Progress";
 export * from "./Tooltip";
+export * from "./Breadcrumbs";

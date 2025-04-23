@@ -46,3 +46,8 @@ DELETE FROM store.products WHERE "ID" = $1;
 
 -- name: GetCreatorProductTips :many
 SELECT * FROM store.products WHERE "type" = 'tip' AND "storeID" = $1;
+
+-- name: UpdateTheme :exec
+UPDATE store.stores
+SET "themeID" = $2
+WHERE "ID" = $1;

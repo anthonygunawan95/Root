@@ -359,3 +359,19 @@ func (q *Queries) UpdateStore(ctx context.Context, arg UpdateStoreParams) error 
 	)
 	return err
 }
+
+const updateTheme = `-- name: UpdateTheme :exec
+UPDATE store.stores
+SET "themeID" = $2
+WHERE "ID" = $1
+`
+
+type UpdateThemeParams struct {
+	ID      pgtype.UUID
+	ThemeID int32
+}
+
+func (q *Queries) UpdateTheme(ctx context.Context, arg UpdateThemeParams) error {
+	_, err := q.db.Exec(ctx, updateTheme, arg.ID, arg.ThemeID)
+	return err
+}

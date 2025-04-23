@@ -191,6 +191,7 @@ export type Mutation = {
   updateFundraisingCampaign: FundraisingCampaign;
   updateProduct: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
+  updateTheme: Scalars['Boolean']['output'];
   uploadPayPerViewContent: PayPerViewContent;
 };
 
@@ -307,6 +308,12 @@ export type MutationUpdateStoreArgs = {
   slug: Scalars['String']['input'];
   socials?: InputMaybe<SocialLinkInputs>;
   storeID: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateThemeArgs = {
+  storeID: Scalars['String']['input'];
+  themeID: Scalars['String']['input'];
 };
 
 
@@ -1155,6 +1162,7 @@ export type Analytics_Product_Views = {
   __typename?: 'analytics_product_views';
   ID: Scalars['uuid']['output'];
   createdAt: Scalars['timestamptz']['output'];
+  creatorID: Scalars['String']['output'];
   date: Scalars['date']['output'];
   ipAddress: Scalars['String']['output'];
   productID: Scalars['uuid']['output'];
@@ -1191,6 +1199,7 @@ export type Analytics_Product_Views_Bool_Exp = {
   _not?: InputMaybe<Analytics_Product_Views_Bool_Exp>;
   _or?: InputMaybe<Array<Analytics_Product_Views_Bool_Exp>>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
   date?: InputMaybe<Date_Comparison_Exp>;
   ipAddress?: InputMaybe<String_Comparison_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
@@ -1208,6 +1217,7 @@ export enum Analytics_Product_Views_Constraint {
 export type Analytics_Product_Views_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
@@ -1220,6 +1230,7 @@ export type Analytics_Product_Views_Max_Fields = {
   __typename?: 'analytics_product_views_max_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
   date?: Maybe<Scalars['date']['output']>;
   ipAddress?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
@@ -1232,6 +1243,7 @@ export type Analytics_Product_Views_Min_Fields = {
   __typename?: 'analytics_product_views_min_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
   date?: Maybe<Scalars['date']['output']>;
   ipAddress?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
@@ -1259,6 +1271,7 @@ export type Analytics_Product_Views_On_Conflict = {
 export type Analytics_Product_Views_Order_By = {
   ID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
   date?: InputMaybe<Order_By>;
   ipAddress?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
@@ -1278,6 +1291,8 @@ export enum Analytics_Product_Views_Select_Column {
   /** column name */
   CreatedAt = 'createdAt',
   /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
   Date = 'date',
   /** column name */
   IpAddress = 'ipAddress',
@@ -1293,6 +1308,7 @@ export enum Analytics_Product_Views_Select_Column {
 export type Analytics_Product_Views_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
@@ -1312,6 +1328,7 @@ export type Analytics_Product_Views_Stream_Cursor_Input = {
 export type Analytics_Product_Views_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
@@ -1325,6 +1342,8 @@ export enum Analytics_Product_Views_Update_Column {
   Id = 'ID',
   /** column name */
   CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
   /** column name */
   Date = 'date',
   /** column name */
@@ -1349,6 +1368,7 @@ export type Analytics_Store_Metrics = {
   __typename?: 'analytics_store_metrics';
   ID: Scalars['uuid']['output'];
   clicks?: Maybe<Scalars['Int']['output']>;
+  creatorID: Scalars['String']['output'];
   metrics?: Maybe<Scalars['jsonb']['output']>;
   orders?: Maybe<Scalars['Int']['output']>;
   revenues?: Maybe<Scalars['numeric']['output']>;
@@ -1455,6 +1475,7 @@ export type Analytics_Store_Metrics_Bool_Exp = {
   _not?: InputMaybe<Analytics_Store_Metrics_Bool_Exp>;
   _or?: InputMaybe<Array<Analytics_Store_Metrics_Bool_Exp>>;
   clicks?: InputMaybe<Int_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
   metrics?: InputMaybe<Jsonb_Comparison_Exp>;
   orders?: InputMaybe<Int_Comparison_Exp>;
   revenues?: InputMaybe<Numeric_Comparison_Exp>;
@@ -1498,6 +1519,7 @@ export type Analytics_Store_Metrics_Inc_Input = {
 export type Analytics_Store_Metrics_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   clicks?: InputMaybe<Scalars['Int']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
   metrics?: InputMaybe<Scalars['jsonb']['input']>;
   orders?: InputMaybe<Scalars['Int']['input']>;
   revenues?: InputMaybe<Scalars['numeric']['input']>;
@@ -1511,6 +1533,7 @@ export type Analytics_Store_Metrics_Max_Fields = {
   __typename?: 'analytics_store_metrics_max_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
   clicks?: Maybe<Scalars['Int']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
   orders?: Maybe<Scalars['Int']['output']>;
   revenues?: Maybe<Scalars['numeric']['output']>;
   storeID?: Maybe<Scalars['uuid']['output']>;
@@ -1522,6 +1545,7 @@ export type Analytics_Store_Metrics_Max_Fields = {
 export type Analytics_Store_Metrics_Max_Order_By = {
   ID?: InputMaybe<Order_By>;
   clicks?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
   revenues?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
@@ -1534,6 +1558,7 @@ export type Analytics_Store_Metrics_Min_Fields = {
   __typename?: 'analytics_store_metrics_min_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
   clicks?: Maybe<Scalars['Int']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
   orders?: Maybe<Scalars['Int']['output']>;
   revenues?: Maybe<Scalars['numeric']['output']>;
   storeID?: Maybe<Scalars['uuid']['output']>;
@@ -1545,6 +1570,7 @@ export type Analytics_Store_Metrics_Min_Fields = {
 export type Analytics_Store_Metrics_Min_Order_By = {
   ID?: InputMaybe<Order_By>;
   clicks?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
   revenues?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
@@ -1572,6 +1598,7 @@ export type Analytics_Store_Metrics_On_Conflict = {
 export type Analytics_Store_Metrics_Order_By = {
   ID?: InputMaybe<Order_By>;
   clicks?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
   metrics?: InputMaybe<Order_By>;
   orders?: InputMaybe<Order_By>;
   revenues?: InputMaybe<Order_By>;
@@ -1597,6 +1624,8 @@ export enum Analytics_Store_Metrics_Select_Column {
   /** column name */
   Clicks = 'clicks',
   /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
   Metrics = 'metrics',
   /** column name */
   Orders = 'orders',
@@ -1614,6 +1643,7 @@ export enum Analytics_Store_Metrics_Select_Column {
 export type Analytics_Store_Metrics_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   clicks?: InputMaybe<Scalars['Int']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
   metrics?: InputMaybe<Scalars['jsonb']['input']>;
   orders?: InputMaybe<Scalars['Int']['input']>;
   revenues?: InputMaybe<Scalars['numeric']['input']>;
@@ -1685,6 +1715,7 @@ export type Analytics_Store_Metrics_Stream_Cursor_Input = {
 export type Analytics_Store_Metrics_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   clicks?: InputMaybe<Scalars['Int']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
   metrics?: InputMaybe<Scalars['jsonb']['input']>;
   orders?: InputMaybe<Scalars['Int']['input']>;
   revenues?: InputMaybe<Scalars['numeric']['input']>;
@@ -1716,6 +1747,8 @@ export enum Analytics_Store_Metrics_Update_Column {
   Id = 'ID',
   /** column name */
   Clicks = 'clicks',
+  /** column name */
+  CreatorId = 'creatorID',
   /** column name */
   Metrics = 'metrics',
   /** column name */
@@ -1806,6 +1839,7 @@ export type Analytics_Store_Views = {
   ID: Scalars['uuid']['output'];
   city?: Maybe<Scalars['String']['output']>;
   country?: Maybe<Scalars['String']['output']>;
+  creatorID: Scalars['String']['output'];
   date: Scalars['date']['output'];
   durationSeconds?: Maybe<Scalars['Int']['output']>;
   ipAddress: Scalars['String']['output'];
@@ -1859,6 +1893,7 @@ export type Analytics_Store_Views_Bool_Exp = {
   _or?: InputMaybe<Array<Analytics_Store_Views_Bool_Exp>>;
   city?: InputMaybe<String_Comparison_Exp>;
   country?: InputMaybe<String_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
   date?: InputMaybe<Date_Comparison_Exp>;
   durationSeconds?: InputMaybe<Int_Comparison_Exp>;
   ipAddress?: InputMaybe<String_Comparison_Exp>;
@@ -1884,6 +1919,7 @@ export type Analytics_Store_Views_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   city?: InputMaybe<Scalars['String']['input']>;
   country?: InputMaybe<Scalars['String']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
   durationSeconds?: InputMaybe<Scalars['Int']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
@@ -1899,6 +1935,7 @@ export type Analytics_Store_Views_Max_Fields = {
   ID?: Maybe<Scalars['uuid']['output']>;
   city?: Maybe<Scalars['String']['output']>;
   country?: Maybe<Scalars['String']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
   date?: Maybe<Scalars['date']['output']>;
   durationSeconds?: Maybe<Scalars['Int']['output']>;
   ipAddress?: Maybe<Scalars['String']['output']>;
@@ -1914,6 +1951,7 @@ export type Analytics_Store_Views_Min_Fields = {
   ID?: Maybe<Scalars['uuid']['output']>;
   city?: Maybe<Scalars['String']['output']>;
   country?: Maybe<Scalars['String']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
   date?: Maybe<Scalars['date']['output']>;
   durationSeconds?: Maybe<Scalars['Int']['output']>;
   ipAddress?: Maybe<Scalars['String']['output']>;
@@ -1944,6 +1982,7 @@ export type Analytics_Store_Views_Order_By = {
   ID?: InputMaybe<Order_By>;
   city?: InputMaybe<Order_By>;
   country?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
   date?: InputMaybe<Order_By>;
   durationSeconds?: InputMaybe<Order_By>;
   ipAddress?: InputMaybe<Order_By>;
@@ -1967,6 +2006,8 @@ export enum Analytics_Store_Views_Select_Column {
   /** column name */
   Country = 'country',
   /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
   Date = 'date',
   /** column name */
   DurationSeconds = 'durationSeconds',
@@ -1987,6 +2028,7 @@ export type Analytics_Store_Views_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   city?: InputMaybe<Scalars['String']['input']>;
   country?: InputMaybe<Scalars['String']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
   durationSeconds?: InputMaybe<Scalars['Int']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
@@ -2027,6 +2069,7 @@ export type Analytics_Store_Views_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   city?: InputMaybe<Scalars['String']['input']>;
   country?: InputMaybe<Scalars['String']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
   durationSeconds?: InputMaybe<Scalars['Int']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
@@ -2050,6 +2093,8 @@ export enum Analytics_Store_Views_Update_Column {
   City = 'city',
   /** column name */
   Country = 'country',
+  /** column name */
+  CreatorId = 'creatorID',
   /** column name */
   Date = 'date',
   /** column name */
@@ -6026,6 +6071,7 @@ export type Mutation_Root = {
   updateFundraisingCampaign: FundraisingCampaign;
   updateProduct: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
+  updateTheme: Scalars['Boolean']['output'];
   /** update data of the table: "analytics.daily_store_metrics" */
   update_analytics_daily_store_metrics?: Maybe<Analytics_Daily_Store_Metrics_Mutation_Response>;
   /** update single row of the table: "analytics.daily_store_metrics" */
@@ -7186,6 +7232,13 @@ export type Mutation_RootUpdateStoreArgs = {
   slug: Scalars['String']['input'];
   socials?: InputMaybe<SocialLinkInputs>;
   storeID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateThemeArgs = {
+  storeID: Scalars['String']['input'];
+  themeID: Scalars['String']['input'];
 };
 
 
@@ -15424,6 +15477,13 @@ export type StoreDetailsQueryVariables = Exact<{
 
 export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }> }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
+export type StoreThemeFragment = { __typename?: 'store_theme', ID: number, createdAt: any, name: string };
+
+export type StoreThemesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type StoreThemesQuery = { __typename?: 'query_root', store_theme: Array<{ __typename?: 'store_theme', ID: number, createdAt: any, name: string }> };
+
 export type UpdateCalendarAvailabilityMutationVariables = Exact<{
   productID: Scalars['String']['input'];
   rrulePattern: Scalars['String']['input'];
@@ -15470,6 +15530,14 @@ export type UpdateStoreMutationVariables = Exact<{
 
 
 export type UpdateStoreMutation = { __typename?: 'mutation_root', updateStore: boolean };
+
+export type UpdateThemeMutationVariables = Exact<{
+  storeID: Scalars['String']['input'];
+  themeID: Scalars['String']['input'];
+}>;
+
+
+export type UpdateThemeMutation = { __typename?: 'mutation_root', updateTheme: boolean };
 
 export type UploadPayPerViewContentMutationVariables = Exact<{
   productID: Scalars['String']['input'];
@@ -15555,6 +15623,13 @@ export const QuestionFragmentDoc = gql`
     createdAt
     updatedAt
   }
+}
+    `;
+export const StoreThemeFragmentDoc = gql`
+    fragment StoreTheme on store_theme {
+  ID
+  createdAt
+  name
 }
     `;
 export const FundraisingCampaignFragmentDoc = gql`
@@ -16073,6 +16148,40 @@ export function useStoreDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptio
 export type StoreDetailsQueryHookResult = ReturnType<typeof useStoreDetailsQuery>;
 export type StoreDetailsLazyQueryHookResult = ReturnType<typeof useStoreDetailsLazyQuery>;
 export type StoreDetailsQueryResult = Apollo.QueryResult<StoreDetailsQuery, StoreDetailsQueryVariables>;
+export const StoreThemesDocument = gql`
+    query StoreThemes {
+  store_theme {
+    ...StoreTheme
+  }
+}
+    ${StoreThemeFragmentDoc}`;
+
+/**
+ * __useStoreThemesQuery__
+ *
+ * To run a query within a React component, call `useStoreThemesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useStoreThemesQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStoreThemesQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useStoreThemesQuery(baseOptions?: Apollo.QueryHookOptions<StoreThemesQuery, StoreThemesQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<StoreThemesQuery, StoreThemesQueryVariables>(StoreThemesDocument, options);
+      }
+export function useStoreThemesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<StoreThemesQuery, StoreThemesQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<StoreThemesQuery, StoreThemesQueryVariables>(StoreThemesDocument, options);
+        }
+export type StoreThemesQueryHookResult = ReturnType<typeof useStoreThemesQuery>;
+export type StoreThemesLazyQueryHookResult = ReturnType<typeof useStoreThemesLazyQuery>;
+export type StoreThemesQueryResult = Apollo.QueryResult<StoreThemesQuery, StoreThemesQueryVariables>;
 export const UpdateCalendarAvailabilityDocument = gql`
     mutation UpdateCalendarAvailability($productID: String!, $rrulePattern: String!, $slotDuration: Int!) {
   updateCalendarAvailability(
@@ -16239,6 +16348,38 @@ export function useUpdateStoreMutation(baseOptions?: Apollo.MutationHookOptions<
 export type UpdateStoreMutationHookResult = ReturnType<typeof useUpdateStoreMutation>;
 export type UpdateStoreMutationResult = Apollo.MutationResult<UpdateStoreMutation>;
 export type UpdateStoreMutationOptions = Apollo.BaseMutationOptions<UpdateStoreMutation, UpdateStoreMutationVariables>;
+export const UpdateThemeDocument = gql`
+    mutation UpdateTheme($storeID: String!, $themeID: String!) {
+  updateTheme(storeID: $storeID, themeID: $themeID)
+}
+    `;
+export type UpdateThemeMutationFn = Apollo.MutationFunction<UpdateThemeMutation, UpdateThemeMutationVariables>;
+
+/**
+ * __useUpdateThemeMutation__
+ *
+ * To run a mutation, you first call `useUpdateThemeMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateThemeMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateThemeMutation, { data, loading, error }] = useUpdateThemeMutation({
+ *   variables: {
+ *      storeID: // value for 'storeID'
+ *      themeID: // value for 'themeID'
+ *   },
+ * });
+ */
+export function useUpdateThemeMutation(baseOptions?: Apollo.MutationHookOptions<UpdateThemeMutation, UpdateThemeMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateThemeMutation, UpdateThemeMutationVariables>(UpdateThemeDocument, options);
+      }
+export type UpdateThemeMutationHookResult = ReturnType<typeof useUpdateThemeMutation>;
+export type UpdateThemeMutationResult = Apollo.MutationResult<UpdateThemeMutation>;
+export type UpdateThemeMutationOptions = Apollo.BaseMutationOptions<UpdateThemeMutation, UpdateThemeMutationVariables>;
 export const UploadPayPerViewContentDocument = gql`
     mutation UploadPayPerViewContent($productID: String!, $file: Upload!) {
   uploadPayPerViewContent(productID: $productID, file: $file) {

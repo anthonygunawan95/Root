@@ -127,6 +127,7 @@ type ComplexityRoot struct {
 		UpdateFundraisingCampaign     func(childComplexity int, input model.UpdateFundraisingCampaignInput) int
 		UpdateProduct                 func(childComplexity int, id string, name *string, shortDescription *string, description *string, price *float64, metadata model.JSON, isActive *bool, imageURL *string, ctaText *string, ctaEnabled *bool) int
 		UpdateStore                   func(childComplexity int, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) int
+		UpdateTheme                   func(childComplexity int, storeID string, themeID string) int
 		UploadPayPerViewContent       func(childComplexity int, productID string, file graphql.Upload) int
 	}
 
@@ -226,6 +227,7 @@ type MutationResolver interface {
 	UpdateProduct(ctx context.Context, id string, name *string, shortDescription *string, description *string, price *float64, metadata model.JSON, isActive *bool, imageURL *string, ctaText *string, ctaEnabled *bool) (bool, error)
 	DeleteProduct(ctx context.Context, id string) (bool, error)
 	UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) (bool, error)
+	UpdateTheme(ctx context.Context, storeID string, themeID string) (bool, error)
 	BuyMeeting(ctx context.Context, productID string, date string, email string) (bool, error)
 	UpdateCalendarAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) (bool, error)
 	CreateCalendarAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) (bool, error)
@@ -759,6 +761,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Mutation.UpdateStore(childComplexity, args["storeID"].(string), args["slug"].(string), args["name"].(string), args["description"].(*string), args["isActive"].(*bool), args["imageURL"].(*string), args["socials"].(*model.SocialLinkInputs)), true
+
+	case "Mutation.updateTheme":
+		if e.complexity.Mutation.UpdateTheme == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateTheme_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.UpdateTheme(childComplexity, args["storeID"].(string), args["themeID"].(string)), true
 
 	case "Mutation.uploadPayPerViewContent":
 		if e.complexity.Mutation.UploadPayPerViewContent == nil {
@@ -1454,7 +1468,7 @@ func (ec *executionContext) field_Mutation_buyQnA_args(ctx context.Context, rawA
 	var arg0 model.BuyQnAInput
 	if tmp, ok := rawArgs["input"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-		arg0, err = ec.unmarshalNBuyQnAInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐBuyQnAInput(ctx, tmp)
+		arg0, err = ec.unmarshalNBuyQnAInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐBuyQnAInput(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
@@ -1469,7 +1483,7 @@ func (ec *executionContext) field_Mutation_createAnswer_args(ctx context.Context
 	var arg0 model.CreateAnswerInput
 	if tmp, ok := rawArgs["input"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-		arg0, err = ec.unmarshalNCreateAnswerInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateAnswerInput(ctx, tmp)
+		arg0, err = ec.unmarshalNCreateAnswerInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateAnswerInput(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
@@ -1517,7 +1531,7 @@ func (ec *executionContext) field_Mutation_createCampaignUpdate_args(ctx context
 	var arg0 model.CreateCampaignUpdateInput
 	if tmp, ok := rawArgs["input"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-		arg0, err = ec.unmarshalNCreateCampaignUpdateInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateCampaignUpdateInput(ctx, tmp)
+		arg0, err = ec.unmarshalNCreateCampaignUpdateInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateCampaignUpdateInput(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
@@ -1532,7 +1546,7 @@ func (ec *executionContext) field_Mutation_createFundraisingCampaign_args(ctx co
 	var arg0 model.CreateFundraisingCampaignInput
 	if tmp, ok := rawArgs["input"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-		arg0, err = ec.unmarshalNCreateFundraisingCampaignInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateFundraisingCampaignInput(ctx, tmp)
+		arg0, err = ec.unmarshalNCreateFundraisingCampaignInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateFundraisingCampaignInput(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
@@ -1547,7 +1561,7 @@ func (ec *executionContext) field_Mutation_createFundraisingContribution_args(ct
 	var arg0 model.CreateFundraisingContributionInput
 	if tmp, ok := rawArgs["input"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-		arg0, err = ec.unmarshalNCreateFundraisingContributionInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateFundraisingContributionInput(ctx, tmp)
+		arg0, err = ec.unmarshalNCreateFundraisingContributionInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateFundraisingContributionInput(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
@@ -1616,7 +1630,7 @@ func (ec *executionContext) field_Mutation_createProduct_args(ctx context.Contex
 	var arg6 model.JSON
 	if tmp, ok := rawArgs["metadata"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("metadata"))
-		arg6, err = ec.unmarshalOJSON2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx, tmp)
+		arg6, err = ec.unmarshalOJSON2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
@@ -1709,7 +1723,7 @@ func (ec *executionContext) field_Mutation_createTip_args(ctx context.Context, r
 	var arg0 model.CreateTipInput
 	if tmp, ok := rawArgs["input"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-		arg0, err = ec.unmarshalNCreateTipInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateTipInput(ctx, tmp)
+		arg0, err = ec.unmarshalNCreateTipInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateTipInput(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
@@ -1772,7 +1786,7 @@ func (ec *executionContext) field_Mutation_updateFundraisingCampaign_args(ctx co
 	var arg0 model.UpdateFundraisingCampaignInput
 	if tmp, ok := rawArgs["input"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-		arg0, err = ec.unmarshalNUpdateFundraisingCampaignInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐUpdateFundraisingCampaignInput(ctx, tmp)
+		arg0, err = ec.unmarshalNUpdateFundraisingCampaignInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐUpdateFundraisingCampaignInput(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
@@ -1832,7 +1846,7 @@ func (ec *executionContext) field_Mutation_updateProduct_args(ctx context.Contex
 	var arg5 model.JSON
 	if tmp, ok := rawArgs["metadata"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("metadata"))
-		arg5, err = ec.unmarshalOJSON2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx, tmp)
+		arg5, err = ec.unmarshalOJSON2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
@@ -1937,12 +1951,36 @@ func (ec *executionContext) field_Mutation_updateStore_args(ctx context.Context,
 	var arg6 *model.SocialLinkInputs
 	if tmp, ok := rawArgs["socials"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("socials"))
-		arg6, err = ec.unmarshalOSocialLinkInputs2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInputs(ctx, tmp)
+		arg6, err = ec.unmarshalOSocialLinkInputs2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInputs(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
 	}
 	args["socials"] = arg6
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_updateTheme_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["storeID"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("storeID"))
+		arg0, err = ec.unmarshalNString2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["storeID"] = arg0
+	var arg1 string
+	if tmp, ok := rawArgs["themeID"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("themeID"))
+		arg1, err = ec.unmarshalNString2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["themeID"] = arg1
 	return args, nil
 }
 
@@ -3080,7 +3118,7 @@ func (ec *executionContext) _CreatorAnalytics_contributors(ctx context.Context, 
 	}
 	res := resTmp.([]*model.AnalyticsContributor)
 	fc.Result = res
-	return ec.marshalNAnalyticsContributor2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnalyticsContributorᚄ(ctx, field.Selections, res)
+	return ec.marshalNAnalyticsContributor2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnalyticsContributorᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_CreatorAnalytics_contributors(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3300,7 +3338,7 @@ func (ec *executionContext) _FundraisingCampaign_category(ctx context.Context, f
 	}
 	res := resTmp.(*model.CampaignCategory)
 	fc.Result = res
-	return ec.marshalOCampaignCategory2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignCategory(ctx, field.Selections, res)
+	return ec.marshalOCampaignCategory2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignCategory(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_FundraisingCampaign_category(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3610,7 +3648,7 @@ func (ec *executionContext) _FundraisingCampaign_contributions(ctx context.Conte
 	}
 	res := resTmp.([]*model.FundraisingContribution)
 	fc.Result = res
-	return ec.marshalOFundraisingContribution2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingContributionᚄ(ctx, field.Selections, res)
+	return ec.marshalOFundraisingContribution2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingContributionᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_FundraisingCampaign_contributions(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4079,7 +4117,7 @@ func (ec *executionContext) _Mutation_createProduct(ctx context.Context, field g
 	}
 	res := resTmp.(*model.Product)
 	fc.Result = res
-	return ec.marshalNProduct2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProduct(ctx, field.Selections, res)
+	return ec.marshalNProduct2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProduct(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_createProduct(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4287,6 +4325,61 @@ func (ec *executionContext) fieldContext_Mutation_updateStore(ctx context.Contex
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_updateStore_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateTheme(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_updateTheme(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().UpdateTheme(rctx, fc.Args["storeID"].(string), fc.Args["themeID"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_updateTheme(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateTheme_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -4541,7 +4634,7 @@ func (ec *executionContext) _Mutation_uploadPayPerViewContent(ctx context.Contex
 	}
 	res := resTmp.(*model.PayPerViewContent)
 	fc.Result = res
-	return ec.marshalNPayPerViewContent2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐPayPerViewContent(ctx, field.Selections, res)
+	return ec.marshalNPayPerViewContent2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐPayPerViewContent(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_uploadPayPerViewContent(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4659,7 +4752,7 @@ func (ec *executionContext) _Mutation_createAnswer(ctx context.Context, field gr
 	}
 	res := resTmp.(*model.Answer)
 	fc.Result = res
-	return ec.marshalNAnswer2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnswer(ctx, field.Selections, res)
+	return ec.marshalNAnswer2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnswer(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_createAnswer(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4728,7 +4821,7 @@ func (ec *executionContext) _Mutation_createFundraisingCampaign(ctx context.Cont
 	}
 	res := resTmp.(*model.FundraisingCampaign)
 	fc.Result = res
-	return ec.marshalNFundraisingCampaign2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaign(ctx, field.Selections, res)
+	return ec.marshalNFundraisingCampaign2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaign(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_createFundraisingCampaign(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4809,7 +4902,7 @@ func (ec *executionContext) _Mutation_updateFundraisingCampaign(ctx context.Cont
 	}
 	res := resTmp.(*model.FundraisingCampaign)
 	fc.Result = res
-	return ec.marshalNFundraisingCampaign2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaign(ctx, field.Selections, res)
+	return ec.marshalNFundraisingCampaign2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaign(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_updateFundraisingCampaign(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4890,7 +4983,7 @@ func (ec *executionContext) _Mutation_createFundraisingContribution(ctx context.
 	}
 	res := resTmp.(*model.FundraisingContribution)
 	fc.Result = res
-	return ec.marshalNFundraisingContribution2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingContribution(ctx, field.Selections, res)
+	return ec.marshalNFundraisingContribution2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingContribution(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_createFundraisingContribution(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -4963,7 +5056,7 @@ func (ec *executionContext) _Mutation_createCampaignUpdate(ctx context.Context, 
 	}
 	res := resTmp.(*model.CampaignUpdate)
 	fc.Result = res
-	return ec.marshalNCampaignUpdate2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignUpdate(ctx, field.Selections, res)
+	return ec.marshalNCampaignUpdate2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignUpdate(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Mutation_createCampaignUpdate(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5436,7 +5529,7 @@ func (ec *executionContext) _Product_type(ctx context.Context, field graphql.Col
 	}
 	res := resTmp.(model.ProductType)
 	fc.Result = res
-	return ec.marshalNProductType2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductType(ctx, field.Selections, res)
+	return ec.marshalNProductType2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductType(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Product_type(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5477,7 +5570,7 @@ func (ec *executionContext) _Product_metadata(ctx context.Context, field graphql
 	}
 	res := resTmp.(model.JSON)
 	fc.Result = res
-	return ec.marshalOJSON2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx, field.Selections, res)
+	return ec.marshalOJSON2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Product_metadata(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5867,7 +5960,7 @@ func (ec *executionContext) _ProductWithTips_tips(ctx context.Context, field gra
 	}
 	res := resTmp.([]*model.Tip)
 	fc.Result = res
-	return ec.marshalOTip2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐTipᚄ(ctx, field.Selections, res)
+	return ec.marshalOTip2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐTipᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_ProductWithTips_tips(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5975,7 +6068,7 @@ func (ec *executionContext) _Query_products(ctx context.Context, field graphql.C
 	}
 	res := resTmp.([]*model.Product)
 	fc.Result = res
-	return ec.marshalNProduct2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductᚄ(ctx, field.Selections, res)
+	return ec.marshalNProduct2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_products(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -6052,7 +6145,7 @@ func (ec *executionContext) _Query_product(ctx context.Context, field graphql.Co
 	}
 	res := resTmp.(*model.Product)
 	fc.Result = res
-	return ec.marshalNProduct2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProduct(ctx, field.Selections, res)
+	return ec.marshalNProduct2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProduct(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_product(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -6129,7 +6222,7 @@ func (ec *executionContext) _Query_store(ctx context.Context, field graphql.Coll
 	}
 	res := resTmp.(*model.Store)
 	fc.Result = res
-	return ec.marshalNStore2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐStore(ctx, field.Selections, res)
+	return ec.marshalNStore2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐStore(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_store(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -6204,7 +6297,7 @@ func (ec *executionContext) _Query_payPerViewContent(ctx context.Context, field 
 	}
 	res := resTmp.(*model.PayPerViewContent)
 	fc.Result = res
-	return ec.marshalNPayPerViewContent2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐPayPerViewContent(ctx, field.Selections, res)
+	return ec.marshalNPayPerViewContent2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐPayPerViewContent(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_payPerViewContent(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -6267,7 +6360,7 @@ func (ec *executionContext) _Query_whoami(ctx context.Context, field graphql.Col
 	}
 	res := resTmp.(*model.User)
 	fc.Result = res
-	return ec.marshalNUser2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐUser(ctx, field.Selections, res)
+	return ec.marshalNUser2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐUser(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_whoami(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -6435,7 +6528,7 @@ func (ec *executionContext) _Query_creatorQuestions(ctx context.Context, field g
 	}
 	res := resTmp.([]*model.Question)
 	fc.Result = res
-	return ec.marshalNQuestion2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestionᚄ(ctx, field.Selections, res)
+	return ec.marshalNQuestion2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestionᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_creatorQuestions(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -6499,7 +6592,7 @@ func (ec *executionContext) _Query_creatorFundraisingCampaigns(ctx context.Conte
 	}
 	res := resTmp.([]*model.FundraisingCampaign)
 	fc.Result = res
-	return ec.marshalNFundraisingCampaign2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaignᚄ(ctx, field.Selections, res)
+	return ec.marshalNFundraisingCampaign2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaignᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_creatorFundraisingCampaigns(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -6569,7 +6662,7 @@ func (ec *executionContext) _Query_campaignCategories(ctx context.Context, field
 	}
 	res := resTmp.([]*model.CampaignCategory)
 	fc.Result = res
-	return ec.marshalNCampaignCategory2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignCategoryᚄ(ctx, field.Selections, res)
+	return ec.marshalNCampaignCategory2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignCategoryᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_campaignCategories(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -6621,7 +6714,7 @@ func (ec *executionContext) _Query_creatorTips(ctx context.Context, field graphq
 	}
 	res := resTmp.([]*model.ProductWithTips)
 	fc.Result = res
-	return ec.marshalNProductWithTips2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductWithTipsᚄ(ctx, field.Selections, res)
+	return ec.marshalNProductWithTips2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductWithTipsᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_creatorTips(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -6679,7 +6772,7 @@ func (ec *executionContext) _Query_creatorAnalytics(ctx context.Context, field g
 	}
 	res := resTmp.(*model.CreatorAnalytics)
 	fc.Result = res
-	return ec.marshalNCreatorAnalytics2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreatorAnalytics(ctx, field.Selections, res)
+	return ec.marshalNCreatorAnalytics2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreatorAnalytics(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_creatorAnalytics(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7084,7 +7177,7 @@ func (ec *executionContext) _Question_status(ctx context.Context, field graphql.
 	}
 	res := resTmp.(model.QuestionStatus)
 	fc.Result = res
-	return ec.marshalNQuestionStatus2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestionStatus(ctx, field.Selections, res)
+	return ec.marshalNQuestionStatus2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestionStatus(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Question_status(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7213,7 +7306,7 @@ func (ec *executionContext) _Question_answer(ctx context.Context, field graphql.
 	}
 	res := resTmp.(*model.Answer)
 	fc.Result = res
-	return ec.marshalOAnswer2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnswer(ctx, field.Selections, res)
+	return ec.marshalOAnswer2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnswer(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Question_answer(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7485,7 +7578,7 @@ func (ec *executionContext) _Store_settings(ctx context.Context, field graphql.C
 	}
 	res := resTmp.(model.JSON)
 	fc.Result = res
-	return ec.marshalOJSON2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx, field.Selections, res)
+	return ec.marshalOJSON2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Store_settings(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -10434,7 +10527,7 @@ func (ec *executionContext) unmarshalInputSocialLinkInputs(ctx context.Context, 
 		switch k {
 		case "socials":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("socials"))
-			data, err := ec.unmarshalOSocialLinkInput2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInput(ctx, v)
+			data, err := ec.unmarshalOSocialLinkInput2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInput(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -10998,6 +11091,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "updateStore":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_updateStore(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updateTheme":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateTheme(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -12236,7 +12336,7 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 
 // region    ***************************** type.gotpl *****************************
 
-func (ec *executionContext) marshalNAnalyticsContributor2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnalyticsContributorᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.AnalyticsContributor) graphql.Marshaler {
+func (ec *executionContext) marshalNAnalyticsContributor2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnalyticsContributorᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.AnalyticsContributor) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -12260,7 +12360,7 @@ func (ec *executionContext) marshalNAnalyticsContributor2ᚕᚖgithubᚗcomᚋda
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNAnalyticsContributor2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnalyticsContributor(ctx, sel, v[i])
+			ret[i] = ec.marshalNAnalyticsContributor2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnalyticsContributor(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -12280,7 +12380,7 @@ func (ec *executionContext) marshalNAnalyticsContributor2ᚕᚖgithubᚗcomᚋda
 	return ret
 }
 
-func (ec *executionContext) marshalNAnalyticsContributor2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnalyticsContributor(ctx context.Context, sel ast.SelectionSet, v *model.AnalyticsContributor) graphql.Marshaler {
+func (ec *executionContext) marshalNAnalyticsContributor2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnalyticsContributor(ctx context.Context, sel ast.SelectionSet, v *model.AnalyticsContributor) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12290,11 +12390,11 @@ func (ec *executionContext) marshalNAnalyticsContributor2ᚖgithubᚗcomᚋdarre
 	return ec._AnalyticsContributor(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNAnswer2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnswer(ctx context.Context, sel ast.SelectionSet, v model.Answer) graphql.Marshaler {
+func (ec *executionContext) marshalNAnswer2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnswer(ctx context.Context, sel ast.SelectionSet, v model.Answer) graphql.Marshaler {
 	return ec._Answer(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNAnswer2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnswer(ctx context.Context, sel ast.SelectionSet, v *model.Answer) graphql.Marshaler {
+func (ec *executionContext) marshalNAnswer2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnswer(ctx context.Context, sel ast.SelectionSet, v *model.Answer) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12319,12 +12419,12 @@ func (ec *executionContext) marshalNBoolean2bool(ctx context.Context, sel ast.Se
 	return res
 }
 
-func (ec *executionContext) unmarshalNBuyQnAInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐBuyQnAInput(ctx context.Context, v interface{}) (model.BuyQnAInput, error) {
+func (ec *executionContext) unmarshalNBuyQnAInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐBuyQnAInput(ctx context.Context, v interface{}) (model.BuyQnAInput, error) {
 	res, err := ec.unmarshalInputBuyQnAInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNCampaignCategory2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignCategoryᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.CampaignCategory) graphql.Marshaler {
+func (ec *executionContext) marshalNCampaignCategory2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignCategoryᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.CampaignCategory) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -12348,7 +12448,7 @@ func (ec *executionContext) marshalNCampaignCategory2ᚕᚖgithubᚗcomᚋdarren
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNCampaignCategory2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignCategory(ctx, sel, v[i])
+			ret[i] = ec.marshalNCampaignCategory2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignCategory(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -12368,7 +12468,7 @@ func (ec *executionContext) marshalNCampaignCategory2ᚕᚖgithubᚗcomᚋdarren
 	return ret
 }
 
-func (ec *executionContext) marshalNCampaignCategory2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignCategory(ctx context.Context, sel ast.SelectionSet, v *model.CampaignCategory) graphql.Marshaler {
+func (ec *executionContext) marshalNCampaignCategory2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignCategory(ctx context.Context, sel ast.SelectionSet, v *model.CampaignCategory) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12378,11 +12478,11 @@ func (ec *executionContext) marshalNCampaignCategory2ᚖgithubᚗcomᚋdarrenmul
 	return ec._CampaignCategory(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNCampaignUpdate2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignUpdate(ctx context.Context, sel ast.SelectionSet, v model.CampaignUpdate) graphql.Marshaler {
+func (ec *executionContext) marshalNCampaignUpdate2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignUpdate(ctx context.Context, sel ast.SelectionSet, v model.CampaignUpdate) graphql.Marshaler {
 	return ec._CampaignUpdate(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNCampaignUpdate2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignUpdate(ctx context.Context, sel ast.SelectionSet, v *model.CampaignUpdate) graphql.Marshaler {
+func (ec *executionContext) marshalNCampaignUpdate2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignUpdate(ctx context.Context, sel ast.SelectionSet, v *model.CampaignUpdate) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12392,36 +12492,36 @@ func (ec *executionContext) marshalNCampaignUpdate2ᚖgithubᚗcomᚋdarrenmulia
 	return ec._CampaignUpdate(ctx, sel, v)
 }
 
-func (ec *executionContext) unmarshalNCreateAnswerInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateAnswerInput(ctx context.Context, v interface{}) (model.CreateAnswerInput, error) {
+func (ec *executionContext) unmarshalNCreateAnswerInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateAnswerInput(ctx context.Context, v interface{}) (model.CreateAnswerInput, error) {
 	res, err := ec.unmarshalInputCreateAnswerInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNCreateCampaignUpdateInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateCampaignUpdateInput(ctx context.Context, v interface{}) (model.CreateCampaignUpdateInput, error) {
+func (ec *executionContext) unmarshalNCreateCampaignUpdateInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateCampaignUpdateInput(ctx context.Context, v interface{}) (model.CreateCampaignUpdateInput, error) {
 	res, err := ec.unmarshalInputCreateCampaignUpdateInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNCreateFundraisingCampaignInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateFundraisingCampaignInput(ctx context.Context, v interface{}) (model.CreateFundraisingCampaignInput, error) {
+func (ec *executionContext) unmarshalNCreateFundraisingCampaignInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateFundraisingCampaignInput(ctx context.Context, v interface{}) (model.CreateFundraisingCampaignInput, error) {
 	res, err := ec.unmarshalInputCreateFundraisingCampaignInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNCreateFundraisingContributionInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateFundraisingContributionInput(ctx context.Context, v interface{}) (model.CreateFundraisingContributionInput, error) {
+func (ec *executionContext) unmarshalNCreateFundraisingContributionInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateFundraisingContributionInput(ctx context.Context, v interface{}) (model.CreateFundraisingContributionInput, error) {
 	res, err := ec.unmarshalInputCreateFundraisingContributionInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNCreateTipInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateTipInput(ctx context.Context, v interface{}) (model.CreateTipInput, error) {
+func (ec *executionContext) unmarshalNCreateTipInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreateTipInput(ctx context.Context, v interface{}) (model.CreateTipInput, error) {
 	res, err := ec.unmarshalInputCreateTipInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNCreatorAnalytics2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreatorAnalytics(ctx context.Context, sel ast.SelectionSet, v model.CreatorAnalytics) graphql.Marshaler {
+func (ec *executionContext) marshalNCreatorAnalytics2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreatorAnalytics(ctx context.Context, sel ast.SelectionSet, v model.CreatorAnalytics) graphql.Marshaler {
 	return ec._CreatorAnalytics(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNCreatorAnalytics2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreatorAnalytics(ctx context.Context, sel ast.SelectionSet, v *model.CreatorAnalytics) graphql.Marshaler {
+func (ec *executionContext) marshalNCreatorAnalytics2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCreatorAnalytics(ctx context.Context, sel ast.SelectionSet, v *model.CreatorAnalytics) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12493,11 +12593,11 @@ func (ec *executionContext) marshalNFloat2float64(ctx context.Context, sel ast.S
 	return graphql.WrapContextMarshaler(ctx, res)
 }
 
-func (ec *executionContext) marshalNFundraisingCampaign2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaign(ctx context.Context, sel ast.SelectionSet, v model.FundraisingCampaign) graphql.Marshaler {
+func (ec *executionContext) marshalNFundraisingCampaign2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaign(ctx context.Context, sel ast.SelectionSet, v model.FundraisingCampaign) graphql.Marshaler {
 	return ec._FundraisingCampaign(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNFundraisingCampaign2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaignᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.FundraisingCampaign) graphql.Marshaler {
+func (ec *executionContext) marshalNFundraisingCampaign2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaignᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.FundraisingCampaign) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -12521,7 +12621,7 @@ func (ec *executionContext) marshalNFundraisingCampaign2ᚕᚖgithubᚗcomᚋdar
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNFundraisingCampaign2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaign(ctx, sel, v[i])
+			ret[i] = ec.marshalNFundraisingCampaign2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaign(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -12541,7 +12641,7 @@ func (ec *executionContext) marshalNFundraisingCampaign2ᚕᚖgithubᚗcomᚋdar
 	return ret
 }
 
-func (ec *executionContext) marshalNFundraisingCampaign2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaign(ctx context.Context, sel ast.SelectionSet, v *model.FundraisingCampaign) graphql.Marshaler {
+func (ec *executionContext) marshalNFundraisingCampaign2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingCampaign(ctx context.Context, sel ast.SelectionSet, v *model.FundraisingCampaign) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12551,11 +12651,11 @@ func (ec *executionContext) marshalNFundraisingCampaign2ᚖgithubᚗcomᚋdarren
 	return ec._FundraisingCampaign(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNFundraisingContribution2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingContribution(ctx context.Context, sel ast.SelectionSet, v model.FundraisingContribution) graphql.Marshaler {
+func (ec *executionContext) marshalNFundraisingContribution2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingContribution(ctx context.Context, sel ast.SelectionSet, v model.FundraisingContribution) graphql.Marshaler {
 	return ec._FundraisingContribution(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNFundraisingContribution2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingContribution(ctx context.Context, sel ast.SelectionSet, v *model.FundraisingContribution) graphql.Marshaler {
+func (ec *executionContext) marshalNFundraisingContribution2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingContribution(ctx context.Context, sel ast.SelectionSet, v *model.FundraisingContribution) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12595,11 +12695,11 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 	return res
 }
 
-func (ec *executionContext) marshalNPayPerViewContent2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐPayPerViewContent(ctx context.Context, sel ast.SelectionSet, v model.PayPerViewContent) graphql.Marshaler {
+func (ec *executionContext) marshalNPayPerViewContent2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐPayPerViewContent(ctx context.Context, sel ast.SelectionSet, v model.PayPerViewContent) graphql.Marshaler {
 	return ec._PayPerViewContent(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNPayPerViewContent2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐPayPerViewContent(ctx context.Context, sel ast.SelectionSet, v *model.PayPerViewContent) graphql.Marshaler {
+func (ec *executionContext) marshalNPayPerViewContent2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐPayPerViewContent(ctx context.Context, sel ast.SelectionSet, v *model.PayPerViewContent) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12609,11 +12709,11 @@ func (ec *executionContext) marshalNPayPerViewContent2ᚖgithubᚗcomᚋdarrenmu
 	return ec._PayPerViewContent(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNProduct2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProduct(ctx context.Context, sel ast.SelectionSet, v model.Product) graphql.Marshaler {
+func (ec *executionContext) marshalNProduct2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProduct(ctx context.Context, sel ast.SelectionSet, v model.Product) graphql.Marshaler {
 	return ec._Product(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNProduct2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Product) graphql.Marshaler {
+func (ec *executionContext) marshalNProduct2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Product) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -12637,7 +12737,7 @@ func (ec *executionContext) marshalNProduct2ᚕᚖgithubᚗcomᚋdarrenmuliawan�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNProduct2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProduct(ctx, sel, v[i])
+			ret[i] = ec.marshalNProduct2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProduct(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -12657,7 +12757,7 @@ func (ec *executionContext) marshalNProduct2ᚕᚖgithubᚗcomᚋdarrenmuliawan�
 	return ret
 }
 
-func (ec *executionContext) marshalNProduct2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProduct(ctx context.Context, sel ast.SelectionSet, v *model.Product) graphql.Marshaler {
+func (ec *executionContext) marshalNProduct2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProduct(ctx context.Context, sel ast.SelectionSet, v *model.Product) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12667,17 +12767,17 @@ func (ec *executionContext) marshalNProduct2ᚖgithubᚗcomᚋdarrenmuliawanᚋr
 	return ec._Product(ctx, sel, v)
 }
 
-func (ec *executionContext) unmarshalNProductType2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductType(ctx context.Context, v interface{}) (model.ProductType, error) {
+func (ec *executionContext) unmarshalNProductType2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductType(ctx context.Context, v interface{}) (model.ProductType, error) {
 	var res model.ProductType
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNProductType2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductType(ctx context.Context, sel ast.SelectionSet, v model.ProductType) graphql.Marshaler {
+func (ec *executionContext) marshalNProductType2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductType(ctx context.Context, sel ast.SelectionSet, v model.ProductType) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) marshalNProductWithTips2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductWithTipsᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.ProductWithTips) graphql.Marshaler {
+func (ec *executionContext) marshalNProductWithTips2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductWithTipsᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.ProductWithTips) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -12701,7 +12801,7 @@ func (ec *executionContext) marshalNProductWithTips2ᚕᚖgithubᚗcomᚋdarrenm
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNProductWithTips2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductWithTips(ctx, sel, v[i])
+			ret[i] = ec.marshalNProductWithTips2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductWithTips(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -12721,7 +12821,7 @@ func (ec *executionContext) marshalNProductWithTips2ᚕᚖgithubᚗcomᚋdarrenm
 	return ret
 }
 
-func (ec *executionContext) marshalNProductWithTips2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductWithTips(ctx context.Context, sel ast.SelectionSet, v *model.ProductWithTips) graphql.Marshaler {
+func (ec *executionContext) marshalNProductWithTips2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProductWithTips(ctx context.Context, sel ast.SelectionSet, v *model.ProductWithTips) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12731,7 +12831,7 @@ func (ec *executionContext) marshalNProductWithTips2ᚖgithubᚗcomᚋdarrenmuli
 	return ec._ProductWithTips(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNQuestion2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestionᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Question) graphql.Marshaler {
+func (ec *executionContext) marshalNQuestion2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestionᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Question) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
 	isLen1 := len(v) == 1
@@ -12755,7 +12855,7 @@ func (ec *executionContext) marshalNQuestion2ᚕᚖgithubᚗcomᚋdarrenmuliawan
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNQuestion2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestion(ctx, sel, v[i])
+			ret[i] = ec.marshalNQuestion2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestion(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -12775,7 +12875,7 @@ func (ec *executionContext) marshalNQuestion2ᚕᚖgithubᚗcomᚋdarrenmuliawan
 	return ret
 }
 
-func (ec *executionContext) marshalNQuestion2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestion(ctx context.Context, sel ast.SelectionSet, v *model.Question) graphql.Marshaler {
+func (ec *executionContext) marshalNQuestion2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestion(ctx context.Context, sel ast.SelectionSet, v *model.Question) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12785,21 +12885,21 @@ func (ec *executionContext) marshalNQuestion2ᚖgithubᚗcomᚋdarrenmuliawanᚋ
 	return ec._Question(ctx, sel, v)
 }
 
-func (ec *executionContext) unmarshalNQuestionStatus2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestionStatus(ctx context.Context, v interface{}) (model.QuestionStatus, error) {
+func (ec *executionContext) unmarshalNQuestionStatus2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestionStatus(ctx context.Context, v interface{}) (model.QuestionStatus, error) {
 	var res model.QuestionStatus
 	err := res.UnmarshalGQL(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNQuestionStatus2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestionStatus(ctx context.Context, sel ast.SelectionSet, v model.QuestionStatus) graphql.Marshaler {
+func (ec *executionContext) marshalNQuestionStatus2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐQuestionStatus(ctx context.Context, sel ast.SelectionSet, v model.QuestionStatus) graphql.Marshaler {
 	return v
 }
 
-func (ec *executionContext) marshalNStore2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐStore(ctx context.Context, sel ast.SelectionSet, v model.Store) graphql.Marshaler {
+func (ec *executionContext) marshalNStore2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐStore(ctx context.Context, sel ast.SelectionSet, v model.Store) graphql.Marshaler {
 	return ec._Store(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNStore2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐStore(ctx context.Context, sel ast.SelectionSet, v *model.Store) graphql.Marshaler {
+func (ec *executionContext) marshalNStore2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐStore(ctx context.Context, sel ast.SelectionSet, v *model.Store) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12824,7 +12924,7 @@ func (ec *executionContext) marshalNString2string(ctx context.Context, sel ast.S
 	return res
 }
 
-func (ec *executionContext) marshalNTip2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐTip(ctx context.Context, sel ast.SelectionSet, v *model.Tip) graphql.Marshaler {
+func (ec *executionContext) marshalNTip2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐTip(ctx context.Context, sel ast.SelectionSet, v *model.Tip) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -12834,7 +12934,7 @@ func (ec *executionContext) marshalNTip2ᚖgithubᚗcomᚋdarrenmuliawanᚋroot�
 	return ec._Tip(ctx, sel, v)
 }
 
-func (ec *executionContext) unmarshalNUpdateFundraisingCampaignInput2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐUpdateFundraisingCampaignInput(ctx context.Context, v interface{}) (model.UpdateFundraisingCampaignInput, error) {
+func (ec *executionContext) unmarshalNUpdateFundraisingCampaignInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐUpdateFundraisingCampaignInput(ctx context.Context, v interface{}) (model.UpdateFundraisingCampaignInput, error) {
 	res, err := ec.unmarshalInputUpdateFundraisingCampaignInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
@@ -12854,11 +12954,11 @@ func (ec *executionContext) marshalNUpload2githubᚗcomᚋ99designsᚋgqlgenᚋg
 	return res
 }
 
-func (ec *executionContext) marshalNUser2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v model.User) graphql.Marshaler {
+func (ec *executionContext) marshalNUser2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v model.User) graphql.Marshaler {
 	return ec._User(ctx, sel, &v)
 }
 
-func (ec *executionContext) marshalNUser2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v *model.User) graphql.Marshaler {
+func (ec *executionContext) marshalNUser2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v *model.User) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
 			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
@@ -13121,7 +13221,7 @@ func (ec *executionContext) marshalN__TypeKind2string(ctx context.Context, sel a
 	return res
 }
 
-func (ec *executionContext) marshalOAnswer2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnswer(ctx context.Context, sel ast.SelectionSet, v *model.Answer) graphql.Marshaler {
+func (ec *executionContext) marshalOAnswer2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐAnswer(ctx context.Context, sel ast.SelectionSet, v *model.Answer) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -13154,7 +13254,7 @@ func (ec *executionContext) marshalOBoolean2ᚖbool(ctx context.Context, sel ast
 	return res
 }
 
-func (ec *executionContext) marshalOCampaignCategory2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignCategory(ctx context.Context, sel ast.SelectionSet, v *model.CampaignCategory) graphql.Marshaler {
+func (ec *executionContext) marshalOCampaignCategory2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐCampaignCategory(ctx context.Context, sel ast.SelectionSet, v *model.CampaignCategory) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -13193,7 +13293,7 @@ func (ec *executionContext) marshalOFloat2ᚖfloat64(ctx context.Context, sel as
 	return graphql.WrapContextMarshaler(ctx, res)
 }
 
-func (ec *executionContext) marshalOFundraisingContribution2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingContributionᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.FundraisingContribution) graphql.Marshaler {
+func (ec *executionContext) marshalOFundraisingContribution2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingContributionᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.FundraisingContribution) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -13220,7 +13320,7 @@ func (ec *executionContext) marshalOFundraisingContribution2ᚕᚖgithubᚗcom�
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNFundraisingContribution2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingContribution(ctx, sel, v[i])
+			ret[i] = ec.marshalNFundraisingContribution2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingContribution(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
@@ -13256,7 +13356,7 @@ func (ec *executionContext) marshalOInt2ᚖint(ctx context.Context, sel ast.Sele
 	return res
 }
 
-func (ec *executionContext) unmarshalOJSON2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx context.Context, v interface{}) (model.JSON, error) {
+func (ec *executionContext) unmarshalOJSON2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx context.Context, v interface{}) (model.JSON, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -13265,14 +13365,14 @@ func (ec *executionContext) unmarshalOJSON2githubᚗcomᚋdarrenmuliawanᚋroot�
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalOJSON2githubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx context.Context, sel ast.SelectionSet, v model.JSON) graphql.Marshaler {
+func (ec *executionContext) marshalOJSON2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx context.Context, sel ast.SelectionSet, v model.JSON) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	return v
 }
 
-func (ec *executionContext) unmarshalOSocialLinkInput2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInput(ctx context.Context, v interface{}) ([]*model.SocialLinkInput, error) {
+func (ec *executionContext) unmarshalOSocialLinkInput2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInput(ctx context.Context, v interface{}) ([]*model.SocialLinkInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -13284,7 +13384,7 @@ func (ec *executionContext) unmarshalOSocialLinkInput2ᚕᚖgithubᚗcomᚋdarre
 	res := make([]*model.SocialLinkInput, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalOSocialLinkInput2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInput(ctx, vSlice[i])
+		res[i], err = ec.unmarshalOSocialLinkInput2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInput(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -13292,7 +13392,7 @@ func (ec *executionContext) unmarshalOSocialLinkInput2ᚕᚖgithubᚗcomᚋdarre
 	return res, nil
 }
 
-func (ec *executionContext) unmarshalOSocialLinkInput2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInput(ctx context.Context, v interface{}) (*model.SocialLinkInput, error) {
+func (ec *executionContext) unmarshalOSocialLinkInput2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInput(ctx context.Context, v interface{}) (*model.SocialLinkInput, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -13300,7 +13400,7 @@ func (ec *executionContext) unmarshalOSocialLinkInput2ᚖgithubᚗcomᚋdarrenmu
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalOSocialLinkInputs2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInputs(ctx context.Context, v interface{}) (*model.SocialLinkInputs, error) {
+func (ec *executionContext) unmarshalOSocialLinkInputs2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInputs(ctx context.Context, v interface{}) (*model.SocialLinkInputs, error) {
 	if v == nil {
 		return nil, nil
 	}
@@ -13324,7 +13424,7 @@ func (ec *executionContext) marshalOString2ᚖstring(ctx context.Context, sel as
 	return res
 }
 
-func (ec *executionContext) marshalOTip2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐTipᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Tip) graphql.Marshaler {
+func (ec *executionContext) marshalOTip2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐTipᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Tip) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -13351,7 +13451,7 @@ func (ec *executionContext) marshalOTip2ᚕᚖgithubᚗcomᚋdarrenmuliawanᚋro
 			if !isLen1 {
 				defer wg.Done()
 			}
-			ret[i] = ec.marshalNTip2ᚖgithubᚗcomᚋdarrenmuliawanᚋrootᚑmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐTip(ctx, sel, v[i])
+			ret[i] = ec.marshalNTip2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐTip(ctx, sel, v[i])
 		}
 		if isLen1 {
 			f(i)
