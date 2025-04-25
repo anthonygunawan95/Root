@@ -121,67 +121,6 @@ export const FundraisingForm = () => {
           <div className="h-full p-4">
             <p className="text-sm text-black-700">
               {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
             </p>
           </div>
         </div>
