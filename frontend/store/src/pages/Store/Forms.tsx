@@ -42,14 +42,6 @@ const Forms = () => {
   return (
     <div className="fixed inset-0 z-[100]">
       <div className="relative h-full w-full">
-        {/** close button */}
-        <Button
-          className="absolute top-[calc(10dvh-50px)] right-2 bg-white rounded-full p-3 h-9 w-9 z-20"
-          onClick={() => setSelectedProduct(null)}
-        >
-          <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
-        </Button>
-
         {/** overlay */}
         <div className="fixed inset-0 bg-black/50 h-screen w-screen"></div>
 

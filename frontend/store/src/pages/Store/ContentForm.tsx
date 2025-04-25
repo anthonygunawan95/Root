@@ -14,6 +14,7 @@ import {
   SelectTrigger,
 } from "@setia/ui";
 import { addHours, format, parseISO } from "date-fns";
+import { XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface ContentForm {
@@ -64,8 +65,15 @@ export const ContentForm = () => {
 
   return (
     <>
-      <div className="bg-white rounded-t-3xl z-10 absolute max-h-[90dvh] overflow-y-auto w-screen bottom-0">
-        <div className="relative h-full pb-[132px] w-full">
+      <div className="bg-white rounded-t-3xl z-10 absolute max-h-[90dvh] w-screen bottom-0">
+        {/** close button */}
+        <Button
+          className="absolute -top-12 right-1 bg-white rounded-full p-3 h-9 w-9 z-[102]"
+          onClick={() => setSelectedProduct(null)}
+        >
+          <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
+        </Button>
+        <div className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[132px] w-full">
           {/** image  */}
           <img
             src={selectedProduct.imageURL || "/placeholder.svg"}
@@ -86,21 +94,6 @@ export const ContentForm = () => {
           {/** description */}
           <div className="h-full p-4 overflow-auto">
             <p className="text-sm text-black-700">
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
-              {selectedProduct.description}
               {selectedProduct.description}
             </p>
           </div>
