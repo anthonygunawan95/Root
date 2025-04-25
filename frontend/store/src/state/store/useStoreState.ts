@@ -1,4 +1,8 @@
-import { Product, Store_Products } from "@/queries/generated/graphql";
+import {
+  CreateFundraisingContributionInput,
+  Product,
+  Store_Products,
+} from "@/queries/generated/graphql";
 import { atom, useAtom } from "jotai";
 
 // selected product
@@ -35,8 +39,19 @@ const _buyQnAParamsAtom = atom<{
   question: "",
 });
 
+// fundraising
+const _fundraisingContributionAtom = atom<CreateFundraisingContributionInput>({
+  amount: 0,
+  campaignID: "",
+  isAnonymous: false,
+  message: "",
+  userEmail: "",
+});
+
 // payment
-const _productTypeAtom = atom<"calendar" | "content" | "qa">("calendar");
+const _productTypeAtom = atom<"calendar" | "content" | "qa" | "fundraising">(
+  "calendar"
+);
 const _paymentPopupOpenAtom = atom<boolean>(false);
 const _onSuccessPaymentAtom = atom<() => Promise<void> | null>();
 
@@ -66,6 +81,11 @@ export const useStoreState = () => {
   // qna
   const [buyQnAParams, setBuyQnAParams] = useAtom(_buyQnAParamsAtom);
 
+  // fundraising
+  const [fundraisingContribution, setFundraisingContribution] = useAtom(
+    _fundraisingContributionAtom
+  );
+
   return {
     // selected product
     selectedProduct,
@@ -90,5 +110,9 @@ export const useStoreState = () => {
     // qna
     buyQnAParams,
     setBuyQnAParams,
+
+    // fundraising
+    fundraisingContribution,
+    setFundraisingContribution,
   };
 };

@@ -541,7 +541,7 @@ func (r *mutationResolver) UpdateFundraisingCampaign(ctx context.Context, input 
 	}
 
 	// get product ID from fundraising ID
-	fundraising, err := r.fundraising.GetFundraisingCampaign(ctx, input.ID, u.UserID)
+	fundraising, err := r.fundraising.GetFundraisingCampaign(ctx, input.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -581,36 +581,42 @@ func (r *mutationResolver) UpdateFundraisingCampaign(ctx context.Context, input 
 // CreateFundraisingContribution is the resolver for the createFundraisingContribution field.
 func (r *mutationResolver) CreateFundraisingContribution(ctx context.Context, input model.CreateFundraisingContributionInput) (*model.FundraisingContribution, error) {
 	// get fundraisign campaign
-	campaign, err := r.fundraising.GetFundraisingCampaign(ctx, input.CampaignID, input.UserEmail)
+	campaign, err := r.fundraising.GetFundraisingCampaign(ctx, input.CampaignID)
 	if err != nil {
+		log.Println("no campaign found")
 		return nil, err
 	}
 
 	// get product
 	product, err := r.store.GetProduct(ctx, UUIDToString(campaign.ProductID))
 	if err != nil {
+		log.Println("no product found")
 		return nil, err
 	}
 
 	// get owner
 	store, err := r.store.GetStoreByID(ctx, UUIDToString(product.StoreID))
 	if err != nil {
+		log.Println("no store found")
 		return nil, err
 	}
 
 	// create contribution
-	contribution, err := r.fundraising.CreateFundraisingContribution(ctx, input.CampaignID, input.Amount, input.Message, input.IsAnonymous, input.UserEmail)
+	contribution, err := r.fundraising.CreateFundraisingContribution(ctx, input.CampaignID, input.Amount, input.UserEmail, input.IsAnonymous, input.Message)
 	if err != nil {
+		log.Println("error creating contribution")
 		return nil, err
 	}
 
 	// add to payment.orders
 	priceInt, err := product.Price.Int64Value()
 	if err != nil {
+		log.Println("error getting price")
 		return nil, err
 	}
 	_, err = r.payment.CreatePaymentOrderEntry(ctx, UUIDToString(product.ID), int(priceInt.Int64), "xendit", "pending", []byte{}, "calendar", store.CreatorID, input.UserEmail)
 	if err != nil {
+		log.Println("error creating payment order entry")
 		return nil, err
 	}
 

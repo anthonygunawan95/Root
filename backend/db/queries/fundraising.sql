@@ -20,7 +20,7 @@ RETURNING *;
 
 -- name: GetFundraisingCampaign :one
 SELECT * FROM fundraising.campaigns
-WHERE "ID" = $1 AND "creatorID" = $2;
+WHERE "ID" = $1;
 
 -- name: GetFundraisingCampaigns :many
 SELECT * FROM fundraising.campaigns

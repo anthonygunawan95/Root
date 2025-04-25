@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  formatDateDDMMYYYY,
   Input,
   Progress,
   useToast,
@@ -17,15 +18,11 @@ import {
 import { Store_Products } from "@/queries/generated/graphql";
 import { useFundraisingContributions } from "@/state/store/useFundraisingContributions";
 import { useTracking } from "@/state/analytics/useTracking";
+import { useStoreState } from "@/state";
 
 interface Props {
   fundraising: Store_Products;
 }
-
-const formatDate = (date: string | Date) => {
-  const d = new Date(date);
-  return d.toLocaleDateString("id-ID");
-};
 
 const formatIDR = (number: number) => {
   return new Intl.NumberFormat("id-ID", {
@@ -48,6 +45,9 @@ const Fundraising = ({ fundraising }: Props) => {
 
   const totalFund =
     campaign?.contributions?.reduce((acc, val) => acc + val.amount, 0) || 0;
+
+  // set selected product
+  const { setSelectedProduct } = useStoreState();
 
   const { createContribution, loading } = useFundraisingContributions();
   const { toast } = useToast();
@@ -92,103 +92,62 @@ const Fundraising = ({ fundraising }: Props) => {
   }, [fundraising, isOpen]);
 
   return (
-    <div className="bg-[#282828] rounded-lg overflow-hidden p-4 md:p-5">
-      <div className="text-white mb-6 md:mb-8">
+    <div className="bg-[#282828] rounded-2xl overflow-hidden p-6">
+      <div className="text-white mb-6">
         <div className="flex items-center mb-2">
-          <h3 className="text-lg font-bold md:text-xl">{fundraising.name}</h3>
-          <Bookmark className="ml-2 w-5 h-5 md:w-6 md:h-6 text-white" />
+          <h3 className="font-bold text-2xl">{fundraising.name}</h3>
         </div>
-        <p className="text-xs text-gray-300 md:text-sm mb-4">
-          {fundraising.description}
-        </p>
+        <p className="text-xs text-white/70 mb-4">{fundraising.description}</p>
 
         <div className="flex justify-center">
           <img
             src={fundraising.imageURL || "/placeholder.svg"}
             alt={fundraising.name}
-            width={80}
-            height={80}
-            className="w-full h-64 object-cover rounded-md"
+            className="w-full object-cover rounded-xl max-h-[240px]"
           />
         </div>
       </div>
 
       {campaign && (
-        <div className="bg-white rounded-lg p-4 md:p-5">
-          <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-2 md:mb-3">
-            <h3 className="font-bold md:text-lg">{campaign?.title}</h3>
-            <span className="text-xs text-[#9d9fa1] mt-1 sm:mt-0 md:text-sm">
-              {formatDate(campaign?.deadline)}
+        <div className="bg-white rounded-lg p-3">
+          <div className="flex justify-between items-center mb-2 md:mb-3">
+            <h3 className="font-bold overflow-hidden text-ellipsis whitespace-nowrap">
+              {campaign?.title}
+            </h3>
+            <span className="text-xs text-black-700">
+              Until {formatDateDDMMYYYY(campaign?.deadline)}
             </span>
           </div>
 
-          <div className="h-2 md:h-3 bg-[#eaecf0] rounded-full mb-3 md:mb-4">
+          <div className="h-2 md:h-3 bg-[#eaecf0] rounded-full mb-3">
             <Progress value={(totalFund / campaign?.amount) * 100} />
           </div>
 
-          <div className="flex justify-between text-xs md:text-sm mb-3 md:mb-4">
+          <div className="flex justify-between text-xs mb-4">
             <div>
-              <p className="text-[#9d9fa1]">Have Funded</p>
+              <p className="text-black-700">Have Funded</p>
               <p className="font-bold">{formatIDR(totalFund)}</p>
             </div>
             <div className="text-right">
-              <p className="text-[#9d9fa1]">Targeted Fund</p>
+              <p className="text-black-700">Targeted Fund</p>
               <p className="font-bold">{formatIDR(campaign?.amount)}</p>
             </div>
           </div>
 
           <div className="flex gap-2 md:gap-3 justify-center items-center">
-            <Button className="flex items-center justify-center rounded-md border border-[#eaecf0] px-3 py-2 text-sm md:text-base md:py-3 flex-1 hover:bg-[#f9f9f9] transition-colors">
+            <Button className="flex items-center justify-center rounded-md px-3 py-2 text-sm md:text-base md:py-3 flex-1 hover:bg-[#f9f9f9] transition-colors">
               More Information
-              <Info className="w-4 h-4 ml-1 md:w-5 md:h-5" />
+              <img src={"/arrow-right-circle.svg"} className="w-4 h-4 ml-1" />
             </Button>
-            <Dialog open={isOpen} onOpenChange={(open) => setIsOpen(open)}>
-              <DialogTrigger asChild>
-                <Button className="flex items-center justify-center rounded-md bg-[#a27035] text-white px-3 py-2 text-sm md:text-base md:py-3 flex-1 sm:mt-0 hover:bg-[#b88040] transition-colors">
-                  {fundraising?.ctaText}
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="bg-white max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle>{campaign?.title}</DialogTitle>
-                  <DialogDescription>{campaign?.description}</DialogDescription>
-                </DialogHeader>
-                <form className="grid gap-4 py-4" onSubmit={handleSubmit}>
-                  <Input
-                    id="amount"
-                    ref={amountRef}
-                    placeholder="Amount"
-                    className="w-full"
-                  />
-                  <Input
-                    id="message"
-                    ref={messageRef}
-                    placeholder="Message"
-                    className="w-full"
-                  />
-                  <Input
-                    id="email"
-                    ref={emailRef}
-                    placeholder="Email"
-                    className="w-full"
-                  />
-                  <div className="space-x-2">
-                    <Checkbox
-                      checked={isAnonymous}
-                      onChange={() => setIsAnonymous(!isAnonymous)}
-                    />{" "}
-                    <span>Anonymous</span>
-                  </div>
-                  <Button
-                    type="submit"
-                    className="w-full bg-[#a27035] text-white py-3 rounded-lg mt-4 font-medium md:py-4 md:text-base"
-                    disabled={loading}
-                  >
-                    Submit
-                  </Button>
-                </form>
-              </DialogContent>
-            </Dialog>
+
+            <Button
+              className="flex items-center justify-center bg-[#a27035] text-white px-3 py-2 text-sm flex-1 hover:bg-[#b88040] transition-colors !h-10 !rounded-xl"
+              onClick={() => {
+                setSelectedProduct(fundraising);
+              }}
+            >
+              {fundraising?.ctaText}
+            </Button>
           </div>
         </div>
       )}

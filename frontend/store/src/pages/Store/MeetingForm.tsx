@@ -152,96 +152,98 @@ export const MeetingForm = () => {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-row items-center justify-between">
-        <h2 className="text-lg font-bold">{selectedProduct?.name}</h2>
-        <Button
-          className="!p-0"
-          onClick={() => setSelectedProduct(null)}
-          disabled={buyMeetingLoading}
-        >
-          <XMarkIcon className="text-black h-6 w-6" strokeWidth={2} />
-        </Button>
-      </div>
+    <>
       <div className="flex flex-col gap-4">
-        <p>{selectedProduct?.description}</p>
-        <div className="flex flex-col gap-1">
-          <DatePicker
-            rrule={selectedProduct?.availability?.rrulePattern || ""}
-            selectedDate={formProduct.date}
-            setSelectedDate={(date: Date | null) =>
-              setFormProduct({
-                ...formProduct,
-                date: date,
-              })
-            }
-          />
+        <div className="flex flex-row items-center justify-between">
+          <h2 className="text-lg font-bold">{selectedProduct?.name}</h2>
+          <Button
+            className="!p-0"
+            onClick={() => setSelectedProduct(null)}
+            disabled={buyMeetingLoading}
+          >
+            <XMarkIcon className="text-black h-6 w-6" strokeWidth={2} />
+          </Button>
         </div>
-        <div className="flex flex-col gap-1">
-          <p className="text-base">Time Slot (WIB Timezone)</p>
-          <Select
-            size="lg"
+        <div className="flex flex-col gap-4">
+          <p>{selectedProduct?.description}</p>
+          <div className="flex flex-col gap-1">
+            <DatePicker
+              rrule={selectedProduct?.availability?.rrulePattern || ""}
+              selectedDate={formProduct.date}
+              setSelectedDate={(date: Date | null) =>
+                setFormProduct({
+                  ...formProduct,
+                  date: date,
+                })
+              }
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <p className="text-base">Time Slot (WIB Timezone)</p>
+            <Select
+              size="lg"
+              width="full"
+              value={selectedTimeSlot.value}
+              onValueChange={(value) => {
+                const timeSlot = timeSlotOptions.find(
+                  (time) => time.value === value
+                );
+                if (!timeSlot) return;
+                setSelectedTimeSlot(timeSlot);
+              }}
+              disabled={
+                buyMeetingLoading ||
+                timeSlotOptions.length === 0 ||
+                formProduct.date === null ||
+                availableTimeSlotsLoading
+              }
+            >
+              <SelectTrigger>
+                {availableTimeSlotsLoading
+                  ? "Loading..."
+                  : selectedTimeSlot.label}
+              </SelectTrigger>
+              <SelectContent>
+                {timeSlotOptions.map((time) => (
+                  <SelectItem value={time.value}>{time.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-col gap-1">
+            <p className="text-base">Email</p>
+            <Input
+              type="email"
+              value={formProduct.email}
+              onChange={(e) =>
+                setFormProduct({ ...formProduct, email: e.target.value })
+              }
+              disabled={buyMeetingLoading}
+              placeholder="Enter your email"
+              width="full"
+              inputSize="lg"
+            />
+          </div>
+          <div className="flex flex-row items-center justify-between font-bold">
+            <p>Price</p>
+            <p>{formatCurrency(selectedProduct?.price || 0, "IDR")}</p>
+          </div>
+          <Button
+            variant="primary"
             width="full"
-            value={selectedTimeSlot.value}
-            onValueChange={(value) => {
-              const timeSlot = timeSlotOptions.find(
-                (time) => time.value === value
-              );
-              if (!timeSlot) return;
-              setSelectedTimeSlot(timeSlot);
-            }}
+            size="lg"
             disabled={
               buyMeetingLoading ||
-              timeSlotOptions.length === 0 ||
               formProduct.date === null ||
-              availableTimeSlotsLoading
+              formProduct.email === ""
             }
+            loading={buyMeetingLoading}
+            onClick={() => onSubmit()}
           >
-            <SelectTrigger>
-              {availableTimeSlotsLoading
-                ? "Loading..."
-                : selectedTimeSlot.label}
-            </SelectTrigger>
-            <SelectContent>
-              {timeSlotOptions.map((time) => (
-                <SelectItem value={time.value}>{time.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            <p className="text-base">Schedule Meeting</p>
+          </Button>
         </div>
-        <div className="flex flex-col gap-1">
-          <p className="text-base">Email</p>
-          <Input
-            type="email"
-            value={formProduct.email}
-            onChange={(e) =>
-              setFormProduct({ ...formProduct, email: e.target.value })
-            }
-            disabled={buyMeetingLoading}
-            placeholder="Enter your email"
-            width="full"
-            inputSize="lg"
-          />
-        </div>
-        <div className="flex flex-row items-center justify-between font-bold">
-          <p>Price</p>
-          <p>{formatCurrency(selectedProduct?.price || 0, "IDR")}</p>
-        </div>
-        <Button
-          variant="primary"
-          width="full"
-          size="lg"
-          disabled={
-            buyMeetingLoading ||
-            formProduct.date === null ||
-            formProduct.email === ""
-          }
-          loading={buyMeetingLoading}
-          onClick={() => onSubmit()}
-        >
-          <p className="text-base">Schedule Meeting</p>
-        </Button>
       </div>
-    </div>
+    </>
   );
 };

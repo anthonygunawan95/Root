@@ -13,18 +13,25 @@ export const useBuyQnA = () => {
     productID: string;
     question: string;
   }) => {
-    const resp = await _buyQnA({
-      variables: {
-        input: {
-          userEmail: email,
-          productID: productID,
-          questionText: question,
+    try {
+      const resp = await _buyQnA({
+        variables: {
+          input: {
+            userEmail: email,
+            productID: productID,
+            questionText: question,
+          },
         },
-      },
-    });
-    const success = resp.data?.buyQnA;
-    if (success) {
-      return true;
+      });
+      const success = resp.data?.buyQnA;
+      if (success) {
+        return true;
+      }
+
+      return false;
+    } catch (error) {
+      console.error(error);
+      return false;
     }
   };
 

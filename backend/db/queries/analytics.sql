@@ -1,11 +1,11 @@
 -- analytics
 -- name: CreateStoreView :exec
-INSERT INTO analytics.store_views ("storeID", "ipAddress", "userAgent")
-VALUES ($1, $2, $3);
+INSERT INTO analytics.store_views ("storeID", "ipAddress", "userAgent", "creatorID")
+VALUES ($1, $2, $3, $4);
 
 -- name: CreateProductView :exec
-INSERT INTO analytics.product_views ("productID", "ipAddress", "userAgent")
-VALUES ($1, $2, $3);
+INSERT INTO analytics.product_views ("productID", "ipAddress", "userAgent", "creatorID")
+VALUES ($1, $2, $3, $4);
 
 -- name: GetStoreViews :many
 SELECT * FROM analytics.store_views

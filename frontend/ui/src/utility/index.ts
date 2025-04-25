@@ -10,3 +10,4 @@ export * from "./renderSocialIcon";
 export * from "./renderProductTypeIcon";
 export * from "./rrule";
 export * from "./calculateFeeAmount";
+export * from "./smoothScroll";

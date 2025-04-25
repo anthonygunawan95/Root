@@ -106,16 +106,11 @@ func (q *Queries) CreateFundraisingContribution(ctx context.Context, arg CreateF
 
 const getFundraisingCampaign = `-- name: GetFundraisingCampaign :one
 SELECT "ID", title, description, "productID", "creatorID", "imageURL", deadline, amount, "createdAt", "updatedAt" FROM fundraising.campaigns
-WHERE "ID" = $1 AND "creatorID" = $2
+WHERE "ID" = $1
 `
 
-type GetFundraisingCampaignParams struct {
-	ID        pgtype.UUID
-	CreatorID string
-}
-
-func (q *Queries) GetFundraisingCampaign(ctx context.Context, arg GetFundraisingCampaignParams) (FundraisingCampaign, error) {
-	row := q.db.QueryRow(ctx, getFundraisingCampaign, arg.ID, arg.CreatorID)
+func (q *Queries) GetFundraisingCampaign(ctx context.Context, id pgtype.UUID) (FundraisingCampaign, error) {
+	row := q.db.QueryRow(ctx, getFundraisingCampaign, id)
 	var i FundraisingCampaign
 	err := row.Scan(
 		&i.ID,

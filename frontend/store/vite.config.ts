@@ -17,4 +17,7 @@ export default defineConfig({
       "@/state/*": "/src/state/*",
     },
   },
+  server: {
+    host: "0.0.0.0",
+  },
 });

@@ -1001,7 +1001,10 @@ CREATE TABLE store.theme (
     "ID" integer NOT NULL,
     name character varying NOT NULL,
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
-    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    price integer DEFAULT 0 NOT NULL,
+    category character varying,
+    description text
 );
 
 

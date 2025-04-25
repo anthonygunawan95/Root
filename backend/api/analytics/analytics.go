@@ -20,9 +20,11 @@ type Analytics struct {
 type DB interface {
 	CreateStoreView(ctx context.Context, params db.CreateStoreViewParams) error
 	GetStoreBySlug(ctx context.Context, slug string) (db.StoreStore, error)
+	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
 	CreateProductView(ctx context.Context, params db.CreateProductViewParams) error
 	GetStoreViews(ctx context.Context, creatorID string) ([]db.AnalyticsStoreView, error)
 	GetProductViews(ctx context.Context, creatorID string) ([]db.AnalyticsProductView, error)
+	GetStoreByID(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
 }
 
 var cachedStoreViews = map[string]string{}   // key is {ip}-{slug} value is time
@@ -74,6 +76,7 @@ func (a *Analytics) CreateStoreView(ctx context.Context, ip string, userAgent st
 		IpAddress: ip,
 		UserAgent: userAgent,
 		StoreID:   store.ID,
+		CreatorID: store.CreatorID,
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)
@@ -111,11 +114,26 @@ func (a *Analytics) CreateProductView(ctx context.Context, ip string, userAgent 
 		}
 	}
 
+	// find creator id by product id
+	product, err := a.db.GetProduct(ctx, dbtype.New(productID).UUID())
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
+
+	// find store by product id
+	store, err := a.db.GetStoreByID(ctx, product.StoreID)
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
+
 	// create db entry
-	err := a.db.CreateProductView(ctx, db.CreateProductViewParams{
+	err = a.db.CreateProductView(ctx, db.CreateProductViewParams{
 		IpAddress: ip,
 		UserAgent: userAgent,
-		ProductID: dbtype.New(productID).UUID(),
+		ProductID: product.ID,
+		CreatorID: store.CreatorID,
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)

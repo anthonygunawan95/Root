@@ -16,3 +16,11 @@ export const formatDate = (date: Date) => {
   }
   return `${format(formattedDate, "yyyy-MM-dd")}T00:00:00`;
 };
+
+export const formatDateDDMMYYYY = (
+  date: Date,
+  _format: string = "dd/MM/yyyy"
+) => {
+  if (!date) return "";
+  return format(date, _format);
+};

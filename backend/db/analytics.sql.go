@@ -12,35 +12,47 @@ import (
 )
 
 const createProductView = `-- name: CreateProductView :exec
-INSERT INTO analytics.product_views ("productID", "ipAddress", "userAgent")
-VALUES ($1, $2, $3)
+INSERT INTO analytics.product_views ("productID", "ipAddress", "userAgent", "creatorID")
+VALUES ($1, $2, $3, $4)
 `
 
 type CreateProductViewParams struct {
 	ProductID pgtype.UUID
 	IpAddress string
 	UserAgent string
+	CreatorID string
 }
 
 func (q *Queries) CreateProductView(ctx context.Context, arg CreateProductViewParams) error {
-	_, err := q.db.Exec(ctx, createProductView, arg.ProductID, arg.IpAddress, arg.UserAgent)
+	_, err := q.db.Exec(ctx, createProductView,
+		arg.ProductID,
+		arg.IpAddress,
+		arg.UserAgent,
+		arg.CreatorID,
+	)
 	return err
 }
 
 const createStoreView = `-- name: CreateStoreView :exec
-INSERT INTO analytics.store_views ("storeID", "ipAddress", "userAgent")
-VALUES ($1, $2, $3)
+INSERT INTO analytics.store_views ("storeID", "ipAddress", "userAgent", "creatorID")
+VALUES ($1, $2, $3, $4)
 `
 
 type CreateStoreViewParams struct {
 	StoreID   pgtype.UUID
 	IpAddress string
 	UserAgent string
+	CreatorID string
 }
 
 // analytics
 func (q *Queries) CreateStoreView(ctx context.Context, arg CreateStoreViewParams) error {
-	_, err := q.db.Exec(ctx, createStoreView, arg.StoreID, arg.IpAddress, arg.UserAgent)
+	_, err := q.db.Exec(ctx, createStoreView,
+		arg.StoreID,
+		arg.IpAddress,
+		arg.UserAgent,
+		arg.CreatorID,
+	)
 	return err
 }
 

@@ -6,6 +6,7 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import {
   Button,
   formatCurrency,
+  formatIDR,
   Input,
   Select,
   SelectContent,
@@ -59,51 +60,79 @@ export const ContentForm = () => {
     }
   };
 
+  if (!selectedProduct) return null;
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-row items-center justify-between">
-        <h2 className="text-lg font-bold">{selectedProduct?.name}</h2>
-        <Button
-          className="!p-0"
-          onClick={() => setSelectedProduct(null)}
-          disabled={buyContentLoading}
-        >
-          <XMarkIcon className="text-black h-6 w-6" strokeWidth={2} />
-        </Button>
-      </div>
-      <div className="flex flex-col gap-4">
-        <div>
-          <p className="text-base">{selectedProduct?.description}</p>
-        </div>
-        <div className="flex flex-col gap-1">
-          <p className="text-base">Email</p>
-          <Input
-            type="email"
-            value={formProduct.email}
-            onChange={(e) =>
-              setFormProduct({ ...formProduct, email: e.target.value })
-            }
-            disabled={buyContentLoading}
-            placeholder="Enter your email"
-            width="full"
-            inputSize="lg"
+    <>
+      <div className="bg-white rounded-t-3xl z-10 absolute max-h-[90dvh] overflow-y-auto w-screen bottom-0">
+        <div className="relative h-full pb-[132px] w-full">
+          {/** image  */}
+          <img
+            src={selectedProduct.imageURL || "/placeholder.svg"}
+            alt={selectedProduct.name}
+            className="w-full aspect-[1.5] object-cover rounded-t-3xl"
           />
+
+          {/** header */}
+          <div className="p-4 pb-0 flex flex-col gap-1">
+            <p className="text-base text-black-700 font-bold">
+              {selectedProduct.name}
+            </p>
+            <p className="text-xl text-black-700 font-bold">
+              {formatIDR(selectedProduct.price)}
+            </p>
+          </div>
+
+          {/** description */}
+          <div className="h-full p-4 overflow-auto">
+            <p className="text-sm text-black-700">
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+              {selectedProduct.description}
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 px-4 fixed bg-white bottom-0 py-4 w-full">
+            <div className="flex flex-col gap-1">
+              <Input
+                type="email"
+                value={formProduct.email}
+                onChange={(e) =>
+                  setFormProduct({ ...formProduct, email: e.target.value })
+                }
+                disabled={buyContentLoading}
+                placeholder="Enter your email"
+                width="full"
+                inputSize="xl"
+                className="rounded-xl !text-base"
+              />
+            </div>
+            <Button
+              variant="primary"
+              width="full"
+              size="xl"
+              disabled={buyContentLoading || formProduct.email === ""}
+              loading={buyContentLoading}
+              onClick={() => onSubmit()}
+              className="!rounded-xl !bg-[#A27035]"
+            >
+              <p className="text-base">Buy Content</p>
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-row items-center justify-between font-bold">
-          <p>Price</p>
-          <p>{formatCurrency(selectedProduct?.price || 0, "IDR")}</p>
-        </div>
-        <Button
-          variant="primary"
-          width="full"
-          size="lg"
-          disabled={buyContentLoading || formProduct.email === ""}
-          loading={buyContentLoading}
-          onClick={() => onSubmit()}
-        >
-          <p className="text-base">Buy Content</p>
-        </Button>
       </div>
-    </div>
+    </>
   );
 };

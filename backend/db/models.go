@@ -680,10 +680,13 @@ type StoreStore struct {
 }
 
 type StoreTheme struct {
-	ID        int32
-	Name      string
-	CreatedAt pgtype.Timestamptz
-	UpdatedAt pgtype.Timestamptz
+	ID          int32
+	Name        string
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
+	Price       int32
+	Category    pgtype.Text
+	Description pgtype.Text
 }
 
 type TipsTip struct {

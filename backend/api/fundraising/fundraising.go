@@ -23,7 +23,7 @@ type DB interface {
 
 	CreateFundraisingCampaign(ctx context.Context, params db.CreateFundraisingCampaignParams) (db.FundraisingCampaign, error)
 	UpdateFundraisingCampaign(ctx context.Context, params db.UpdateFundraisingCampaignParams) (db.FundraisingCampaign, error)
-	GetFundraisingCampaign(ctx context.Context, params db.GetFundraisingCampaignParams) (db.FundraisingCampaign, error)
+	GetFundraisingCampaign(ctx context.Context, id dbtype.UUID) (db.FundraisingCampaign, error)
 	CreateFundraisingContribution(ctx context.Context, params db.CreateFundraisingContributionParams) (db.FundraisingContribution, error)
 	GetFundraisingContributions(ctx context.Context, campaignID dbtype.UUID) ([]db.FundraisingContribution, error)
 	GetFundraisingCampaigns(ctx context.Context, creatorID string) ([]db.FundraisingCampaign, error)
@@ -78,15 +78,12 @@ func (f *Fundraising) UpdateFundraisingCampaign(ctx context.Context, id string, 
 }
 
 // Get fundraising campaign
-func (f *Fundraising) GetFundraisingCampaign(ctx context.Context, id string, creatorID string) (*db.FundraisingCampaign, error) {
-	logger := f.logger.With("id", id, "creatorID", creatorID)
+func (f *Fundraising) GetFundraisingCampaign(ctx context.Context, id string) (*db.FundraisingCampaign, error) {
+	logger := f.logger.With("id", id)
 
 	defer logger.Info("get fundraising campaign")
 
-	campaign, err := f.db.GetFundraisingCampaign(ctx, db.GetFundraisingCampaignParams{
-		ID:        dbtype.New(id).UUID(),
-		CreatorID: creatorID,
-	})
+	campaign, err := f.db.GetFundraisingCampaign(ctx, dbtype.New(id).UUID())
 	if err != nil {
 		return nil, err
 	}

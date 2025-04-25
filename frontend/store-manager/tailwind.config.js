@@ -11,6 +11,10 @@ export default {
         gray: {
           200: "#EAECF0",
         },
+        black: {
+          DEFAULT: "#000000",
+          700: "#282828",
+        },
         primary: {
           100: "#e6f5eb",
           border: "#3E9A6F",
