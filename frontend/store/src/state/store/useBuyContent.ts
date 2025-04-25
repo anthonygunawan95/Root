@@ -1,7 +1,10 @@
 import { useBuyContentMutation } from "@/queries/generated/graphql";
-
+import { useToast } from "@setia/ui";
 export const useBuyContent = () => {
   const [_buyContent, { data, loading, error }] = useBuyContentMutation();
+
+  // toast
+  const { toast } = useToast();
 
   const buyContent = async ({
     productID,
@@ -20,15 +23,18 @@ export const useBuyContent = () => {
       });
       const success = resp.data?.buyContent;
       if (success) {
+        toast({
+          title: "Success",
+          description: "You will get access to the content shortly via email.",
+        });
         return true;
       }
     } catch (e: any) {
       console.log("error: ", e);
-      if (e.message === "calendar is not available") {
-        alert(
-          "This time slot is no longer available. Please choose another one."
-        );
-      }
+      toast({
+        title: "Error",
+        description: "Failed to purchase content. Please try again.",
+      });
     }
     return false;
   };

@@ -1,8 +1,12 @@
 import { useBuyQnAMutation, BuyQnAInput } from "@/queries/generated/graphql";
 import { useStoreState } from "./useStoreState";
+import { useToast } from "@setia/ui";
 
 export const useBuyQnA = () => {
   const [_buyQnA, { data, loading, error }] = useBuyQnAMutation();
+
+  // toast
+  const { toast } = useToast();
 
   const buyQnA = async ({
     email,
@@ -25,12 +29,20 @@ export const useBuyQnA = () => {
       });
       const success = resp.data?.buyQnA;
       if (success) {
+        toast({
+          title: "Success",
+          description: "You successfully sent your question.",
+        });
         return true;
       }
 
       return false;
     } catch (error) {
       console.error(error);
+      toast({
+        title: "Error",
+        description: "Failed to send your question. Please try again.",
+      });
       return false;
     }
   };

@@ -1,7 +1,10 @@
 import { useBuyMeetingMutation } from "@/queries/generated/graphql";
-
+import { useToast } from "@setia/ui";
 export const useBuyMeeting = () => {
   const [_buyMeeting, { data, loading, error }] = useBuyMeetingMutation();
+
+  // toast
+  const { toast } = useToast();
 
   const buyMeeting = async ({
     productID,
@@ -23,6 +26,10 @@ export const useBuyMeeting = () => {
       });
       const success = resp.data?.buyMeeting;
       if (success) {
+        toast({
+          title: "Success",
+          description: "You will get meeting invite shortly via email.",
+        });
         return true;
       }
     } catch (e: any) {
