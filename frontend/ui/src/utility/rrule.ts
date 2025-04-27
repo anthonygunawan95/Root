@@ -1,8 +1,8 @@
 interface RRuleComponents {
-  freq: string | null;
-  byDay: string[] | null;
-  byHour: number[] | null;
-  byMinute: number[] | null;
+  freq: string | null
+  byDay: string[] | null
+  byHour: number[] | null
+  byMinute: number[] | null
 }
 
 export const parseRRule = (rrule: string): RRuleComponents => {
@@ -12,37 +12,37 @@ export const parseRRule = (rrule: string): RRuleComponents => {
     byDay: null,
     byHour: null,
     byMinute: null,
-  };
+  }
 
   // Split the RRULE into components
-  const parts = rrule.split(";");
+  const parts = rrule.split(';')
 
   parts.forEach((part) => {
-    if (part.startsWith("FREQ=")) {
-      components.freq = part.replace("FREQ=", "");
-    } else if (part.startsWith("BYDAY=")) {
-      components.byDay = part.replace("BYDAY=", "").split(",");
-    } else if (part.startsWith("BYHOUR=")) {
+    if (part.startsWith('FREQ=')) {
+      components.freq = part.replace('FREQ=', '')
+    } else if (part.startsWith('BYDAY=')) {
+      components.byDay = part.replace('BYDAY=', '').split(',')
+    } else if (part.startsWith('BYHOUR=')) {
       components.byHour = part
-        .replace("BYHOUR=", "")
-        .split(",")
-        .map((h) => parseInt(h, 10));
-    } else if (part.startsWith("BYMINUTE=")) {
+        .replace('BYHOUR=', '')
+        .split(',')
+        .map((h) => parseInt(h, 10))
+    } else if (part.startsWith('BYMINUTE=')) {
       components.byMinute = part
-        .replace("BYMINUTE=", "")
-        .split(",")
-        .map((m) => parseInt(m, 10));
+        .replace('BYMINUTE=', '')
+        .split(',')
+        .map((m) => parseInt(m, 10))
     }
-  });
+  })
 
-  return components;
-};
+  return components
+}
 
 interface TimeSlotMap {
   [month: string]: {
-    dates: number[];
-    timeSlots: string[];
-  };
+    dates: number[]
+    timeSlots: string[]
+  }
 }
 
 /**
@@ -59,9 +59,9 @@ function dayCodeToNumber(dayCode: string): number {
     TH: 4,
     FR: 5,
     SA: 6,
-  };
+  }
 
-  return dayMap[dayCode];
+  return dayMap[dayCode]
 }
 
 /**
@@ -76,19 +76,19 @@ function getDatesForMonth(
   month: number,
   weekdays: number[]
 ): number[] {
-  const dates: number[] = [];
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const dates: number[] = []
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
 
   for (let day = 1; day <= daysInMonth; day++) {
-    const date = new Date(year, month, day);
-    const dayOfWeek = date.getDay();
+    const date = new Date(year, month, day)
+    const dayOfWeek = date.getDay()
 
     if (weekdays.includes(dayOfWeek)) {
-      dates.push(day);
+      dates.push(day)
     }
   }
 
-  return dates;
+  return dates
 }
 
 /**
@@ -98,17 +98,17 @@ function getDatesForMonth(
  * @returns Formatted time slots (e.g., "18:00")
  */
 function createTimeSlots(hours: number[], minutes: number[]): string[] {
-  const timeSlots: string[] = [];
+  const timeSlots: string[] = []
 
   for (const hour of hours) {
     for (const minute of minutes) {
-      const formattedHour = hour.toString().padStart(2, "0");
-      const formattedMinute = minute.toString().padStart(2, "0");
-      timeSlots.push(`${formattedHour}:${formattedMinute}`);
+      const formattedHour = hour.toString().padStart(2, '0')
+      const formattedMinute = minute.toString().padStart(2, '0')
+      timeSlots.push(`${formattedHour}:${formattedMinute}`)
     }
   }
 
-  return timeSlots;
+  return timeSlots
 }
 
 /**
@@ -122,29 +122,48 @@ export function generateTimeSlotMap(
   year: number = new Date().getFullYear()
 ): TimeSlotMap {
   // Create the result map
-  const result: TimeSlotMap = {};
+  const result: TimeSlotMap = {}
 
   // Convert day codes to day numbers
-  const weekdays = parsedRRule.byDay?.map(dayCodeToNumber) ?? [];
+  const weekdays = parsedRRule.byDay?.map(dayCodeToNumber) ?? []
 
   // Create time slots
   const timeSlots = createTimeSlots(
     parsedRRule.byHour ?? [],
     parsedRRule.byMinute ?? []
-  );
+  )
 
   // Generate data for each month
   for (let month = 0; month < 12; month++) {
-    const monthName = new Date(year, month, 1).toLocaleString("default", {
-      month: "long",
-    });
-    const dates = getDatesForMonth(year, month, weekdays);
+    const monthName = new Date(year, month, 1).toLocaleString('default', {
+      month: 'long',
+    })
+    const dates = getDatesForMonth(year, month, weekdays)
 
     result[monthName] = {
       dates,
       timeSlots,
-    };
+    }
   }
 
-  return result;
+  return result
+}
+
+export const convertMonthToNumber = (month: string): number => {
+  const monthMap: { [key: string]: number } = {
+    January: 0,
+    February: 1,
+    March: 2,
+    April: 3,
+    May: 4,
+    June: 5,
+    July: 6,
+    August: 7,
+    September: 8,
+    October: 9,
+    November: 10,
+    December: 11,
+  }
+
+  return monthMap[month]
 }

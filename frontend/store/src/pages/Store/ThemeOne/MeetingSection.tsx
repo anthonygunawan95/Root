@@ -1,7 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   Button,
+  generateTimeSlotMap,
+  parseRRule,
   Select,
   SelectContent,
   SelectGroup,
@@ -47,26 +49,69 @@ interface Props {
 
 const MeetingSection = ({ calendar }: Props) => {
   const { slug } = useParams();
-  const [_, setSelectedDate] = useState(1);
-  const { setSelectedProduct } = useStoreState();
+  const {
+    setSelectedProduct,
+    selectedDate,
+    setSelectedDate,
+    selectedMonth,
+    setSelectedMonth,
+  } = useStoreState();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const scroll = (direction: "left" | "right") => {
-    if (!scrollContainerRef.current) return;
+  // display available dates
+  const availableDates = useMemo(() => {
+    const currentDate = new Date();
+    const currentYear = currentDate.getFullYear();
+    const currentMonth = currentDate.getMonth();
 
-    const container = scrollContainerRef.current;
-    const scrollAmount = container.clientWidth * 0.8;
+    // Generate time slots for the current year
+    const allTimeSlots = generateTimeSlotMap(
+      parseRRule(calendar.availability?.rrulePattern || ""),
+      currentYear
+    );
 
-    const targetPosition =
-      direction === "left"
-        ? container.scrollLeft - scrollAmount
-        : container.scrollLeft + scrollAmount;
+    // Filter to only include current month and next 3 months
+    const filteredTimeSlots: Record<string, any> = {};
 
-    container.scrollTo({
-      left: targetPosition,
-      behavior: "smooth",
-    });
-  };
+    // Get all month names
+    const monthNames = Object.keys(allTimeSlots);
+
+    // Filter months to include only current and next 3 months
+    for (let i = currentMonth; i < currentMonth + 3 && i < 12; i++) {
+      const monthName = monthNames[i];
+      if (monthName && allTimeSlots[monthName]) {
+        // For current month, filter out past dates
+        if (i === currentMonth) {
+          const currentDay = currentDate.getDate();
+          filteredTimeSlots[monthName] = {
+            ...allTimeSlots[monthName],
+            dates: allTimeSlots[monthName].dates.filter(
+              (date) => date >= currentDay
+            ),
+          };
+        } else {
+          filteredTimeSlots[monthName] = allTimeSlots[monthName];
+        }
+      }
+    }
+
+    return filteredTimeSlots;
+  }, [calendar.availability]);
+  useEffect(() => {
+    if (Object.keys(availableDates).length > 0) {
+      setSelectedMonth(Object.keys(availableDates)[0]);
+
+      if (availableDates[Object.keys(availableDates)[0]].dates.length > 0) {
+        setSelectedDate(
+          availableDates[Object.keys(availableDates)[0]].dates[0]
+        );
+      }
+    }
+  }, [availableDates]);
+  const selectedMonthDates = useMemo(
+    () => availableDates[selectedMonth],
+    [availableDates, selectedMonth]
+  );
 
   return (
     <>
@@ -80,15 +125,15 @@ const MeetingSection = ({ calendar }: Props) => {
         <h2 className="font-bold mb-4 text-2xl lg:text-3xl md:mb-6 text-center">
           {calendar.name}
         </h2>
-        <Select>
+        <Select value={selectedMonth} onValueChange={setSelectedMonth}>
           <SelectTrigger className="w-full rounded-full h-12 px-4">
             <SelectValue placeholder="Select month" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              {months.map((month) => (
-                <SelectItem key={month.value} value={month.value}>
-                  {month.label}
+              {Object.keys(availableDates).map((month) => (
+                <SelectItem key={month} value={month}>
+                  {month}
                 </SelectItem>
               ))}
             </SelectGroup>
@@ -103,32 +148,32 @@ const MeetingSection = ({ calendar }: Props) => {
             className="flex overflow-x-auto gap-4 pb-3 scrollbar-hide scroll-smooth"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            {dates.map((date, index) => (
+            {selectedMonthDates.dates.map((date: any, index: any) => (
               <div
                 key={index}
                 className={`
                   flex-shrink-0 flex flex-col gap-1 w-[calc(20%-3px)] !min-w-[80px]
                   rounded-lg p-2 text-center cursor-pointer border border-[#eaecf0]
                   ${
-                    date.day === "Mon" && date.date === 6
+                    selectedDate === date
                       ? "bg-[#a27035] text-white"
                       : "bg-white"
                   }
                   ${date.status === "Sold" ? "opacity-70" : ""}
                 `}
-                onClick={() => setSelectedDate(date.date)}
+                onClick={() => {
+                  setSelectedDate(date);
+                  setSelectedProduct(calendar);
+                }}
               >
-                <div className="text-base font-medium">{date.day}</div>
-                <div className="text-4xl font-bold">{date.date}</div>
-                <div
-                  className={`text-[10px] font-bold ${
-                    date.day === "Mon" && date.date === 6
-                      ? "text-white"
-                      : "text-black"
-                  }`}
-                >
-                  {date.status}
+                <div className="text-base font-medium">
+                  {new Date(
+                    new Date().getFullYear(),
+                    Object.keys(availableDates).indexOf(selectedMonth),
+                    date
+                  ).toLocaleDateString("en-US", { weekday: "short" })}
                 </div>
+                <div className="text-4xl font-bold">{date}</div>
               </div>
             ))}
           </div>

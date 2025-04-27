@@ -121,7 +121,7 @@ export const ContentForm = () => {
               onClick={() => onSubmit()}
               className="!rounded-xl !bg-[#A27035]"
             >
-              <p className="text-base">Buy Content</p>
+              <p className="text-base">{selectedProduct?.ctaText}</p>
             </Button>
           </div>
         </div>

@@ -4,7 +4,9 @@ import { useTracking } from "@/state/analytics/useTracking";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import {
   Button,
+  convertMonthToNumber,
   formatCurrency,
+  formatIDR,
   Input,
   parseRRule,
   Select,
@@ -13,6 +15,7 @@ import {
   SelectTrigger,
 } from "@setia/ui";
 import { addHours, format, parseISO } from "date-fns";
+import { XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface MeetingForm {
@@ -29,6 +32,8 @@ export const MeetingForm = () => {
     setBuyMeetingParams,
     setPaymentPopupOpen,
     setProductType,
+    selectedDate,
+    selectedMonth,
   } = useStoreState();
 
   // track product view
@@ -63,14 +68,16 @@ export const MeetingForm = () => {
   const { getAvailableTimeSlots, availableTimeSlotsLoading } =
     useAvailableTimeSlots();
   useEffect(() => {
-    console.log("formProduct.date: ", formProduct.date);
-    if (selectedProduct && formProduct.date) {
+    if (selectedProduct && selectedDate && selectedMonth) {
+      const filterDate = new Date();
+      filterDate.setMonth(convertMonthToNumber(selectedMonth));
+      filterDate.setDate(selectedDate);
       getSelectedDayAvailableTimeSlots(
         selectedProduct.ID,
-        format(formProduct.date, "yyyy-MM-dd") + "T00:00:00"
+        format(filterDate, "yyyy-MM-dd") + "T00:00:00"
       );
     }
-  }, [selectedProduct, formProduct.date]);
+  }, [selectedProduct, selectedDate, selectedMonth]);
   const getSelectedDayAvailableTimeSlots = async (
     productID: string,
     date: string
@@ -114,8 +121,11 @@ export const MeetingForm = () => {
 
   const onSubmit = async () => {
     try {
-      if (selectedProduct && formProduct.date) {
+      if (selectedProduct) {
         formProduct.timeslot = selectedTimeSlot.value;
+        const filterDate = new Date();
+        filterDate.setMonth(convertMonthToNumber(selectedMonth));
+        filterDate.setDate(selectedDate);
 
         // check if am/pm
         if (selectedTimeSlot.label.includes("PM")) {
@@ -125,7 +135,7 @@ export const MeetingForm = () => {
         }
         console.log("timeslot: ", formProduct.timeslot, selectedTimeSlot);
         formProduct.formattedDate = formatDateForBackend(
-          formProduct.date!,
+          filterDate,
           formProduct.timeslot
         );
         console.log("formProduct: ", formProduct);
@@ -151,37 +161,48 @@ export const MeetingForm = () => {
     return `${year}-${month}-${day}T${timeSlot}:00`;
   };
 
+  console.log("selected product: ", selectedProduct);
+
+  if (!selectedProduct) return null;
+
   return (
     <>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-row items-center justify-between">
-          <h2 className="text-lg font-bold">{selectedProduct?.name}</h2>
-          <Button
-            className="!p-0"
-            onClick={() => setSelectedProduct(null)}
-            disabled={buyMeetingLoading}
-          >
-            <XMarkIcon className="text-black h-6 w-6" strokeWidth={2} />
-          </Button>
-        </div>
-        <div className="flex flex-col gap-4">
-          <p>{selectedProduct?.description}</p>
-          <div className="flex flex-col gap-1">
-            <DatePicker
-              rrule={selectedProduct?.availability?.rrulePattern || ""}
-              selectedDate={formProduct.date}
-              setSelectedDate={(date: Date | null) =>
-                setFormProduct({
-                  ...formProduct,
-                  date: date,
-                })
-              }
-            />
+      <div className="bg-white rounded-t-3xl z-10 absolute max-h-[90dvh] w-screen bottom-0">
+        {/** close button */}
+        <Button
+          className="absolute -top-12 right-1 bg-white rounded-full p-3 h-9 w-9 z-[102]"
+          onClick={() => setSelectedProduct(null)}
+        >
+          <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
+        </Button>
+        <div className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[196px] w-full">
+          {/** image  */}
+          <img
+            src={selectedProduct.imageURL || "/placeholder.svg"}
+            alt={selectedProduct.name}
+            className="w-full aspect-[1.5] object-cover rounded-t-3xl"
+          />
+
+          {/** header */}
+          <div className="p-4 pb-0 flex flex-col gap-1">
+            <p className="text-base text-black-700 font-bold">
+              {selectedProduct.name}
+            </p>
+            <p className="text-xl text-black-700 font-bold">
+              {formatIDR(selectedProduct.price)}
+            </p>
           </div>
-          <div className="flex flex-col gap-1">
-            <p className="text-base">Time Slot (WIB Timezone)</p>
+
+          {/** description */}
+          <div className="h-full p-4 overflow-auto">
+            <p className="text-sm text-black-700">
+              {selectedProduct.description}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2 px-4 fixed bg-white bottom-0 py-4 w-full">
             <Select
-              size="lg"
+              size="xl"
               width="full"
               value={selectedTimeSlot.value}
               onValueChange={(value) => {
@@ -194,11 +215,10 @@ export const MeetingForm = () => {
               disabled={
                 buyMeetingLoading ||
                 timeSlotOptions.length === 0 ||
-                formProduct.date === null ||
                 availableTimeSlotsLoading
               }
             >
-              <SelectTrigger>
+              <SelectTrigger className="!rounded-xl">
                 {availableTimeSlotsLoading
                   ? "Loading..."
                   : selectedTimeSlot.label}
@@ -209,39 +229,32 @@ export const MeetingForm = () => {
                 ))}
               </SelectContent>
             </Select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <p className="text-base">Email</p>
-            <Input
-              type="email"
-              value={formProduct.email}
-              onChange={(e) =>
-                setFormProduct({ ...formProduct, email: e.target.value })
-              }
-              disabled={buyMeetingLoading}
-              placeholder="Enter your email"
+            <div className="flex flex-col gap-1">
+              <Input
+                type="email"
+                value={formProduct.email}
+                onChange={(e) =>
+                  setFormProduct({ ...formProduct, email: e.target.value })
+                }
+                disabled={buyMeetingLoading}
+                placeholder="Enter your email"
+                width="full"
+                inputSize="xl"
+                className="rounded-xl !text-base"
+              />
+            </div>
+            <Button
+              variant="primary"
               width="full"
-              inputSize="lg"
-            />
+              size="xl"
+              disabled={buyMeetingLoading || formProduct.email === ""}
+              loading={buyMeetingLoading}
+              onClick={() => onSubmit()}
+              className="!rounded-xl !bg-[#A27035]"
+            >
+              <p className="text-base">{selectedProduct?.ctaText}</p>
+            </Button>
           </div>
-          <div className="flex flex-row items-center justify-between font-bold">
-            <p>Price</p>
-            <p>{formatCurrency(selectedProduct?.price || 0, "IDR")}</p>
-          </div>
-          <Button
-            variant="primary"
-            width="full"
-            size="lg"
-            disabled={
-              buyMeetingLoading ||
-              formProduct.date === null ||
-              formProduct.email === ""
-            }
-            loading={buyMeetingLoading}
-            onClick={() => onSubmit()}
-          >
-            <p className="text-base">Schedule Meeting</p>
-          </Button>
         </div>
       </div>
     </>

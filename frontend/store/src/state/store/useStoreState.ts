@@ -18,6 +18,10 @@ const _buyMeetingParamsAtom = atom<{
   date: "",
   email: "",
 });
+const _selectedDateAtom = atom<number>(new Date().getDate());
+const _selectedMonthAtom = atom<string>(
+  new Date().toLocaleString("default", { month: "long" })
+);
 
 // content
 const _buyContentParamsAtom = atom<{
@@ -63,6 +67,8 @@ export const useStoreState = () => {
   const [buyMeetingParams, setBuyMeetingParams] = useAtom(
     _buyMeetingParamsAtom
   );
+  const [selectedDate, setSelectedDate] = useAtom(_selectedDateAtom);
+  const [selectedMonth, setSelectedMonth] = useAtom(_selectedMonthAtom);
 
   // content
   const [buyContentParams, setBuyContentParams] = useAtom(
@@ -94,6 +100,10 @@ export const useStoreState = () => {
     // calendar
     buyMeetingParams,
     setBuyMeetingParams,
+    selectedDate,
+    setSelectedDate,
+    selectedMonth,
+    setSelectedMonth,
 
     // content
     buyContentParams,
