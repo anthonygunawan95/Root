@@ -52,7 +52,9 @@ export const ThemeDetailsPage = () => {
   // products
   const products = useMemo(
     () =>
-      store?.products?.filter((val) => val.isActive && val.type === 'content'),
+      store?.products?.filter(
+        (val) => val.status === 'active' && val.type === 'content'
+      ),
     [store?.products]
   )
   const displayProducts = products?.length === 0 ? template_products : products

@@ -618,6 +618,7 @@ export const AddProductForm = (props: Props) => {
               disabled={loading}
             >
               <SelectTrigger>
+                {/* @ts-ignore */}
                 {PRODUCT_TYPES[formProduct.type] || 'Select Product Type'}
               </SelectTrigger>
               <SelectContent>
