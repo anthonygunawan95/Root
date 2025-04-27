@@ -1,5 +1,6 @@
 import {
   CreateFundraisingContributionInput,
+  CreateTipInput,
   Product,
   Store_Products,
 } from "@/queries/generated/graphql";
@@ -52,10 +53,19 @@ const _fundraisingContributionAtom = atom<CreateFundraisingContributionInput>({
   userEmail: "",
 });
 
+// tips
+const _tipsParamsAtom = atom<CreateTipInput>({
+  amount: 0,
+  message: "",
+  userEmail: "",
+  productID: "",
+  isAnonymous: false,
+});
+
 // payment
-const _productTypeAtom = atom<"calendar" | "content" | "qa" | "fundraising">(
-  "calendar"
-);
+const _productTypeAtom = atom<
+  "calendar" | "content" | "qa" | "fundraising" | "tips"
+>("calendar");
 const _paymentPopupOpenAtom = atom<boolean>(false);
 const _onSuccessPaymentAtom = atom<() => Promise<void> | null>();
 
@@ -92,6 +102,9 @@ export const useStoreState = () => {
     _fundraisingContributionAtom
   );
 
+  // tips
+  const [tipsParams, setTipsParams] = useAtom(_tipsParamsAtom);
+
   return {
     // selected product
     selectedProduct,
@@ -124,5 +137,9 @@ export const useStoreState = () => {
     // fundraising
     fundraisingContribution,
     setFundraisingContribution,
+
+    // tips
+    tipsParams,
+    setTipsParams,
   };
 };

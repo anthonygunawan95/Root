@@ -11,12 +11,16 @@ export const useTips = () => {
   const handleCreateTip = async (input: CreateTipInput) => {
     try {
       const { data } = await createTip({ variables: { input } });
-      toast({
-        title: "Tip",
-        description: "Successfully sent your tip!",
-        variant: 'success',
-      })
-      return data?.createTip;
+      try {
+        toast({
+          title: "Tip",
+          description: "Successfully sent your tip!",
+        });
+        return true;
+      } catch (error) {
+        console.error(error);
+        return false;
+      }
     } catch (error) {
       console.error(error);
       return false;

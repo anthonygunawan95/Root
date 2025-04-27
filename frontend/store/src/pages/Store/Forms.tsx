@@ -8,16 +8,10 @@ import { Button, formatCurrency, formatIDR, Input } from "@setia/ui";
 import { XIcon } from "lucide-react";
 import { useEffect } from "react";
 import { FundraisingForm } from "./FundraisingForm";
+import { TipsForm } from "./TipsForm";
 
 const Forms = () => {
-  const {
-    selectedProduct,
-    setSelectedProduct,
-    setOnSuccessPayment,
-    setProductType,
-    setBuyContentParams,
-    setPaymentPopupOpen,
-  } = useStoreState();
+  const { selectedProduct } = useStoreState();
 
   // Add this effect to handle body scroll
   useEffect(() => {
@@ -52,6 +46,7 @@ const Forms = () => {
         {selectedProduct?.type === ProductType.Fundraising && (
           <FundraisingForm />
         )}
+        {selectedProduct?.type === ProductType.Tips && <TipsForm />}
       </div>
     </div>
   );

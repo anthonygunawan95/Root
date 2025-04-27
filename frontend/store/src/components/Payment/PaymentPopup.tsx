@@ -1,7 +1,9 @@
+import { ProductType } from "@/queries/generated/graphql";
 import { useBuyMeeting, useStoreState } from "@/state";
 import { useBuyContent } from "@/state/store/useBuyContent";
 import { useBuyQnA } from "@/state/store/useBuyQnA";
 import { useFundraisingContributions } from "@/state/store/useFundraisingContributions";
+import { useTips } from "@/state/store/useTips";
 import { Button, Dialog, DialogContent, DialogTitle } from "@setia/ui";
 import { QrCode } from "lucide-react";
 
@@ -12,17 +14,20 @@ export const PaymentPopup = () => {
     onSuccessPayment,
     buyMeetingParams,
     productType,
+    selectedProduct,
     setSelectedProduct,
     buyContentParams,
     buyQnAParams,
     fundraisingContribution,
     setFundraisingContribution,
+    tipsParams,
   } = useStoreState();
   const { buyMeeting, buyMeetingLoading } = useBuyMeeting();
   const { buyContent, buyContentLoading } = useBuyContent();
   const { buyQnA, loading: buyQnALoading } = useBuyQnA();
   const { createContribution, loading: buyFundraisingLoading } =
     useFundraisingContributions();
+  const { createTip, loading: buyTipsLoading } = useTips();
   const handleOnSuccessPayment = async () => {
     var success = false;
     if (productType === "calendar") {
@@ -41,6 +46,12 @@ export const PaymentPopup = () => {
         isAnonymous: fundraisingContribution.isAnonymous,
         message: fundraisingContribution.message,
         userEmail: fundraisingContribution.userEmail,
+      });
+    } else if (productType === ProductType.Tips) {
+      console.log("PaymentPopup handleOnSuccessPayment tips");
+      success = await createTip({
+        ...tipsParams,
+        productID: selectedProduct?.ID || "",
       });
     }
 

@@ -22,8 +22,8 @@ type DB interface {
 	GetTips(ctx context.Context, creatorID string) ([]db.TipsTip, error)
 }
 
-func (t *Tip) CreateTip(ctx context.Context, creatorID string, userEmail string, amount int, productID string, message string, youtubeURL string, isAnonymous bool) (bool, error) {
-	logger := t.logger.With("creatorID", creatorID, "userEmail", userEmail, "amount", amount, "productID", productID, "message", message, "youtubeURL", youtubeURL, "isAnonymous", isAnonymous)
+func (t *Tip) CreateTip(ctx context.Context, creatorID string, userEmail string, amount int, productID string, message string, isAnonymous bool) (bool, error) {
+	logger := t.logger.With("creatorID", creatorID, "userEmail", userEmail, "amount", amount, "productID", productID, "message", message, "isAnonymous", isAnonymous)
 
 	defer logger.Info("create tip")
 
@@ -33,7 +33,6 @@ func (t *Tip) CreateTip(ctx context.Context, creatorID string, userEmail string,
 		Amount:      int32(amount),
 		ProductID:   dbtype.New(productID).UUID(),
 		Message:     message,
-		YoutubeURL:  youtubeURL,
 		IsAnonymous: isAnonymous,
 	})
 	if err != nil {

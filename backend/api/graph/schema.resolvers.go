@@ -646,28 +646,33 @@ func (r *mutationResolver) CreateTip(ctx context.Context, input model.CreateTipI
 	// find creator ID from product ID
 	product, err := r.store.GetProduct(ctx, input.ProductID)
 	if err != nil {
+		log.Println("no product found")
 		return false, err
 	}
 
 	// get store from product ID
 	store, err := r.store.GetStoreByID(ctx, UUIDToString(product.StoreID))
 	if err != nil {
+		log.Println("no store found")
 		return false, err
 	}
 
 	// create tip
-	_, err = r.tips.CreateTip(ctx, store.CreatorID, input.UserEmail, input.Amount, input.ProductID, input.Message, *input.YoutubeURL, input.IsAnonymous)
+	_, err = r.tips.CreateTip(ctx, store.CreatorID, input.UserEmail, input.Amount, input.ProductID, input.Message, input.IsAnonymous)
 	if err != nil {
+		log.Println("error creating tip")
 		return false, err
 	}
 
 	// add to payment.orders
 	priceInt, err := product.Price.Int64Value()
 	if err != nil {
+		log.Println("error getting price")
 		return false, err
 	}
 	_, err = r.payment.CreatePaymentOrderEntry(ctx, input.ProductID, int(priceInt.Int64), "xendit", "pending", []byte{}, "calendar", store.CreatorID, input.UserEmail)
 	if err != nil {
+		log.Println("error creating payment order entry")
 		return false, err
 	}
 

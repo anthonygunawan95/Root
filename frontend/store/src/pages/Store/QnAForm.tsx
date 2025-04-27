@@ -2,7 +2,8 @@ import { useStoreState } from "@/state";
 import { useTracking } from "@/state/analytics/useTracking";
 import { useBuyQnA } from "@/state/store/useBuyQnA";
 import { XMarkIcon } from "@heroicons/react/24/outline";
-import { Button, formatCurrency, Input } from "@setia/ui";
+import { Button, formatCurrency, formatIDR, Input } from "@setia/ui";
+import { XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface QnAForm {
@@ -52,37 +53,42 @@ export const QnAForm = () => {
   };
   console.log("selectedProduct", selectedProduct);
 
+  if (!selectedProduct) return null;
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-row items-center justify-between">
-        <h2 className="text-lg font-bold">{selectedProduct?.name}</h2>
-        <Button
-          className="!p-0"
-          onClick={() => setSelectedProduct(null)}
-          disabled={loading}
-        >
-          <XMarkIcon className="text-black h-6 w-6" strokeWidth={2} />
-        </Button>
-      </div>
-      <p>{selectedProduct?.description}</p>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <p className="text-base">Email</p>
-          <Input
-            type="email"
-            value={formProduct.email}
-            onChange={(e) =>
-              setFormProduct({ ...formProduct, email: e.target.value })
-            }
-            disabled={loading}
-            placeholder="Enter your email"
-            width="full"
-            inputSize="lg"
-          />
+    <div className="bg-white rounded-t-3xl z-10 absolute max-h-[90dvh] w-screen bottom-0">
+      {/** close button */}
+      <Button
+        className="absolute -top-12 right-1 bg-white rounded-full p-3 h-9 w-9 z-[102]"
+        onClick={() => setSelectedProduct(null)}
+      >
+        <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
+      </Button>{" "}
+      <div className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[242px] w-full">
+        {/** image  */}
+        <img
+          src={selectedProduct.imageURL || "/placeholder.svg"}
+          alt={selectedProduct.name}
+          className="w-full aspect-[1.5] object-cover rounded-t-3xl"
+        />
+
+        {/** header */}
+        <div className="p-4 pb-0 flex flex-col gap-1">
+          <p className="text-base text-black-700 font-bold">
+            {selectedProduct.name}
+          </p>
+          <p className="text-xl text-black-700 font-bold">
+            {formatIDR(selectedProduct.price)}
+          </p>
         </div>
-        <div className="flex flex-col gap-1">
-          <p className="text-base">Question</p>
-          {/** TODO: Make textarea component in UI folder */}
+
+        {/** description */}
+        <div className="h-full p-4 overflow-auto">
+          <p className="text-sm text-black-700">
+            {selectedProduct.description}
+          </p>
+        </div>
+        <div className="flex flex-col gap-2 px-4 fixed bg-white bottom-0 py-4 w-full">
           <textarea
             value={formProduct.question}
             onChange={(e) =>
@@ -90,26 +96,37 @@ export const QnAForm = () => {
             }
             disabled={loading}
             placeholder="Type your question here..."
-            rows={5}
-            className="w-full border-neutral-300 rounded-md border p-4"
+            rows={3}
+            className="w-full border-neutral-300 rounded-xl border p-4"
           />
+          <div className="flex flex-col gap-1">
+            <Input
+              type="email"
+              value={formProduct.email}
+              onChange={(e) =>
+                setFormProduct({ ...formProduct, email: e.target.value })
+              }
+              disabled={loading}
+              placeholder="Enter your email"
+              width="full"
+              inputSize="xl"
+              className="rounded-xl !text-base"
+            />
+          </div>
+          <Button
+            variant="primary"
+            width="full"
+            size="xl"
+            disabled={
+              loading || formProduct.email === "" || formProduct.question === ""
+            }
+            loading={loading}
+            onClick={() => onSubmit()}
+            className="!rounded-xl !bg-[#A27035]"
+          >
+            <p className="text-base">{selectedProduct?.ctaText}</p>
+          </Button>
         </div>
-        <div className="flex flex-row items-center justify-between font-bold">
-          <p>Price</p>
-          <p>{formatCurrency(selectedProduct?.price || 0, "IDR")}</p>
-        </div>
-        <Button
-          variant="primary"
-          width="full"
-          size="lg"
-          disabled={
-            loading || formProduct.email === "" || formProduct.question === ""
-          }
-          loading={loading}
-          onClick={() => onSubmit()}
-        >
-          <p className="text-base">Submit Question</p>
-        </Button>
       </div>
     </div>
   );
