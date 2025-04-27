@@ -91,7 +91,9 @@ select_permissions:
         - metadata
         - name
         - price
+        - publishedAt
         - shortDescription
+        - status
         - storeID
         - type
         - updatedAt
@@ -111,7 +113,9 @@ select_permissions:
         - metadata
         - name
         - price
+        - publishedAt
         - shortDescription
+        - status
         - storeID
         - type
         - updatedAt
@@ -121,20 +125,23 @@ update_permissions:
   - role: user
     permission:
       columns:
+        - ID
+        - createdAt
         - ctaEnabled
-        - isActive
-        - name
-        - index
-        - metadata
-        - price
         - ctaText
         - description
         - imageURL
-        - createdAt
-        - updatedAt
-        - type
-        - ID
+        - index
+        - isActive
+        - metadata
+        - name
+        - price
+        - publishedAt
+        - shortDescription
+        - status
         - storeID
+        - type
+        - updatedAt
       filter:
         store:
           creatorID:

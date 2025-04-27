@@ -1,0 +1,42 @@
+fragment ProductFields on store_products {
+  ID
+  shortDescription
+  description
+  imageURL
+  status
+  name
+  price
+  ctaText
+  index
+  type
+  publishedAt
+  ctaEnabled
+  availability {
+    createdAt
+    productID
+    rrulePattern
+    slotDuration
+  }
+  campaign {
+    ID
+    amount
+    createdAt
+    creatorID
+    deadline
+    description
+    imageURL
+    productID
+    title
+    updatedAt
+  }
+  pay_per_view_contents {
+    fileURL
+  }
+}
+
+# todo reusable fragment?
+query getProduct($id: uuid!) {
+  store_products(where: { ID: { _eq: $id } }) {
+    ...ProductFields
+  }
+}

@@ -1,29 +1,29 @@
-import { useQuestions } from "@/hooks/store/useQuestions";
-import { useEffect, useMemo } from "react";
-import { QuestionItem } from "./QuestionItem";
-import { QuestionStatus } from "@/queries/generated/graphql";
-import { useAuthState } from "@/state";
-import { useAtomValue } from "jotai";
-import { questionsAtom } from "@/hooks/store/useQuestions";
+import { useQuestions } from '@/features/store/hooks/useQuestions'
+import { useEffect, useMemo } from 'react'
+import { QuestionItem } from './QuestionItem'
+import { QuestionStatus } from '@/queries/generated/graphql'
+import { useAuthState } from '@/state'
+import { useAtomValue } from 'jotai'
+import { questionsAtom } from '@/features/store/hooks/useQuestions'
 
 export const QuestionsPage = () => {
-  const { loading, error, getQuestions } = useQuestions();
-  const questions = useAtomValue(questionsAtom);
-  const { isAuthenticated } = useAuthState();
+  const { loading, error, getQuestions } = useQuestions()
+  const questions = useAtomValue(questionsAtom)
+  const { isAuthenticated } = useAuthState()
 
   useEffect(() => {
     if (isAuthenticated) {
-      getQuestions();
+      getQuestions()
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated])
 
   const handleRefresh = () => {
-    getQuestions();
-  };
+    getQuestions()
+  }
 
   // Sort questions by status (pending first) and then by date (newest first)
   const sortedQuestions = useMemo(() => {
-    if (!questions) return [];
+    if (!questions) return []
     return [...questions].sort((a, b) => {
       // First sort by status (PENDING first)
       //   if (
@@ -40,9 +40,9 @@ export const QuestionsPage = () => {
       //   }
 
       // Then sort by date (newest first)
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    });
-  }, [questions]);
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    })
+  }, [questions])
 
   return (
     <div className="h-full w-full">
@@ -70,5 +70,5 @@ export const QuestionsPage = () => {
         )}
       </div>
     </div>
-  );
-};
+  )
+}

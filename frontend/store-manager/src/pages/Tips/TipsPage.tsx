@@ -1,29 +1,29 @@
-import { useEffect, useMemo, useState } from "react";
-import { useAtomValue } from "jotai";
-import { ProductWithTips, Tip } from "@/queries/generated/graphql";
-import { formatIDR } from "@setia/ui";
-import { useAuthState } from "@/state";
-import { useTips } from "@/hooks/store/useTips"; // You'll need to create this hook
+import { useEffect, useMemo, useState } from 'react'
+import { useAtomValue } from 'jotai'
+import { ProductWithTips, Tip } from '@/queries/generated/graphql'
+import { formatIDR } from '@setia/ui'
+import { useAuthState } from '@/state'
+import { useTips } from '@/features/store/hooks/useTips' // You'll need to create this hook
 
 export const TipsPage = () => {
-  const { isAuthenticated } = useAuthState();
-  const { data, loading, error, getTips } = useTips();
+  const { isAuthenticated } = useAuthState()
+  const { data, loading, error, getTips } = useTips()
 
   useEffect(() => {
     if (isAuthenticated) {
-      getTips();
+      getTips()
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated])
 
   // Sort tips by date (newest first)
   const sortedProductWithTips = useMemo(() => {
-    if (!data?.creatorTips) return [];
+    if (!data?.creatorTips) return []
 
     // Create a deep copy of the products array with their tips
     const productWithTips = data.creatorTips.map((product) => ({
       ...product,
       tips: product.tips ? [...product.tips] : [],
-    }));
+    }))
 
     // Sort the products copy
     return productWithTips
@@ -37,8 +37,8 @@ export const TipsPage = () => {
           (a, b) =>
             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         ),
-      }));
-  }, [data]);
+      }))
+  }, [data])
 
   return (
     <div className="h-full w-full">
@@ -62,20 +62,20 @@ export const TipsPage = () => {
         )}
       </div>
     </div>
-  );
-};
+  )
+}
 
 // Separate component for each tip item
 const ProductTipItem = ({ product }: { product: ProductWithTips }) => {
-  const [showAllTips, setShowAllTips] = useState(false);
+  const [showAllTips, setShowAllTips] = useState(false)
 
   const displayedTips = useMemo(() => {
-    const tips = product.tips || [];
+    const tips = product.tips || []
     if (!showAllTips && tips.length > 5) {
-      return tips.slice(0, 5);
+      return tips.slice(0, 5)
     }
-    return tips;
-  }, [product.tips, showAllTips]);
+    return tips
+  }, [product.tips, showAllTips])
 
   return (
     <div className="border border-neutral-200 rounded-lg p-4">
@@ -98,7 +98,7 @@ const ProductTipItem = ({ product }: { product: ProductWithTips }) => {
               >
                 <div className="flex flex-col">
                   <p className="font-medium">
-                    {tip.isAnonymous ? "Anonymous" : tip.userEmail}
+                    {tip.isAnonymous ? 'Anonymous' : tip.userEmail}
                     <span className="font-normal"> sent you </span>
                     {formatIDR(tip.amount)}
                   </p>
@@ -129,10 +129,10 @@ const ProductTipItem = ({ product }: { product: ProductWithTips }) => {
             onClick={() => setShowAllTips(!showAllTips)}
             className="mt-3 text-blue-600 hover:text-blue-800"
           >
-            {showAllTips ? "Show Less" : "Show More"}
+            {showAllTips ? 'Show Less' : 'Show More'}
           </button>
         )}
       </div>
     </div>
-  );
-};
+  )
+}

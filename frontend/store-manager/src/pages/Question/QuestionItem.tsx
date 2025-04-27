@@ -1,23 +1,23 @@
-import { useState } from "react";
-import { Question, QuestionStatus } from "@/queries/generated/graphql";
-import { Button } from "@setia/ui";
-import { CheckIcon, Square2StackIcon } from "@heroicons/react/24/outline";
-import { useCreateAnswer } from "@/hooks/store/useCreateAnswer";
+import { useState } from 'react'
+import { Question, QuestionStatus } from '@/queries/generated/graphql'
+import { Button } from '@setia/ui'
+import { CheckIcon, Square2StackIcon } from '@heroicons/react/24/outline'
+import { useCreateAnswer } from '@/features/store/hooks/useCreateAnswer'
 
 interface QuestionItemProps {
-  question: Question;
-  onAnswerSubmitted?: () => void;
+  question: Question
+  onAnswerSubmitted?: () => void
 }
 
 export const QuestionItem = ({
   question,
   onAnswerSubmitted,
 }: QuestionItemProps) => {
-  const [answerText, setAnswerText] = useState("");
-  const { createAnswer, loading: submitting } = useCreateAnswer();
+  const [answerText, setAnswerText] = useState('')
+  const { createAnswer, loading: submitting } = useCreateAnswer()
 
   const handleSubmitAnswer = async () => {
-    if (!answerText.trim()) return;
+    if (!answerText.trim()) return
 
     await createAnswer({
       variables: {
@@ -27,16 +27,16 @@ export const QuestionItem = ({
         },
       },
       onCompleted: () => {
-        setAnswerText("");
+        setAnswerText('')
         if (onAnswerSubmitted) {
-          onAnswerSubmitted();
+          onAnswerSubmitted()
         }
       },
-    });
-  };
+    })
+  }
 
   const getStatusBadge = (status: QuestionStatus) => {
-    const baseClasses = "px-2 py-1 text-xs font-medium rounded-md";
+    const baseClasses = 'px-2 py-1 text-xs font-medium rounded-md'
 
     switch (status) {
       case QuestionStatus.Pending:
@@ -44,40 +44,40 @@ export const QuestionItem = ({
           <span className={`${baseClasses} bg-red-100 text-red-700`}>
             Pending
           </span>
-        );
+        )
       case QuestionStatus.Answered:
         return (
-          <span className={`${baseClasses} bg-green-100 text-green-800`}>
+          <span className={`${baseClasses} bg-green-100 text-primary`}>
             Answered
           </span>
-        );
+        )
       case QuestionStatus.Expired:
         return (
           <span className={`${baseClasses} bg-gray-100 text-gray-800`}>
             Expired
           </span>
-        );
+        )
       case QuestionStatus.Rejected:
         return (
           <span className={`${baseClasses} bg-red-100 text-red-800`}>
             Rejected
           </span>
-        );
+        )
       default:
-        return null;
+        return null
     }
-  };
+  }
 
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+    const date = new Date(dateString)
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  }
 
   return (
     <div className="border border-neutral-200 rounded-lg p-4 shadow-sm">
@@ -95,7 +95,7 @@ export const QuestionItem = ({
       </div>
 
       <div className="mt-4">
-        {question.status === "ANSWERED" && question.answer ? (
+        {question.status === 'ANSWERED' && question.answer ? (
           <div className="bg-neutral-50 p-3 rounded-md">
             <div className="flex justify-between items-center mb-0">
               <h4 className="font-medium text-sm text-neutral-500">
@@ -131,7 +131,7 @@ export const QuestionItem = ({
                 disabled={submitting || !answerText.trim()}
               >
                 {submitting ? (
-                  "Submitting..."
+                  'Submitting...'
                 ) : (
                   <>
                     <CheckIcon className="h-4 w-4 mr-1" />
@@ -144,5 +144,5 @@ export const QuestionItem = ({
         )}
       </div>
     </div>
-  );
-};
+  )
+}

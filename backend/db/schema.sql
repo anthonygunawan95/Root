@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 13.18 (Debian 13.18-1.pgdg120+1)
--- Dumped by pg_dump version 13.18 (Debian 13.18-1.pgdg120+1)
+-- Dumped from database version 13.20 (Debian 13.20-1.pgdg120+1)
+-- Dumped by pg_dump version 13.20 (Debian 13.20-1.pgdg120+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -181,6 +181,19 @@ CREATE TYPE public.payment_status AS ENUM (
 ALTER TYPE public.payment_status OWNER TO postgres;
 
 --
+-- Name: product_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.product_status AS ENUM (
+    'active',
+    'inactive',
+    'draft'
+);
+
+
+ALTER TYPE public.product_status OWNER TO postgres;
+
+--
 -- Name: product_type; Type: TYPE; Schema: public; Owner: postgres
 --
 
@@ -209,6 +222,19 @@ CREATE TYPE public.user_role AS ENUM (
 
 
 ALTER TYPE public.user_role OWNER TO postgres;
+
+--
+-- Name: product_status; Type: TYPE; Schema: store; Owner: postgres
+--
+
+CREATE TYPE store.product_status AS ENUM (
+    'active',
+    'inactive',
+    'draft'
+);
+
+
+ALTER TYPE store.product_status OWNER TO postgres;
 
 --
 -- Name: product_type; Type: TYPE; Schema: store; Owner: postgres
@@ -967,7 +993,9 @@ CREATE TABLE store.products (
     "ctaText" text,
     index integer DEFAULT 0 NOT NULL,
     "ctaEnabled" boolean DEFAULT false NOT NULL,
-    "shortDescription" character varying
+    "shortDescription" character varying,
+    status public.product_status DEFAULT 'active'::public.product_status NOT NULL,
+    "publishedAt" timestamp with time zone
 );
 
 

@@ -1,9 +1,8 @@
-import { PRODUCT_TYPES } from "@/constants/product";
 import {
   Product,
   Store_Products,
   Store_Products_Insert_Input,
-} from "@/queries/generated/graphql";
+} from '@/queries/generated/graphql'
 import {
   Button,
   Dialog,
@@ -18,150 +17,151 @@ import {
   Switch,
   classNames,
   renderProductTypeLogo,
-} from "@setia/ui";
-import { useEffect, useState } from "react";
-import { AddCalendarProductForm } from "./AddCalendarProductForm";
+} from '@setia/ui'
+import { useEffect, useState } from 'react'
+import { AddCalendarProductForm } from './AddCalendarProductForm'
 import {
   AddFundraisingProductForm,
   FormFundraisingProduct,
-} from "./AddFundraisingProductForm";
+} from './AddFundraisingProductForm'
 import {
   AddPayPerViewContentForm,
   FormPayPerViewContentProduct,
-} from "./AddPayPerViewContentForm";
+} from './AddPayPerViewContentForm'
+import { PRODUCT_TYPES } from '@/features/products/constants'
 
-export type FormProduct = Omit<Store_Products_Insert_Input, "imageURL"> & {
-  imageURL?: File | string;
+export type FormProduct = Omit<Store_Products_Insert_Input, 'imageURL'> & {
+  imageURL?: File | string
 } & Partial<FormCalendarProduct> &
   Partial<TypeFormFundraisingProduct> &
-  Partial<TypeFormPayPerViewContentProduct>;
+  Partial<TypeFormPayPerViewContentProduct>
 
 type TypeFormFundraisingProduct = {
-  fundraising: FormFundraisingProduct;
-};
+  fundraising: FormFundraisingProduct
+}
 
 type TypeFormPayPerViewContentProduct = {
-  content: FormPayPerViewContentProduct;
-};
+  content: FormPayPerViewContentProduct
+}
 
 export type FormCalendarProduct = {
-  rrule: string;
-  duration: number;
-};
+  rrule: string
+  duration: number
+}
 
 interface Props {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSubmit: (product: FormProduct) => Promise<boolean>;
-  loading: boolean;
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onSubmit: (product: FormProduct) => Promise<boolean>
+  loading: boolean
 }
 
 export const AddProductForm = (props: Props) => {
-  const { open, onOpenChange, onSubmit, loading } = props;
+  const { open, onOpenChange, onSubmit, loading } = props
   const [formProduct, setFormProduct] = useState<FormProduct>({
-    name: "",
+    name: '',
     price: 0,
-    shortDescription: "",
-    description: "",
-    ctaText: "",
+    shortDescription: '',
+    description: '',
+    ctaText: '',
     ctaEnabled: true,
-    type: "calendar",
-  });
+    type: 'calendar',
+  })
 
   // error handling
   const [error, setError] = useState<{
-    name: string;
-    price: string;
-    shortDescription: string;
-    description: string;
-    ctaText: string;
+    name: string
+    price: string
+    shortDescription: string
+    description: string
+    ctaText: string
   }>({
-    name: "",
-    price: "",
-    shortDescription: "",
-    description: "",
-    ctaText: "",
-  });
+    name: '',
+    price: '',
+    shortDescription: '',
+    description: '',
+    ctaText: '',
+  })
   const [calendarError, setCalendarError] = useState<{
-    days: string;
-    duration: string;
-    from: string;
-    to: string;
+    days: string
+    duration: string
+    from: string
+    to: string
   }>({
-    days: "",
-    duration: "",
-    from: "",
-    to: "",
-  });
+    days: '',
+    duration: '',
+    from: '',
+    to: '',
+  })
   const [fundraisingError, setFundraisingError] = useState<{
-    amount: string;
-    deadline: string;
+    amount: string
+    deadline: string
   }>({
-    amount: "",
-    deadline: "",
-  });
+    amount: '',
+    deadline: '',
+  })
   const [contentError, setContentError] = useState<{
-    file: string;
+    file: string
   }>({
-    file: "",
-  });
+    file: '',
+  })
 
   // image upload
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log("handle file change");
-    const file = e.target.files?.[0];
+    console.log('handle file change')
+    const file = e.target.files?.[0]
     if (file) {
-      setSelectedFile(file);
-      console.log("selected file: ", file);
+      setSelectedFile(file)
+      console.log('selected file: ', file)
     }
-  };
+  }
 
   // calendar availability
   const [days, setDays] = useState<string[]>([
-    "MO",
-    "TU",
-    "WE",
-    "TH",
-    "FR",
-    "SA",
-    "SU",
-  ]);
-  const DURATIONS = ["15m", "30m", "1h"];
-  const [duration, setDuration] = useState<string>(DURATIONS[2]);
-  const [fromOptions, setFromOptions] = useState<string[]>([]);
-  const [from, setFrom] = useState<string>("8:00");
-  const [toOptions, setToOptions] = useState<string[]>([]);
-  const [to, setTo] = useState<string>("17:00");
+    'MO',
+    'TU',
+    'WE',
+    'TH',
+    'FR',
+    'SA',
+    'SU',
+  ])
+  const DURATIONS = ['15m', '30m', '1h']
+  const [duration, setDuration] = useState<string>(DURATIONS[2])
+  const [fromOptions, setFromOptions] = useState<string[]>([])
+  const [from, setFrom] = useState<string>('8:00')
+  const [toOptions, setToOptions] = useState<string[]>([])
+  const [to, setTo] = useState<string>('17:00')
   useEffect(() => {
     // set from options
-    const fromOptions = [];
-    const toOptions = [];
+    const fromOptions = []
+    const toOptions = []
     for (let i = 0; i < 24; i++) {
-      fromOptions.push(`${i}:00`);
-      toOptions.push(`${i}:00`);
+      fromOptions.push(`${i}:00`)
+      toOptions.push(`${i}:00`)
 
-      if (duration === "15m") {
-        fromOptions.push(`${i}:15`);
-        fromOptions.push(`${i}:30`);
-        fromOptions.push(`${i}:45`);
-        toOptions.push(`${i}:15`);
-        toOptions.push(`${i}:30`);
-        toOptions.push(`${i}:45`);
-      } else if (duration === "30m") {
-        fromOptions.push(`${i}:30`);
-        toOptions.push(`${i}:30`);
+      if (duration === '15m') {
+        fromOptions.push(`${i}:15`)
+        fromOptions.push(`${i}:30`)
+        fromOptions.push(`${i}:45`)
+        toOptions.push(`${i}:15`)
+        toOptions.push(`${i}:30`)
+        toOptions.push(`${i}:45`)
+      } else if (duration === '30m') {
+        fromOptions.push(`${i}:30`)
+        toOptions.push(`${i}:30`)
       }
     }
-    setFromOptions(fromOptions);
-    setToOptions(toOptions);
+    setFromOptions(fromOptions)
+    setToOptions(toOptions)
     if (!fromOptions.includes(from)) {
-      setFrom(fromOptions[0]);
+      setFrom(fromOptions[0])
     }
     if (!toOptions.includes(to)) {
-      setFrom(toOptions[0]);
+      setFrom(toOptions[0])
     }
-  }, [duration]);
+  }, [duration])
 
   const generateRRule = (
     days: string[],
@@ -170,322 +170,322 @@ export const AddProductForm = (props: Props) => {
     to: string
   ) => {
     // create rrule
-    const daysString = days.join(",");
+    const daysString = days.join(',')
 
     // create byHour based on from and to
-    const fromParts = from.split(":");
-    const toParts = to.split(":");
-    const byHourFrom = fromParts[0];
-    const byHourTo = toParts[0];
-    var byHour = "";
+    const fromParts = from.split(':')
+    const toParts = to.split(':')
+    const byHourFrom = fromParts[0]
+    const byHourTo = toParts[0]
+    var byHour = ''
     for (let i = parseInt(byHourFrom); i < parseInt(byHourTo); i++) {
-      byHour += `${i}`;
+      byHour += `${i}`
       if (i < parseInt(byHourTo) - 1) {
-        byHour += ",";
+        byHour += ','
       }
     }
 
     // create byMinute based on duration
-    var numDuration = 30;
-    if (duration === "15m") {
-      numDuration = 15;
-    } else if (duration === "30m") {
-      numDuration = 30;
-    } else if (duration === "1h") {
-      numDuration = 60;
+    var numDuration = 30
+    if (duration === '15m') {
+      numDuration = 15
+    } else if (duration === '30m') {
+      numDuration = 30
+    } else if (duration === '1h') {
+      numDuration = 60
     }
-    var byMinute;
+    var byMinute
     if (numDuration === 15) {
-      byMinute = "0,15,30,45";
+      byMinute = '0,15,30,45'
     } else if (numDuration === 30) {
-      byMinute = "0,30";
+      byMinute = '0,30'
     } else if (numDuration === 60) {
-      byMinute = "0";
+      byMinute = '0'
     }
-    const rrule = `FREQ=WEEKLY;BYDAY=${daysString};BYHOUR=${byHour};BYMINUTE=${byMinute};`;
+    const rrule = `FREQ=WEEKLY;BYDAY=${daysString};BYHOUR=${byHour};BYMINUTE=${byMinute};`
     return {
       rrule,
       numDuration,
-    };
-  };
+    }
+  }
 
   const isError = () => {
-    var success = true;
+    var success = true
     var newError = {
-      name: "",
-      description: "",
-      ctaText: "",
-      price: "",
-      shortDescription: "",
-    };
-    if (formProduct.name === "") {
-      newError.name = "Name is required";
-      success = false;
+      name: '',
+      description: '',
+      ctaText: '',
+      price: '',
+      shortDescription: '',
     }
-    if (formProduct.description === "") {
-      newError.description = "Description is required";
-      success = false;
+    if (formProduct.name === '') {
+      newError.name = 'Name is required'
+      success = false
     }
-    if (formProduct.shortDescription === "") {
-      newError.shortDescription = "Short description is required";
-      success = false;
+    if (formProduct.description === '') {
+      newError.description = 'Description is required'
+      success = false
+    }
+    if (formProduct.shortDescription === '') {
+      newError.shortDescription = 'Short description is required'
+      success = false
     }
     if (
       formProduct.shortDescription?.length &&
       formProduct.shortDescription.length > 160
     ) {
       newError.shortDescription =
-        "Short description must be less than 160 characters";
-      success = false;
+        'Short description must be less than 160 characters'
+      success = false
     }
-    if (formProduct.ctaText === "") {
-      newError.ctaText = "CTA text is required";
-      success = false;
+    if (formProduct.ctaText === '') {
+      newError.ctaText = 'CTA text is required'
+      success = false
     }
 
     // skip check if fundraising/tips
-    if (formProduct.type !== "fundraising" && formProduct.type !== "tips") {
+    if (formProduct.type !== 'fundraising' && formProduct.type !== 'tips') {
       if (formProduct.price <= 0) {
-        newError.price = "Price must be greater than 0";
-        success = false;
+        newError.price = 'Price must be greater than 0'
+        success = false
       }
     }
 
     // check calendar error
     var newCalendarError = {
-      days: "",
-      duration: "",
-      from: "",
-      to: "",
-    };
-    if (formProduct.type === "calendar") {
-      console.log("checking calendar error");
+      days: '',
+      duration: '',
+      from: '',
+      to: '',
+    }
+    if (formProduct.type === 'calendar') {
+      console.log('checking calendar error')
       if (days.length === 0) {
-        newCalendarError.days = "Days are required";
-        success = false;
+        newCalendarError.days = 'Days are required'
+        success = false
       }
-      if (duration === "") {
-        newCalendarError.duration = "Duration is required";
-        success = false;
+      if (duration === '') {
+        newCalendarError.duration = 'Duration is required'
+        success = false
       }
 
-      if (from === "") {
-        newCalendarError.from = "From is required";
-        success = false;
+      if (from === '') {
+        newCalendarError.from = 'From is required'
+        success = false
       }
-      if (to === "") {
-        newCalendarError.to = "To is required";
-        success = false;
+      if (to === '') {
+        newCalendarError.to = 'To is required'
+        success = false
       }
 
       // check if from is greater than to
-      const fromNum = parseInt(from.split(":").join(""));
-      const toNum = parseInt(to.split(":").join(""));
+      const fromNum = parseInt(from.split(':').join(''))
+      const toNum = parseInt(to.split(':').join(''))
       if (fromNum > toNum) {
-        newCalendarError.from = "Start time must be earlier than end time";
-        newCalendarError.to = "End time must be later than start time";
-        success = false;
+        newCalendarError.from = 'Start time must be earlier than end time'
+        newCalendarError.to = 'End time must be later than start time'
+        success = false
       }
       if (fromNum === toNum) {
-        newCalendarError.from = "Start time and end time must be different";
-        newCalendarError.to = "Start time and end time must be different";
-        success = false;
+        newCalendarError.from = 'Start time and end time must be different'
+        newCalendarError.to = 'Start time and end time must be different'
+        success = false
       }
     }
 
     // check fundraising error
     var newFundraisingError = {
-      amount: "",
-      deadline: "",
-    };
-    if (formProduct.type === "fundraising") {
-      console.log("checking fundraising error");
+      amount: '',
+      deadline: '',
+    }
+    if (formProduct.type === 'fundraising') {
+      console.log('checking fundraising error')
       if (fundraisingForm.amount <= 0) {
-        newFundraisingError.amount = "Amount must be greater than 0";
-        success = false;
+        newFundraisingError.amount = 'Amount must be greater than 0'
+        success = false
       }
-      if (fundraisingForm.deadline === "") {
-        newFundraisingError.deadline = "Deadline is required";
-        success = false;
+      if (fundraisingForm.deadline === '') {
+        newFundraisingError.deadline = 'Deadline is required'
+        success = false
       }
 
       // Check if deadline is a valid date
-      const deadlineDate = new Date(fundraisingForm.deadline);
+      const deadlineDate = new Date(fundraisingForm.deadline)
       if (isNaN(deadlineDate.getTime())) {
-        newFundraisingError.deadline = "Deadline must be a valid date";
-        success = false;
+        newFundraisingError.deadline = 'Deadline must be a valid date'
+        success = false
       }
     }
 
     // check content error
     var newContentError = {
-      file: "",
-    };
-    if (formProduct.type === "content") {
-      console.log("checking content error");
+      file: '',
+    }
+    if (formProduct.type === 'content') {
+      console.log('checking content error')
       if (contentForm.file === null) {
-        newContentError.file = "File is required";
-        success = false;
+        newContentError.file = 'File is required'
+        success = false
       }
     }
 
-    console.log("newError: ", newError);
-    console.log("newCalendarError: ", newCalendarError);
-    console.log("newFundraisingError: ", newFundraisingError);
-    console.log("newContentError: ", newContentError);
-    console.log("success: ", success);
+    console.log('newError: ', newError)
+    console.log('newCalendarError: ', newCalendarError)
+    console.log('newFundraisingError: ', newFundraisingError)
+    console.log('newContentError: ', newContentError)
+    console.log('success: ', success)
     if (!success) {
-      setError(newError);
-      setCalendarError(newCalendarError);
-      setFundraisingError(newFundraisingError);
-      setContentError(newContentError);
+      setError(newError)
+      setCalendarError(newCalendarError)
+      setFundraisingError(newFundraisingError)
+      setContentError(newContentError)
     }
 
-    return success;
-  };
+    return success
+  }
 
   const resetError = () => {
     setError({
-      name: "",
-      description: "",
-      shortDescription: "",
-      ctaText: "",
-      price: "",
-    });
+      name: '',
+      description: '',
+      shortDescription: '',
+      ctaText: '',
+      price: '',
+    })
     setCalendarError({
-      days: "",
-      duration: "",
-      from: "",
-      to: "",
-    });
-  };
+      days: '',
+      duration: '',
+      from: '',
+      to: '',
+    })
+  }
 
   const resetState = () => {
     setFormProduct({
-      name: "",
+      name: '',
       price: 0,
-      shortDescription: "",
-      description: "",
-      ctaText: "",
+      shortDescription: '',
+      description: '',
+      ctaText: '',
       ctaEnabled: true,
-      type: "calendar",
-    });
+      type: 'calendar',
+    })
 
     // calendar state
-    setDays(["MO", "TU", "WE", "TH", "FR", "SA", "SU"]);
-    setDuration(DURATIONS[2]);
-    setFrom("8:00");
-    setTo("17:00");
-    setFromOptions([]);
-    setToOptions([]);
-    resetError();
-    setSelectedFile(null);
-  };
+    setDays(['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'])
+    setDuration(DURATIONS[2])
+    setFrom('8:00')
+    setTo('17:00')
+    setFromOptions([])
+    setToOptions([])
+    resetError()
+    setSelectedFile(null)
+  }
 
   const handleSaveAsDraft = async () => {
-    resetError();
+    resetError()
     if (!isError()) {
-      return;
+      return
     }
 
     const submissionData = {
       ...formProduct,
       isActive: false,
       imageURL: selectedFile || undefined,
-    };
+    }
 
     // calendar product
-    if (formProduct.type === "calendar") {
-      const { rrule, numDuration } = generateRRule(days, duration, from, to);
-      submissionData.rrule = rrule;
-      submissionData.duration = numDuration;
+    if (formProduct.type === 'calendar') {
+      const { rrule, numDuration } = generateRRule(days, duration, from, to)
+      submissionData.rrule = rrule
+      submissionData.duration = numDuration
     }
 
     // fundraising product
-    if (formProduct.type === "fundraising") {
-      submissionData.fundraising = fundraisingForm;
-      submissionData.fundraising.campaign = fundraisingForm.campaign;
-      submissionData.fundraising.campaign.title = formProduct.name || "";
+    if (formProduct.type === 'fundraising') {
+      submissionData.fundraising = fundraisingForm
+      submissionData.fundraising.campaign = fundraisingForm.campaign
+      submissionData.fundraising.campaign.title = formProduct.name || ''
       submissionData.fundraising.campaign.description =
-        formProduct.description || "";
+        formProduct.description || ''
     }
-    console.log("submission data: ", submissionData);
+    console.log('submission data: ', submissionData)
 
-    const success = await onSubmit(submissionData);
+    const success = await onSubmit(submissionData)
     if (success) {
-      resetState();
+      resetState()
     }
-  };
+  }
 
   const handleSaveAndPublish = async () => {
-    resetError();
+    resetError()
     if (!isError()) {
-      return;
+      return
     }
 
     const submissionData = {
       ...formProduct,
       isActive: true,
       imageURL: selectedFile || undefined,
-    };
+    }
 
     // calendar product
-    if (formProduct.type === "calendar") {
-      const { rrule, numDuration } = generateRRule(days, duration, from, to);
-      submissionData.rrule = rrule;
-      submissionData.duration = numDuration;
+    if (formProduct.type === 'calendar') {
+      const { rrule, numDuration } = generateRRule(days, duration, from, to)
+      submissionData.rrule = rrule
+      submissionData.duration = numDuration
     }
 
     // fundraising product
-    if (formProduct.type === "fundraising") {
-      submissionData.fundraising = fundraisingForm;
-      submissionData.fundraising.campaign = fundraisingForm.campaign;
-      submissionData.fundraising.campaign.title = formProduct.name || "";
+    if (formProduct.type === 'fundraising') {
+      submissionData.fundraising = fundraisingForm
+      submissionData.fundraising.campaign = fundraisingForm.campaign
+      submissionData.fundraising.campaign.title = formProduct.name || ''
       submissionData.fundraising.campaign.description =
-        formProduct.description || "";
+        formProduct.description || ''
     }
 
     // content product
-    if (formProduct.type === "content") {
-      submissionData.content = contentForm;
+    if (formProduct.type === 'content') {
+      submissionData.content = contentForm
     }
-    console.log("submission data: ", submissionData);
+    console.log('submission data: ', submissionData)
 
-    const success = await onSubmit(submissionData);
+    const success = await onSubmit(submissionData)
     if (success) {
-      resetState();
+      resetState()
     }
-  };
+  }
 
   // fundraising product
   const [fundraisingForm, setFundraisingForm] =
     useState<FormFundraisingProduct>({
-      title: "",
-      description: "",
+      title: '',
+      description: '',
       amount: 0,
-      deadline: "",
+      deadline: '',
       campaign: {
-        title: "",
-        description: "",
-        imageURL: "",
+        title: '',
+        description: '',
+        imageURL: '',
       },
-    });
+    })
   const handleSetFundraisingForm = (form: FormFundraisingProduct) => {
-    setFundraisingForm(form);
-  };
+    setFundraisingForm(form)
+  }
 
   // content product
   const [contentForm, setContentForm] = useState<FormPayPerViewContentProduct>({
     file: null,
-  });
+  })
   const handleSetContentForm = (form: FormPayPerViewContentProduct) => {
-    setContentForm(form);
-  };
+    setContentForm(form)
+  }
 
   // detailed part
   const renderDetailedSection = () => {
     switch (formProduct.type) {
-      case "calendar":
+      case 'calendar':
         return (
           <AddCalendarProductForm
             days={days}
@@ -502,8 +502,8 @@ export const AddProductForm = (props: Props) => {
             loading={loading}
             error={calendarError}
           />
-        );
-      case "fundraising":
+        )
+      case 'fundraising':
         return (
           <AddFundraisingProductForm
             fundraisingForm={fundraisingForm}
@@ -511,8 +511,8 @@ export const AddProductForm = (props: Props) => {
             loading={loading}
             error={fundraisingError}
           />
-        );
-      case "content":
+        )
+      case 'content':
         return (
           <AddPayPerViewContentForm
             contentForm={contentForm}
@@ -520,11 +520,11 @@ export const AddProductForm = (props: Props) => {
             loading={loading}
             error={contentError}
           />
-        );
+        )
       default:
-        return null;
+        return null
     }
-  };
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -542,15 +542,15 @@ export const AddProductForm = (props: Props) => {
                 width="full"
                 accept=".png,.jpg,.jpeg"
                 onChange={(e) => {
-                  const file = e.target.files?.[0];
+                  const file = e.target.files?.[0]
                   if (file) {
                     if (file.size > 5 * 1024 * 1024) {
                       alert(
-                        "File size exceeds 5MB limit. Please select a smaller file."
-                      );
-                      e.target.value = "";
+                        'File size exceeds 5MB limit. Please select a smaller file.'
+                      )
+                      e.target.value = ''
                     } else {
-                      handleFileChange(e);
+                      handleFileChange(e)
                     }
                   }
                 }}
@@ -559,7 +559,7 @@ export const AddProductForm = (props: Props) => {
               />
               <Button
                 className="group h-auto !p-0 relative"
-                onClick={() => document.getElementById("image-upload")?.click()}
+                onClick={() => document.getElementById('image-upload')?.click()}
                 disabled={loading}
               >
                 {selectedFile ? (
@@ -574,7 +574,7 @@ export const AddProductForm = (props: Props) => {
                     className="h-24 w-24 rounded-lg"
                   />
                 ) : (
-                  renderProductTypeLogo(formProduct.type, "h-24 w-24")
+                  renderProductTypeLogo(formProduct.type, 'h-24 w-24')
                 )}
                 <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
                 <EditIcon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 font-bold text-neutral-200 group-hover:opacity-100 opacity-0 z-10" />
@@ -592,14 +592,14 @@ export const AddProductForm = (props: Props) => {
           <div>
             <p className="text-base mb-1">Name</p>
             <Input
-              value={formProduct.name || ""}
+              value={formProduct.name || ''}
               inputSize="lg"
               onChange={(e) => {
-                setFormProduct({ ...formProduct, name: e.target.value });
+                setFormProduct({ ...formProduct, name: e.target.value })
               }}
               className={classNames(
-                "!w-full",
-                error.name ? "border-red-500" : ""
+                '!w-full',
+                error.name ? 'border-red-500' : ''
               )}
               disabled={loading}
             />
@@ -612,18 +612,18 @@ export const AddProductForm = (props: Props) => {
               width="full"
               value={formProduct.type}
               onValueChange={(value) => {
-                console.log("value: ", value);
-                setFormProduct({ ...formProduct, type: value });
+                console.log('value: ', value)
+                setFormProduct({ ...formProduct, type: value })
               }}
               disabled={loading}
             >
               <SelectTrigger>
-                {PRODUCT_TYPES.find((p) => p.value === formProduct.type)?.label}
+                {PRODUCT_TYPES[formProduct.type] || 'Select Product Type'}
               </SelectTrigger>
               <SelectContent>
-                {PRODUCT_TYPES.map((product) => (
-                  <SelectItem key={product.value} value={product.value}>
-                    {product.label}
+                {Object.keys(PRODUCT_TYPES).map((product) => (
+                  <SelectItem key={product} value={product}>
+                    {product}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -632,17 +632,17 @@ export const AddProductForm = (props: Props) => {
           <div>
             <p className="text-base mb-1">Button Text</p>
             <Input
-              value={formProduct.ctaText || ""}
+              value={formProduct.ctaText || ''}
               inputSize="lg"
               onChange={(e) => {
                 setFormProduct({
                   ...formProduct,
                   ctaText: e.target.value,
-                });
+                })
               }}
               className={classNames(
-                "!w-full",
-                error.ctaText ? "border-red-500" : ""
+                '!w-full',
+                error.ctaText ? 'border-red-500' : ''
               )}
               disabled={loading}
               // disabled={!formProduct.ctaEnabled}
@@ -653,9 +653,9 @@ export const AddProductForm = (props: Props) => {
           </div>
           <div
             className={classNames(
-              "w-full",
-              formProduct.type === "fundraising" ? "hidden" : "",
-              formProduct.type === "tips" ? "hidden" : ""
+              'w-full',
+              formProduct.type === 'fundraising' ? 'hidden' : '',
+              formProduct.type === 'tips' ? 'hidden' : ''
             )}
           >
             <p className="text-base mb-1">Price (in Rupiah)</p>
@@ -666,13 +666,13 @@ export const AddProductForm = (props: Props) => {
                 setFormProduct({
                   ...formProduct,
                   price: Number(e.target.value),
-                });
+                })
               }}
               disabled={loading}
               width="full"
               className={classNames(
-                "!w-full",
-                error.price ? "border-red-500" : ""
+                '!w-full',
+                error.price ? 'border-red-500' : ''
               )}
             />
             {error.price && (
@@ -694,32 +694,32 @@ export const AddProductForm = (props: Props) => {
           <div className="col-span-2 w-full">
             <p
               className={classNames(
-                "text-base mb-1",
+                'text-base mb-1',
                 formProduct.shortDescription?.length &&
                   formProduct.shortDescription?.length > 160
-                  ? "text-red-500"
-                  : ""
+                  ? 'text-red-500'
+                  : ''
               )}
             >
               Short Description ({formProduct.shortDescription?.length || 0}
               /160 characters)
             </p>
             <Input
-              value={formProduct.shortDescription || ""}
+              value={formProduct.shortDescription || ''}
               onChange={(e) => {
                 setFormProduct({
                   ...formProduct,
                   shortDescription: e.target.value,
-                });
+                })
               }}
               inputSize="lg"
               className={classNames(
-                "w-full py-3 px-4 bg-white focus:border-black rounded-md border border-neutral-300",
+                'w-full py-3 px-4 bg-white focus:border-black rounded-md border border-neutral-300',
                 formProduct.shortDescription?.length &&
                   formProduct.shortDescription?.length > 160
-                  ? "border-red-500 text-red-500 border ring-0 focus:ring-0 focus:outline-none"
-                  : "",
-                error.shortDescription ? "border-red-500" : ""
+                  ? 'border-red-500 text-red-500 border ring-0 focus:ring-0 focus:outline-none'
+                  : '',
+                error.shortDescription ? 'border-red-500' : ''
               )}
               disabled={loading}
             />
@@ -730,14 +730,14 @@ export const AddProductForm = (props: Props) => {
           <div className="col-span-2 w-full">
             <p className="text-base mb-1">Description</p>
             <textarea
-              value={formProduct.description || ""}
+              value={formProduct.description || ''}
               onChange={(e) => {
-                setFormProduct({ ...formProduct, description: e.target.value });
+                setFormProduct({ ...formProduct, description: e.target.value })
               }}
               disabled={loading}
               className={classNames(
-                "w-full py-3 px-4 bg-white focus:border-black rounded-md border border-neutral-300",
-                error.description ? "border-red-500" : ""
+                'w-full py-3 px-4 bg-white focus:border-black rounded-md border border-neutral-300',
+                error.description ? 'border-red-500' : ''
               )}
               rows={5}
             />
@@ -758,7 +758,7 @@ export const AddProductForm = (props: Props) => {
               <p className="text-lg">Save and publish</p>
             </Button>
             <Button
-              variant={"border"}
+              variant={'border'}
               width="full"
               size="xl"
               className="rounded-md"
@@ -766,7 +766,7 @@ export const AddProductForm = (props: Props) => {
               disabled={loading}
               onClick={handleSaveAsDraft}
             >
-              <p className={classNames("text-lg text-primary")}>
+              <p className={classNames('text-lg text-primary')}>
                 Save as draft
               </p>
             </Button>
@@ -774,5 +774,5 @@ export const AddProductForm = (props: Props) => {
         </div>
       </DialogContent>
     </Dialog>
-  );
-};
+  )
+}

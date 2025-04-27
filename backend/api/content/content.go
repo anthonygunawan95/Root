@@ -40,7 +40,7 @@ type DB interface {
 	GetPayPerViewContentByProductID(ctx context.Context, productID dbtype.UUID) (db.ContentPayPerViewContent, error)
 	CreatePayPerViewContent(ctx context.Context, content db.CreatePayPerViewContentParams) error
 	UpdatePayPerViewContent(ctx context.Context, content db.UpdatePayPerViewContentParams) error
-	UpdateProduct(ctx context.Context, product db.UpdateProductParams) error
+	UpdateProduct(ctx context.Context, product db.UpdateProductParams) (db.StoreProduct, error)
 	UpdateUserAvatar(ctx context.Context, params db.UpdateUserAvatarParams) error
 }
 
@@ -491,13 +491,13 @@ func (c *Content) UploadImage(ctx context.Context, creatorID string, productID s
 	log.Println("Uploaded to R2")
 
 	// update product
-	err = c.db.UpdateProduct(ctx, db.UpdateProductParams{
+	_, err = c.db.UpdateProduct(ctx, db.UpdateProductParams{
 		ID:          dbtype.New(productID).UUID(),
 		Name:        product.Name,
 		Description: product.Description,
 		Price:       product.Price,
 		Metadata:    product.Metadata,
-		IsActive:    product.IsActive,
+		Status:      product.Status,
 		CtaEnabled:  product.CtaEnabled,
 		CtaText:     product.CtaText,
 		ImageURL:    dbtype.New(fileURL).Text(),

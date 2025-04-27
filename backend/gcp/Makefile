@@ -18,5 +18,6 @@ _deploy:
 
 _auth:
 	gcloud auth login
+	gcloud auth application-default login
 	gcloud auth configure-docker ${REGION}-docker.pkg.dev
 	gcloud config set project "${PROJECT_ID}"

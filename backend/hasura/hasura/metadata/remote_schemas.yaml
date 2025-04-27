@@ -5,6 +5,56 @@
     customization: {}
     forward_client_headers: true
   permissions:
+    - role: creator
+      definition:
+        schema: |
+          schema {
+            query: Query
+            mutation: Mutation
+          }
+          scalar DateTime
+          scalar JSON
+          type Mutation {
+            deleteProduct(ID: String!): Boolean!
+          }
+          type Product {
+            createdAt: DateTime!
+            description: String
+            id: ID!
+            metadata: JSON
+            name: String!
+            price: Float!
+            publishedAt: DateTime
+            shortDescription: String
+            status: ProductStatus!
+            storeID: ID!
+            type: ProductType!
+            updatedAt: DateTime!
+          }
+          type Query {
+            ping: String!
+            product(ID: String!): Product!
+            products(slug: String!): [Product!]!
+          }
+          type Store {
+            id: ID!
+            name: String!
+          }
+          enum ProductStatus {
+            active
+            draft
+            inactive
+          }
+          enum ProductType {
+            calendar
+            chat
+            content
+            course
+            fundraising
+            qa
+            request
+            tips
+          }
     - role: user
       definition:
         schema: |
@@ -77,14 +127,13 @@
             createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
             createFundraisingCampaign(input: CreateFundraisingCampaignInput!): FundraisingCampaign!
             createFundraisingContribution(input: CreateFundraisingContributionInput!): FundraisingContribution!
-            createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int): Product!
+            createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float!, type: String!, metadata: JSON, status: String!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int): Product!
             createStore(name: String!, description: String, slug: String!): Boolean!
             deleteProduct(ID: String!): Boolean!
             updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
             updateFundraisingCampaign(input: UpdateFundraisingCampaignInput!): FundraisingCampaign!
-            updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
+            updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, metadata: JSON, status: String, imageURL: String, ctaText: String, ctaEnabled: Boolean): Product!
             updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
-            updateTheme(storeID: String!, themeID: String!): Boolean!
             uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
           type PayPerViewContent {
@@ -96,10 +145,12 @@
             createdAt: DateTime!
             description: String
             id: ID!
-            isActive: Boolean
             metadata: JSON
             name: String!
             price: Float!
+            publishedAt: DateTime
+            shortDescription: String
+            status: ProductStatus!
             storeID: ID!
             type: ProductType!
             updatedAt: DateTime!
@@ -153,6 +204,11 @@
             onboarded: Boolean
             phoneNumber: String
             role: String!
+          }
+          enum ProductStatus {
+            active
+            draft
+            inactive
           }
           enum ProductType {
             calendar
@@ -238,11 +294,10 @@
             buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
             buyQnA(input: BuyQnAInput!): Boolean!
             createFundraisingContribution(input: CreateFundraisingContributionInput!): FundraisingContribution!
-            createProduct(name: String!, storeID: String!, description: String, price: Float!, type: String!, metadata: JSON, isActive: Boolean!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int): Product!
+            createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float!, type: String!, metadata: JSON, status: String!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int): Product!
             createTip(input: CreateTipInput!): Boolean!
             deleteProduct(ID: String!): Boolean!
             updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
-            updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
             uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
           type PayPerViewContent {
@@ -254,10 +309,12 @@
             createdAt: DateTime!
             description: String
             id: ID!
-            isActive: Boolean
             metadata: JSON
             name: String!
             price: Float!
+            publishedAt: DateTime
+            shortDescription: String
+            status: ProductStatus!
             storeID: ID!
             type: ProductType!
             updatedAt: DateTime!
@@ -289,6 +346,11 @@
             onboarded: Boolean
             phoneNumber: String
             role: String!
+          }
+          enum ProductStatus {
+            active
+            draft
+            inactive
           }
           enum ProductType {
             calendar
@@ -331,45 +393,4 @@
           }
           input SocialLinkInputs {
             socials: [SocialLinkInput]
-          }
-    - role: creator
-      definition:
-        schema: |
-          schema {
-            query: Query
-            mutation: Mutation
-          }
-          scalar DateTime
-          scalar JSON
-          type Mutation {
-            deleteProduct(ID: String!): Boolean!
-            updateProduct(ID: String!, name: String, description: String, price: Float, metadata: JSON, isActive: Boolean, imageURL: String, ctaText: String, ctaEnabled: Boolean): Boolean!
-          }
-          type Product {
-            createdAt: DateTime!
-            description: String
-            id: ID!
-            isActive: Boolean
-            metadata: JSON
-            name: String!
-            price: Float!
-            storeID: ID!
-            type: ProductType!
-            updatedAt: DateTime!
-          }
-          type Query {
-            ping: String!
-            product(ID: String!): Product!
-            products(slug: String!): [Product!]!
-          }
-          type Store {
-            id: ID!
-            name: String!
-          }
-          enum ProductType {
-            calendar
-            chat
-            content
-            course
-            qa
           }

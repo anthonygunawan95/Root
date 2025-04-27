@@ -5,7 +5,7 @@ mutation UpdateProduct(
   $shortDescription: String
   $description: String
   $imageUrl: String
-  $isActive: Boolean
+  $status: String
   $metadata: JSON
   $name: String
   $price: Float
@@ -16,10 +16,12 @@ mutation UpdateProduct(
     ctaText: $ctaText
     description: $description
     imageURL: $imageUrl
-    isActive: $isActive
+    status: $status
     metadata: $metadata
     name: $name
     price: $price
     shortDescription: $shortDescription
-  )
+  ) {
+    ...Product
+  }
 }

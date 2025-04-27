@@ -223,6 +223,7 @@ func main() {
 		XenditRedirectUrl = "xendit-redirect-url"
 	}
 
+
 	pool, err := pgxpool.New(ctx, PostgresURL)
 	if err != nil {
 		log.Fatal(err)

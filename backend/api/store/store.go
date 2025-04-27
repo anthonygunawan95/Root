@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/RootCreatorID/monorepo/backend/db"
 	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
@@ -24,7 +25,7 @@ type DB interface {
 	GetProducts(ctx context.Context, storeID dbtype.UUID) ([]db.StoreProduct, error)
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
 	CreateProduct(ctx context.Context, params db.CreateProductParams) (db.StoreProduct, error)
-	UpdateProduct(ctx context.Context, params db.UpdateProductParams) error
+	UpdateProduct(ctx context.Context, params db.UpdateProductParams) (db.StoreProduct, error)
 	DeleteProduct(ctx context.Context, id dbtype.UUID) error
 	GetStoreByCreatorID(ctx context.Context, creatorID string) (db.StoreStore, error)
 	UpdateTheme(ctx context.Context, params db.UpdateThemeParams) error
@@ -165,7 +166,7 @@ func (s *Store) GetProduct(ctx context.Context, id string) (*db.StoreProduct, er
 }
 
 // Add product
-func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, shortDescription string, description string, price float64, productType string, metadata []byte, imageURL *string, isActive bool, ctaText string, ctaEnabled bool) (*db.StoreProduct, error) {
+func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, shortDescription string, description string, price float64, productType string, metadata []byte, imageURL *string, productStatus string, ctaText string, ctaEnabled bool) (*db.StoreProduct, error) {
 	sl := s.logger.With("store_id", storeID)
 
 	defer sl.Info("create product")
@@ -181,7 +182,7 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 			ProductType: db.ProductType(productType),
 			Valid:       true,
 		},
-		IsActive:   isActive,
+		Status: db.ProductStatus(productStatus),
 		CtaText:    dbtype.New(ctaText).Text(),
 		CtaEnabled: ctaEnabled,
 	}
@@ -191,6 +192,10 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 	if imageURL != nil {
 		params.ImageURL = dbtype.New(*imageURL).Text()
 	}
+	if db.ProductStatus(productStatus) == db.ProductStatusActive {
+    params.PublishedAt = dbtype.New(time.Now()).Timestamptz()
+	}
+
 	product, err := s.db.CreateProduct(ctx, params)
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to create product: %v", err))
@@ -201,30 +206,36 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 }
 
 // Update product
-func (s *Store) UpdateProduct(ctx context.Context, id string, name string, shortDescription string, description string, price float64, metadata []byte, imageURL string, isActive bool, ctaText string, ctaEnabled bool) error {
-	sl := s.logger.With("product_id", id, "name", name, "price", price, "image_url", imageURL, "metadata", metadata, "short_description", shortDescription, "description", description, "isActive", isActive, "ctaText", ctaText, "ctaEnabled", ctaEnabled)
+func (s *Store) UpdateProduct(ctx context.Context, id string, name string, shortDescription string, description string, price float64, metadata []byte, imageURL string, status string, ctaText string, ctaEnabled bool) (*db.StoreProduct, error) {
+	sl := s.logger.With("product_id", id)
 
 	defer sl.Info("update product")
 
-	// update product in the database.
-	err := s.db.UpdateProduct(ctx, db.UpdateProductParams{
-		ID:               dbtype.New(id).UUID(),
-		Name:             name,
-		ShortDescription: dbtype.New(shortDescription).Text(),
-		Description:      dbtype.New(description).Text(),
-		Price:            dbtype.New(price).Numeric(),
-		Metadata:         metadata,
-		ImageURL:         dbtype.New(imageURL).Text(),
-		IsActive:         isActive,
-		CtaText:          dbtype.New(ctaText).Text(),
-		CtaEnabled:       ctaEnabled,
-	})
-	if err != nil {
-		*sl = *sl.With("error", fmt.Sprintf("failed to update product: %v", err))
-		return err
+	params := db.UpdateProductParams{
+			ID:               dbtype.New(id).UUID(),
+			Name:             name,
+			ShortDescription: dbtype.New(shortDescription).Text(),
+			Description:      dbtype.New(description).Text(),
+			Price:            dbtype.New(price).Numeric(),
+			Metadata:         metadata,
+			ImageURL:         dbtype.New(imageURL).Text(),
+			Status:           db.ProductStatus(status),
+			CtaText:         dbtype.New(ctaText).Text(),
+			CtaEnabled:      ctaEnabled,
 	}
 
-	return nil
+	// Set published_at when status changes to active
+	if db.ProductStatus(status) == db.ProductStatusActive {
+			params.PublishedAt = dbtype.New(time.Now()).Timestamptz()
+	}
+
+	product, err := s.db.UpdateProduct(ctx, params)
+	if err != nil {
+			*sl = *sl.With("error", fmt.Sprintf("failed to update product: %v", err))
+			return nil, err
+	}
+
+	return &product, nil
 }
 
 // Delete product

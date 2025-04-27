@@ -5,3 +5,4 @@ node_modules
 # Google credentials
 root-*.json
 run.sh
+run.bat

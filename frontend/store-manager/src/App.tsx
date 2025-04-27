@@ -1,19 +1,21 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { ApolloProvider } from "./ApolloProvider";
-import { Layout } from "./layout/Layout";
-import StorePage from "./pages/Store/StorePage";
-import { ROUTES } from "./constants/routes";
-import { Homepage } from "./pages/Home/Homepage";
-import { SignInPage } from "./pages/Auth/SignInPage";
-import { SignUpPage } from "./pages/Auth/SignUpPage";
-import { OnboardingPage } from "./pages/Onboarding/OnboardingPage";
-import { QuestionsPage } from "./pages/Question/QuestionsPage";
-import { FundraisingPage } from "./pages/Fundraising/FundraisingPage";
-import { TipsPage } from "./pages/Tips/TipsPage";
-import { Toaster } from "@setia/ui";
-import { AnalyticsPage } from "./pages/Analytics/AnalyticsPage";
-import { ThemesPage } from "./pages/Themes/ThemesPage";
-import { ThemeDetailsPage } from "./pages/Themes/ThemeDetailsPage";
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { ApolloProvider } from './ApolloProvider'
+import { Layout } from './layout/Layout'
+import StorePage from './pages/Store/StorePage'
+import { ROUTES } from './constants/routes'
+import { Homepage } from './pages/Home/Homepage'
+import { SignInPage } from './pages/Auth/SignInPage'
+import { SignUpPage } from './pages/Auth/SignUpPage'
+import { OnboardingPage } from './pages/Onboarding/OnboardingPage'
+import { QuestionsPage } from './pages/Question/QuestionsPage'
+import { FundraisingPage } from './pages/Fundraising/FundraisingPage'
+import { TipsPage } from './pages/Tips/TipsPage'
+import { Toaster } from '@setia/ui'
+import { AnalyticsPage } from './pages/Analytics/AnalyticsPage'
+import { ThemesPage } from './pages/Themes/ThemesPage'
+import { ThemeDetailsPage } from './pages/Themes/ThemeDetailsPage'
+import AddProductPage from './pages/Products/AddProductPage'
+import EditProductPage from './pages/Products/EditProductPage'
 export const App = () => {
   return (
     <ApolloProvider>
@@ -27,6 +29,8 @@ export const App = () => {
           <Route element={<Layout />}>
             <Route path={ROUTES.HOME} element={<Homepage />} />
             <Route path={ROUTES.STORE} element={<StorePage />} />
+            <Route path={ROUTES.ADD_PRODUCT} element={<AddProductPage />} />
+            <Route path={ROUTES.EDIT_PRODUCT} element={<EditProductPage />} />
             <Route
               path={ROUTES.APPOINTMENTS}
               element={<div>APPOINTMENTS</div>}
@@ -46,5 +50,5 @@ export const App = () => {
       </BrowserRouter>
       <Toaster />
     </ApolloProvider>
-  );
-};
+  )
+}

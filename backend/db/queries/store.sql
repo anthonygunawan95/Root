@@ -31,13 +31,13 @@ SELECT * FROM store.products WHERE "ID" = $1;
 
 -- name: CreateProduct :one
 INSERT INTO store.products
-    ("storeID", name, "shortDescription", description, price, type, metadata, "imageURL", "isActive", "ctaText", "ctaEnabled")
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+    ("storeID", name, "shortDescription", description, price, type, metadata, "imageURL", status, "ctaText", "ctaEnabled", "publishedAt")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
 RETURNING *;
 
--- name: UpdateProduct :exec
+-- name: UpdateProduct :one
 UPDATE store.products
-SET name = $2, "shortDescription" = $3, description = $4, price = $5, metadata = $6, "imageURL" = $7, "isActive" = $8, "ctaText" = $9, "ctaEnabled" = $10
+SET name = $2, "shortDescription" = $3, description = $4, price = $5, metadata = $6, "imageURL" = $7, status = $8, "ctaText" = $9, "ctaEnabled" = $10, "publishedAt" = $11
 WHERE "ID" = $1
 RETURNING *;
 

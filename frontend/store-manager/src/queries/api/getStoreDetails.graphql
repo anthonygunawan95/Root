@@ -1,38 +1,7 @@
 query storeDetails($creatorID: String_comparison_exp!) {
   store_stores(where: { creatorID: $creatorID }) {
     products {
-      ID
-      shortDescription
-      description
-      imageURL
-      isActive
-      name
-      price
-      ctaText
-      index
-      type
-      ctaEnabled
-      availability {
-        createdAt
-        productID
-        rrulePattern
-        slotDuration
-      }
-      campaign {
-        ID
-        amount
-        createdAt
-        creatorID
-        deadline
-        description
-        imageURL
-        productID
-        title
-        updatedAt
-      }
-      pay_per_view_contents {
-        fileURL
-      }
+      ...ProductFields
     }
     ID
     themeID

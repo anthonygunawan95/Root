@@ -1,0 +1,221 @@
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useEffect, useState } from 'react'
+import { productFormSchema } from '../constants'
+import {
+  ProductStatus,
+  ProductType,
+  Store_Products,
+} from '@/queries/generated/graphql'
+import { useCalendarAvailability } from '@/features/products/hooks/useCalendarAvailability'
+import { useFundraisingCampaigns } from '@/features/products/hooks/useFundraisingCampaigns'
+import { generateRRule, parseRRulePattern } from '../functions'
+import { useUpdateCalendarAvailability } from '@/features/products/hooks/useUpdateCalendarAvailability'
+import { useUploadImage } from '@/features/store/hooks/useUploadImage'
+import { z } from 'zod'
+import { useCreateProduct } from './useCreateProduct'
+import { useUpdateProduct } from './useUpdateProduct'
+import { useDeleteProduct } from './useDeleteProduct'
+
+export type UseProductFormProps = {
+  formType: 'create' | 'update'
+  productData?: Store_Products
+  onSuccess?: () => void
+  onError?: (error: any) => void
+}
+
+type Inputs = z.infer<typeof productFormSchema>
+
+export default function useProductForm({
+  formType,
+  productData,
+  onSuccess,
+  onError,
+}: UseProductFormProps) {
+  const storeID = localStorage.getItem('storeID')!
+
+  const form = useForm<Inputs>({
+    resolver: zodResolver(productFormSchema),
+    defaultValues: {
+      name: '',
+      storeID,
+      ctaEnabled: true,
+      shortDescription: '',
+      description: '',
+      price: undefined,
+      ctaText: '',
+      type: undefined,
+    },
+  })
+
+  useEffect(() => {
+    if (productData) {
+      form.setValue('name', productData.name)
+      form.setValue('shortDescription', productData.shortDescription || '')
+      form.setValue('description', productData.description || '')
+      form.setValue('price', productData.price.toString())
+      form.setValue('ctaText', productData.ctaText || '')
+      form.setValue('type', productData.type)
+      form.setValue('imageURL', productData.imageURL || '')
+      form.setValue('ID', productData.ID)
+
+      if (productData.type === ProductType.Calendar) {
+        const { days, duration, from, to } = parseRRulePattern(
+          productData.availability?.rrulePattern || ''
+        )
+
+        form.setValue('days', days as string[])
+        form.setValue('duration', duration)
+        form.setValue('from', from)
+        form.setValue('to', to)
+      }
+
+      if (productData.type === ProductType.Fundraising) {
+        form.setValue('amount', productData.campaign?.amount.toString())
+        form.setValue('deadline', productData.campaign?.deadline)
+      }
+
+      if (productData.type === ProductType.Content) {
+        form.setValue('file', productData.pay_per_view_contents[0].fileURL)
+      }
+    }
+  }, [productData])
+
+  const [loading, setLoading] = useState(false)
+
+  const { createProduct } = useCreateProduct()
+  const { updateProduct } = useUpdateProduct()
+  const { deleteProduct } = useDeleteProduct()
+  const { uploadImage, uploadPayPerViewContentFile } = useUploadImage()
+  const { createCalendarAvailability } = useCalendarAvailability()
+  const { updateCalendarAvailability } = useUpdateCalendarAvailability()
+  const { createFundraisingCampaign, updateFundraisingCampaign } =
+    useFundraisingCampaigns()
+
+  const handleSaveAndPublish = async (data: Inputs) => {
+    return await handleStructuredSubmit(data, ProductStatus.Active)
+  }
+
+  const handleSaveAsDraft = async (data: Inputs) => {
+    return await handleStructuredSubmit(data, ProductStatus.Draft)
+  }
+
+  const handleStructuredSubmit = async (
+    data: Inputs,
+    status: ProductStatus
+  ) => {
+    setLoading(true)
+    try {
+      let response
+
+      const finalData = {
+        name: data.name,
+        storeID,
+        shortDescription: data.shortDescription,
+        description: data.description,
+        price: parseInt(data.price),
+        type: data.type as ProductType,
+        status: status as ProductStatus,
+        imageURL: data.imageURL instanceof File ? undefined : data.imageURL,
+        ctaText: data.ctaText,
+        ctaEnabled: true,
+        index: 0,
+      }
+
+      if (formType === 'create') {
+        response = await createProduct(finalData)
+      } else {
+        response = await updateProduct({ ...finalData, id: data.ID as string })
+      }
+
+      if (!response) {
+        throw new Error(
+          formType === 'create'
+            ? 'Failed to create product'
+            : 'Failed to update product'
+        )
+      }
+
+      if (data.imageURL && data.imageURL instanceof File) {
+        const result = await uploadImage(data.imageURL, response.id)
+        data.imageURL = result
+      }
+
+      if (data.type === ProductType.Calendar) {
+        const { rrule, numDuration } = generateRRule(
+          data.days || [],
+          data.duration || '',
+          data.from || '',
+          data.to || ''
+        )
+
+        const method =
+          formType === 'create'
+            ? createCalendarAvailability
+            : updateCalendarAvailability
+        await method({
+          productID: response.id,
+          rrulePattern: rrule,
+          slotDuration: numDuration,
+        })
+      }
+
+      if (data.type === ProductType.Fundraising) {
+        const fundraisingData = {
+          title: data.name,
+          description: data.description,
+          imageURL: data.imageURL,
+          goalAmount: parseInt(data.amount),
+          deadline: data.deadline,
+        }
+
+        if (formType === 'create') {
+          await createFundraisingCampaign({
+            productID: response.id,
+            ...fundraisingData,
+          })
+        } else {
+          await updateFundraisingCampaign({
+            id: data.campaignId || '',
+            ...fundraisingData,
+          })
+        }
+      }
+
+      if (data.type === ProductType.Content && data.file instanceof File) {
+        await uploadPayPerViewContentFile({
+          productID: response.id,
+          file: data.file,
+        })
+      }
+
+      onSuccess?.()
+      return true
+    } catch (err) {
+      onError?.(err)
+      return false
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleDelete = async (productID: string) => {
+    setLoading(true)
+    try {
+      await deleteProduct(productID)
+      onSuccess?.()
+    } catch (err) {
+      onError?.(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return {
+    form,
+    loading,
+    handleSaveAndPublish: form.handleSubmit(handleSaveAndPublish),
+    handleSaveAsDraft: form.handleSubmit(handleSaveAsDraft),
+    handleDelete,
+  } as const
+}

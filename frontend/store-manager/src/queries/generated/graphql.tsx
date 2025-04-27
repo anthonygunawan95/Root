@@ -26,6 +26,7 @@ export type Scalars = {
   jsonb: { input: any; output: any; }
   numeric: { input: any; output: any; }
   payment_status: { input: any; output: any; }
+  product_status: { input: any; output: any; }
   product_type: { input: any; output: any; }
   timestamp: { input: any; output: any; }
   timestamptz: { input: any; output: any; }
@@ -189,7 +190,7 @@ export type Mutation = {
   deleteProduct: Scalars['Boolean']['output'];
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateFundraisingCampaign: FundraisingCampaign;
-  updateProduct: Scalars['Boolean']['output'];
+  updateProduct: Product;
   updateStore: Scalars['Boolean']['output'];
   updateTheme: Scalars['Boolean']['output'];
   uploadPayPerViewContent: PayPerViewContent;
@@ -247,11 +248,11 @@ export type MutationCreateProductArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['Upload']['input']>;
   index?: InputMaybe<Scalars['Int']['input']>;
-  isActive: Scalars['Boolean']['input'];
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status: Scalars['String']['input'];
   storeID: Scalars['String']['input'];
   type: Scalars['String']['input'];
 };
@@ -292,11 +293,11 @@ export type MutationUpdateProductArgs = {
   ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -334,14 +335,22 @@ export type Product = {
   createdAt: Scalars['DateTime']['output'];
   description?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
-  isActive?: Maybe<Scalars['Boolean']['output']>;
   metadata?: Maybe<Scalars['JSON']['output']>;
   name: Scalars['String']['output'];
   price: Scalars['Float']['output'];
+  publishedAt?: Maybe<Scalars['DateTime']['output']>;
+  shortDescription?: Maybe<Scalars['String']['output']>;
+  status: ProductStatus;
   storeID: Scalars['ID']['output'];
   type: ProductType;
   updatedAt: Scalars['DateTime']['output'];
 };
+
+export enum ProductStatus {
+  Active = 'active',
+  Draft = 'draft',
+  Inactive = 'inactive'
+}
 
 export enum ProductType {
   Calendar = 'calendar',
@@ -6069,7 +6078,7 @@ export type Mutation_Root = {
   insert_tips_tips_one?: Maybe<Tips_Tips>;
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateFundraisingCampaign: FundraisingCampaign;
-  updateProduct: Scalars['Boolean']['output'];
+  updateProduct: Product;
   updateStore: Scalars['Boolean']['output'];
   updateTheme: Scalars['Boolean']['output'];
   /** update data of the table: "analytics.daily_store_metrics" */
@@ -6328,11 +6337,11 @@ export type Mutation_RootCreateProductArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['Upload']['input']>;
   index?: InputMaybe<Scalars['Int']['input']>;
-  isActive: Scalars['Boolean']['input'];
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status: Scalars['String']['input'];
   storeID: Scalars['String']['input'];
   type: Scalars['String']['input'];
 };
@@ -7215,11 +7224,11 @@ export type Mutation_RootUpdateProductArgs = {
   ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -9260,6 +9269,19 @@ export type Payments_Withdrawals_Var_Samp_Fields = {
 export type Payments_Withdrawals_Variance_Fields = {
   __typename?: 'payments_withdrawals_variance_fields';
   amount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to compare columns of type "product_status". All fields are combined with logical 'AND'. */
+export type Product_Status_Comparison_Exp = {
+  _eq?: InputMaybe<Scalars['product_status']['input']>;
+  _gt?: InputMaybe<Scalars['product_status']['input']>;
+  _gte?: InputMaybe<Scalars['product_status']['input']>;
+  _in?: InputMaybe<Array<Scalars['product_status']['input']>>;
+  _is_null?: InputMaybe<Scalars['Boolean']['input']>;
+  _lt?: InputMaybe<Scalars['product_status']['input']>;
+  _lte?: InputMaybe<Scalars['product_status']['input']>;
+  _neq?: InputMaybe<Scalars['product_status']['input']>;
+  _nin?: InputMaybe<Array<Scalars['product_status']['input']>>;
 };
 
 /** Boolean expression to compare columns of type "product_type". All fields are combined with logical 'AND'. */
@@ -12121,6 +12143,7 @@ export type Store_Products = {
   /** An aggregate relationship */
   pay_per_view_contents_aggregate: Content_Pay_Per_View_Content_Aggregate;
   price: Scalars['numeric']['output'];
+  publishedAt?: Maybe<Scalars['timestamptz']['output']>;
   /** An array relationship */
   questions: Array<Qna_Questions>;
   /** An aggregate relationship */
@@ -12130,6 +12153,7 @@ export type Store_Products = {
   /** An aggregate relationship */
   requests_aggregate: Requests_Requests_Aggregate;
   shortDescription?: Maybe<Scalars['String']['output']>;
+  status: Scalars['product_status']['output'];
   /** An object relationship */
   store: Store_Stores;
   storeID: Scalars['uuid']['output'];
@@ -12391,11 +12415,13 @@ export type Store_Products_Bool_Exp = {
   pay_per_view_contents?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
   pay_per_view_contents_aggregate?: InputMaybe<Content_Pay_Per_View_Content_Aggregate_Bool_Exp>;
   price?: InputMaybe<Numeric_Comparison_Exp>;
+  publishedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   questions?: InputMaybe<Qna_Questions_Bool_Exp>;
   questions_aggregate?: InputMaybe<Qna_Questions_Aggregate_Bool_Exp>;
   requests?: InputMaybe<Requests_Requests_Bool_Exp>;
   requests_aggregate?: InputMaybe<Requests_Requests_Aggregate_Bool_Exp>;
   shortDescription?: InputMaybe<String_Comparison_Exp>;
+  status?: InputMaybe<Product_Status_Comparison_Exp>;
   store?: InputMaybe<Store_Stores_Bool_Exp>;
   storeID?: InputMaybe<Uuid_Comparison_Exp>;
   tip?: InputMaybe<Tips_Tips_Bool_Exp>;
@@ -12451,9 +12477,11 @@ export type Store_Products_Insert_Input = {
   orders?: InputMaybe<Payments_Orders_Arr_Rel_Insert_Input>;
   pay_per_view_contents?: InputMaybe<Content_Pay_Per_View_Content_Arr_Rel_Insert_Input>;
   price?: InputMaybe<Scalars['numeric']['input']>;
+  publishedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   questions?: InputMaybe<Qna_Questions_Arr_Rel_Insert_Input>;
   requests?: InputMaybe<Requests_Requests_Arr_Rel_Insert_Input>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['product_status']['input']>;
   store?: InputMaybe<Store_Stores_Obj_Rel_Insert_Input>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
   tip?: InputMaybe<Tips_Tips_Obj_Rel_Insert_Input>;
@@ -12473,7 +12501,9 @@ export type Store_Products_Max_Fields = {
   index?: Maybe<Scalars['Int']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   price?: Maybe<Scalars['numeric']['output']>;
+  publishedAt?: Maybe<Scalars['timestamptz']['output']>;
   shortDescription?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['product_status']['output']>;
   storeID?: Maybe<Scalars['uuid']['output']>;
   type?: Maybe<Scalars['product_type']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
@@ -12489,7 +12519,9 @@ export type Store_Products_Max_Order_By = {
   index?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
+  publishedAt?: InputMaybe<Order_By>;
   shortDescription?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
   type?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
@@ -12506,7 +12538,9 @@ export type Store_Products_Min_Fields = {
   index?: Maybe<Scalars['Int']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   price?: Maybe<Scalars['numeric']['output']>;
+  publishedAt?: Maybe<Scalars['timestamptz']['output']>;
   shortDescription?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['product_status']['output']>;
   storeID?: Maybe<Scalars['uuid']['output']>;
   type?: Maybe<Scalars['product_type']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
@@ -12522,7 +12556,9 @@ export type Store_Products_Min_Order_By = {
   index?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
+  publishedAt?: InputMaybe<Order_By>;
   shortDescription?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
   type?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
@@ -12570,9 +12606,11 @@ export type Store_Products_Order_By = {
   orders_aggregate?: InputMaybe<Payments_Orders_Aggregate_Order_By>;
   pay_per_view_contents_aggregate?: InputMaybe<Content_Pay_Per_View_Content_Aggregate_Order_By>;
   price?: InputMaybe<Order_By>;
+  publishedAt?: InputMaybe<Order_By>;
   questions_aggregate?: InputMaybe<Qna_Questions_Aggregate_Order_By>;
   requests_aggregate?: InputMaybe<Requests_Requests_Aggregate_Order_By>;
   shortDescription?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
   store?: InputMaybe<Store_Stores_Order_By>;
   storeID?: InputMaybe<Order_By>;
   tip?: InputMaybe<Tips_Tips_Order_By>;
@@ -12616,7 +12654,11 @@ export enum Store_Products_Select_Column {
   /** column name */
   Price = 'price',
   /** column name */
+  PublishedAt = 'publishedAt',
+  /** column name */
   ShortDescription = 'shortDescription',
+  /** column name */
+  Status = 'status',
   /** column name */
   StoreId = 'storeID',
   /** column name */
@@ -12654,7 +12696,9 @@ export type Store_Products_Set_Input = {
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['numeric']['input']>;
+  publishedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['product_status']['input']>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
   type?: InputMaybe<Scalars['product_type']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -12720,7 +12764,9 @@ export type Store_Products_Stream_Cursor_Value_Input = {
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['numeric']['input']>;
+  publishedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['product_status']['input']>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
   type?: InputMaybe<Scalars['product_type']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -12764,7 +12810,11 @@ export enum Store_Products_Update_Column {
   /** column name */
   Price = 'price',
   /** column name */
+  PublishedAt = 'publishedAt',
+  /** column name */
   ShortDescription = 'shortDescription',
+  /** column name */
+  Status = 'status',
   /** column name */
   StoreId = 'storeID',
   /** column name */
@@ -15404,10 +15454,10 @@ export type CreateFundraisingCampaignMutationVariables = Exact<{
 
 export type CreateFundraisingCampaignMutation = { __typename?: 'mutation_root', createFundraisingCampaign: { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline: any, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null } };
 
-export type ProductFragment = { __typename?: 'Product', id: string, name: string, description?: string | null, price: number, type: ProductType };
+export type ProductFragment = { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price: number, type: ProductType, status: ProductStatus };
 
 export type CreateProductMutationVariables = Exact<{
-  isActive: Scalars['Boolean']['input'];
+  status: Scalars['String']['input'];
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
   storeId: Scalars['String']['input'];
@@ -15422,7 +15472,7 @@ export type CreateProductMutationVariables = Exact<{
 }>;
 
 
-export type CreateProductMutation = { __typename?: 'mutation_root', createProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, price: number, type: ProductType } };
+export type CreateProductMutation = { __typename?: 'mutation_root', createProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price: number, type: ProductType, status: ProductStatus } };
 
 export type CreateStoreMutationVariables = Exact<{
   name: Scalars['String']['input'];
@@ -15454,6 +15504,15 @@ export type PayPerViewContentQueryVariables = Exact<{
 
 export type PayPerViewContentQuery = { __typename?: 'query_root', payPerViewContent: { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string } };
 
+export type ProductFieldsFragment = { __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }> };
+
+export type GetProductQueryVariables = Exact<{
+  id: Scalars['uuid']['input'];
+}>;
+
+
+export type GetProductQuery = { __typename?: 'query_root', store_products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }> }> };
+
 export type ProductWithTipsFragment = { __typename?: 'ProductWithTips', id: string, title: string, description: string, createdAt: any, updatedAt: any, tips?: Array<{ __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any }> | null };
 
 export type TipFragment = { __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any };
@@ -15475,7 +15534,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }> }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }> }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
 export type StoreThemeFragment = { __typename?: 'store_theme', ID: number, createdAt: any, name: string };
 
@@ -15509,14 +15568,14 @@ export type UpdateProductMutationVariables = Exact<{
   shortDescription?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageUrl?: InputMaybe<Scalars['String']['input']>;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
 }>;
 
 
-export type UpdateProductMutation = { __typename?: 'mutation_root', updateProduct: boolean };
+export type UpdateProductMutation = { __typename?: 'mutation_root', updateProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price: number, type: ProductType, status: ProductStatus } };
 
 export type UpdateStoreMutationVariables = Exact<{
   storeId: Scalars['String']['input'];
@@ -15569,8 +15628,10 @@ export const ProductFragmentDoc = gql`
   id
   name
   description
+  shortDescription
   price
   type
+  status
 }
     `;
 export const PayPerViewContentFragmentDoc = gql`
@@ -15578,6 +15639,43 @@ export const PayPerViewContentFragmentDoc = gql`
   id
   productID
   fileURL
+}
+    `;
+export const ProductFieldsFragmentDoc = gql`
+    fragment ProductFields on store_products {
+  ID
+  shortDescription
+  description
+  imageURL
+  status
+  name
+  price
+  ctaText
+  index
+  type
+  publishedAt
+  ctaEnabled
+  availability {
+    createdAt
+    productID
+    rrulePattern
+    slotDuration
+  }
+  campaign {
+    ID
+    amount
+    createdAt
+    creatorID
+    deadline
+    description
+    imageURL
+    productID
+    title
+    updatedAt
+  }
+  pay_per_view_contents {
+    fileURL
+  }
 }
     `;
 export const TipFragmentDoc = gql`
@@ -15798,9 +15896,9 @@ export type CreateFundraisingCampaignMutationHookResult = ReturnType<typeof useC
 export type CreateFundraisingCampaignMutationResult = Apollo.MutationResult<CreateFundraisingCampaignMutation>;
 export type CreateFundraisingCampaignMutationOptions = Apollo.BaseMutationOptions<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>;
 export const CreateProductDocument = gql`
-    mutation CreateProduct($isActive: Boolean!, $name: String!, $price: Float!, $storeId: String!, $type: String!, $ctaEnabled: Boolean, $ctaText: String, $shortDescription: String, $description: String, $imageUrl: Upload, $index: Int, $metadata: JSON) {
+    mutation CreateProduct($status: String!, $name: String!, $price: Float!, $storeId: String!, $type: String!, $ctaEnabled: Boolean, $ctaText: String, $shortDescription: String, $description: String, $imageUrl: Upload, $index: Int, $metadata: JSON) {
   createProduct(
-    isActive: $isActive
+    status: $status
     name: $name
     price: $price
     storeID: $storeId
@@ -15832,7 +15930,7 @@ export type CreateProductMutationFn = Apollo.MutationFunction<CreateProductMutat
  * @example
  * const [createProductMutation, { data, loading, error }] = useCreateProductMutation({
  *   variables: {
- *      isActive: // value for 'isActive'
+ *      status: // value for 'status'
  *      name: // value for 'name'
  *      price: // value for 'price'
  *      storeId: // value for 'storeId'
@@ -15987,6 +16085,41 @@ export function usePayPerViewContentLazyQuery(baseOptions?: Apollo.LazyQueryHook
 export type PayPerViewContentQueryHookResult = ReturnType<typeof usePayPerViewContentQuery>;
 export type PayPerViewContentLazyQueryHookResult = ReturnType<typeof usePayPerViewContentLazyQuery>;
 export type PayPerViewContentQueryResult = Apollo.QueryResult<PayPerViewContentQuery, PayPerViewContentQueryVariables>;
+export const GetProductDocument = gql`
+    query getProduct($id: uuid!) {
+  store_products(where: {ID: {_eq: $id}}) {
+    ...ProductFields
+  }
+}
+    ${ProductFieldsFragmentDoc}`;
+
+/**
+ * __useGetProductQuery__
+ *
+ * To run a query within a React component, call `useGetProductQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetProductQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetProductQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useGetProductQuery(baseOptions: Apollo.QueryHookOptions<GetProductQuery, GetProductQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetProductQuery, GetProductQueryVariables>(GetProductDocument, options);
+      }
+export function useGetProductLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetProductQuery, GetProductQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetProductQuery, GetProductQueryVariables>(GetProductDocument, options);
+        }
+export type GetProductQueryHookResult = ReturnType<typeof useGetProductQuery>;
+export type GetProductLazyQueryHookResult = ReturnType<typeof useGetProductLazyQuery>;
+export type GetProductQueryResult = Apollo.QueryResult<GetProductQuery, GetProductQueryVariables>;
 export const GetProductWithTipsDocument = gql`
     query GetProductWithTips {
   creatorTips {
@@ -16059,38 +16192,7 @@ export const StoreDetailsDocument = gql`
     query storeDetails($creatorID: String_comparison_exp!) {
   store_stores(where: {creatorID: $creatorID}) {
     products {
-      ID
-      shortDescription
-      description
-      imageURL
-      isActive
-      name
-      price
-      ctaText
-      index
-      type
-      ctaEnabled
-      availability {
-        createdAt
-        productID
-        rrulePattern
-        slotDuration
-      }
-      campaign {
-        ID
-        amount
-        createdAt
-        creatorID
-        deadline
-        description
-        imageURL
-        productID
-        title
-        updatedAt
-      }
-      pay_per_view_contents {
-        fileURL
-      }
+      ...ProductFields
     }
     ID
     themeID
@@ -16119,7 +16221,7 @@ export const StoreDetailsDocument = gql`
     }
   }
 }
-    `;
+    ${ProductFieldsFragmentDoc}`;
 
 /**
  * __useStoreDetailsQuery__
@@ -16253,21 +16355,23 @@ export type UpdateFundraisingCampaignMutationHookResult = ReturnType<typeof useU
 export type UpdateFundraisingCampaignMutationResult = Apollo.MutationResult<UpdateFundraisingCampaignMutation>;
 export type UpdateFundraisingCampaignMutationOptions = Apollo.BaseMutationOptions<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>;
 export const UpdateProductDocument = gql`
-    mutation UpdateProduct($id: String!, $ctaEnabled: Boolean, $ctaText: String, $shortDescription: String, $description: String, $imageUrl: String, $isActive: Boolean, $metadata: JSON, $name: String, $price: Float) {
+    mutation UpdateProduct($id: String!, $ctaEnabled: Boolean, $ctaText: String, $shortDescription: String, $description: String, $imageUrl: String, $status: String, $metadata: JSON, $name: String, $price: Float) {
   updateProduct(
     ID: $id
     ctaEnabled: $ctaEnabled
     ctaText: $ctaText
     description: $description
     imageURL: $imageUrl
-    isActive: $isActive
+    status: $status
     metadata: $metadata
     name: $name
     price: $price
     shortDescription: $shortDescription
-  )
+  ) {
+    ...Product
+  }
 }
-    `;
+    ${ProductFragmentDoc}`;
 export type UpdateProductMutationFn = Apollo.MutationFunction<UpdateProductMutation, UpdateProductMutationVariables>;
 
 /**
@@ -16289,7 +16393,7 @@ export type UpdateProductMutationFn = Apollo.MutationFunction<UpdateProductMutat
  *      shortDescription: // value for 'shortDescription'
  *      description: // value for 'description'
  *      imageUrl: // value for 'imageUrl'
- *      isActive: // value for 'isActive'
+ *      status: // value for 'status'
  *      metadata: // value for 'metadata'
  *      name: // value for 'name'
  *      price: // value for 'price'

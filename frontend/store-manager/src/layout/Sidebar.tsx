@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   BarChart,
   Calendar,
@@ -13,13 +13,13 @@ import {
   MessageCircle,
   PersonStanding,
   Store,
-} from "lucide-react";
-import { ROUTES } from "@/constants/routes";
+} from 'lucide-react'
+import { ROUTES } from '@/constants/routes'
 import {
   ChartBarIcon,
   ChartPieIcon,
   ExclamationCircleIcon,
-} from "@heroicons/react/24/outline";
+} from '@heroicons/react/24/outline'
 import {
   Accordion,
   AccordionContent,
@@ -28,23 +28,23 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@setia/ui";
-import { DropdownMenu } from "@setia/ui";
-import { useAuth } from "@clerk/clerk-react";
-import { useStore } from "@/hooks";
-import { useWhoami } from "@/hooks/auth/useWhoami";
+} from '@setia/ui'
+import { DropdownMenu } from '@setia/ui'
+import { useAuth } from '@clerk/clerk-react'
+import { useWhoami } from '@/hooks/auth/useWhoami'
+import { useStore } from '@/features/store/hooks'
 
 const menus = [
-  { icon: "dashboard", label: "Dashboard", route: ROUTES.HOME },
-  { icon: "store", label: "My Store", route: ROUTES.STORE },
-  { icon: "calendar", label: "Calendar", route: ROUTES.APPOINTMENTS },
-  { icon: "fundraising", label: "Fundraising", route: ROUTES.FUNDRAISING },
-  { icon: "tips", label: "Tips", route: ROUTES.TIPS },
-  { icon: "income", label: "Income", route: ROUTES.INCOME },
+  { icon: 'dashboard', label: 'Dashboard', route: ROUTES.HOME },
+  { icon: 'store', label: 'My Store', route: ROUTES.STORE },
+  { icon: 'calendar', label: 'Calendar', route: ROUTES.APPOINTMENTS },
+  { icon: 'fundraising', label: 'Fundraising', route: ROUTES.FUNDRAISING },
+  { icon: 'tips', label: 'Tips', route: ROUTES.TIPS },
+  { icon: 'income', label: 'Income', route: ROUTES.INCOME },
   // { icon: "audience", label: "Audience", route: ROUTES.AUDIENCE },
-  { icon: "analytics", label: "Analytics", route: ROUTES.ANALYTICS },
-  { icon: "question", label: "Questions", route: ROUTES.QUESTIONS },
-];
+  { icon: 'analytics', label: 'Analytics', route: ROUTES.ANALYTICS },
+  { icon: 'question', label: 'Questions', route: ROUTES.QUESTIONS },
+]
 
 const Ellipsis = () => {
   return (
@@ -65,51 +65,51 @@ const Ellipsis = () => {
         <circle cx="5" cy="12" r="1" />
       </svg>
     </button>
-  );
-};
+  )
+}
 
-const analyticsMenus = [{ label: "Analytics", route: ROUTES.ANALYTICS }];
-const incomeMenus = [{ label: "Income", route: ROUTES.INCOME }];
+const analyticsMenus = [{ label: 'Analytics', route: ROUTES.ANALYTICS }]
+const incomeMenus = [{ label: 'Income', route: ROUTES.INCOME }]
 const myStoreMenus = [
-  { label: "Themes", route: ROUTES.THEMES },
-  { label: "Product Listing", route: ROUTES.STORE },
-  { label: "Calendar Booking", route: ROUTES.APPOINTMENTS },
-  { label: "Fundraising", route: ROUTES.FUNDRAISING },
-  { label: "Tips", route: ROUTES.TIPS },
-  { label: "QnA", route: ROUTES.QUESTIONS },
-];
+  { label: 'Themes', route: ROUTES.THEMES },
+  { label: 'Product Listing', route: ROUTES.STORE },
+  { label: 'Calendar Booking', route: ROUTES.APPOINTMENTS },
+  { label: 'Fundraising', route: ROUTES.FUNDRAISING },
+  { label: 'Tips', route: ROUTES.TIPS },
+  { label: 'QnA', route: ROUTES.QUESTIONS },
+]
 const NavItem = ({
   label,
   route,
   active = false,
 }: {
-  label: string;
-  route: string;
-  active: boolean;
+  label: string
+  route: string
+  active: boolean
 }) => {
   return (
     <Link
       to={route}
       className={`flex items-center gap-3 px-3 pl-10 py-2 rounded-md transition-all duration-300 ${
         active
-          ? "bg-white/[0.15] opacity-100"
-          : "hover:bg-white/5 opacity-70 hover:opacity-100"
+          ? 'bg-white/[0.15] opacity-100'
+          : 'hover:bg-white/5 opacity-70 hover:opacity-100'
       }`}
     >
       <span>{label}</span>
     </Link>
-  );
-};
+  )
+}
 
 export const Sidebar = () => {
-  const { signOut } = useAuth();
-  const { store, storeError, storeLoading, refetchStore } = useStore();
-  const { data: whoami } = useWhoami();
+  const { signOut } = useAuth()
+  const { store, storeError, storeLoading, refetchStore } = useStore()
+  const { data: whoami } = useWhoami()
 
-  const pathname = window.location.pathname;
+  const pathname = window.location.pathname
 
   return (
-    <div className="w-[288px] bg-[#1b381e] text-white flex flex-col">
+    <div className="w-[288px] bg-primary text-white flex flex-col">
       <div className="p-2 py-4 border-b border-[#406744]">
         <div className="flex items-center gap-3 bg-white/10 p-2 rounded-md cursor-pointer">
           <div className="bg-black rounded-md w-10 h-10 flex items-center justify-center">
@@ -124,7 +124,7 @@ export const Sidebar = () => {
             )}
           </div>
           <div>
-            <h2 className="font-medium">{store?.name || "No store yet"}</h2>
+            <h2 className="font-medium">{store?.name || 'No store yet'}</h2>
             <p className="text-xs opacity-70">Free Plan</p>
           </div>
           {/* <button className="ml-auto text-white">
@@ -162,7 +162,7 @@ export const Sidebar = () => {
           <Link
             to={ROUTES.HOME}
             className={`flex items-center gap-3 px-2 py-2 rounded-md ${
-              pathname === ROUTES.HOME ? "bg-white/[0.15]" : "hover:bg-white/5"
+              pathname === ROUTES.HOME ? 'bg-white/[0.15]' : 'hover:bg-white/5'
             }`}
           >
             <img src="/dashboard.svg" alt="Dashboard" className="h-5 w-5" />
@@ -251,7 +251,7 @@ export const Sidebar = () => {
               <img
                 src={
                   store?.user.user_profiles[0].avatarURL ||
-                  "/placeholder.svg?height=32&width=32"
+                  '/placeholder.svg?height=32&width=32'
                 }
                 alt="Profile"
                 width={32}
@@ -261,8 +261,8 @@ export const Sidebar = () => {
             ) : (
               <div className="h-8 w-8 min-h-8 min-w-8 bg-neutral-200 rounded-full items-center justify-center flex flex-col">
                 <p className="text-xs text-black opacity-70">
-                  {whoami?.whoami.fullName.split(" ")[0][0] || ""}
-                  {whoami?.whoami.fullName.split(" ")[1][0] || ""}
+                  {whoami?.whoami.fullName.split(' ')[0][0] || ''}
+                  {whoami?.whoami.fullName.split(' ')[1][0] || ''}
                 </p>
               </div>
             )}
@@ -298,5 +298,5 @@ export const Sidebar = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

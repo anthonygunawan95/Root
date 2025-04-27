@@ -1,5 +1,5 @@
-import { ROUTES } from "@/constants/routes";
-import { useStore, useStoreThemes } from "@/hooks";
+import { ROUTES } from '@/constants/routes'
+import { useStoreThemes } from '@/hooks'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -9,22 +9,23 @@ import {
   BreadcrumbSeparator,
   Button,
   classNames,
-} from "@setia/ui";
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import ThemeOne from "./ThemeOne";
+} from '@setia/ui'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import ThemeOne from './ThemeOne'
 import {
   Oauth_Users,
   Store_Products,
   Store_Stores,
-} from "@/queries/generated/graphql";
-import { template_calendar, template_products, template_qa } from "./data";
-import { template_fundraising, template_tips } from "./data";
-import { ThemeTwo } from "./ThemeTwo";
+} from '@/queries/generated/graphql'
+import { template_calendar, template_products, template_qa } from './data'
+import { template_fundraising, template_tips } from './data'
+import { ThemeTwo } from './ThemeTwo'
+import { useStore } from '@/features/store/hooks'
 
 export const ThemeDetailsPage = () => {
-  const { themeId } = useParams();
-  console.log("themeId: ", themeId);
+  const { themeId } = useParams()
+  console.log('themeId: ', themeId)
   const {
     data: themes,
     loading: themesLoading,
@@ -32,75 +33,75 @@ export const ThemeDetailsPage = () => {
     updateTheme,
     updateThemeLoading,
     updateThemeError,
-  } = useStoreThemes();
+  } = useStoreThemes()
   useEffect(() => {
-    getStoreThemes();
-  }, []);
+    getStoreThemes()
+  }, [])
   const selectedTheme = useMemo(
     () => themes?.store_theme.find((theme) => theme.ID.toString() === themeId),
     [themes, themeId]
-  );
-  const navigate = useNavigate();
+  )
+  const navigate = useNavigate()
 
   // store
-  const { store, storeLoading } = useStore();
+  const { store, storeLoading } = useStore()
   const isUsed = useMemo(() => {
-    return store?.themeID === selectedTheme?.ID;
-  }, [store, selectedTheme]);
+    return store?.themeID === selectedTheme?.ID
+  }, [store, selectedTheme])
 
   // products
   const products = useMemo(
     () =>
-      store?.products?.filter((val) => val.isActive && val.type === "content"),
+      store?.products?.filter((val) => val.isActive && val.type === 'content'),
     [store?.products]
-  );
-  const displayProducts = products?.length === 0 ? template_products : products;
-  console.log("displayProducts: ", displayProducts);
+  )
+  const displayProducts = products?.length === 0 ? template_products : products
+  console.log('displayProducts: ', displayProducts)
 
   // fundraising
   const fundraising = useMemo(
-    () => store?.products?.find((val) => val.type === "fundraising"),
+    () => store?.products?.find((val) => val.type === 'fundraising'),
     [store?.products]
-  );
-  const displayFundraising = fundraising || template_fundraising;
+  )
+  const displayFundraising = fundraising || template_fundraising
 
   // tips
   const tip = useMemo(
-    () => store?.products?.find((val) => val.type === "tips"),
+    () => store?.products?.find((val) => val.type === 'tips'),
     [store?.products]
-  );
-  const displayTip = tip || template_tips;
+  )
+  const displayTip = tip || template_tips
 
   // qna
   const qa = useMemo(
-    () => store?.products?.find((val) => val.type === "qa"),
+    () => store?.products?.find((val) => val.type === 'qa'),
     [store?.products]
-  );
-  const displayQa = qa || template_qa;
+  )
+  const displayQa = qa || template_qa
 
   // calendar
   const calendar = useMemo(
-    () => store?.products?.find((val) => val.type === "calendar"),
+    () => store?.products?.find((val) => val.type === 'calendar'),
     [store?.products]
-  );
-  const displayCalendar = calendar || template_calendar;
+  )
+  const displayCalendar = calendar || template_calendar
 
   // button disabled
-  const buttonLoading = storeLoading || themesLoading || updateThemeLoading;
-  const buttonDisabled = isUsed || buttonLoading;
+  const buttonLoading = storeLoading || themesLoading || updateThemeLoading
+  const buttonDisabled = isUsed || buttonLoading
 
   // selected image
   const images = [
-    "/themes/1/1.png",
-    "/themes/1/2.png",
-    "/themes/1/3.png",
-    "/themes/1/4.png",
-    "/themes/1/5.png",
-  ];
-  const [selectedImage, setSelectedImage] = useState(images[0]);
+    '/themes/1/1.png',
+    '/themes/1/2.png',
+    '/themes/1/3.png',
+    '/themes/1/4.png',
+    '/themes/1/5.png',
+  ]
+  const [selectedImage, setSelectedImage] = useState(images[0])
 
   if (!selectedTheme) {
-    return <div>Theme not found</div>;
+    return <div>Theme not found</div>
   }
 
   return (
@@ -118,7 +119,7 @@ export const ThemeDetailsPage = () => {
               <BreadcrumbItem>
                 <BreadcrumbLink
                   onClick={() => {
-                    navigate(ROUTES.THEMES);
+                    navigate(ROUTES.THEMES)
                   }}
                   className="cursor-pointer"
                 >
@@ -129,7 +130,7 @@ export const ThemeDetailsPage = () => {
               <BreadcrumbItem>
                 <BreadcrumbLink
                   onClick={() => {
-                    navigate(`${ROUTES.THEMES}?type=general`);
+                    navigate(`${ROUTES.THEMES}?type=general`)
                   }}
                   className="cursor-pointer"
                 >
@@ -151,15 +152,15 @@ export const ThemeDetailsPage = () => {
             className="rounded-full"
             disabled={buttonDisabled}
             onClick={() => {
-              updateTheme(store?.ID, selectedTheme.ID.toString());
+              updateTheme(store?.ID, selectedTheme.ID.toString())
             }}
             loading={buttonLoading}
           >
             {buttonLoading
-              ? "Loading..."
+              ? 'Loading...'
               : buttonDisabled
-              ? "✓ Used"
-              : "Use for free"}
+              ? '✓ Used'
+              : 'Use for free'}
           </Button>
         </div>
       </div>
@@ -174,8 +175,8 @@ export const ThemeDetailsPage = () => {
             {images.map((image) => (
               <div
                 className={classNames(
-                  "min-w-[127px] max-w-[127px] rounded-3xl overflow-hidden group cursor-pointer hover:opacity-80 transition-all duration-300",
-                  selectedImage === image && "border-4 border-primary-border"
+                  'min-w-[127px] max-w-[127px] rounded-3xl overflow-hidden group cursor-pointer hover:opacity-80 transition-all duration-300',
+                  selectedImage === image && 'border-4 border-primary-border'
                 )}
                 onClick={() => setSelectedImage(image)}
               >
@@ -232,8 +233,8 @@ export const ThemeDetailsPage = () => {
             </div>
             <div
               className={classNames(
-                "h-9 p-0.5 bg-gray-300 rounded-lg flex justify-start items-start",
-                "hidden"
+                'h-9 p-0.5 bg-gray-300 rounded-lg flex justify-start items-start',
+                'hidden'
               )}
             >
               {/** Desktop view button */}
@@ -257,7 +258,7 @@ export const ThemeDetailsPage = () => {
 
           {/** Mobile live preview */}
           <div className="w-full aspect-[1/2] rounded-3xl max-w-[384px] max-h-[600px] overflow-auto">
-            {themeId === "1" && (
+            {themeId === '1' && (
               <ThemeOne
                 store={store as Store_Stores}
                 fundraising={displayFundraising as Store_Products}
@@ -268,7 +269,7 @@ export const ThemeDetailsPage = () => {
                 user={store?.user as Oauth_Users}
               />
             )}
-            {themeId === "2" && (
+            {themeId === '2' && (
               <ThemeTwo
                 store={store as Store_Stores}
                 fundraising={displayFundraising as Store_Products}
@@ -283,5 +284,5 @@ export const ThemeDetailsPage = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

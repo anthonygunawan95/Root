@@ -125,16 +125,18 @@ type PayPerViewContent struct {
 }
 
 type Product struct {
-	ID          string      `json:"id"`
-	StoreID     string      `json:"storeID"`
-	Name        string      `json:"name"`
-	Description *string     `json:"description,omitempty"`
-	Price       float64     `json:"price"`
-	Type        ProductType `json:"type"`
-	Metadata    JSON        `json:"metadata,omitempty"`
-	IsActive    *bool       `json:"isActive,omitempty"`
-	CreatedAt   string      `json:"createdAt"`
-	UpdatedAt   string      `json:"updatedAt"`
+	ID               string        `json:"id"`
+	StoreID          string        `json:"storeID"`
+	Name             string        `json:"name"`
+	Description      *string       `json:"description,omitempty"`
+	ShortDescription *string       `json:"shortDescription,omitempty"`
+	Price            float64       `json:"price"`
+	Type             ProductType   `json:"type"`
+	Metadata         JSON          `json:"metadata,omitempty"`
+	Status           ProductStatus `json:"status"`
+	PublishedAt      *string       `json:"publishedAt,omitempty"`
+	CreatedAt        string        `json:"createdAt"`
+	UpdatedAt        string        `json:"updatedAt"`
 }
 
 type ProductWithTips struct {
@@ -214,6 +216,49 @@ type User struct {
 	Role        string  `json:"role"`
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
 	Onboarded   *bool   `json:"onboarded,omitempty"`
+}
+
+type ProductStatus string
+
+const (
+	ProductStatusActive   ProductStatus = "active"
+	ProductStatusInactive ProductStatus = "inactive"
+	ProductStatusDraft    ProductStatus = "draft"
+)
+
+var AllProductStatus = []ProductStatus{
+	ProductStatusActive,
+	ProductStatusInactive,
+	ProductStatusDraft,
+}
+
+func (e ProductStatus) IsValid() bool {
+	switch e {
+	case ProductStatusActive, ProductStatusInactive, ProductStatusDraft:
+		return true
+	}
+	return false
+}
+
+func (e ProductStatus) String() string {
+	return string(e)
+}
+
+func (e *ProductStatus) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ProductStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ProductStatus", str)
+	}
+	return nil
+}
+
+func (e ProductStatus) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 type ProductType string

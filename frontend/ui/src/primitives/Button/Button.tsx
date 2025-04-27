@@ -1,7 +1,8 @@
-import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import tw, { styled } from "twin.macro";
-import { Loading } from "../Loading";
+import * as React from 'react'
+import { Slot } from '@radix-ui/react-slot'
+import tw, { styled } from 'twin.macro'
+import { Loading } from '../Loading'
+import { cva } from 'class-variance-authority'
 
 const buttonVariants = {
   primary: tw`bg-primary text-primary-foreground shadow`,
@@ -14,9 +15,9 @@ const buttonVariants = {
   text: tw`text-black`,
   circle: tw`rounded-full`,
   border: tw`border-2 border-primary bg-transparent rounded-full`,
-  "border-secondary": tw`border-2 border-secondary bg-transparent !rounded-full`,
+  'border-secondary': tw`border-2 border-secondary bg-transparent !rounded-full`,
   default: tw``,
-};
+}
 
 const buttonSizes = {
   default: tw`h-9 px-4 py-2`,
@@ -26,52 +27,66 @@ const buttonSizes = {
   xl: tw`h-[52px] px-8`,
   circle: tw`rounded-full p-2`,
   icon: tw`h-9 w-9`,
-};
+}
 
 const buttonWidths = {
   default: tw`w-auto`,
   full: tw`w-full`,
-};
+}
+
+const buttonVariantsFn = cva(
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  {
+    variants: {
+      variant: { ...buttonVariants },
+      size: { ...buttonSizes },
+    },
+    defaultVariants: {
+      variant: 'default',
+      size: 'default',
+    },
+  }
+)
 
 interface StyledButtonProps {
-  variant?: keyof typeof buttonVariants;
-  size?: keyof typeof buttonSizes;
-  width?: keyof typeof buttonWidths;
+  variant?: keyof typeof buttonVariants
+  size?: keyof typeof buttonSizes
+  width?: keyof typeof buttonWidths
 }
 
 const StyledButton = styled.button<StyledButtonProps>(
-  ({ variant = "default", size = "default", width = "default", className }) => [
+  ({ variant = 'default', size = 'default', width = 'default', className }) => [
     tw`inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 hover:opacity-80`,
     buttonVariants[variant],
     buttonSizes[size],
     buttonWidths[width],
     className,
   ]
-);
+)
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  asChild?: boolean;
-  variant?: keyof typeof buttonVariants;
-  size?: keyof typeof buttonSizes;
-  width?: keyof typeof buttonWidths;
-  loading?: boolean;
+  asChild?: boolean
+  variant?: keyof typeof buttonVariants
+  size?: keyof typeof buttonSizes
+  width?: keyof typeof buttonWidths
+  loading?: boolean
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
       className,
-      variant = "default",
-      size = "default",
-      width = "default",
+      variant = 'default',
+      size = 'default',
+      width = 'default',
       asChild = false,
       loading = false,
       ...props
     },
     ref
   ) => {
-    const Comp = asChild ? Slot : StyledButton;
+    const Comp = asChild ? Slot : StyledButton
     return (
       <Comp
         variant={variant}
@@ -83,9 +98,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {loading ? <Loading /> : props.children}
       </Comp>
-    );
+    )
   }
-);
-Button.displayName = "Button";
+)
+Button.displayName = 'Button'
 
-export { Button, buttonVariants };
+export { Button, buttonVariants, buttonVariantsFn }

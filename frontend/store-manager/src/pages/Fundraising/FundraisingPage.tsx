@@ -1,30 +1,30 @@
-import { useFundraisings } from "@/hooks/store/useFundraisings";
-import { useEffect, useMemo, useState } from "react";
-import { useAtomValue } from "jotai";
-import { fundraisingsAtom } from "@/hooks/store/useFundraisings"; // You'll need to create this atom
-import { FundraisingCampaign } from "@/queries/generated/graphql";
-import { formatIDR } from "@setia/ui";
-import { useAuthState } from "@/state";
+import { useFundraisings } from '@/features/store/hooks/useFundraisings'
+import { useEffect, useMemo, useState } from 'react'
+import { useAtomValue } from 'jotai'
+import { fundraisingsAtom } from '@/features/store/hooks/useFundraisings' // You'll need to create this atom
+import { FundraisingCampaign } from '@/queries/generated/graphql'
+import { formatIDR } from '@setia/ui'
+import { useAuthState } from '@/state'
 
 export const FundraisingPage = () => {
-  const { isAuthenticated } = useAuthState();
-  const { fundraisings, loading, error, getFundraisings } = useFundraisings();
-  const fundraisingsList = useAtomValue(fundraisingsAtom); // Assuming you have this atom setup
+  const { isAuthenticated } = useAuthState()
+  const { fundraisings, loading, error, getFundraisings } = useFundraisings()
+  const fundraisingsList = useAtomValue(fundraisingsAtom) // Assuming you have this atom setup
 
   useEffect(() => {
     if (isAuthenticated) {
-      getFundraisings();
+      getFundraisings()
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated])
 
   // Sort fundraisings by date (newest first)
   const sortedFundraisings = useMemo(() => {
-    if (!fundraisingsList) return [];
+    if (!fundraisingsList) return []
     return [...fundraisingsList].sort(
       (a, b) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-  }, [fundraisingsList]);
+    )
+  }, [fundraisingsList])
 
   return (
     <div className="h-full w-full">
@@ -49,45 +49,45 @@ export const FundraisingPage = () => {
         )}
       </div>
     </div>
-  );
-};
+  )
+}
 
 // Separate component for each fundraising item
 const FundraisingItem = ({
   fundraising,
 }: {
-  fundraising: FundraisingCampaign;
+  fundraising: FundraisingCampaign
 }) => {
-  const [showAllContributions, setShowAllContributions] = useState(false);
+  const [showAllContributions, setShowAllContributions] = useState(false)
 
   // sort contributions by date (newest first)
   const sortedContributions = useMemo(() => {
-    if (!fundraising.contributions) return [];
+    if (!fundraising.contributions) return []
     return [...fundraising.contributions].sort(
       (a, b) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-  }, [fundraising.contributions]);
+    )
+  }, [fundraising.contributions])
 
   const displayedContributions = useMemo(() => {
-    const contributions = sortedContributions || [];
+    const contributions = sortedContributions || []
     if (!showAllContributions && contributions.length > 5) {
-      return contributions.slice(0, 5);
+      return contributions.slice(0, 5)
     }
-    return contributions;
-  }, [sortedContributions, showAllContributions]);
+    return contributions
+  }, [sortedContributions, showAllContributions])
 
   const totalRaised = useMemo(() => {
     return (sortedContributions || []).reduce(
       (sum, contribution) => sum + contribution.amount,
       0
-    );
-  }, [sortedContributions]);
+    )
+  }, [sortedContributions])
 
   const progressPercentage = Math.min(
     (totalRaised / fundraising.goalAmount) * 100,
     100
-  );
+  )
 
   return (
     <div className="border border-neutral-200 rounded-lg p-4">
@@ -132,7 +132,7 @@ const FundraisingItem = ({
                 <div className="flex flex-col ">
                   <p className="font-medium">
                     {contribution.isAnonymous
-                      ? "Anonymous"
+                      ? 'Anonymous'
                       : contribution.userEmail}
                     <span className="font-normal"> sent you </span>
                     {formatIDR(contribution.amount)}
@@ -156,10 +156,10 @@ const FundraisingItem = ({
             onClick={() => setShowAllContributions(!showAllContributions)}
             className="mt-3 text-blue-600 hover:text-blue-800"
           >
-            {showAllContributions ? "Show Less" : "Show More"}
+            {showAllContributions ? 'Show Less' : 'Show More'}
           </button>
         )}
       </div>
     </div>
-  );
-};
+  )
+}

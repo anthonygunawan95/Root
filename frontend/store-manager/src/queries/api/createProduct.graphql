@@ -2,12 +2,14 @@ fragment Product on Product {
   id
   name
   description
+  shortDescription
   price
   type
+  status
 }
 
 mutation CreateProduct(
-  $isActive: Boolean!
+  $status: String!
   $name: String!
   $price: Float!
   $storeId: String!
@@ -21,7 +23,7 @@ mutation CreateProduct(
   $metadata: JSON
 ) {
   createProduct(
-    isActive: $isActive
+    status: $status
     name: $name
     price: $price
     storeID: $storeId

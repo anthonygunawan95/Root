@@ -1,56 +1,59 @@
-import React from "react";
-import { ChevronDown, X } from "lucide-react";
-import { Select, SelectContent, SelectTrigger } from "./Select";
-import { StyledSelectProps } from "./style";
-import { classNames } from "../../utility";
+import React from 'react'
+import { ChevronDown, X } from 'lucide-react'
+import { Select, SelectContent, SelectTrigger } from './Select'
+import { StyledSelectProps } from './style'
+import { classNames } from '../../utility'
 
 interface MultiSelectProps extends StyledSelectProps {
   options: Array<{
-    label: string;
-    value: string;
-  }>;
-  value: string[];
-  onChange: (value: string[]) => void;
-  placeholder?: string;
-  searchEnabled?: boolean;
-  className?: string;
+    label: string
+    value: string
+  }>
+  value: string[]
+  onChange: (value: string[]) => void
+  placeholder?: string
+  searchEnabled?: boolean
+  className?: string
+  disabled?: boolean
 }
 
 export const MultiSelect: React.FC<MultiSelectProps> = ({
   options,
   value,
   onChange,
-  placeholder = "Select options...",
+  placeholder = 'Select options...',
   searchEnabled = false,
-  size = "default",
-  width = "default",
-  variant = "default",
-  selectColor = "default",
+  size = 'default',
+  width = 'default',
+  variant = 'default',
+  selectColor = 'default',
+  disabled,
   className,
 }) => {
-  const [open, setOpen] = React.useState(false);
-  const [searchTerm, setSearchTerm] = React.useState("");
+  const [open, setOpen] = React.useState(false)
+  const [searchTerm, setSearchTerm] = React.useState('')
 
   const toggleValue = (optionValue: string) => {
     onChange(
       value.includes(optionValue)
         ? value.filter((v) => v !== optionValue)
         : [...value, optionValue]
-    );
-  };
+    )
+  }
 
   const removeValue = (valueToRemove: string) => {
-    onChange(value.filter((v) => v !== valueToRemove));
-  };
+    onChange(value.filter((v) => v !== valueToRemove))
+  }
 
   const filteredOptions = options.filter((option) =>
     option.label.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  )
 
   return (
     <div className="relative w-full">
       <Select
         open={open}
+        disabled={disabled}
         onOpenChange={setOpen}
         size={size}
         width={width}
@@ -58,7 +61,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
         selectColor={selectColor}
       >
         <SelectTrigger
-          className={classNames("w-full justify-between", className)}
+          className={classNames('w-full justify-between', className)}
         >
           {value.length === 0 ? placeholder : `${value.length} selected`}
         </SelectTrigger>
@@ -85,8 +88,8 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
                     className={`mr-2 flex h-4 w-4 items-center justify-center rounded-sm border
                       ${
                         value.includes(option.value)
-                          ? "border-blue-500 bg-blue-500 text-white"
-                          : "border-gray-300"
+                          ? 'border-blue-500 bg-blue-500 text-white'
+                          : 'border-gray-300'
                       }`}
                   >
                     {value.includes(option.value) && (
@@ -103,8 +106,8 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
 
       <div className="flex flex-wrap gap-2 mt-2">
         {value.map((selectedValue) => {
-          const option = options.find((o) => o.value === selectedValue);
-          if (!option) return null;
+          const option = options.find((o) => o.value === selectedValue)
+          if (!option) return null
           return (
             <div
               key={selectedValue}
@@ -118,9 +121,9 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
                 <X className="h-3 w-3" />
               </button>
             </div>
-          );
+          )
         })}
       </div>
     </div>
-  );
-};
+  )
+}

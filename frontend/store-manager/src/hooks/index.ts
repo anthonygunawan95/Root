@@ -1,2 +1,1 @@
-export * from "./store";
-export * from "./themes";
+export * from './themes'
