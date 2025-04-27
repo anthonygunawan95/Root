@@ -4,7 +4,8 @@ export type FormProductType = Omit<Store_Products_Insert_Input, 'imageURL'> & {
   imageURL?: File | string
 } & Partial<FormCalendarProduct> &
   Partial<TypeFormFundraisingProduct> &
-  Partial<TypeFormPayPerViewContentProduct>
+  Partial<TypeFormPayPerViewContentProduct> &
+  Partial<TypeFormLinkProduct>
 
 type FormFundraisingProduct = {
   title: string
@@ -28,4 +29,12 @@ type TypeFormPayPerViewContentProduct = {
 export type FormCalendarProduct = {
   rrule: string
   duration: string
+}
+
+export type FormLinkProduct = {
+  url: string
+}
+
+type TypeFormLinkProduct = {
+  link: FormLinkProduct
 }

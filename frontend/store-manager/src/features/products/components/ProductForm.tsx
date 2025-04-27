@@ -18,6 +18,7 @@ import { Controller } from 'react-hook-form'
 import { X } from 'lucide-react'
 import { PRODUCT_TYPES } from '../constants'
 import ProductImageFormField from './ProductImageFormField'
+import LinkForm from './LinkForm'
 
 type Props = {
   form: ReturnType<typeof useProductForm>['form']
@@ -105,6 +106,7 @@ export default function ProductForm({ form, formType }: Props) {
                 <CalendarForm form={form} formType={formType} />
               )}
               {type === ProductType.Fundraising && <FundraisingForm />}
+              {type === ProductType.Link && <LinkForm form={form} />}
             </div>
           </div>
 

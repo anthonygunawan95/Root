@@ -15,6 +15,8 @@
 - "!include fundraising_campaign_updates.yaml"
 - "!include fundraising_campaigns.yaml"
 - "!include fundraising_contributions.yaml"
+- "!include link_clicks.yaml"
+- "!include link_details.yaml"
 - "!include oauth_users.yaml"
 - "!include payments_orders.yaml"
 - "!include payments_subscriptions.yaml"

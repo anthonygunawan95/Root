@@ -1,0 +1,2 @@
+CREATE TABLE "link"."details" ("id" uuid NOT NULL DEFAULT gen_random_uuid(), "productID" uuid NOT NULL, "url" text NOT NULL, "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now(), PRIMARY KEY ("id") , FOREIGN KEY ("productID") REFERENCES "store"."products"("ID") ON UPDATE restrict ON DELETE restrict, UNIQUE ("id"), UNIQUE ("productID"));
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

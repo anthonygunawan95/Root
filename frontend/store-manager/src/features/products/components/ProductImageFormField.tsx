@@ -36,7 +36,7 @@ export default function ProductImageFormField({ form }: Props) {
           <>
             <div
               className={classNames(
-                'relative w-full rounded-xl flex items-center justify-center cursor-pointer overflow-hidden hover:opacity-80 transition-all'
+                'relative w-full rounded-xl flex items-center justify-center cursor-pointer overflow-hidden group hover:opacity-70 transition-all duration-150'
               )}
               onClick={() => fileInputRef.current?.click()}
               onDragOver={(e) => e.preventDefault()}

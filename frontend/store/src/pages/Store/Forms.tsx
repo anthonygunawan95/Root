@@ -9,6 +9,7 @@ import { XIcon } from "lucide-react";
 import { useEffect } from "react";
 import { FundraisingForm } from "./FundraisingForm";
 import { TipsForm } from "./TipsForm";
+import { LinkForm } from "./LinkForm";
 
 const Forms = () => {
   const { selectedProduct } = useStoreState();
@@ -47,6 +48,7 @@ const Forms = () => {
           <FundraisingForm />
         )}
         {selectedProduct?.type === ProductType.Tips && <TipsForm />}
+        {selectedProduct?.type === ProductType.Link && <LinkForm />}
       </div>
     </div>
   );

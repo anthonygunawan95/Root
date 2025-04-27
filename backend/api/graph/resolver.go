@@ -18,6 +18,7 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/api/calendar"
 	"github.com/RootCreatorID/monorepo/backend/api/content"
 	"github.com/RootCreatorID/monorepo/backend/api/fundraising"
+	"github.com/RootCreatorID/monorepo/backend/api/link"
 	"github.com/RootCreatorID/monorepo/backend/api/payment"
 	"github.com/RootCreatorID/monorepo/backend/api/qna"
 	"github.com/RootCreatorID/monorepo/backend/api/social_link"
@@ -40,6 +41,7 @@ type Resolver struct {
 	tips        *tips.Tip
 	payment     *payment.Payment
 	analytics   *analytics.Analytics
+	link        *link.Link
 	logger      *slog.Logger
 	auth        *auth.Auth
 }
@@ -53,9 +55,9 @@ var SafeErrors = []error{
 	calendar.ErrCalendarIsNotAvailable,
 }
 
-func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, qna *qna.QnA, fundraising *fundraising.Fundraising, tips *tips.Tip, payment *payment.Payment, analytics *analytics.Analytics, auth *auth.Auth, logger *slog.Logger) *handler.Server {
+func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, qna *qna.QnA, fundraising *fundraising.Fundraising, tips *tips.Tip, payment *payment.Payment, analytics *analytics.Analytics, link *link.Link, auth *auth.Auth, logger *slog.Logger) *handler.Server {
 	srv := handler.NewDefaultServer(NewExecutableSchema(Config{
-		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, qna: qna, fundraising: fundraising, tips: tips, payment: payment, analytics: analytics, auth: auth, logger: logger},
+		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, qna: qna, fundraising: fundraising, tips: tips, payment: payment, analytics: analytics, link: link, auth: auth, logger: logger},
 	}))
 
 	srv.AddTransport(&transport.MultipartForm{

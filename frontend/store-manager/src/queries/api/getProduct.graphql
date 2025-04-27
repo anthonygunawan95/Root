@@ -32,6 +32,10 @@ fragment ProductFields on store_products {
   pay_per_view_contents {
     fileURL
   }
+  detail {
+    id
+    url
+  }
 }
 
 # todo reusable fragment?

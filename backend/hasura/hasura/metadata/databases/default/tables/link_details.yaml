@@ -1,0 +1,30 @@
+table:
+  name: details
+  schema: link
+object_relationships:
+  - name: product
+    using:
+      foreign_key_constraint_on: productID
+array_relationships:
+  - name: clicks
+    using:
+      foreign_key_constraint_on:
+        column: linkID
+        table:
+          name: clicks
+          schema: link
+select_permissions:
+  - role: public
+    permission:
+      columns:
+        - url
+      filter: {}
+  - role: user
+    permission:
+      columns:
+        - url
+        - createdAt
+        - updatedAt
+        - id
+        - productID
+      filter: {}

@@ -26,6 +26,7 @@ export type Scalars = {
   jsonb: { input: any; output: any; }
   numeric: { input: any; output: any; }
   payment_status: { input: any; output: any; }
+  product_status: { input: any; output: any; }
   product_type: { input: any; output: any; }
   timestamp: { input: any; output: any; }
   timestamptz: { input: any; output: any; }
@@ -86,6 +87,10 @@ export type CampaignUpdate = {
   updatedAt: Scalars['DateTime']['output'];
 };
 
+export type ClickLinkInput = {
+  linkID: Scalars['ID']['input'];
+};
+
 export type CreateAnswerInput = {
   answerText: Scalars['String']['input'];
   questionID: Scalars['ID']['input'];
@@ -112,6 +117,11 @@ export type CreateFundraisingContributionInput = {
   isAnonymous: Scalars['Boolean']['input'];
   message: Scalars['String']['input'];
   userEmail: Scalars['String']['input'];
+};
+
+export type CreateLinkInput = {
+  link: Scalars['String']['input'];
+  productID: Scalars['ID']['input'];
 };
 
 export type CreateTipInput = {
@@ -183,14 +193,17 @@ export type Mutation = {
   createCampaignUpdate: CampaignUpdate;
   createFundraisingCampaign: FundraisingCampaign;
   createFundraisingContribution: FundraisingContribution;
+  createLink: Scalars['Boolean']['output'];
   createProduct: Product;
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateFundraisingCampaign: FundraisingCampaign;
-  updateProduct: Scalars['Boolean']['output'];
+  updateLink: Scalars['Boolean']['output'];
+  updateProduct: Product;
   updateStore: Scalars['Boolean']['output'];
+  updateTheme: Scalars['Boolean']['output'];
   uploadPayPerViewContent: PayPerViewContent;
 };
 
@@ -240,17 +253,22 @@ export type MutationCreateFundraisingContributionArgs = {
 };
 
 
+export type MutationCreateLinkArgs = {
+  input: CreateLinkInput;
+};
+
+
 export type MutationCreateProductArgs = {
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['Upload']['input']>;
   index?: InputMaybe<Scalars['Int']['input']>;
-  isActive: Scalars['Boolean']['input'];
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status: Scalars['String']['input'];
   storeID: Scalars['String']['input'];
   type: Scalars['String']['input'];
 };
@@ -285,17 +303,22 @@ export type MutationUpdateFundraisingCampaignArgs = {
 };
 
 
+export type MutationUpdateLinkArgs = {
+  input: UpdateLinkInput;
+};
+
+
 export type MutationUpdateProductArgs = {
   ID: Scalars['String']['input'];
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -307,6 +330,12 @@ export type MutationUpdateStoreArgs = {
   slug: Scalars['String']['input'];
   socials?: InputMaybe<SocialLinkInputs>;
   storeID: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateThemeArgs = {
+  storeID: Scalars['String']['input'];
+  themeID: Scalars['String']['input'];
 };
 
 
@@ -327,14 +356,22 @@ export type Product = {
   createdAt: Scalars['DateTime']['output'];
   description?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
-  isActive?: Maybe<Scalars['Boolean']['output']>;
   metadata?: Maybe<Scalars['JSON']['output']>;
   name: Scalars['String']['output'];
   price: Scalars['Float']['output'];
+  publishedAt?: Maybe<Scalars['DateTime']['output']>;
+  shortDescription?: Maybe<Scalars['String']['output']>;
+  status: ProductStatus;
   storeID: Scalars['ID']['output'];
   type: ProductType;
   updatedAt: Scalars['DateTime']['output'];
 };
+
+export enum ProductStatus {
+  Active = 'active',
+  Draft = 'draft',
+  Inactive = 'inactive'
+}
 
 export enum ProductType {
   Calendar = 'calendar',
@@ -342,6 +379,7 @@ export enum ProductType {
   Content = 'content',
   Course = 'course',
   Fundraising = 'fundraising',
+  Link = 'link',
   Qa = 'qa',
   Request = 'request',
   Tips = 'tips'
@@ -505,6 +543,11 @@ export type UpdateFundraisingCampaignInput = {
   id: Scalars['ID']['input'];
   imageURL?: InputMaybe<Scalars['String']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateLinkInput = {
+  link: Scalars['String']['input'];
+  productID: Scalars['ID']['input'];
 };
 
 export type User = {
@@ -1170,6 +1213,17 @@ export type Analytics_Product_Views_Aggregate = {
   nodes: Array<Analytics_Product_Views>;
 };
 
+export type Analytics_Product_Views_Aggregate_Bool_Exp = {
+  count?: InputMaybe<Analytics_Product_Views_Aggregate_Bool_Exp_Count>;
+};
+
+export type Analytics_Product_Views_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Analytics_Product_Views_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Analytics_Product_Views_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
 /** aggregate fields of "analytics.product_views" */
 export type Analytics_Product_Views_Aggregate_Fields = {
   __typename?: 'analytics_product_views_aggregate_fields';
@@ -1183,6 +1237,20 @@ export type Analytics_Product_Views_Aggregate_Fields = {
 export type Analytics_Product_Views_Aggregate_FieldsCountArgs = {
   columns?: InputMaybe<Array<Analytics_Product_Views_Select_Column>>;
   distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** order by aggregate values of table "analytics.product_views" */
+export type Analytics_Product_Views_Aggregate_Order_By = {
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Analytics_Product_Views_Max_Order_By>;
+  min?: InputMaybe<Analytics_Product_Views_Min_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "analytics.product_views" */
+export type Analytics_Product_Views_Arr_Rel_Insert_Input = {
+  data: Array<Analytics_Product_Views_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Analytics_Product_Views_On_Conflict>;
 };
 
 /** Boolean expression to filter rows from the table "analytics.product_views". All fields are combined with a logical 'AND'. */
@@ -1231,6 +1299,18 @@ export type Analytics_Product_Views_Max_Fields = {
   userAgent?: Maybe<Scalars['String']['output']>;
 };
 
+/** order by max() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Max_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
+  ipAddress?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  referrer?: InputMaybe<Order_By>;
+  userAgent?: InputMaybe<Order_By>;
+};
+
 /** aggregate min on columns */
 export type Analytics_Product_Views_Min_Fields = {
   __typename?: 'analytics_product_views_min_fields';
@@ -1242,6 +1322,18 @@ export type Analytics_Product_Views_Min_Fields = {
   productID?: Maybe<Scalars['uuid']['output']>;
   referrer?: Maybe<Scalars['String']['output']>;
   userAgent?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by min() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Min_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
+  ipAddress?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  referrer?: InputMaybe<Order_By>;
+  userAgent?: InputMaybe<Order_By>;
 };
 
 /** response of any mutation on the table "analytics.product_views" */
@@ -1849,6 +1941,17 @@ export type Analytics_Store_Views_Aggregate = {
   nodes: Array<Analytics_Store_Views>;
 };
 
+export type Analytics_Store_Views_Aggregate_Bool_Exp = {
+  count?: InputMaybe<Analytics_Store_Views_Aggregate_Bool_Exp_Count>;
+};
+
+export type Analytics_Store_Views_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Analytics_Store_Views_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Analytics_Store_Views_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
 /** aggregate fields of "analytics.store_views" */
 export type Analytics_Store_Views_Aggregate_Fields = {
   __typename?: 'analytics_store_views_aggregate_fields';
@@ -1872,10 +1975,37 @@ export type Analytics_Store_Views_Aggregate_FieldsCountArgs = {
   distinct?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+/** order by aggregate values of table "analytics.store_views" */
+export type Analytics_Store_Views_Aggregate_Order_By = {
+  avg?: InputMaybe<Analytics_Store_Views_Avg_Order_By>;
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Analytics_Store_Views_Max_Order_By>;
+  min?: InputMaybe<Analytics_Store_Views_Min_Order_By>;
+  stddev?: InputMaybe<Analytics_Store_Views_Stddev_Order_By>;
+  stddev_pop?: InputMaybe<Analytics_Store_Views_Stddev_Pop_Order_By>;
+  stddev_samp?: InputMaybe<Analytics_Store_Views_Stddev_Samp_Order_By>;
+  sum?: InputMaybe<Analytics_Store_Views_Sum_Order_By>;
+  var_pop?: InputMaybe<Analytics_Store_Views_Var_Pop_Order_By>;
+  var_samp?: InputMaybe<Analytics_Store_Views_Var_Samp_Order_By>;
+  variance?: InputMaybe<Analytics_Store_Views_Variance_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "analytics.store_views" */
+export type Analytics_Store_Views_Arr_Rel_Insert_Input = {
+  data: Array<Analytics_Store_Views_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Analytics_Store_Views_On_Conflict>;
+};
+
 /** aggregate avg on columns */
 export type Analytics_Store_Views_Avg_Fields = {
   __typename?: 'analytics_store_views_avg_fields';
   durationSeconds?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by avg() on columns of table "analytics.store_views" */
+export type Analytics_Store_Views_Avg_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
 };
 
 /** Boolean expression to filter rows from the table "analytics.store_views". All fields are combined with a logical 'AND'. */
@@ -1938,6 +2068,21 @@ export type Analytics_Store_Views_Max_Fields = {
   viewedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
 
+/** order by max() on columns of table "analytics.store_views" */
+export type Analytics_Store_Views_Max_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  city?: InputMaybe<Order_By>;
+  country?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
+  durationSeconds?: InputMaybe<Order_By>;
+  ipAddress?: InputMaybe<Order_By>;
+  referrer?: InputMaybe<Order_By>;
+  storeID?: InputMaybe<Order_By>;
+  userAgent?: InputMaybe<Order_By>;
+  viewedAt?: InputMaybe<Order_By>;
+};
+
 /** aggregate min on columns */
 export type Analytics_Store_Views_Min_Fields = {
   __typename?: 'analytics_store_views_min_fields';
@@ -1952,6 +2097,21 @@ export type Analytics_Store_Views_Min_Fields = {
   storeID?: Maybe<Scalars['uuid']['output']>;
   userAgent?: Maybe<Scalars['String']['output']>;
   viewedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** order by min() on columns of table "analytics.store_views" */
+export type Analytics_Store_Views_Min_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  city?: InputMaybe<Order_By>;
+  country?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
+  durationSeconds?: InputMaybe<Order_By>;
+  ipAddress?: InputMaybe<Order_By>;
+  referrer?: InputMaybe<Order_By>;
+  storeID?: InputMaybe<Order_By>;
+  userAgent?: InputMaybe<Order_By>;
+  viewedAt?: InputMaybe<Order_By>;
 };
 
 /** response of any mutation on the table "analytics.store_views" */
@@ -2037,16 +2197,31 @@ export type Analytics_Store_Views_Stddev_Fields = {
   durationSeconds?: Maybe<Scalars['Float']['output']>;
 };
 
+/** order by stddev() on columns of table "analytics.store_views" */
+export type Analytics_Store_Views_Stddev_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+};
+
 /** aggregate stddev_pop on columns */
 export type Analytics_Store_Views_Stddev_Pop_Fields = {
   __typename?: 'analytics_store_views_stddev_pop_fields';
   durationSeconds?: Maybe<Scalars['Float']['output']>;
 };
 
+/** order by stddev_pop() on columns of table "analytics.store_views" */
+export type Analytics_Store_Views_Stddev_Pop_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+};
+
 /** aggregate stddev_samp on columns */
 export type Analytics_Store_Views_Stddev_Samp_Fields = {
   __typename?: 'analytics_store_views_stddev_samp_fields';
   durationSeconds?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_samp() on columns of table "analytics.store_views" */
+export type Analytics_Store_Views_Stddev_Samp_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
 };
 
 /** Streaming cursor of the table "analytics_store_views" */
@@ -2076,6 +2251,11 @@ export type Analytics_Store_Views_Stream_Cursor_Value_Input = {
 export type Analytics_Store_Views_Sum_Fields = {
   __typename?: 'analytics_store_views_sum_fields';
   durationSeconds?: Maybe<Scalars['Int']['output']>;
+};
+
+/** order by sum() on columns of table "analytics.store_views" */
+export type Analytics_Store_Views_Sum_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
 };
 
 /** update columns of table "analytics.store_views" */
@@ -2119,16 +2299,31 @@ export type Analytics_Store_Views_Var_Pop_Fields = {
   durationSeconds?: Maybe<Scalars['Float']['output']>;
 };
 
+/** order by var_pop() on columns of table "analytics.store_views" */
+export type Analytics_Store_Views_Var_Pop_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+};
+
 /** aggregate var_samp on columns */
 export type Analytics_Store_Views_Var_Samp_Fields = {
   __typename?: 'analytics_store_views_var_samp_fields';
   durationSeconds?: Maybe<Scalars['Float']['output']>;
 };
 
+/** order by var_samp() on columns of table "analytics.store_views" */
+export type Analytics_Store_Views_Var_Samp_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+};
+
 /** aggregate variance on columns */
 export type Analytics_Store_Views_Variance_Fields = {
   __typename?: 'analytics_store_views_variance_fields';
   durationSeconds?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by variance() on columns of table "analytics.store_views" */
+export type Analytics_Store_Views_Variance_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
 };
 
 /** columns and relationships of "analytics.weekly_store_metrics" */
@@ -5789,6 +5984,469 @@ export type Jsonb_Comparison_Exp = {
   _nin?: InputMaybe<Array<Scalars['jsonb']['input']>>;
 };
 
+/** columns and relationships of "link.clicks" */
+export type Link_Clicks = {
+  __typename?: 'link_clicks';
+  createdAt: Scalars['timestamptz']['output'];
+  creatorID: Scalars['String']['output'];
+  date: Scalars['date']['output'];
+  /** An object relationship */
+  detail: Link_Details;
+  id: Scalars['uuid']['output'];
+  ipAddress: Scalars['String']['output'];
+  linkID: Scalars['uuid']['output'];
+  /** An object relationship */
+  user: Oauth_Users;
+  userAgent: Scalars['String']['output'];
+};
+
+/** aggregated selection of "link.clicks" */
+export type Link_Clicks_Aggregate = {
+  __typename?: 'link_clicks_aggregate';
+  aggregate?: Maybe<Link_Clicks_Aggregate_Fields>;
+  nodes: Array<Link_Clicks>;
+};
+
+export type Link_Clicks_Aggregate_Bool_Exp = {
+  count?: InputMaybe<Link_Clicks_Aggregate_Bool_Exp_Count>;
+};
+
+export type Link_Clicks_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Link_Clicks_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Link_Clicks_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
+/** aggregate fields of "link.clicks" */
+export type Link_Clicks_Aggregate_Fields = {
+  __typename?: 'link_clicks_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Link_Clicks_Max_Fields>;
+  min?: Maybe<Link_Clicks_Min_Fields>;
+};
+
+
+/** aggregate fields of "link.clicks" */
+export type Link_Clicks_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Link_Clicks_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** order by aggregate values of table "link.clicks" */
+export type Link_Clicks_Aggregate_Order_By = {
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Link_Clicks_Max_Order_By>;
+  min?: InputMaybe<Link_Clicks_Min_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "link.clicks" */
+export type Link_Clicks_Arr_Rel_Insert_Input = {
+  data: Array<Link_Clicks_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Link_Clicks_On_Conflict>;
+};
+
+/** Boolean expression to filter rows from the table "link.clicks". All fields are combined with a logical 'AND'. */
+export type Link_Clicks_Bool_Exp = {
+  _and?: InputMaybe<Array<Link_Clicks_Bool_Exp>>;
+  _not?: InputMaybe<Link_Clicks_Bool_Exp>;
+  _or?: InputMaybe<Array<Link_Clicks_Bool_Exp>>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
+  date?: InputMaybe<Date_Comparison_Exp>;
+  detail?: InputMaybe<Link_Details_Bool_Exp>;
+  id?: InputMaybe<Uuid_Comparison_Exp>;
+  ipAddress?: InputMaybe<String_Comparison_Exp>;
+  linkID?: InputMaybe<Uuid_Comparison_Exp>;
+  user?: InputMaybe<Oauth_Users_Bool_Exp>;
+  userAgent?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "link.clicks" */
+export enum Link_Clicks_Constraint {
+  /** unique or primary key constraint on columns "id" */
+  ClicksPkey = 'clicks_pkey'
+}
+
+/** input type for inserting data into table "link.clicks" */
+export type Link_Clicks_Insert_Input = {
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  detail?: InputMaybe<Link_Details_Obj_Rel_Insert_Input>;
+  id?: InputMaybe<Scalars['uuid']['input']>;
+  ipAddress?: InputMaybe<Scalars['String']['input']>;
+  linkID?: InputMaybe<Scalars['uuid']['input']>;
+  user?: InputMaybe<Oauth_Users_Obj_Rel_Insert_Input>;
+  userAgent?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Link_Clicks_Max_Fields = {
+  __typename?: 'link_clicks_max_fields';
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['date']['output']>;
+  id?: Maybe<Scalars['uuid']['output']>;
+  ipAddress?: Maybe<Scalars['String']['output']>;
+  linkID?: Maybe<Scalars['uuid']['output']>;
+  userAgent?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by max() on columns of table "link.clicks" */
+export type Link_Clicks_Max_Order_By = {
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  ipAddress?: InputMaybe<Order_By>;
+  linkID?: InputMaybe<Order_By>;
+  userAgent?: InputMaybe<Order_By>;
+};
+
+/** aggregate min on columns */
+export type Link_Clicks_Min_Fields = {
+  __typename?: 'link_clicks_min_fields';
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['date']['output']>;
+  id?: Maybe<Scalars['uuid']['output']>;
+  ipAddress?: Maybe<Scalars['String']['output']>;
+  linkID?: Maybe<Scalars['uuid']['output']>;
+  userAgent?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by min() on columns of table "link.clicks" */
+export type Link_Clicks_Min_Order_By = {
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  ipAddress?: InputMaybe<Order_By>;
+  linkID?: InputMaybe<Order_By>;
+  userAgent?: InputMaybe<Order_By>;
+};
+
+/** response of any mutation on the table "link.clicks" */
+export type Link_Clicks_Mutation_Response = {
+  __typename?: 'link_clicks_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Link_Clicks>;
+};
+
+/** on_conflict condition type for table "link.clicks" */
+export type Link_Clicks_On_Conflict = {
+  constraint: Link_Clicks_Constraint;
+  update_columns?: Array<Link_Clicks_Update_Column>;
+  where?: InputMaybe<Link_Clicks_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "link.clicks". */
+export type Link_Clicks_Order_By = {
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
+  detail?: InputMaybe<Link_Details_Order_By>;
+  id?: InputMaybe<Order_By>;
+  ipAddress?: InputMaybe<Order_By>;
+  linkID?: InputMaybe<Order_By>;
+  user?: InputMaybe<Oauth_Users_Order_By>;
+  userAgent?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: link.clicks */
+export type Link_Clicks_Pk_Columns_Input = {
+  id: Scalars['uuid']['input'];
+};
+
+/** select columns of table "link.clicks" */
+export enum Link_Clicks_Select_Column {
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Date = 'date',
+  /** column name */
+  Id = 'id',
+  /** column name */
+  IpAddress = 'ipAddress',
+  /** column name */
+  LinkId = 'linkID',
+  /** column name */
+  UserAgent = 'userAgent'
+}
+
+/** input type for updating data in table "link.clicks" */
+export type Link_Clicks_Set_Input = {
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  id?: InputMaybe<Scalars['uuid']['input']>;
+  ipAddress?: InputMaybe<Scalars['String']['input']>;
+  linkID?: InputMaybe<Scalars['uuid']['input']>;
+  userAgent?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "link_clicks" */
+export type Link_Clicks_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Link_Clicks_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Link_Clicks_Stream_Cursor_Value_Input = {
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  id?: InputMaybe<Scalars['uuid']['input']>;
+  ipAddress?: InputMaybe<Scalars['String']['input']>;
+  linkID?: InputMaybe<Scalars['uuid']['input']>;
+  userAgent?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "link.clicks" */
+export enum Link_Clicks_Update_Column {
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Date = 'date',
+  /** column name */
+  Id = 'id',
+  /** column name */
+  IpAddress = 'ipAddress',
+  /** column name */
+  LinkId = 'linkID',
+  /** column name */
+  UserAgent = 'userAgent'
+}
+
+export type Link_Clicks_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Link_Clicks_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Link_Clicks_Bool_Exp;
+};
+
+/** columns and relationships of "link.details" */
+export type Link_Details = {
+  __typename?: 'link_details';
+  /** An array relationship */
+  clicks: Array<Link_Clicks>;
+  /** An aggregate relationship */
+  clicks_aggregate: Link_Clicks_Aggregate;
+  createdAt: Scalars['timestamptz']['output'];
+  id: Scalars['uuid']['output'];
+  /** An object relationship */
+  product: Store_Products;
+  productID: Scalars['uuid']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+  url: Scalars['String']['output'];
+};
+
+
+/** columns and relationships of "link.details" */
+export type Link_DetailsClicksArgs = {
+  distinct_on?: InputMaybe<Array<Link_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Link_Clicks_Order_By>>;
+  where?: InputMaybe<Link_Clicks_Bool_Exp>;
+};
+
+
+/** columns and relationships of "link.details" */
+export type Link_DetailsClicks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Link_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Link_Clicks_Order_By>>;
+  where?: InputMaybe<Link_Clicks_Bool_Exp>;
+};
+
+/** aggregated selection of "link.details" */
+export type Link_Details_Aggregate = {
+  __typename?: 'link_details_aggregate';
+  aggregate?: Maybe<Link_Details_Aggregate_Fields>;
+  nodes: Array<Link_Details>;
+};
+
+/** aggregate fields of "link.details" */
+export type Link_Details_Aggregate_Fields = {
+  __typename?: 'link_details_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Link_Details_Max_Fields>;
+  min?: Maybe<Link_Details_Min_Fields>;
+};
+
+
+/** aggregate fields of "link.details" */
+export type Link_Details_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Link_Details_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "link.details". All fields are combined with a logical 'AND'. */
+export type Link_Details_Bool_Exp = {
+  _and?: InputMaybe<Array<Link_Details_Bool_Exp>>;
+  _not?: InputMaybe<Link_Details_Bool_Exp>;
+  _or?: InputMaybe<Array<Link_Details_Bool_Exp>>;
+  clicks?: InputMaybe<Link_Clicks_Bool_Exp>;
+  clicks_aggregate?: InputMaybe<Link_Clicks_Aggregate_Bool_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  id?: InputMaybe<Uuid_Comparison_Exp>;
+  product?: InputMaybe<Store_Products_Bool_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  url?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "link.details" */
+export enum Link_Details_Constraint {
+  /** unique or primary key constraint on columns "id" */
+  DetailsPkey = 'details_pkey',
+  /** unique or primary key constraint on columns "productID" */
+  DetailsProductIdKey = 'details_productID_key'
+}
+
+/** input type for inserting data into table "link.details" */
+export type Link_Details_Insert_Input = {
+  clicks?: InputMaybe<Link_Clicks_Arr_Rel_Insert_Input>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  id?: InputMaybe<Scalars['uuid']['input']>;
+  product?: InputMaybe<Store_Products_Obj_Rel_Insert_Input>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Link_Details_Max_Fields = {
+  __typename?: 'link_details_max_fields';
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  id?: Maybe<Scalars['uuid']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Link_Details_Min_Fields = {
+  __typename?: 'link_details_min_fields';
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  id?: Maybe<Scalars['uuid']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "link.details" */
+export type Link_Details_Mutation_Response = {
+  __typename?: 'link_details_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Link_Details>;
+};
+
+/** input type for inserting object relation for remote table "link.details" */
+export type Link_Details_Obj_Rel_Insert_Input = {
+  data: Link_Details_Insert_Input;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Link_Details_On_Conflict>;
+};
+
+/** on_conflict condition type for table "link.details" */
+export type Link_Details_On_Conflict = {
+  constraint: Link_Details_Constraint;
+  update_columns?: Array<Link_Details_Update_Column>;
+  where?: InputMaybe<Link_Details_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "link.details". */
+export type Link_Details_Order_By = {
+  clicks_aggregate?: InputMaybe<Link_Clicks_Aggregate_Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  id?: InputMaybe<Order_By>;
+  product?: InputMaybe<Store_Products_Order_By>;
+  productID?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: link.details */
+export type Link_Details_Pk_Columns_Input = {
+  id: Scalars['uuid']['input'];
+};
+
+/** select columns of table "link.details" */
+export enum Link_Details_Select_Column {
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  Id = 'id',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  Url = 'url'
+}
+
+/** input type for updating data in table "link.details" */
+export type Link_Details_Set_Input = {
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  id?: InputMaybe<Scalars['uuid']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "link_details" */
+export type Link_Details_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Link_Details_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Link_Details_Stream_Cursor_Value_Input = {
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  id?: InputMaybe<Scalars['uuid']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "link.details" */
+export enum Link_Details_Update_Column {
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  Id = 'id',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  Url = 'url'
+}
+
+export type Link_Details_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Link_Details_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Link_Details_Bool_Exp;
+};
+
 /** mutation root */
 export type Mutation_Root = {
   __typename?: 'mutation_root';
@@ -5800,6 +6458,7 @@ export type Mutation_Root = {
   createCampaignUpdate: CampaignUpdate;
   createFundraisingCampaign: FundraisingCampaign;
   createFundraisingContribution: FundraisingContribution;
+  createLink: Scalars['Boolean']['output'];
   createProduct: Product;
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
@@ -5872,6 +6531,14 @@ export type Mutation_Root = {
   delete_fundraising_contributions?: Maybe<Fundraising_Contributions_Mutation_Response>;
   /** delete single row from the table: "fundraising.contributions" */
   delete_fundraising_contributions_by_pk?: Maybe<Fundraising_Contributions>;
+  /** delete data from the table: "link.clicks" */
+  delete_link_clicks?: Maybe<Link_Clicks_Mutation_Response>;
+  /** delete single row from the table: "link.clicks" */
+  delete_link_clicks_by_pk?: Maybe<Link_Clicks>;
+  /** delete data from the table: "link.details" */
+  delete_link_details?: Maybe<Link_Details_Mutation_Response>;
+  /** delete single row from the table: "link.details" */
+  delete_link_details_by_pk?: Maybe<Link_Details>;
   /** delete data from the table: "oauth.users" */
   delete_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** delete single row from the table: "oauth.users" */
@@ -6000,6 +6667,14 @@ export type Mutation_Root = {
   insert_fundraising_contributions?: Maybe<Fundraising_Contributions_Mutation_Response>;
   /** insert a single row into the table: "fundraising.contributions" */
   insert_fundraising_contributions_one?: Maybe<Fundraising_Contributions>;
+  /** insert data into the table: "link.clicks" */
+  insert_link_clicks?: Maybe<Link_Clicks_Mutation_Response>;
+  /** insert a single row into the table: "link.clicks" */
+  insert_link_clicks_one?: Maybe<Link_Clicks>;
+  /** insert data into the table: "link.details" */
+  insert_link_details?: Maybe<Link_Details_Mutation_Response>;
+  /** insert a single row into the table: "link.details" */
+  insert_link_details_one?: Maybe<Link_Details>;
   /** insert data into the table: "oauth.users" */
   insert_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** insert a single row into the table: "oauth.users" */
@@ -6062,8 +6737,10 @@ export type Mutation_Root = {
   insert_tips_tips_one?: Maybe<Tips_Tips>;
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateFundraisingCampaign: FundraisingCampaign;
-  updateProduct: Scalars['Boolean']['output'];
+  updateLink: Scalars['Boolean']['output'];
+  updateProduct: Product;
   updateStore: Scalars['Boolean']['output'];
+  updateTheme: Scalars['Boolean']['output'];
   /** update data of the table: "analytics.daily_store_metrics" */
   update_analytics_daily_store_metrics?: Maybe<Analytics_Daily_Store_Metrics_Mutation_Response>;
   /** update single row of the table: "analytics.daily_store_metrics" */
@@ -6166,6 +6843,18 @@ export type Mutation_Root = {
   update_fundraising_contributions_by_pk?: Maybe<Fundraising_Contributions>;
   /** update multiples rows of table: "fundraising.contributions" */
   update_fundraising_contributions_many?: Maybe<Array<Maybe<Fundraising_Contributions_Mutation_Response>>>;
+  /** update data of the table: "link.clicks" */
+  update_link_clicks?: Maybe<Link_Clicks_Mutation_Response>;
+  /** update single row of the table: "link.clicks" */
+  update_link_clicks_by_pk?: Maybe<Link_Clicks>;
+  /** update multiples rows of table: "link.clicks" */
+  update_link_clicks_many?: Maybe<Array<Maybe<Link_Clicks_Mutation_Response>>>;
+  /** update data of the table: "link.details" */
+  update_link_details?: Maybe<Link_Details_Mutation_Response>;
+  /** update single row of the table: "link.details" */
+  update_link_details_by_pk?: Maybe<Link_Details>;
+  /** update multiples rows of table: "link.details" */
+  update_link_details_many?: Maybe<Array<Maybe<Link_Details_Mutation_Response>>>;
   /** update data of the table: "oauth.users" */
   update_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** update single row of the table: "oauth.users" */
@@ -6314,17 +7003,23 @@ export type Mutation_RootCreateFundraisingContributionArgs = {
 
 
 /** mutation root */
+export type Mutation_RootCreateLinkArgs = {
+  input: CreateLinkInput;
+};
+
+
+/** mutation root */
 export type Mutation_RootCreateProductArgs = {
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['Upload']['input']>;
   index?: InputMaybe<Scalars['Int']['input']>;
-  isActive: Scalars['Boolean']['input'];
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name: Scalars['String']['input'];
   price: Scalars['Float']['input'];
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status: Scalars['String']['input'];
   storeID: Scalars['String']['input'];
   type: Scalars['String']['input'];
 };
@@ -6555,6 +7250,30 @@ export type Mutation_RootDelete_Fundraising_ContributionsArgs = {
 /** mutation root */
 export type Mutation_RootDelete_Fundraising_Contributions_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Link_ClicksArgs = {
+  where: Link_Clicks_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Link_Clicks_By_PkArgs = {
+  id: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Link_DetailsArgs = {
+  where: Link_Details_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Link_Details_By_PkArgs = {
+  id: Scalars['uuid']['input'];
 };
 
 
@@ -6977,6 +7696,34 @@ export type Mutation_RootInsert_Fundraising_Contributions_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_Link_ClicksArgs = {
+  objects: Array<Link_Clicks_Insert_Input>;
+  on_conflict?: InputMaybe<Link_Clicks_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Link_Clicks_OneArgs = {
+  object: Link_Clicks_Insert_Input;
+  on_conflict?: InputMaybe<Link_Clicks_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Link_DetailsArgs = {
+  objects: Array<Link_Details_Insert_Input>;
+  on_conflict?: InputMaybe<Link_Details_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Link_Details_OneArgs = {
+  object: Link_Details_Insert_Input;
+  on_conflict?: InputMaybe<Link_Details_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_Oauth_UsersArgs = {
   objects: Array<Oauth_Users_Insert_Input>;
   on_conflict?: InputMaybe<Oauth_Users_On_Conflict>;
@@ -7201,17 +7948,23 @@ export type Mutation_RootUpdateFundraisingCampaignArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdateLinkArgs = {
+  input: UpdateLinkInput;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdateProductArgs = {
   ID: Scalars['String']['input'];
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['Float']['input']>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -7224,6 +7977,13 @@ export type Mutation_RootUpdateStoreArgs = {
   slug: Scalars['String']['input'];
   socials?: InputMaybe<SocialLinkInputs>;
   storeID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateThemeArgs = {
+  storeID: Scalars['String']['input'];
+  themeID: Scalars['String']['input'];
 };
 
 
@@ -7598,6 +8358,46 @@ export type Mutation_RootUpdate_Fundraising_Contributions_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Fundraising_Contributions_ManyArgs = {
   updates: Array<Fundraising_Contributions_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Link_ClicksArgs = {
+  _set?: InputMaybe<Link_Clicks_Set_Input>;
+  where: Link_Clicks_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Link_Clicks_By_PkArgs = {
+  _set?: InputMaybe<Link_Clicks_Set_Input>;
+  pk_columns: Link_Clicks_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Link_Clicks_ManyArgs = {
+  updates: Array<Link_Clicks_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Link_DetailsArgs = {
+  _set?: InputMaybe<Link_Details_Set_Input>;
+  where: Link_Details_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Link_Details_By_PkArgs = {
+  _set?: InputMaybe<Link_Details_Set_Input>;
+  pk_columns: Link_Details_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Link_Details_ManyArgs = {
+  updates: Array<Link_Details_Updates>;
 };
 
 
@@ -9247,6 +10047,19 @@ export type Payments_Withdrawals_Variance_Fields = {
   amount?: Maybe<Scalars['Float']['output']>;
 };
 
+/** Boolean expression to compare columns of type "product_status". All fields are combined with logical 'AND'. */
+export type Product_Status_Comparison_Exp = {
+  _eq?: InputMaybe<Scalars['product_status']['input']>;
+  _gt?: InputMaybe<Scalars['product_status']['input']>;
+  _gte?: InputMaybe<Scalars['product_status']['input']>;
+  _in?: InputMaybe<Array<Scalars['product_status']['input']>>;
+  _is_null?: InputMaybe<Scalars['Boolean']['input']>;
+  _lt?: InputMaybe<Scalars['product_status']['input']>;
+  _lte?: InputMaybe<Scalars['product_status']['input']>;
+  _neq?: InputMaybe<Scalars['product_status']['input']>;
+  _nin?: InputMaybe<Array<Scalars['product_status']['input']>>;
+};
+
 /** Boolean expression to compare columns of type "product_type". All fields are combined with logical 'AND'. */
 export type Product_Type_Comparison_Exp = {
   _eq?: InputMaybe<Scalars['product_type']['input']>;
@@ -10738,6 +11551,18 @@ export type Query_Root = {
   fundraising_contributions_aggregate: Fundraising_Contributions_Aggregate;
   /** fetch data from the table: "fundraising.contributions" using primary key columns */
   fundraising_contributions_by_pk?: Maybe<Fundraising_Contributions>;
+  /** fetch data from the table: "link.clicks" */
+  link_clicks: Array<Link_Clicks>;
+  /** fetch aggregated fields from the table: "link.clicks" */
+  link_clicks_aggregate: Link_Clicks_Aggregate;
+  /** fetch data from the table: "link.clicks" using primary key columns */
+  link_clicks_by_pk?: Maybe<Link_Clicks>;
+  /** fetch data from the table: "link.details" */
+  link_details: Array<Link_Details>;
+  /** fetch aggregated fields from the table: "link.details" */
+  link_details_aggregate: Link_Details_Aggregate;
+  /** fetch data from the table: "link.details" using primary key columns */
+  link_details_by_pk?: Maybe<Link_Details>;
   /** fetch data from the table: "oauth.users" */
   oauth_users: Array<Oauth_Users>;
   /** fetch aggregated fields from the table: "oauth.users" */
@@ -11236,6 +12061,52 @@ export type Query_RootFundraising_Contributions_AggregateArgs = {
 
 export type Query_RootFundraising_Contributions_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootLink_ClicksArgs = {
+  distinct_on?: InputMaybe<Array<Link_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Link_Clicks_Order_By>>;
+  where?: InputMaybe<Link_Clicks_Bool_Exp>;
+};
+
+
+export type Query_RootLink_Clicks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Link_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Link_Clicks_Order_By>>;
+  where?: InputMaybe<Link_Clicks_Bool_Exp>;
+};
+
+
+export type Query_RootLink_Clicks_By_PkArgs = {
+  id: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootLink_DetailsArgs = {
+  distinct_on?: InputMaybe<Array<Link_Details_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Link_Details_Order_By>>;
+  where?: InputMaybe<Link_Details_Bool_Exp>;
+};
+
+
+export type Query_RootLink_Details_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Link_Details_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Link_Details_Order_By>>;
+  where?: InputMaybe<Link_Details_Bool_Exp>;
+};
+
+
+export type Query_RootLink_Details_By_PkArgs = {
+  id: Scalars['uuid']['input'];
 };
 
 
@@ -12091,6 +12962,8 @@ export type Store_Products = {
   ctaText?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   /** An object relationship */
+  detail?: Maybe<Link_Details>;
+  /** An object relationship */
   exception?: Maybe<Calendar_Exceptions>;
   imageURL?: Maybe<Scalars['String']['output']>;
   index: Scalars['Int']['output'];
@@ -12107,6 +12980,11 @@ export type Store_Products = {
   pay_per_view_contents_aggregate: Content_Pay_Per_View_Content_Aggregate;
   price: Scalars['numeric']['output'];
   /** An array relationship */
+  product_views: Array<Analytics_Product_Views>;
+  /** An aggregate relationship */
+  product_views_aggregate: Analytics_Product_Views_Aggregate;
+  publishedAt?: Maybe<Scalars['timestamptz']['output']>;
+  /** An array relationship */
   questions: Array<Qna_Questions>;
   /** An aggregate relationship */
   questions_aggregate: Qna_Questions_Aggregate;
@@ -12115,6 +12993,7 @@ export type Store_Products = {
   /** An aggregate relationship */
   requests_aggregate: Requests_Requests_Aggregate;
   shortDescription?: Maybe<Scalars['String']['output']>;
+  status: Scalars['product_status']['output'];
   /** An object relationship */
   store: Store_Stores;
   storeID: Scalars['uuid']['output'];
@@ -12192,6 +13071,26 @@ export type Store_ProductsPay_Per_View_Contents_AggregateArgs = {
   offset?: InputMaybe<Scalars['Int']['input']>;
   order_by?: InputMaybe<Array<Content_Pay_Per_View_Content_Order_By>>;
   where?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.products" */
+export type Store_ProductsProduct_ViewsArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Views_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Views_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Views_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.products" */
+export type Store_ProductsProduct_Views_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Views_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Views_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Views_Bool_Exp>;
 };
 
 
@@ -12365,6 +13264,7 @@ export type Store_Products_Bool_Exp = {
   ctaEnabled?: InputMaybe<Boolean_Comparison_Exp>;
   ctaText?: InputMaybe<String_Comparison_Exp>;
   description?: InputMaybe<String_Comparison_Exp>;
+  detail?: InputMaybe<Link_Details_Bool_Exp>;
   exception?: InputMaybe<Calendar_Exceptions_Bool_Exp>;
   imageURL?: InputMaybe<String_Comparison_Exp>;
   index?: InputMaybe<Int_Comparison_Exp>;
@@ -12376,11 +13276,15 @@ export type Store_Products_Bool_Exp = {
   pay_per_view_contents?: InputMaybe<Content_Pay_Per_View_Content_Bool_Exp>;
   pay_per_view_contents_aggregate?: InputMaybe<Content_Pay_Per_View_Content_Aggregate_Bool_Exp>;
   price?: InputMaybe<Numeric_Comparison_Exp>;
+  product_views?: InputMaybe<Analytics_Product_Views_Bool_Exp>;
+  product_views_aggregate?: InputMaybe<Analytics_Product_Views_Aggregate_Bool_Exp>;
+  publishedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   questions?: InputMaybe<Qna_Questions_Bool_Exp>;
   questions_aggregate?: InputMaybe<Qna_Questions_Aggregate_Bool_Exp>;
   requests?: InputMaybe<Requests_Requests_Bool_Exp>;
   requests_aggregate?: InputMaybe<Requests_Requests_Aggregate_Bool_Exp>;
   shortDescription?: InputMaybe<String_Comparison_Exp>;
+  status?: InputMaybe<Product_Status_Comparison_Exp>;
   store?: InputMaybe<Store_Stores_Bool_Exp>;
   storeID?: InputMaybe<Uuid_Comparison_Exp>;
   tip?: InputMaybe<Tips_Tips_Bool_Exp>;
@@ -12427,6 +13331,7 @@ export type Store_Products_Insert_Input = {
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
+  detail?: InputMaybe<Link_Details_Obj_Rel_Insert_Input>;
   exception?: InputMaybe<Calendar_Exceptions_Obj_Rel_Insert_Input>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   index?: InputMaybe<Scalars['Int']['input']>;
@@ -12436,9 +13341,12 @@ export type Store_Products_Insert_Input = {
   orders?: InputMaybe<Payments_Orders_Arr_Rel_Insert_Input>;
   pay_per_view_contents?: InputMaybe<Content_Pay_Per_View_Content_Arr_Rel_Insert_Input>;
   price?: InputMaybe<Scalars['numeric']['input']>;
+  product_views?: InputMaybe<Analytics_Product_Views_Arr_Rel_Insert_Input>;
+  publishedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   questions?: InputMaybe<Qna_Questions_Arr_Rel_Insert_Input>;
   requests?: InputMaybe<Requests_Requests_Arr_Rel_Insert_Input>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['product_status']['input']>;
   store?: InputMaybe<Store_Stores_Obj_Rel_Insert_Input>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
   tip?: InputMaybe<Tips_Tips_Obj_Rel_Insert_Input>;
@@ -12458,7 +13366,9 @@ export type Store_Products_Max_Fields = {
   index?: Maybe<Scalars['Int']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   price?: Maybe<Scalars['numeric']['output']>;
+  publishedAt?: Maybe<Scalars['timestamptz']['output']>;
   shortDescription?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['product_status']['output']>;
   storeID?: Maybe<Scalars['uuid']['output']>;
   type?: Maybe<Scalars['product_type']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
@@ -12474,7 +13384,9 @@ export type Store_Products_Max_Order_By = {
   index?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
+  publishedAt?: InputMaybe<Order_By>;
   shortDescription?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
   type?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
@@ -12491,7 +13403,9 @@ export type Store_Products_Min_Fields = {
   index?: Maybe<Scalars['Int']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   price?: Maybe<Scalars['numeric']['output']>;
+  publishedAt?: Maybe<Scalars['timestamptz']['output']>;
   shortDescription?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['product_status']['output']>;
   storeID?: Maybe<Scalars['uuid']['output']>;
   type?: Maybe<Scalars['product_type']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
@@ -12507,7 +13421,9 @@ export type Store_Products_Min_Order_By = {
   index?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
   price?: InputMaybe<Order_By>;
+  publishedAt?: InputMaybe<Order_By>;
   shortDescription?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
   type?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
@@ -12546,6 +13462,7 @@ export type Store_Products_Order_By = {
   ctaEnabled?: InputMaybe<Order_By>;
   ctaText?: InputMaybe<Order_By>;
   description?: InputMaybe<Order_By>;
+  detail?: InputMaybe<Link_Details_Order_By>;
   exception?: InputMaybe<Calendar_Exceptions_Order_By>;
   imageURL?: InputMaybe<Order_By>;
   index?: InputMaybe<Order_By>;
@@ -12555,9 +13472,12 @@ export type Store_Products_Order_By = {
   orders_aggregate?: InputMaybe<Payments_Orders_Aggregate_Order_By>;
   pay_per_view_contents_aggregate?: InputMaybe<Content_Pay_Per_View_Content_Aggregate_Order_By>;
   price?: InputMaybe<Order_By>;
+  product_views_aggregate?: InputMaybe<Analytics_Product_Views_Aggregate_Order_By>;
+  publishedAt?: InputMaybe<Order_By>;
   questions_aggregate?: InputMaybe<Qna_Questions_Aggregate_Order_By>;
   requests_aggregate?: InputMaybe<Requests_Requests_Aggregate_Order_By>;
   shortDescription?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
   store?: InputMaybe<Store_Stores_Order_By>;
   storeID?: InputMaybe<Order_By>;
   tip?: InputMaybe<Tips_Tips_Order_By>;
@@ -12601,7 +13521,11 @@ export enum Store_Products_Select_Column {
   /** column name */
   Price = 'price',
   /** column name */
+  PublishedAt = 'publishedAt',
+  /** column name */
   ShortDescription = 'shortDescription',
+  /** column name */
+  Status = 'status',
   /** column name */
   StoreId = 'storeID',
   /** column name */
@@ -12639,7 +13563,9 @@ export type Store_Products_Set_Input = {
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['numeric']['input']>;
+  publishedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['product_status']['input']>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
   type?: InputMaybe<Scalars['product_type']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -12705,7 +13631,9 @@ export type Store_Products_Stream_Cursor_Value_Input = {
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['numeric']['input']>;
+  publishedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['product_status']['input']>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
   type?: InputMaybe<Scalars['product_type']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -12749,7 +13677,11 @@ export enum Store_Products_Update_Column {
   /** column name */
   Price = 'price',
   /** column name */
+  PublishedAt = 'publishedAt',
+  /** column name */
   ShortDescription = 'shortDescription',
+  /** column name */
+  Status = 'status',
   /** column name */
   StoreId = 'storeID',
   /** column name */
@@ -12840,6 +13772,10 @@ export type Store_Stores = {
   /** An aggregate relationship */
   store_metrics_aggregate: Analytics_Store_Metrics_Aggregate;
   /** An array relationship */
+  store_views: Array<Analytics_Store_Views>;
+  /** An aggregate relationship */
+  store_views_aggregate: Analytics_Store_Views_Aggregate;
+  /** An array relationship */
   subscriptions: Array<Payments_Subscriptions>;
   /** An aggregate relationship */
   subscriptions_aggregate: Payments_Subscriptions_Aggregate;
@@ -12915,6 +13851,26 @@ export type Store_StoresStore_Metrics_AggregateArgs = {
   offset?: InputMaybe<Scalars['Int']['input']>;
   order_by?: InputMaybe<Array<Analytics_Store_Metrics_Order_By>>;
   where?: InputMaybe<Analytics_Store_Metrics_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.stores" */
+export type Store_StoresStore_ViewsArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Store_Views_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Store_Views_Order_By>>;
+  where?: InputMaybe<Analytics_Store_Views_Bool_Exp>;
+};
+
+
+/** columns and relationships of "store.stores" */
+export type Store_StoresStore_Views_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Store_Views_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Store_Views_Order_By>>;
+  where?: InputMaybe<Analytics_Store_Views_Bool_Exp>;
 };
 
 
@@ -13051,6 +14007,8 @@ export type Store_Stores_Bool_Exp = {
   slug?: InputMaybe<String_Comparison_Exp>;
   store_metrics?: InputMaybe<Analytics_Store_Metrics_Bool_Exp>;
   store_metrics_aggregate?: InputMaybe<Analytics_Store_Metrics_Aggregate_Bool_Exp>;
+  store_views?: InputMaybe<Analytics_Store_Views_Bool_Exp>;
+  store_views_aggregate?: InputMaybe<Analytics_Store_Views_Aggregate_Bool_Exp>;
   subscriptions?: InputMaybe<Payments_Subscriptions_Bool_Exp>;
   subscriptions_aggregate?: InputMaybe<Payments_Subscriptions_Aggregate_Bool_Exp>;
   theme?: InputMaybe<Store_Theme_Bool_Exp>;
@@ -13100,6 +14058,7 @@ export type Store_Stores_Insert_Input = {
   settings?: InputMaybe<Scalars['jsonb']['input']>;
   slug?: InputMaybe<Scalars['String']['input']>;
   store_metrics?: InputMaybe<Analytics_Store_Metrics_Arr_Rel_Insert_Input>;
+  store_views?: InputMaybe<Analytics_Store_Views_Arr_Rel_Insert_Input>;
   subscriptions?: InputMaybe<Payments_Subscriptions_Arr_Rel_Insert_Input>;
   theme?: InputMaybe<Store_Theme_Obj_Rel_Insert_Input>;
   themeID?: InputMaybe<Scalars['Int']['input']>;
@@ -13193,6 +14152,7 @@ export type Store_Stores_Order_By = {
   settings?: InputMaybe<Order_By>;
   slug?: InputMaybe<Order_By>;
   store_metrics_aggregate?: InputMaybe<Analytics_Store_Metrics_Aggregate_Order_By>;
+  store_views_aggregate?: InputMaybe<Analytics_Store_Views_Aggregate_Order_By>;
   subscriptions_aggregate?: InputMaybe<Payments_Subscriptions_Aggregate_Order_By>;
   theme?: InputMaybe<Store_Theme_Order_By>;
   themeID?: InputMaybe<Order_By>;
@@ -13406,8 +14366,11 @@ export type Store_Stores_Variance_Order_By = {
 export type Store_Theme = {
   __typename?: 'store_theme';
   ID: Scalars['Int']['output'];
+  category?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['timestamptz']['output'];
+  description?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
+  price: Scalars['Int']['output'];
   /** An array relationship */
   stores: Array<Store_Stores>;
   /** An aggregate relationship */
@@ -13469,6 +14432,7 @@ export type Store_Theme_Aggregate_FieldsCountArgs = {
 export type Store_Theme_Avg_Fields = {
   __typename?: 'store_theme_avg_fields';
   ID?: Maybe<Scalars['Float']['output']>;
+  price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** Boolean expression to filter rows from the table "store.theme". All fields are combined with a logical 'AND'. */
@@ -13477,8 +14441,11 @@ export type Store_Theme_Bool_Exp = {
   _and?: InputMaybe<Array<Store_Theme_Bool_Exp>>;
   _not?: InputMaybe<Store_Theme_Bool_Exp>;
   _or?: InputMaybe<Array<Store_Theme_Bool_Exp>>;
+  category?: InputMaybe<String_Comparison_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  description?: InputMaybe<String_Comparison_Exp>;
   name?: InputMaybe<String_Comparison_Exp>;
+  price?: InputMaybe<Int_Comparison_Exp>;
   stores?: InputMaybe<Store_Stores_Bool_Exp>;
   stores_aggregate?: InputMaybe<Store_Stores_Aggregate_Bool_Exp>;
   updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
@@ -13493,13 +14460,17 @@ export enum Store_Theme_Constraint {
 /** input type for incrementing numeric columns in table "store.theme" */
 export type Store_Theme_Inc_Input = {
   ID?: InputMaybe<Scalars['Int']['input']>;
+  price?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** input type for inserting data into table "store.theme" */
 export type Store_Theme_Insert_Input = {
   ID?: InputMaybe<Scalars['Int']['input']>;
+  category?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  price?: InputMaybe<Scalars['Int']['input']>;
   stores?: InputMaybe<Store_Stores_Arr_Rel_Insert_Input>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
@@ -13508,8 +14479,11 @@ export type Store_Theme_Insert_Input = {
 export type Store_Theme_Max_Fields = {
   __typename?: 'store_theme_max_fields';
   ID?: Maybe<Scalars['Int']['output']>;
+  category?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  price?: Maybe<Scalars['Int']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
 
@@ -13517,8 +14491,11 @@ export type Store_Theme_Max_Fields = {
 export type Store_Theme_Min_Fields = {
   __typename?: 'store_theme_min_fields';
   ID?: Maybe<Scalars['Int']['output']>;
+  category?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  price?: Maybe<Scalars['Int']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
 
@@ -13548,8 +14525,11 @@ export type Store_Theme_On_Conflict = {
 /** Ordering options when selecting data from "store.theme". */
 export type Store_Theme_Order_By = {
   ID?: InputMaybe<Order_By>;
+  category?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
+  description?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
+  price?: InputMaybe<Order_By>;
   stores_aggregate?: InputMaybe<Store_Stores_Aggregate_Order_By>;
   updatedAt?: InputMaybe<Order_By>;
 };
@@ -13564,9 +14544,15 @@ export enum Store_Theme_Select_Column {
   /** column name */
   Id = 'ID',
   /** column name */
+  Category = 'category',
+  /** column name */
   CreatedAt = 'createdAt',
   /** column name */
+  Description = 'description',
+  /** column name */
   Name = 'name',
+  /** column name */
+  Price = 'price',
   /** column name */
   UpdatedAt = 'updatedAt'
 }
@@ -13574,8 +14560,11 @@ export enum Store_Theme_Select_Column {
 /** input type for updating data in table "store.theme" */
 export type Store_Theme_Set_Input = {
   ID?: InputMaybe<Scalars['Int']['input']>;
+  category?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  price?: InputMaybe<Scalars['Int']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
 
@@ -13583,18 +14572,21 @@ export type Store_Theme_Set_Input = {
 export type Store_Theme_Stddev_Fields = {
   __typename?: 'store_theme_stddev_fields';
   ID?: Maybe<Scalars['Float']['output']>;
+  price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** aggregate stddev_pop on columns */
 export type Store_Theme_Stddev_Pop_Fields = {
   __typename?: 'store_theme_stddev_pop_fields';
   ID?: Maybe<Scalars['Float']['output']>;
+  price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** aggregate stddev_samp on columns */
 export type Store_Theme_Stddev_Samp_Fields = {
   __typename?: 'store_theme_stddev_samp_fields';
   ID?: Maybe<Scalars['Float']['output']>;
+  price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** Streaming cursor of the table "store_theme" */
@@ -13608,8 +14600,11 @@ export type Store_Theme_Stream_Cursor_Input = {
 /** Initial value of the column from where the streaming should start */
 export type Store_Theme_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['Int']['input']>;
+  category?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  price?: InputMaybe<Scalars['Int']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
 
@@ -13617,6 +14612,7 @@ export type Store_Theme_Stream_Cursor_Value_Input = {
 export type Store_Theme_Sum_Fields = {
   __typename?: 'store_theme_sum_fields';
   ID?: Maybe<Scalars['Int']['output']>;
+  price?: Maybe<Scalars['Int']['output']>;
 };
 
 /** update columns of table "store.theme" */
@@ -13624,9 +14620,15 @@ export enum Store_Theme_Update_Column {
   /** column name */
   Id = 'ID',
   /** column name */
+  Category = 'category',
+  /** column name */
   CreatedAt = 'createdAt',
   /** column name */
+  Description = 'description',
+  /** column name */
   Name = 'name',
+  /** column name */
+  Price = 'price',
   /** column name */
   UpdatedAt = 'updatedAt'
 }
@@ -13644,18 +14646,21 @@ export type Store_Theme_Updates = {
 export type Store_Theme_Var_Pop_Fields = {
   __typename?: 'store_theme_var_pop_fields';
   ID?: Maybe<Scalars['Float']['output']>;
+  price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** aggregate var_samp on columns */
 export type Store_Theme_Var_Samp_Fields = {
   __typename?: 'store_theme_var_samp_fields';
   ID?: Maybe<Scalars['Float']['output']>;
+  price?: Maybe<Scalars['Float']['output']>;
 };
 
 /** aggregate variance on columns */
 export type Store_Theme_Variance_Fields = {
   __typename?: 'store_theme_variance_fields';
   ID?: Maybe<Scalars['Float']['output']>;
+  price?: Maybe<Scalars['Float']['output']>;
 };
 
 export type Subscription_Root = {
@@ -13796,6 +14801,22 @@ export type Subscription_Root = {
   fundraising_contributions_by_pk?: Maybe<Fundraising_Contributions>;
   /** fetch data from the table in a streaming manner: "fundraising.contributions" */
   fundraising_contributions_stream: Array<Fundraising_Contributions>;
+  /** fetch data from the table: "link.clicks" */
+  link_clicks: Array<Link_Clicks>;
+  /** fetch aggregated fields from the table: "link.clicks" */
+  link_clicks_aggregate: Link_Clicks_Aggregate;
+  /** fetch data from the table: "link.clicks" using primary key columns */
+  link_clicks_by_pk?: Maybe<Link_Clicks>;
+  /** fetch data from the table in a streaming manner: "link.clicks" */
+  link_clicks_stream: Array<Link_Clicks>;
+  /** fetch data from the table: "link.details" */
+  link_details: Array<Link_Details>;
+  /** fetch aggregated fields from the table: "link.details" */
+  link_details_aggregate: Link_Details_Aggregate;
+  /** fetch data from the table: "link.details" using primary key columns */
+  link_details_by_pk?: Maybe<Link_Details>;
+  /** fetch data from the table in a streaming manner: "link.details" */
+  link_details_stream: Array<Link_Details>;
   /** fetch data from the table: "oauth.users" */
   oauth_users: Array<Oauth_Users>;
   /** fetch aggregated fields from the table: "oauth.users" */
@@ -14430,6 +15451,66 @@ export type Subscription_RootFundraising_Contributions_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Fundraising_Contributions_Stream_Cursor_Input>>;
   where?: InputMaybe<Fundraising_Contributions_Bool_Exp>;
+};
+
+
+export type Subscription_RootLink_ClicksArgs = {
+  distinct_on?: InputMaybe<Array<Link_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Link_Clicks_Order_By>>;
+  where?: InputMaybe<Link_Clicks_Bool_Exp>;
+};
+
+
+export type Subscription_RootLink_Clicks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Link_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Link_Clicks_Order_By>>;
+  where?: InputMaybe<Link_Clicks_Bool_Exp>;
+};
+
+
+export type Subscription_RootLink_Clicks_By_PkArgs = {
+  id: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootLink_Clicks_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Link_Clicks_Stream_Cursor_Input>>;
+  where?: InputMaybe<Link_Clicks_Bool_Exp>;
+};
+
+
+export type Subscription_RootLink_DetailsArgs = {
+  distinct_on?: InputMaybe<Array<Link_Details_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Link_Details_Order_By>>;
+  where?: InputMaybe<Link_Details_Bool_Exp>;
+};
+
+
+export type Subscription_RootLink_Details_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Link_Details_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Link_Details_Order_By>>;
+  where?: InputMaybe<Link_Details_Bool_Exp>;
+};
+
+
+export type Subscription_RootLink_Details_By_PkArgs = {
+  id: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootLink_Details_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Link_Details_Stream_Cursor_Input>>;
+  where?: InputMaybe<Link_Details_Bool_Exp>;
 };
 
 
@@ -15407,14 +16488,14 @@ export type CreateTipMutationVariables = Exact<{
 
 export type CreateTipMutation = { __typename?: 'mutation_root', createTip: boolean };
 
-export type ProductFragment = { __typename?: 'Product', id: string, name: string, description?: string | null, price: number, type: ProductType, metadata?: any | null, isActive?: boolean | null };
+export type ProductFragment = { __typename?: 'Product', id: string, name: string, description?: string | null, price: number, type: ProductType, metadata?: any | null, status: ProductStatus };
 
 export type ProductsQueryVariables = Exact<{
   slug: Scalars['String']['input'];
 }>;
 
 
-export type ProductsQuery = { __typename?: 'query_root', products: Array<{ __typename?: 'Product', id: string, name: string, description?: string | null, price: number, type: ProductType, metadata?: any | null, isActive?: boolean | null }> };
+export type ProductsQuery = { __typename?: 'query_root', products: Array<{ __typename?: 'Product', id: string, name: string, description?: string | null, price: number, type: ProductType, metadata?: any | null, status: ProductStatus }> };
 
 export type StoreFragment = { __typename?: 'Store', id: string, creatorID: string, name: string, description?: string | null, slug: string, settings?: any | null, isActive?: boolean | null };
 
@@ -15430,7 +16511,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, themeID: number, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', shortDescription?: string | null, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, ctaEnabled: boolean, index: number, type?: any | null, ID: any, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any, contributions: Array<{ __typename?: 'fundraising_contributions', amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, themeID: number, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', shortDescription?: string | null, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, ctaEnabled: boolean, index: number, type?: any | null, ID: any, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any, contributions: Array<{ __typename?: 'fundraising_contributions', amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> } | null, detail?: { __typename?: 'link_details', url: string } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
 export const FundraisingContributionFragmentDoc = gql`
     fragment FundraisingContribution on FundraisingContribution {
@@ -15451,7 +16532,7 @@ export const ProductFragmentDoc = gql`
   price
   type
   metadata
-  isActive
+  status
 }
     `;
 export const StoreFragmentDoc = gql`
@@ -15768,6 +16849,9 @@ export const StoreDetailsDocument = gql`
           message
           userEmail
         }
+      }
+      detail {
+        url
       }
     }
     name

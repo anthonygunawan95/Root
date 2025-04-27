@@ -1,0 +1,10 @@
+table:
+  name: clicks
+  schema: link
+object_relationships:
+  - name: detail
+    using:
+      foreign_key_constraint_on: linkID
+  - name: user
+    using:
+      foreign_key_constraint_on: creatorID

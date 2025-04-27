@@ -1,0 +1,2 @@
+CREATE TABLE "link"."clicks" ("id" uuid NOT NULL DEFAULT gen_random_uuid(), "linkID" uuid NOT NULL, "ipAddress" varchar NOT NULL, "userAgent" varchar NOT NULL, "date" date NOT NULL DEFAULT now(), "creatorID" varchar NOT NULL, "createdAt" timestamptz NOT NULL DEFAULT now(), PRIMARY KEY ("id") , FOREIGN KEY ("linkID") REFERENCES "link"."details"("id") ON UPDATE restrict ON DELETE restrict, FOREIGN KEY ("creatorID") REFERENCES "oauth"."users"("ID") ON UPDATE restrict ON DELETE restrict, UNIQUE ("id"));
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

@@ -9,6 +9,7 @@ export const PRODUCT_TYPES = {
   // course: 'Course',
   fundraising: 'Fundraising',
   tips: 'Tips',
+  link: 'Link',
   // request: 'Request',
 }
 
@@ -39,6 +40,7 @@ export const productFormSchema = z
     campaignId: z.string().optional(),
     amount: z.any(),
     deadline: z.string().optional(),
+    url: z.string().optional(),
     file: z
       .any()
       .refine((file) => typeof file === 'string' || file instanceof File, {
@@ -214,6 +216,15 @@ export const productFormSchema = z
         code: z.ZodIssueCode.custom,
         message: 'File is required',
         path: ['file'],
+      })
+    }
+
+    // link
+    if (data.type === ProductType.Link && !data.url) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Link is required',
+        path: ['url'],
       })
     }
   })

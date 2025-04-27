@@ -21,6 +21,7 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/api/fundraising"
 	root_google "github.com/RootCreatorID/monorepo/backend/api/google"
 	"github.com/RootCreatorID/monorepo/backend/api/graph"
+	"github.com/RootCreatorID/monorepo/backend/api/link"
 	"github.com/RootCreatorID/monorepo/backend/api/mailer"
 	"github.com/RootCreatorID/monorepo/backend/api/payment"
 	"github.com/RootCreatorID/monorepo/backend/api/qna"
@@ -223,7 +224,6 @@ func main() {
 		XenditRedirectUrl = "xendit-redirect-url"
 	}
 
-
 	pool, err := pgxpool.New(ctx, PostgresURL)
 	if err != nil {
 		log.Fatal(err)
@@ -298,6 +298,9 @@ func main() {
 	// payment
 	p := payment.New(db.NewPGX[payment.DB](pool), sg, sl, nil, "")
 
+	// link
+	l := link.New(db.NewPGX[link.DB](pool), sl)
+
 	// register the graphQL handler
 	srv := graph.New(
 		s,
@@ -309,6 +312,7 @@ func main() {
 		t,
 		p,
 		a,
+		l,
 		auth,
 		sl.WithGroup("graphQL"),
 	)
@@ -392,6 +396,30 @@ func main() {
 
 		// create analytics entry
 		err = a.CreateProductView(ctx, getIP(r), getUserAgent(r), body.ProductID)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			w.Write([]byte(err.Error()))
+			return
+		}
+
+		// return ok
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("ok"))
+	})
+	mux.HandleFunc("/track/link", func(w http.ResponseWriter, r *http.Request) {
+		// get slug from body
+		var body struct {
+			ProductID string `json:"productID"`
+		}
+		err := json.NewDecoder(r.Body).Decode(&body)
+		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			w.Write([]byte(err.Error()))
+			return
+		}
+
+		// create analytics entry
+		err = l.ClickLink(ctx, getIP(r), getUserAgent(r), body.ProductID)
 		if err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
 			w.Write([]byte(err.Error()))

@@ -37,6 +37,9 @@ query storeDetails($slug: String_comparison_exp!) {
           userEmail
         }
       }
+      detail {
+        url
+      }
     }
     name
     themeID

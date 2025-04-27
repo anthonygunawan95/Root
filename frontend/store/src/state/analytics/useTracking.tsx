@@ -23,8 +23,21 @@ export const useTracking = () => {
     });
   };
 
+  const trackProductLinkClick = async (productID: string) => {
+    await fetch(`${import.meta.env.VITE_BACKEND_URL}/track/link`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        productID: productID,
+      }),
+    });
+  };
+
   return {
     trackStoreView,
     trackProductView,
+    trackProductLinkClick,
   };
 };

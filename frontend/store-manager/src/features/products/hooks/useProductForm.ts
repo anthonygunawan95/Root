@@ -16,6 +16,7 @@ import { z } from 'zod'
 import { useCreateProduct } from './useCreateProduct'
 import { useUpdateProduct } from './useUpdateProduct'
 import { useDeleteProduct } from './useDeleteProduct'
+import { useProductLink } from './useProductLink'
 
 export type UseProductFormProps = {
   formType: 'create' | 'update'
@@ -78,6 +79,10 @@ export default function useProductForm({
       if (productData.type === ProductType.Content) {
         form.setValue('file', productData.pay_per_view_contents[0].fileURL)
       }
+
+      if (productData.type === ProductType.Link) {
+        form.setValue('url', productData.detail?.url)
+      }
     }
   }, [productData])
 
@@ -91,6 +96,7 @@ export default function useProductForm({
   const { updateCalendarAvailability } = useUpdateCalendarAvailability()
   const { createFundraisingCampaign, updateFundraisingCampaign } =
     useFundraisingCampaigns()
+  const { createProductLink, updateProductLink } = useProductLink()
 
   const handleSaveAndPublish = async (data: Inputs) => {
     return await handleStructuredSubmit(data, ProductStatus.Active)
@@ -187,6 +193,14 @@ export default function useProductForm({
           productID: response.id,
           file: data.file,
         })
+      }
+
+      if (data.type === ProductType.Link) {
+        if (formType === 'create') {
+          await createProductLink(response.id, data.url || '')
+        } else {
+          await updateProductLink(response.id, data.url || '')
+        }
       }
 
       onSuccess?.()

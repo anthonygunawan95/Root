@@ -44,6 +44,10 @@ type CampaignUpdate struct {
 	UpdatedAt  string `json:"updatedAt"`
 }
 
+type ClickLinkInput struct {
+	LinkID string `json:"linkID"`
+}
+
 type CreateAnswerInput struct {
 	QuestionID string `json:"questionID"`
 	AnswerText string `json:"answerText"`
@@ -70,6 +74,11 @@ type CreateFundraisingContributionInput struct {
 	Amount      int    `json:"amount"`
 	Message     string `json:"message"`
 	IsAnonymous bool   `json:"isAnonymous"`
+}
+
+type CreateLinkInput struct {
+	ProductID string `json:"productID"`
+	Link      string `json:"link"`
 }
 
 type CreateTipInput struct {
@@ -209,6 +218,11 @@ type UpdateFundraisingCampaignInput struct {
 	ImageURL    *string  `json:"imageURL,omitempty"`
 }
 
+type UpdateLinkInput struct {
+	ProductID string `json:"productID"`
+	Link      string `json:"link"`
+}
+
 type User struct {
 	ID          string  `json:"id"`
 	Email       string  `json:"email"`
@@ -272,6 +286,7 @@ const (
 	ProductTypeFundraising ProductType = "fundraising"
 	ProductTypeTips        ProductType = "tips"
 	ProductTypeRequest     ProductType = "request"
+	ProductTypeLink        ProductType = "link"
 )
 
 var AllProductType = []ProductType{
@@ -283,11 +298,12 @@ var AllProductType = []ProductType{
 	ProductTypeFundraising,
 	ProductTypeTips,
 	ProductTypeRequest,
+	ProductTypeLink,
 }
 
 func (e ProductType) IsValid() bool {
 	switch e {
-	case ProductTypeCalendar, ProductTypeCourse, ProductTypeChat, ProductTypeQa, ProductTypeContent, ProductTypeFundraising, ProductTypeTips, ProductTypeRequest:
+	case ProductTypeCalendar, ProductTypeCourse, ProductTypeChat, ProductTypeQa, ProductTypeContent, ProductTypeFundraising, ProductTypeTips, ProductTypeRequest, ProductTypeLink:
 		return true
 	}
 	return false

@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 13.20 (Debian 13.20-1.pgdg120+1)
--- Dumped by pg_dump version 13.20 (Debian 13.20-1.pgdg120+1)
+-- Dumped from database version 13.18 (Debian 13.18-1.pgdg120+1)
+-- Dumped by pg_dump version 13.18 (Debian 13.18-1.pgdg120+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -60,6 +60,15 @@ CREATE SCHEMA hdb_catalog;
 
 
 ALTER SCHEMA hdb_catalog OWNER TO postgres;
+
+--
+-- Name: link; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA link;
+
+
+ALTER SCHEMA link OWNER TO postgres;
 
 --
 -- Name: oauth; Type: SCHEMA; Schema: -; Owner: postgres
@@ -205,7 +214,8 @@ CREATE TYPE public.product_type AS ENUM (
     'content',
     'fundraising',
     'tips',
-    'request'
+    'request',
+    'link'
 );
 
 
@@ -222,19 +232,6 @@ CREATE TYPE public.user_role AS ENUM (
 
 
 ALTER TYPE public.user_role OWNER TO postgres;
-
---
--- Name: product_status; Type: TYPE; Schema: store; Owner: postgres
---
-
-CREATE TYPE store.product_status AS ENUM (
-    'active',
-    'inactive',
-    'draft'
-);
-
-
-ALTER TYPE store.product_status OWNER TO postgres;
 
 --
 -- Name: product_type; Type: TYPE; Schema: store; Owner: postgres
@@ -775,6 +772,38 @@ CREATE TABLE hdb_catalog.hdb_version (
 
 
 ALTER TABLE hdb_catalog.hdb_version OWNER TO postgres;
+
+--
+-- Name: clicks; Type: TABLE; Schema: link; Owner: postgres
+--
+
+CREATE TABLE link.clicks (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    "linkID" uuid NOT NULL,
+    "ipAddress" character varying NOT NULL,
+    "userAgent" character varying NOT NULL,
+    date date DEFAULT now() NOT NULL,
+    "creatorID" character varying NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE link.clicks OWNER TO postgres;
+
+--
+-- Name: details; Type: TABLE; Schema: link; Owner: postgres
+--
+
+CREATE TABLE link.details (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    "productID" uuid NOT NULL,
+    url text NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE link.details OWNER TO postgres;
 
 --
 -- Name: users; Type: TABLE; Schema: oauth; Owner: postgres
@@ -1350,6 +1379,30 @@ ALTER TABLE ONLY hdb_catalog.hdb_version
 
 
 --
+-- Name: clicks clicks_pkey; Type: CONSTRAINT; Schema: link; Owner: postgres
+--
+
+ALTER TABLE ONLY link.clicks
+    ADD CONSTRAINT clicks_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: details details_pkey; Type: CONSTRAINT; Schema: link; Owner: postgres
+--
+
+ALTER TABLE ONLY link.details
+    ADD CONSTRAINT details_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: details details_productID_key; Type: CONSTRAINT; Schema: link; Owner: postgres
+--
+
+ALTER TABLE ONLY link.details
+    ADD CONSTRAINT "details_productID_key" UNIQUE ("productID");
+
+
+--
 -- Name: users users_email_key; Type: CONSTRAINT; Schema: oauth; Owner: postgres
 --
 
@@ -1742,6 +1795,30 @@ ALTER TABLE ONLY hdb_catalog.hdb_cron_event_invocation_logs
 
 ALTER TABLE ONLY hdb_catalog.hdb_scheduled_event_invocation_logs
     ADD CONSTRAINT hdb_scheduled_event_invocation_logs_event_id_fkey FOREIGN KEY (event_id) REFERENCES hdb_catalog.hdb_scheduled_events(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: clicks clicks_creatorID_fkey; Type: FK CONSTRAINT; Schema: link; Owner: postgres
+--
+
+ALTER TABLE ONLY link.clicks
+    ADD CONSTRAINT "clicks_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: clicks clicks_linkID_fkey; Type: FK CONSTRAINT; Schema: link; Owner: postgres
+--
+
+ALTER TABLE ONLY link.clicks
+    ADD CONSTRAINT "clicks_linkID_fkey" FOREIGN KEY ("linkID") REFERENCES link.details(id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: details details_productID_fkey; Type: FK CONSTRAINT; Schema: link; Owner: postgres
+--
+
+ALTER TABLE ONLY link.details
+    ADD CONSTRAINT "details_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --
