@@ -2,7 +2,7 @@ import { ProductStatus, Store_Products } from '@/queries/generated/graphql'
 import { Switch } from '@setia/ui'
 import { PRODUCT_STATUS } from '../constants'
 import { Row } from '@tanstack/react-table'
-import { useUpdateStatus } from '../hooks/useUpdateStatus'
+import { useUpdateStatus } from '../hooks/useUpdateProductStatus'
 
 type Props = {
   productData: Row<Store_Products>['original']

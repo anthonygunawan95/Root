@@ -17,6 +17,7 @@ export const PRODUCT_STATUS = {
   active: 'Active',
   inactive: 'Inactive',
   draft: 'Draft',
+  deleted: 'Deleted',
 }
 
 export const productFormSchema = z

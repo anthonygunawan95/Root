@@ -238,17 +238,19 @@ const (
 	ProductStatusActive   ProductStatus = "active"
 	ProductStatusInactive ProductStatus = "inactive"
 	ProductStatusDraft    ProductStatus = "draft"
+	ProductStatusDeleted  ProductStatus = "deleted"
 )
 
 var AllProductStatus = []ProductStatus{
 	ProductStatusActive,
 	ProductStatusInactive,
 	ProductStatusDraft,
+	ProductStatusDeleted,
 }
 
 func (e ProductStatus) IsValid() bool {
 	switch e {
-	case ProductStatusActive, ProductStatusInactive, ProductStatusDraft:
+	case ProductStatusActive, ProductStatusInactive, ProductStatusDraft, ProductStatusDeleted:
 		return true
 	}
 	return false

@@ -41,6 +41,11 @@ SET name = $2, "shortDescription" = $3, description = $4, price = $5, metadata =
 WHERE "ID" = $1
 RETURNING *;
 
+-- name: UpdateProductStatus :exec
+UPDATE store.products
+SET status = $2, "publishedAt" = $3
+WHERE "ID" = $1;
+
 -- name: DeleteProduct :exec
 DELETE FROM store.products WHERE "ID" = $1;
 

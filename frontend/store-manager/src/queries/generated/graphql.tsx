@@ -202,6 +202,7 @@ export type Mutation = {
   updateFundraisingCampaign: FundraisingCampaign;
   updateLink: Scalars['Boolean']['output'];
   updateProduct: Product;
+  updateProductStatus: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
   updateTheme: Scalars['Boolean']['output'];
   uploadPayPerViewContent: PayPerViewContent;
@@ -322,6 +323,12 @@ export type MutationUpdateProductArgs = {
 };
 
 
+export type MutationUpdateProductStatusArgs = {
+  ID: Scalars['String']['input'];
+  status: Scalars['String']['input'];
+};
+
+
 export type MutationUpdateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
@@ -369,6 +376,7 @@ export type Product = {
 
 export enum ProductStatus {
   Active = 'active',
+  Deleted = 'deleted',
   Draft = 'draft',
   Inactive = 'inactive'
 }
@@ -6739,6 +6747,7 @@ export type Mutation_Root = {
   updateFundraisingCampaign: FundraisingCampaign;
   updateLink: Scalars['Boolean']['output'];
   updateProduct: Product;
+  updateProductStatus: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
   updateTheme: Scalars['Boolean']['output'];
   /** update data of the table: "analytics.daily_store_metrics" */
@@ -7965,6 +7974,13 @@ export type Mutation_RootUpdateProductArgs = {
   price?: InputMaybe<Scalars['Float']['input']>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateProductStatusArgs = {
+  ID: Scalars['String']['input'];
+  status: Scalars['String']['input'];
 };
 
 
@@ -16527,14 +16543,14 @@ export type PayPerViewContentQueryVariables = Exact<{
 
 export type PayPerViewContentQuery = { __typename?: 'query_root', payPerViewContent: { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string } };
 
-export type ProductFieldsFragment = { __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null };
+export type ProductFieldsFragment = { __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null };
 
 export type GetProductQueryVariables = Exact<{
   id: Scalars['uuid']['input'];
 }>;
 
 
-export type GetProductQuery = { __typename?: 'query_root', store_products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }> };
+export type GetProductQuery = { __typename?: 'query_root', store_products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }> };
 
 export type ProductWithTipsFragment = { __typename?: 'ProductWithTips', id: string, title: string, description: string, createdAt: any, updatedAt: any, tips?: Array<{ __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any }> | null };
 
@@ -16557,7 +16573,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
 export type StoreThemeFragment = { __typename?: 'store_theme', ID: number, createdAt: any, name: string };
 
@@ -16606,6 +16622,14 @@ export type UpdateProductMutationVariables = Exact<{
 
 
 export type UpdateProductMutation = { __typename?: 'mutation_root', updateProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price: number, type: ProductType, status: ProductStatus } };
+
+export type UpdateProductStatusMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  status: Scalars['String']['input'];
+}>;
+
+
+export type UpdateProductStatusMutation = { __typename?: 'mutation_root', updateProductStatus: boolean };
 
 export type UpdateStoreMutationVariables = Exact<{
   storeId: Scalars['String']['input'];
@@ -16685,6 +16709,16 @@ export const ProductFieldsFragmentDoc = gql`
   type
   publishedAt
   ctaEnabled
+  product_views_aggregate {
+    aggregate {
+      count
+    }
+  }
+  orders_aggregate {
+    aggregate {
+      count
+    }
+  }
   availability {
     createdAt
     productID
@@ -17503,6 +17537,38 @@ export function useUpdateProductMutation(baseOptions?: Apollo.MutationHookOption
 export type UpdateProductMutationHookResult = ReturnType<typeof useUpdateProductMutation>;
 export type UpdateProductMutationResult = Apollo.MutationResult<UpdateProductMutation>;
 export type UpdateProductMutationOptions = Apollo.BaseMutationOptions<UpdateProductMutation, UpdateProductMutationVariables>;
+export const UpdateProductStatusDocument = gql`
+    mutation UpdateProductStatus($id: String!, $status: String!) {
+  updateProductStatus(ID: $id, status: $status)
+}
+    `;
+export type UpdateProductStatusMutationFn = Apollo.MutationFunction<UpdateProductStatusMutation, UpdateProductStatusMutationVariables>;
+
+/**
+ * __useUpdateProductStatusMutation__
+ *
+ * To run a mutation, you first call `useUpdateProductStatusMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateProductStatusMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateProductStatusMutation, { data, loading, error }] = useUpdateProductStatusMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      status: // value for 'status'
+ *   },
+ * });
+ */
+export function useUpdateProductStatusMutation(baseOptions?: Apollo.MutationHookOptions<UpdateProductStatusMutation, UpdateProductStatusMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateProductStatusMutation, UpdateProductStatusMutationVariables>(UpdateProductStatusDocument, options);
+      }
+export type UpdateProductStatusMutationHookResult = ReturnType<typeof useUpdateProductStatusMutation>;
+export type UpdateProductStatusMutationResult = Apollo.MutationResult<UpdateProductStatusMutation>;
+export type UpdateProductStatusMutationOptions = Apollo.BaseMutationOptions<UpdateProductStatusMutation, UpdateProductStatusMutationVariables>;
 export const UpdateStoreDocument = gql`
     mutation UpdateStore($storeId: String!, $description: String, $imageUrl: String, $isActive: Boolean, $name: String!, $slug: String!, $socials: SocialLinkInputs) {
   updateStore(

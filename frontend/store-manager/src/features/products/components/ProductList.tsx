@@ -27,9 +27,9 @@ import { Link } from 'react-router-dom'
 import { PRODUCT_STATUS, PRODUCT_TYPES } from '../constants'
 import DeleteProductDialog from './DeleteProductDialog'
 import { ProductStatus, Store_Products } from '@/queries/generated/graphql'
-import { P } from '@clerk/clerk-react/dist/useAuth-CRIauDl8'
 import StatusSwitch from './StatusSwitch'
 import { format } from 'date-fns'
+import { getActiveStatuses } from '../functions'
 
 export default function ProductList() {
   const productColumns: ColumnDef<Store_Products>[] = [
@@ -67,7 +67,9 @@ export default function ProductList() {
           {column.getIsSorted() === 'desc' && <ArrowDown className="w-4 h-4" />}
         </button>
       ),
-      cell: ({ row }) => <span>0</span>,
+      cell: ({ row }) => (
+        <span>{row.original.product_views_aggregate.aggregate?.count}</span>
+      ),
     },
     {
       accessorKey: 'conversion',
@@ -81,7 +83,9 @@ export default function ProductList() {
           {column.getIsSorted() === 'desc' && <ArrowDown className="w-4 h-4" />}
         </button>
       ),
-      cell: ({ row }) => <span>0</span>,
+      cell: ({ row }) => (
+        <span>{row.original.orders_aggregate.aggregate?.count}</span>
+      ),
     },
     {
       accessorKey: 'publishedAt',
@@ -143,13 +147,13 @@ export default function ProductList() {
       label: 'All',
       value: 'all',
     },
-    ...Object.keys(PRODUCT_STATUS).map((status) => ({
-      label: PRODUCT_STATUS[status as keyof typeof PRODUCT_STATUS],
-      value: status,
-    })),
+    ...getActiveStatuses(),
   ]
 
   const filteredData = products.filter((item) => {
+    if (item.status === ProductStatus.Deleted) {
+      return false
+    }
     if (selectedStatus !== 'all' && item.status !== selectedStatus) {
       return false
     }

@@ -1,66 +1,66 @@
 query storeDetails($slug: String_comparison_exp!) {
-  store_stores(where: { slug: $slug }) {
-    products {
-      shortDescription
-      description
-      imageURL
-      isActive
-      name
-      price
-      ctaText
-      ctaEnabled
-      index
-      type
-      ID
-      availability {
-        createdAt
-        productID
-        rrulePattern
-        slotDuration
-      }
-      campaign {
-        ID
-        amount
-        createdAt
-        creatorID
-        deadline
-        description
-        imageURL
-        productID
-        title
-        updatedAt
-        contributions {
-          amount
-          createdAt
-          isAnonymous
-          message
-          userEmail
-        }
-      }
-      detail {
-        url
-      }
-    }
-    name
-    themeID
-    isActive
-    description
-    user {
-      fullName
-      email
-      user_profile {
-        avatarURL
-        bannerURL
-        bio
-        website
-      }
-      social_links {
-        isVerified
-        platform
-        url
-        username
-        isActive
-      }
-    }
-  }
+	store_stores(where: { slug: $slug }) {
+		products {
+			shortDescription
+			description
+			imageURL
+			status
+			name
+			price
+			ctaText
+			ctaEnabled
+			index
+			type
+			ID
+			availability {
+				createdAt
+				productID
+				rrulePattern
+				slotDuration
+			}
+			campaign {
+				ID
+				amount
+				createdAt
+				creatorID
+				deadline
+				description
+				imageURL
+				productID
+				title
+				updatedAt
+				contributions {
+					amount
+					createdAt
+					isAnonymous
+					message
+					userEmail
+				}
+			}
+			detail {
+				url
+			}
+		}
+		name
+		themeID
+		isActive
+		description
+		user {
+			fullName
+			email
+			user_profile {
+				avatarURL
+				bannerURL
+				bio
+				website
+			}
+			social_links {
+				isVerified
+				platform
+				url
+				username
+				isActive
+			}
+		}
+	}
 }

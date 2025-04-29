@@ -1,3 +1,17 @@
 table:
   name: product_views
   schema: analytics
+select_permissions:
+  - role: user
+    permission:
+      columns:
+        - creatorID
+        - ipAddress
+        - referrer
+        - userAgent
+        - date
+        - createdAt
+        - ID
+        - productID
+      filter: {}
+      allow_aggregations: true

@@ -202,6 +202,7 @@ export type Mutation = {
   updateFundraisingCampaign: FundraisingCampaign;
   updateLink: Scalars['Boolean']['output'];
   updateProduct: Product;
+  updateProductStatus: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
   updateTheme: Scalars['Boolean']['output'];
   uploadPayPerViewContent: PayPerViewContent;
@@ -322,6 +323,12 @@ export type MutationUpdateProductArgs = {
 };
 
 
+export type MutationUpdateProductStatusArgs = {
+  ID: Scalars['String']['input'];
+  status: Scalars['String']['input'];
+};
+
+
 export type MutationUpdateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
@@ -369,6 +376,7 @@ export type Product = {
 
 export enum ProductStatus {
   Active = 'active',
+  Deleted = 'deleted',
   Draft = 'draft',
   Inactive = 'inactive'
 }
@@ -6739,6 +6747,7 @@ export type Mutation_Root = {
   updateFundraisingCampaign: FundraisingCampaign;
   updateLink: Scalars['Boolean']['output'];
   updateProduct: Product;
+  updateProductStatus: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
   updateTheme: Scalars['Boolean']['output'];
   /** update data of the table: "analytics.daily_store_metrics" */
@@ -7965,6 +7974,13 @@ export type Mutation_RootUpdateProductArgs = {
   price?: InputMaybe<Scalars['Float']['input']>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateProductStatusArgs = {
+  ID: Scalars['String']['input'];
+  status: Scalars['String']['input'];
 };
 
 
@@ -16511,7 +16527,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, themeID: number, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', shortDescription?: string | null, description?: string | null, imageURL?: string | null, isActive: boolean, name: string, price: any, ctaText?: string | null, ctaEnabled: boolean, index: number, type?: any | null, ID: any, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any, contributions: Array<{ __typename?: 'fundraising_contributions', amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> } | null, detail?: { __typename?: 'link_details', url: string } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, themeID: number, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, ctaText?: string | null, ctaEnabled: boolean, index: number, type?: any | null, ID: any, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any, contributions: Array<{ __typename?: 'fundraising_contributions', amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> } | null, detail?: { __typename?: 'link_details', url: string } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
 export const FundraisingContributionFragmentDoc = gql`
     fragment FundraisingContribution on FundraisingContribution {
@@ -16817,7 +16833,7 @@ export const StoreDetailsDocument = gql`
       shortDescription
       description
       imageURL
-      isActive
+      status
       name
       price
       ctaText

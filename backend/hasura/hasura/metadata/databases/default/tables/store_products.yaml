@@ -101,7 +101,6 @@ select_permissions:
         - description
         - imageURL
         - index
-        - isActive
         - metadata
         - name
         - price
@@ -123,7 +122,6 @@ select_permissions:
         - description
         - imageURL
         - index
-        - isActive
         - metadata
         - name
         - price
@@ -146,7 +144,6 @@ update_permissions:
         - description
         - imageURL
         - index
-        - isActive
         - metadata
         - name
         - price

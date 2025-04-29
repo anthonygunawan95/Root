@@ -1,0 +1,3 @@
+mutation UpdateProductStatus($id: String!, $status: String!) {
+  updateProductStatus(ID: $id, status: $status)
+}

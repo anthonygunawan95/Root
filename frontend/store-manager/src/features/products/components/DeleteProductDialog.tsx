@@ -11,7 +11,7 @@ import {
   AlertDialogTrigger,
   toast,
 } from '@setia/ui'
-import { useDeleteProduct } from '../hooks/useDeleteProduct'
+import { useSoftDeleteProduct } from '../hooks/useSoftDeleteProduct'
 
 type Props = {
   triggerComponent: React.ReactNode
@@ -22,27 +22,16 @@ export default function DeleteProductDialog({
   triggerComponent,
   productID,
 }: Props) {
-  const client = useApolloClient()
-  const { deleteProduct, deleteProductLoading } = useDeleteProduct()
+  const { softDeleteProduct, loading: deleteProductLoading } =
+    useSoftDeleteProduct()
 
   const onDeleteProduct = async (productID: string) => {
-    // delete product
     try {
-      await deleteProduct(productID)
-      toast({
-        title: 'Product deleted successfully',
-        description: 'Your product has been deleted successfully',
-      })
-      await client.refetchQueries({ include: ['storeDetails'] })
+      await softDeleteProduct(productID)
     } catch (error) {
       console.error('error deleting product: ', error)
-      toast({
-        title: 'Error deleting product',
-        description: 'Please try again',
-      })
     }
   }
-
   return (
     <AlertDialog>
       <AlertDialogTrigger>{triggerComponent}</AlertDialogTrigger>

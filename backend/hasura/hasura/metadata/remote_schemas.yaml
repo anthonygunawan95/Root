@@ -85,6 +85,7 @@
             updateFundraisingCampaign(input: UpdateFundraisingCampaignInput!): FundraisingCampaign!
             updateLink(input: UpdateLinkInput!): Boolean!
             updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, metadata: JSON, status: String, imageURL: String, ctaText: String, ctaEnabled: Boolean): Product!
+            updateProductStatus(ID: String!, status: String!): Boolean!
             updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
             uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
@@ -159,6 +160,7 @@
           }
           enum ProductStatus {
             active
+            deleted
             draft
             inactive
           }

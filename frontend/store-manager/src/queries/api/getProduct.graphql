@@ -11,6 +11,16 @@ fragment ProductFields on store_products {
   type
   publishedAt
   ctaEnabled
+  product_views_aggregate {
+    aggregate {
+      count
+    }
+  }
+  orders_aggregate {
+    aggregate {
+      count
+    }
+  }
   availability {
     createdAt
     productID

@@ -26,6 +26,7 @@ type DB interface {
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
 	CreateProduct(ctx context.Context, params db.CreateProductParams) (db.StoreProduct, error)
 	UpdateProduct(ctx context.Context, params db.UpdateProductParams) (db.StoreProduct, error)
+	UpdateProductStatus(ctx context.Context, params db.UpdateProductStatusParams) error
 	DeleteProduct(ctx context.Context, id dbtype.UUID) error
 	GetStoreByCreatorID(ctx context.Context, creatorID string) (db.StoreStore, error)
 	UpdateTheme(ctx context.Context, params db.UpdateThemeParams) error
@@ -236,6 +237,31 @@ func (s *Store) UpdateProduct(ctx context.Context, id string, name string, short
 	}
 
 	return &product, nil
+}
+
+// Update product status
+func (s *Store) UpdateProductStatus(ctx context.Context, id string, status string) error {
+	sl := s.logger.With("product_id", id)
+
+	defer sl.Info("update product status")
+
+	params := db.UpdateProductStatusParams{
+			ID:               dbtype.New(id).UUID(),
+			Status:           db.ProductStatus(status),
+	}
+
+	// Set published_at when status changes to active
+	if db.ProductStatus(status) == db.ProductStatusActive {
+			params.PublishedAt = dbtype.New(time.Now()).Timestamptz()
+	}
+
+	err := s.db.UpdateProductStatus(ctx, params)
+	if err != nil {
+			*sl = *sl.With("error", fmt.Sprintf("failed to update product: %v", err))
+			return err
+	}
+
+	return nil
 }
 
 // Delete product
