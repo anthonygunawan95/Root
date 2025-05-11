@@ -25,7 +25,7 @@ export const productColumns: ColumnDef<Store_Products>[] = [
           <div className="space-y-0.5">
             <div className="text-sm font-semibold text-black">{name}</div>
             <div className="text-sm text-gray-500">
-              {PRODUCT_TYPES[type as keyof typeof PRODUCT_TYPES]}
+              {PRODUCT_TYPES[type as keyof typeof PRODUCT_TYPES].label}
             </div>
           </div>
         </div>
@@ -34,6 +34,7 @@ export const productColumns: ColumnDef<Store_Products>[] = [
   },
   {
     accessorKey: 'views',
+    size: 100,
     header: ({ column }) => <SortableHeader column={column} label="Views" />,
     cell: ({ row }) => (
       <span>{row.original.product_views_aggregate.aggregate?.count}</span>
@@ -46,6 +47,7 @@ export const productColumns: ColumnDef<Store_Products>[] = [
   },
   {
     accessorKey: 'conversion',
+    size: 100,
     header: ({ column }) => (
       <SortableHeader column={column} label="Conversion" />
     ),
@@ -59,7 +61,33 @@ export const productColumns: ColumnDef<Store_Products>[] = [
     },
   },
   {
+    accessorKey: 'conversionRate',
+    size: 100,
+    header: ({ column }) => (
+      <SortableHeader column={column} label="Conv. Rate" />
+    ),
+    cell: ({ row }) => {
+      const views = row.original.product_views_aggregate.aggregate?.count || 0
+      const orders = row.original.orders_aggregate.aggregate?.count || 0
+      const rate = views === 0 ? 0 : (orders / views) * 100
+
+      return <span>{rate.toFixed(2)}%</span>
+    },
+    sortingFn: (rowA, rowB) => {
+      const viewsA = rowA.original.product_views_aggregate.aggregate?.count || 0
+      const ordersA = rowA.original.orders_aggregate.aggregate?.count || 0
+      const rateA = viewsA === 0 ? 0 : (ordersA / viewsA) * 100
+
+      const viewsB = rowB.original.product_views_aggregate.aggregate?.count || 0
+      const ordersB = rowB.original.orders_aggregate.aggregate?.count || 0
+      const rateB = viewsB === 0 ? 0 : (ordersB / viewsB) * 100
+
+      return rateA < rateB ? -1 : rateA > rateB ? 1 : 0
+    },
+  },
+  {
     accessorKey: 'publishedAt',
+    size: 100,
     header: ({ column }) => (
       <SortableHeader column={column} label="Posted on" />
     ),
@@ -75,6 +103,7 @@ export const productColumns: ColumnDef<Store_Products>[] = [
   },
   {
     accessorKey: 'status',
+    size: 100,
     header: 'Status',
     cell: ({ row }) => <StatusSwitch productData={row.original} />,
   },

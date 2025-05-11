@@ -120,7 +120,7 @@ type ComplexityRoot struct {
 		CreateFundraisingCampaign     func(childComplexity int, input model.CreateFundraisingCampaignInput) int
 		CreateFundraisingContribution func(childComplexity int, input model.CreateFundraisingContributionInput) int
 		CreateLink                    func(childComplexity int, input model.CreateLinkInput) int
-		CreateProduct                 func(childComplexity int, name string, storeID string, shortDescription *string, description *string, price float64, typeArg string, metadata model.JSON, status string, imageURL *graphql.Upload, ctaText *string, ctaEnabled *bool, index *int) int
+		CreateProduct                 func(childComplexity int, name string, storeID string, shortDescription *string, description *string, price *float64, typeArg string, metadata model.JSON, status string, imageURL *graphql.Upload, ctaText *string, ctaEnabled *bool, index *int, discount *int) int
 		CreateStore                   func(childComplexity int, name string, description *string, slug string) int
 		CreateTip                     func(childComplexity int, input model.CreateTipInput) int
 		DeleteProduct                 func(childComplexity int, id string) int
@@ -128,7 +128,7 @@ type ComplexityRoot struct {
 		UpdateCalendarAvailability    func(childComplexity int, productID string, rrulePattern string, slotDuration int) int
 		UpdateFundraisingCampaign     func(childComplexity int, input model.UpdateFundraisingCampaignInput) int
 		UpdateLink                    func(childComplexity int, input model.UpdateLinkInput) int
-		UpdateProduct                 func(childComplexity int, id string, name *string, shortDescription *string, description *string, price *float64, metadata model.JSON, status *string, imageURL *string, ctaText *string, ctaEnabled *bool) int
+		UpdateProduct                 func(childComplexity int, id string, name *string, shortDescription *string, description *string, price *float64, discount *int, metadata model.JSON, status *string, imageURL *string, ctaText *string, ctaEnabled *bool) int
 		UpdateProductStatus           func(childComplexity int, id string, status string) int
 		UpdateStore                   func(childComplexity int, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) int
 		UpdateTheme                   func(childComplexity int, storeID string, themeID string) int
@@ -144,6 +144,7 @@ type ComplexityRoot struct {
 	Product struct {
 		CreatedAt        func(childComplexity int) int
 		Description      func(childComplexity int) int
+		Discount         func(childComplexity int) int
 		ID               func(childComplexity int) int
 		Metadata         func(childComplexity int) int
 		Name             func(childComplexity int) int
@@ -230,8 +231,8 @@ type ComplexityRoot struct {
 
 type MutationResolver interface {
 	CreateStore(ctx context.Context, name string, description *string, slug string) (bool, error)
-	CreateProduct(ctx context.Context, name string, storeID string, shortDescription *string, description *string, price float64, typeArg string, metadata model.JSON, status string, imageURL *graphql.Upload, ctaText *string, ctaEnabled *bool, index *int) (*model.Product, error)
-	UpdateProduct(ctx context.Context, id string, name *string, shortDescription *string, description *string, price *float64, metadata model.JSON, status *string, imageURL *string, ctaText *string, ctaEnabled *bool) (*model.Product, error)
+	CreateProduct(ctx context.Context, name string, storeID string, shortDescription *string, description *string, price *float64, typeArg string, metadata model.JSON, status string, imageURL *graphql.Upload, ctaText *string, ctaEnabled *bool, index *int, discount *int) (*model.Product, error)
+	UpdateProduct(ctx context.Context, id string, name *string, shortDescription *string, description *string, price *float64, discount *int, metadata model.JSON, status *string, imageURL *string, ctaText *string, ctaEnabled *bool) (*model.Product, error)
 	UpdateProductStatus(ctx context.Context, id string, status string) (bool, error)
 	DeleteProduct(ctx context.Context, id string) (bool, error)
 	UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) (bool, error)
@@ -699,7 +700,7 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 			return 0, false
 		}
 
-		return e.complexity.Mutation.CreateProduct(childComplexity, args["name"].(string), args["storeID"].(string), args["shortDescription"].(*string), args["description"].(*string), args["price"].(float64), args["type"].(string), args["metadata"].(model.JSON), args["status"].(string), args["imageURL"].(*graphql.Upload), args["ctaText"].(*string), args["ctaEnabled"].(*bool), args["index"].(*int)), true
+		return e.complexity.Mutation.CreateProduct(childComplexity, args["name"].(string), args["storeID"].(string), args["shortDescription"].(*string), args["description"].(*string), args["price"].(*float64), args["type"].(string), args["metadata"].(model.JSON), args["status"].(string), args["imageURL"].(*graphql.Upload), args["ctaText"].(*string), args["ctaEnabled"].(*bool), args["index"].(*int), args["discount"].(*int)), true
 
 	case "Mutation.createStore":
 		if e.complexity.Mutation.CreateStore == nil {
@@ -795,7 +796,7 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 			return 0, false
 		}
 
-		return e.complexity.Mutation.UpdateProduct(childComplexity, args["ID"].(string), args["name"].(*string), args["shortDescription"].(*string), args["description"].(*string), args["price"].(*float64), args["metadata"].(model.JSON), args["status"].(*string), args["imageURL"].(*string), args["ctaText"].(*string), args["ctaEnabled"].(*bool)), true
+		return e.complexity.Mutation.UpdateProduct(childComplexity, args["ID"].(string), args["name"].(*string), args["shortDescription"].(*string), args["description"].(*string), args["price"].(*float64), args["discount"].(*int), args["metadata"].(model.JSON), args["status"].(*string), args["imageURL"].(*string), args["ctaText"].(*string), args["ctaEnabled"].(*bool)), true
 
 	case "Mutation.updateProductStatus":
 		if e.complexity.Mutation.UpdateProductStatus == nil {
@@ -879,6 +880,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Product.Description(childComplexity), true
+
+	case "Product.discount":
+		if e.complexity.Product.Discount == nil {
+			break
+		}
+
+		return e.complexity.Product.Discount(childComplexity), true
 
 	case "Product.id":
 		if e.complexity.Product.ID == nil {
@@ -1975,6 +1983,11 @@ func (ec *executionContext) field_Mutation_createProduct_args(ctx context.Contex
 		return nil, err
 	}
 	args["index"] = arg11
+	arg12, err := ec.field_Mutation_createProduct_argsDiscount(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["discount"] = arg12
 	return args, nil
 }
 func (ec *executionContext) field_Mutation_createProduct_argsName(
@@ -2068,22 +2081,22 @@ func (ec *executionContext) field_Mutation_createProduct_argsDescription(
 func (ec *executionContext) field_Mutation_createProduct_argsPrice(
 	ctx context.Context,
 	rawArgs map[string]interface{},
-) (float64, error) {
+) (*float64, error) {
 	// We won't call the directive if the argument is null.
 	// Set call_argument_directives_with_null to true to call directives
 	// even if the argument is null.
 	_, ok := rawArgs["price"]
 	if !ok {
-		var zeroVal float64
+		var zeroVal *float64
 		return zeroVal, nil
 	}
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("price"))
 	if tmp, ok := rawArgs["price"]; ok {
-		return ec.unmarshalNFloat2float64(ctx, tmp)
+		return ec.unmarshalOFloat2ᚖfloat64(ctx, tmp)
 	}
 
-	var zeroVal float64
+	var zeroVal *float64
 	return zeroVal, nil
 }
 
@@ -2234,6 +2247,28 @@ func (ec *executionContext) field_Mutation_createProduct_argsIndex(
 
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("index"))
 	if tmp, ok := rawArgs["index"]; ok {
+		return ec.unmarshalOInt2ᚖint(ctx, tmp)
+	}
+
+	var zeroVal *int
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_createProduct_argsDiscount(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (*int, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["discount"]
+	if !ok {
+		var zeroVal *int
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("discount"))
+	if tmp, ok := rawArgs["discount"]; ok {
 		return ec.unmarshalOInt2ᚖint(ctx, tmp)
 	}
 
@@ -2660,31 +2695,36 @@ func (ec *executionContext) field_Mutation_updateProduct_args(ctx context.Contex
 		return nil, err
 	}
 	args["price"] = arg4
-	arg5, err := ec.field_Mutation_updateProduct_argsMetadata(ctx, rawArgs)
+	arg5, err := ec.field_Mutation_updateProduct_argsDiscount(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
-	args["metadata"] = arg5
-	arg6, err := ec.field_Mutation_updateProduct_argsStatus(ctx, rawArgs)
+	args["discount"] = arg5
+	arg6, err := ec.field_Mutation_updateProduct_argsMetadata(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
-	args["status"] = arg6
-	arg7, err := ec.field_Mutation_updateProduct_argsImageURL(ctx, rawArgs)
+	args["metadata"] = arg6
+	arg7, err := ec.field_Mutation_updateProduct_argsStatus(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
-	args["imageURL"] = arg7
-	arg8, err := ec.field_Mutation_updateProduct_argsCtaText(ctx, rawArgs)
+	args["status"] = arg7
+	arg8, err := ec.field_Mutation_updateProduct_argsImageURL(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
-	args["ctaText"] = arg8
-	arg9, err := ec.field_Mutation_updateProduct_argsCtaEnabled(ctx, rawArgs)
+	args["imageURL"] = arg8
+	arg9, err := ec.field_Mutation_updateProduct_argsCtaText(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
-	args["ctaEnabled"] = arg9
+	args["ctaText"] = arg9
+	arg10, err := ec.field_Mutation_updateProduct_argsCtaEnabled(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["ctaEnabled"] = arg10
 	return args, nil
 }
 func (ec *executionContext) field_Mutation_updateProduct_argsID(
@@ -2794,6 +2834,28 @@ func (ec *executionContext) field_Mutation_updateProduct_argsPrice(
 	}
 
 	var zeroVal *float64
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_updateProduct_argsDiscount(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (*int, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["discount"]
+	if !ok {
+		var zeroVal *int
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("discount"))
+	if tmp, ok := rawArgs["discount"]; ok {
+		return ec.unmarshalOInt2ᚖint(ctx, tmp)
+	}
+
+	var zeroVal *int
 	return zeroVal, nil
 }
 
@@ -4871,14 +4933,11 @@ func (ec *executionContext) _FundraisingCampaign_deadline(ctx context.Context, f
 		return graphql.Null
 	}
 	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
 		return graphql.Null
 	}
-	res := resTmp.(string)
+	res := resTmp.(*string)
 	fc.Result = res
-	return ec.marshalNDateTime2string(ctx, field.Selections, res)
+	return ec.marshalODateTime2ᚖstring(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_FundraisingCampaign_deadline(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5503,7 +5562,7 @@ func (ec *executionContext) _Mutation_createProduct(ctx context.Context, field g
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().CreateProduct(rctx, fc.Args["name"].(string), fc.Args["storeID"].(string), fc.Args["shortDescription"].(*string), fc.Args["description"].(*string), fc.Args["price"].(float64), fc.Args["type"].(string), fc.Args["metadata"].(model.JSON), fc.Args["status"].(string), fc.Args["imageURL"].(*graphql.Upload), fc.Args["ctaText"].(*string), fc.Args["ctaEnabled"].(*bool), fc.Args["index"].(*int))
+		return ec.resolvers.Mutation().CreateProduct(rctx, fc.Args["name"].(string), fc.Args["storeID"].(string), fc.Args["shortDescription"].(*string), fc.Args["description"].(*string), fc.Args["price"].(*float64), fc.Args["type"].(string), fc.Args["metadata"].(model.JSON), fc.Args["status"].(string), fc.Args["imageURL"].(*graphql.Upload), fc.Args["ctaText"].(*string), fc.Args["ctaEnabled"].(*bool), fc.Args["index"].(*int), fc.Args["discount"].(*int))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -5540,6 +5599,8 @@ func (ec *executionContext) fieldContext_Mutation_createProduct(ctx context.Cont
 				return ec.fieldContext_Product_shortDescription(ctx, field)
 			case "price":
 				return ec.fieldContext_Product_price(ctx, field)
+			case "discount":
+				return ec.fieldContext_Product_discount(ctx, field)
 			case "type":
 				return ec.fieldContext_Product_type(ctx, field)
 			case "metadata":
@@ -5584,7 +5645,7 @@ func (ec *executionContext) _Mutation_updateProduct(ctx context.Context, field g
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().UpdateProduct(rctx, fc.Args["ID"].(string), fc.Args["name"].(*string), fc.Args["shortDescription"].(*string), fc.Args["description"].(*string), fc.Args["price"].(*float64), fc.Args["metadata"].(model.JSON), fc.Args["status"].(*string), fc.Args["imageURL"].(*string), fc.Args["ctaText"].(*string), fc.Args["ctaEnabled"].(*bool))
+		return ec.resolvers.Mutation().UpdateProduct(rctx, fc.Args["ID"].(string), fc.Args["name"].(*string), fc.Args["shortDescription"].(*string), fc.Args["description"].(*string), fc.Args["price"].(*float64), fc.Args["discount"].(*int), fc.Args["metadata"].(model.JSON), fc.Args["status"].(*string), fc.Args["imageURL"].(*string), fc.Args["ctaText"].(*string), fc.Args["ctaEnabled"].(*bool))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -5621,6 +5682,8 @@ func (ec *executionContext) fieldContext_Mutation_updateProduct(ctx context.Cont
 				return ec.fieldContext_Product_shortDescription(ctx, field)
 			case "price":
 				return ec.fieldContext_Product_price(ctx, field)
+			case "discount":
+				return ec.fieldContext_Product_discount(ctx, field)
 			case "type":
 				return ec.fieldContext_Product_type(ctx, field)
 			case "metadata":
@@ -7191,14 +7254,11 @@ func (ec *executionContext) _Product_price(ctx context.Context, field graphql.Co
 		return graphql.Null
 	}
 	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
 		return graphql.Null
 	}
-	res := resTmp.(float64)
+	res := resTmp.(*float64)
 	fc.Result = res
-	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+	return ec.marshalOFloat2ᚖfloat64(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Product_price(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -7209,6 +7269,47 @@ func (ec *executionContext) fieldContext_Product_price(_ context.Context, field 
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Product_discount(ctx context.Context, field graphql.CollectedField, obj *model.Product) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Product_discount(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Discount, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Product_discount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Product",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
 		},
 	}
 	return fc, nil
@@ -7848,6 +7949,8 @@ func (ec *executionContext) fieldContext_Query_products(ctx context.Context, fie
 				return ec.fieldContext_Product_shortDescription(ctx, field)
 			case "price":
 				return ec.fieldContext_Product_price(ctx, field)
+			case "discount":
+				return ec.fieldContext_Product_discount(ctx, field)
 			case "type":
 				return ec.fieldContext_Product_type(ctx, field)
 			case "metadata":
@@ -7929,6 +8032,8 @@ func (ec *executionContext) fieldContext_Query_product(ctx context.Context, fiel
 				return ec.fieldContext_Product_shortDescription(ctx, field)
 			case "price":
 				return ec.fieldContext_Product_price(ctx, field)
+			case "discount":
+				return ec.fieldContext_Product_discount(ctx, field)
 			case "type":
 				return ec.fieldContext_Product_type(ctx, field)
 			case "metadata":
@@ -12156,7 +12261,7 @@ func (ec *executionContext) unmarshalInputCreateFundraisingCampaignInput(ctx con
 			it.ImageURL = data
 		case "deadline":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("deadline"))
-			data, err := ec.unmarshalNDateTime2string(ctx, v)
+			data, err := ec.unmarshalODateTime2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -12448,7 +12553,7 @@ func (ec *executionContext) unmarshalInputUpdateFundraisingCampaignInput(ctx con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "title", "description", "amount", "deadline", "imageURL"}
+	fieldsInOrder := [...]string{"id", "title", "description", "goalAmount", "deadline", "imageURL"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -12476,13 +12581,13 @@ func (ec *executionContext) unmarshalInputUpdateFundraisingCampaignInput(ctx con
 				return it, err
 			}
 			it.Description = data
-		case "amount":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("amount"))
+		case "goalAmount":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("goalAmount"))
 			data, err := ec.unmarshalOFloat2ᚖfloat64(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.Amount = data
+			it.GoalAmount = data
 		case "deadline":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("deadline"))
 			data, err := ec.unmarshalODateTime2ᚖstring(ctx, v)
@@ -12864,9 +12969,6 @@ func (ec *executionContext) _FundraisingCampaign(ctx context.Context, sel ast.Se
 			}
 		case "deadline":
 			out.Values[i] = ec._FundraisingCampaign_deadline(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "createdAt":
 			out.Values[i] = ec._FundraisingCampaign_createdAt(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -13255,9 +13357,8 @@ func (ec *executionContext) _Product(ctx context.Context, sel ast.SelectionSet, 
 			out.Values[i] = ec._Product_shortDescription(ctx, field, obj)
 		case "price":
 			out.Values[i] = ec._Product_price(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
+		case "discount":
+			out.Values[i] = ec._Product_discount(ctx, field, obj)
 		case "type":
 			out.Values[i] = ec._Product_type(ctx, field, obj)
 			if out.Values[i] == graphql.Null {

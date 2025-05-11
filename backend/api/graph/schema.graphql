@@ -46,7 +46,7 @@ type Mutation {
 		storeID: String!
 		shortDescription: String
 		description: String
-		price: Float!
+		price: Float
 		type: String!
 		metadata: JSON
 		status: String!
@@ -54,6 +54,7 @@ type Mutation {
 		ctaText: String
 		ctaEnabled: Boolean
 		index: Int
+		discount: Int
 	): Product!
 	updateProduct(
 		ID: String!
@@ -61,6 +62,7 @@ type Mutation {
 		shortDescription: String
 		description: String
 		price: Float
+		discount: Int
 		metadata: JSON
 		status: String
 		imageURL: String
@@ -182,7 +184,7 @@ type FundraisingCampaign {
 	category: CampaignCategory
 	goalAmount: Float!
 	currentAmount: Float!
-	deadline: DateTime!
+	deadline: DateTime
 	createdAt: DateTime!
 	updatedAt: DateTime!
 	imageURL: String
@@ -219,7 +221,7 @@ input UpdateFundraisingCampaignInput {
 	id: ID!
 	title: String
 	description: String
-	amount: Float
+	goalAmount: Float
 	deadline: DateTime
 	imageURL: String
 }
@@ -230,7 +232,7 @@ input CreateFundraisingCampaignInput {
 	productID: ID!
 	goalAmount: Float!
 	imageURL: String
-	deadline: DateTime!
+	deadline: DateTime
 }
 
 input CreateFundraisingContributionInput {
@@ -333,7 +335,8 @@ type Product {
 	name: String!
 	description: String
 	shortDescription: String
-	price: Float!
+	price: Float
+	discount: Int
 	type: ProductType!
 	metadata: JSON
 	status: ProductStatus!

@@ -4,6 +4,7 @@ fragment Product on Product {
   description
   shortDescription
   price
+  discount
   type
   status
 }
@@ -11,7 +12,8 @@ fragment Product on Product {
 mutation CreateProduct(
   $status: String!
   $name: String!
-  $price: Float!
+  $price: Float
+  $discount: Int
   $storeId: String!
   $type: String!
   $ctaEnabled: Boolean
@@ -26,6 +28,7 @@ mutation CreateProduct(
     status: $status
     name: $name
     price: $price
+    discount: $discount
     storeID: $storeId
     type: $type
     ctaEnabled: $ctaEnabled

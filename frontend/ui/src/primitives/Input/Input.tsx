@@ -18,7 +18,7 @@ const inputVariants = {
 }
 
 const inputSizes = {
-  default: tw`h-9 pr-3 py-2 text-sm`,
+  default: tw`h-auto px-4 py-3 text-sm`,
   sm: tw`h-8 pr-2 py-1 text-xs`,
   lg: tw`h-10 pr-4 py-3`,
   xl: tw`h-12 pr-5 py-4 text-lg`,

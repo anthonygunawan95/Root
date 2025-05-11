@@ -9,6 +9,7 @@ mutation UpdateProduct(
   $metadata: JSON
   $name: String
   $price: Float
+  $discount: Int
 ) {
   updateProduct(
     ID: $id
@@ -20,6 +21,7 @@ mutation UpdateProduct(
     metadata: $metadata
     name: $name
     price: $price
+    discount: $discount
     shortDescription: $shortDescription
   ) {
     ...Product

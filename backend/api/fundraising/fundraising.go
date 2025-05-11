@@ -30,21 +30,28 @@ type DB interface {
 }
 
 // Create fundraising campaign
-func (f *Fundraising) CreateFundraisingCampaign(ctx context.Context, title string, description string, amount int, deadline time.Time, imageURL string, productID string, creatorID string) (*db.FundraisingCampaign, error) {
+func (f *Fundraising) CreateFundraisingCampaign(ctx context.Context, title string, description string, amount int, deadline *time.Time, imageURL string, productID string, creatorID string) (*db.FundraisingCampaign, error) {
 	logger := f.logger.With("title", title, "description", description, "amount", amount, "deadline", deadline, "imageURL", imageURL, "productID", productID, "creatorID", creatorID)
 
 	defer logger.Info("create fundraising campaign")
 
-	// create campaign
-	campaign, err := f.db.CreateFundraisingCampaign(ctx, db.CreateFundraisingCampaignParams{
+	params := db.CreateFundraisingCampaignParams{
 		Title:       title,
 		Description: description,
 		ProductID:   dbtype.New(productID).UUID(),
 		CreatorID:   creatorID,
 		Amount:      int64(amount),
-		Deadline:    dbtype.New(deadline).Timestamptz(),
 		ImageURL:    dbtype.New(imageURL).Text(),
-	})
+	}
+
+	if deadline != nil {
+		params.Deadline = dbtype.New(*deadline).Timestamptz()
+	}
+
+	// create campaign
+	campaign, err := f.db.CreateFundraisingCampaign(ctx, params)
+
+
 	if err != nil {
 		log.Println("\n\nERROR: ", err, "\n\n")
 		logger.Error("failed to create fundraising campaign", "error", err)

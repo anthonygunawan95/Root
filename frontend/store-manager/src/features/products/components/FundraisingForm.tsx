@@ -3,27 +3,56 @@ import {
   DatePickerFormField,
   DateRangeButton,
   SingleFileFormField,
+  Switch,
 } from '@setia/ui'
+import { useState } from 'react'
+import useProductForm from '../hooks/useProductForm'
 
-export default function FundraisingForm() {
+type Props = {
+  form: ReturnType<typeof useProductForm>['form']
+}
+
+export default function FundraisingForm({ form }: Props) {
+  const deadline = form.watch('deadline')
+  const [enableDeadline, setEnableDeadline] = useState(!!deadline)
+
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold">Fundraising Details</h2>
+      <div className="self-stretch p-6 bg-white rounded-3xl outline outline-1 outline-offset-[-1px] outline-gray-200 space-y-4 overflow-hidden">
+        <div className="self-stretch justify-start text-zinc-800 text-xl font-bold leading-9">
+          Set Your Goal
+        </div>
+        <div className="self-stretch flex flex-col justify-start items-start">
+          <div className="w-[524px] justify-start text-zinc-800 text-base font-semibold leading-relaxed">
+            Let your fans know what you're aiming for and how they can help
+          </div>
+          <div className="self-stretch justify-start text-zinc-800 text-base font-normal leading-relaxed">
+            This section helps you define the “how much” and “until when”
+            clearly, so your supporters feel confident contributing.
+          </div>
+        </div>
 
-      <div className="grid grid-cols-2 gap-3">
         <CurrencyFormField
           name="amount"
-          label="Target Amount"
+          label="Fundraising Target (IDR)"
           required
           width="full"
+          placeholder="0"
         />
 
-        <DatePickerFormField
-          name="deadline"
-          label="Deadline"
-          placeholder="Select deadline"
-          required
-        />
+        <div className="relative">
+          <DatePickerFormField
+            name="deadline"
+            disabled={!enableDeadline}
+            label="Deadline (Optional)"
+            placeholder="dd/mm/yyyy"
+          />
+          <Switch
+            checked={enableDeadline}
+            className="data-[state=checked]:bg-green-400 scale-75 absolute top-[2px] left-[128px]"
+            onCheckedChange={() => setEnableDeadline(!enableDeadline)}
+          />
+        </div>
       </div>
     </div>
   )

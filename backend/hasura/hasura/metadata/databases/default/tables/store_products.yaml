@@ -99,6 +99,7 @@ select_permissions:
         - ctaEnabled
         - ctaText
         - description
+        - discount
         - imageURL
         - index
         - metadata
@@ -120,6 +121,7 @@ select_permissions:
         - ctaEnabled
         - ctaText
         - description
+        - discount
         - imageURL
         - index
         - metadata
@@ -142,6 +144,7 @@ update_permissions:
         - ctaEnabled
         - ctaText
         - description
+        - discount
         - imageURL
         - index
         - metadata

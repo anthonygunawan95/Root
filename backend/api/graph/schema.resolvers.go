@@ -32,7 +32,7 @@ func (r *mutationResolver) CreateStore(ctx context.Context, name string, descrip
 }
 
 // CreateProduct is the resolver for the createProduct field.
-func (r *mutationResolver) CreateProduct(ctx context.Context, name string, storeID string, shortDescription *string, description *string, price float64, typeArg string, metadata model.JSON, status string, imageURL *graphql.Upload, ctaText *string, ctaEnabled *bool, index *int) (*model.Product, error) {
+func (r *mutationResolver) CreateProduct(ctx context.Context, name string, storeID string, shortDescription *string, description *string, price *float64, typeArg string, metadata model.JSON, status string, imageURL *graphql.Upload, ctaText *string, ctaEnabled *bool, index *int, discount *int) (*model.Product, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return nil, err
@@ -52,7 +52,7 @@ func (r *mutationResolver) CreateProduct(ctx context.Context, name string, store
 	if err != nil {
 		return nil, err
 	}
-	p, err := r.store.CreateProduct(ctx, storeID, name, *shortDescription, *description, price, typeArg, metadataBytes, nil, status, *ctaText, *ctaEnabled)
+	p, err := r.store.CreateProduct(ctx, storeID, name, *shortDescription, description, price, typeArg, metadataBytes, nil, status, *ctaText, *ctaEnabled, discount)
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +68,7 @@ func (r *mutationResolver) CreateProduct(ctx context.Context, name string, store
 }
 
 // UpdateProduct is the resolver for the updateProduct field.
-func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *string, shortDescription *string, description *string, price *float64, metadata model.JSON, status *string, imageURL *string, ctaText *string, ctaEnabled *bool) (*model.Product, error) {
+func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *string, shortDescription *string, description *string, price *float64, discount *int, metadata model.JSON, status *string, imageURL *string, ctaText *string, ctaEnabled *bool) (*model.Product, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return nil, err
@@ -93,6 +93,7 @@ func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *s
 		shortDescriptionVal string
 		descriptionVal      string
 		priceVal            float64
+		discountVal         int
 		imageURLVal         string
 		statusVal           string
 		ctaTextVal          string
@@ -110,6 +111,9 @@ func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *s
 	if price != nil {
 		priceVal = *price
 	}
+	if discount != nil {
+		discountVal = *discount
+	}
 	if imageURL != nil {
 		imageURLVal = *imageURL
 	}
@@ -122,7 +126,7 @@ func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *s
 	if ctaEnabled != nil {
 		ctaEnabledVal = *ctaEnabled
 	}
-	p, err := r.store.UpdateProduct(ctx, id, nameVal, shortDescriptionVal, descriptionVal, priceVal, metadataBytes, imageURLVal, statusVal, ctaTextVal, ctaEnabledVal)
+	p, err := r.store.UpdateProduct(ctx, id, nameVal, shortDescriptionVal, descriptionVal, priceVal, metadataBytes, imageURLVal, statusVal, ctaTextVal, ctaEnabledVal, discountVal)
 	if err != nil {
 		return nil, err
 	}
@@ -566,14 +570,29 @@ func (r *mutationResolver) CreateFundraisingCampaign(ctx context.Context, input 
 		return nil, fmt.Errorf("user is not the owner")
 	}
 
-	// create fundraising campaign
-	parsedDate, err := time.Parse(TimeFormat, input.Deadline)
-	if err != nil {
-		return nil, fmt.Errorf("invalid date format: %v", err)
+	var parsedDate *time.Time
+	if input.Deadline != nil {
+		date, err := time.Parse(TimeFormat, *input.Deadline)
+		if err != nil {
+			return nil, fmt.Errorf("invalid date format: %v", err)
+		}
+		parsedDate = &date
 	}
-	campaign, err := r.fundraising.CreateFundraisingCampaign(ctx, input.Title, input.Description, int(input.GoalAmount), parsedDate, *input.ImageURL, input.ProductID, u.UserID)
+
+	var imageURL string
+	if input.ImageURL != nil {
+		imageURL = *input.ImageURL
+	}
+
+	campaign, err := r.fundraising.CreateFundraisingCampaign(ctx, input.Title, input.Description, int(input.GoalAmount), parsedDate, imageURL, input.ProductID, u.UserID)
 	if err != nil {
 		return nil, err
+	}
+
+	var deadline *string
+	if campaign.Deadline.Valid {
+		d := TimestampToString(campaign.Deadline)
+		deadline = &d
 	}
 
 	return &model.FundraisingCampaign{
@@ -581,7 +600,7 @@ func (r *mutationResolver) CreateFundraisingCampaign(ctx context.Context, input 
 		Title:       campaign.Title,
 		Description: &campaign.Description,
 		GoalAmount:  float64(campaign.Amount),
-		Deadline:    TimestampToString(campaign.Deadline),
+		Deadline:    deadline,
 		ImageURL:    &campaign.ImageURL.String,
 		ProductID:   UUIDToString(campaign.ProductID),
 		CreatedAt:   TimestampToString(campaign.CreatedAt),
@@ -617,9 +636,15 @@ func (r *mutationResolver) UpdateFundraisingCampaign(ctx context.Context, input 
 	if err != nil {
 		return nil, fmt.Errorf("invalid date format: %v", err)
 	}
-	campaign, err := r.fundraising.UpdateFundraisingCampaign(ctx, input.ID, *input.Title, *input.Description, int(*input.Amount), parsedDate, *input.ImageURL, UUIDToString(fundraising.ProductID), u.UserID)
+	campaign, err := r.fundraising.UpdateFundraisingCampaign(ctx, input.ID, *input.Title, *input.Description, int(*input.GoalAmount), parsedDate, *input.ImageURL, UUIDToString(fundraising.ProductID), u.UserID)
 	if err != nil {
 		return nil, err
+	}
+
+	var deadline *string
+	if campaign.Deadline.Valid {
+		d := TimestampToString(campaign.Deadline)
+		deadline = &d
 	}
 
 	return &model.FundraisingCampaign{
@@ -627,7 +652,7 @@ func (r *mutationResolver) UpdateFundraisingCampaign(ctx context.Context, input 
 		Title:       campaign.Title,
 		Description: &campaign.Description,
 		GoalAmount:  float64(campaign.Amount),
-		Deadline:    TimestampToString(campaign.Deadline),
+		Deadline:    deadline,
 		ImageURL:    &campaign.ImageURL.String,
 		ProductID:   UUIDToString(campaign.ProductID),
 		CreatedAt:   TimestampToString(campaign.CreatedAt),
@@ -817,7 +842,7 @@ func (r *queryResolver) Products(ctx context.Context, slug string) ([]*model.Pro
 			ID:          UUIDToString(v.ID),
 			Name:        v.Name,
 			Description: &v.Description.String,
-			Price:       pf.Float64,
+			Price:       &pf.Float64,
 			Type:        model.ProductType(v.Type.ProductType),
 			Metadata:    metadata,
 			Status:      model.ProductStatus(v.Status),
@@ -1019,12 +1044,18 @@ func (r *queryResolver) CreatorFundraisingCampaigns(ctx context.Context) ([]*mod
 			})
 		}
 
+		var deadline *string
+		if c.Deadline.Valid {
+			d := TimestampToString(c.Deadline)
+			deadline = &d
+		}
+
 		campaignsModel = append(campaignsModel, &model.FundraisingCampaign{
 			ID:            UUIDToString(c.ID),
 			Title:         c.Title,
 			Description:   &c.Description,
 			GoalAmount:    float64(c.Amount),
-			Deadline:      TimestampToString(c.Deadline),
+			Deadline:      deadline,
 			ImageURL:      &c.ImageURL.String,
 			ProductID:     UUIDToString(c.ProductID),
 			CreatedAt:     TimestampToString(c.CreatedAt),

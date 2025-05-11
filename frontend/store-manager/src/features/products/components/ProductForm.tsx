@@ -1,9 +1,17 @@
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
   Button,
   classNames,
   CurrencyFormField,
   Form,
+  FormMessage,
   Input,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   SelectFormField,
   TextAreaFormField,
   TextFormField,
@@ -13,12 +21,14 @@ import CalendarForm from '@/features/products/components/CalendarForm'
 import ExclusiveContentForm from '@/features/products/components/ExclusiveContentForm'
 import FundraisingForm from '@/features/products/components/FundraisingForm'
 import useProductForm from '../hooks/useProductForm'
-import { useRef } from 'react'
-import { Controller } from 'react-hook-form'
-import { X } from 'lucide-react'
 import { PRODUCT_TYPES } from '../constants'
 import ProductImageFormField from './ProductImageFormField'
 import LinkForm from './LinkForm'
+import ProductTypeList from './ProductTypeList'
+import { ChevronDown } from 'lucide-react'
+import { useState } from 'react'
+import PriceForm from './PriceForm'
+import ProductTypeField from './ProductTypeField'
 
 type Props = {
   form: ReturnType<typeof useProductForm>['form']
@@ -26,87 +36,123 @@ type Props = {
 }
 export default function ProductForm({ form, formType }: Props) {
   const type = form.watch('type')
+  const selectedProductType = PRODUCT_TYPES[type as keyof typeof PRODUCT_TYPES]
 
   return (
     <Form {...form}>
       <form>
         <div className="grid grid-cols-12 gap-4">
           <div className="col-span-8">
-            <div
-              className="bg-white border rounded-3xl p-6 space-y-6 overflow-auto"
-              style={{ height: 'calc(100vh - 170px)' }}
-            >
-              <div className="space-y-4">
-                <h2 className="text-xl font-bold">General Information</h2>
+            <div className="flex flex-col gap-6">
+              {/* Type */}
+              <div
+                className="bg-white border rounded-3xl p-6 space-y-6 overflow-auto"
+                style={{ maxHeight: 'calc(100vh - 170px)' }}
+              >
+                <div className="self-stretch flex flex-col justify-start items-start gap-4">
+                  <div className="justify-start text-zinc-800 text-xl font-bold leading-9">
+                    Let's set up something great for your fans
+                  </div>
+                  <div className="self-stretch flex flex-col justify-start items-start">
+                    <div className="w-96 h-6 justify-start text-zinc-800 text-base font-semibold leading-relaxed">
+                      Start with the basics
+                    </div>
+                    <div className="self-stretch justify-start text-zinc-800 text-base font-normal leading-relaxed">
+                      What kind of experience you're creating?
+                    </div>
+                  </div>
 
-                <SelectFormField
-                  name="type"
-                  label="Category Type"
-                  placeholder="Select Type"
-                  disabled={formType === 'update'}
-                  width="full"
-                  required
-                  items={Object.keys(PRODUCT_TYPES).map((key) => ({
-                    value: key,
-                    label: PRODUCT_TYPES[key as keyof typeof PRODUCT_TYPES],
-                  }))}
-                />
-
-                {type && (
-                  <>
-                    <TextFormField
-                      name="name"
-                      label="Product Name"
-                      width="full"
-                      placeholder="Enter product name"
-                      required
-                    />
-
-                    <TextFormField
-                      name="shortDescription"
-                      label="Short Description"
-                      width="full"
-                      placeholder="Enter short description (max 140 characters)"
-                      required
-                    />
-
-                    <TextAreaFormField
-                      name="description"
-                      label="Description"
-                      placeholder="Enter description"
-                      required
-                    />
-                  </>
-                )}
+                  <ProductTypeField form={form} formType={formType} />
+                </div>
               </div>
 
+              {/* General Info */}
               {type && (
-                <div className="space-y-4">
-                  <h2 className="text-xl font-bold">Pricing</h2>
-
-                  <div className="grid grid-cols-2 gap-3 w-full">
-                    <CurrencyFormField
-                      name="price"
-                      label="Price"
-                      width="full"
-                      required
-                    />
-
-                    <TextFormField
-                      name="ctaText"
-                      width="full"
-                      label="Call-To-Action Button"
-                      required
-                    />
+                <div className="self-stretch p-6 bg-white rounded-3xl outline outline-1 outline-offset-[-1px] outline-gray-200 space-y-4 overflow-hidden">
+                  <div className="self-stretch justify-start text-zinc-800 text-xl font-bold  leading-9">
+                    General Info
                   </div>
+                  <div className="self-stretch flex flex-col justify-start items-start">
+                    <div className="w-96 h-6 justify-start text-zinc-800 text-base font-semibold  leading-relaxed">
+                      {selectedProductType.generalInfo.title}
+                    </div>
+                    <div className="self-stretch justify-start text-zinc-800 text-base font-normal  leading-relaxed">
+                      {selectedProductType.generalInfo.description}
+                    </div>
+                  </div>
+
+                  <TextFormField
+                    name="name"
+                    label={selectedProductType.generalInfo.productNameLabel}
+                    width="full"
+                    placeholder={
+                      selectedProductType.generalInfo.productNamePlaceholder
+                    }
+                    required
+                  />
+
+                  <TextFormField
+                    name="shortDescription"
+                    label={
+                      selectedProductType.generalInfo.shortDescriptionLabel
+                    }
+                    width="full"
+                    placeholder={
+                      selectedProductType.generalInfo
+                        .shortDescriptionPlaceholder
+                    }
+                    required
+                  />
+
+                  {(type === ProductType.Content ||
+                    type === ProductType.Fundraising ||
+                    type === ProductType.Qa) && (
+                    <TextAreaFormField
+                      name="description"
+                      rows={4}
+                      label={selectedProductType.generalInfo.descriptionLabel}
+                      placeholder={
+                        selectedProductType.generalInfo.descriptionPlaceholder
+                      }
+                      required={
+                        type === ProductType.Content ||
+                        type === ProductType.Fundraising
+                      }
+                    />
+                  )}
                 </div>
               )}
-
-              {type === ProductType.Calendar && (
-                <CalendarForm form={form} formType={formType} />
+              {(type === ProductType.Content || type === ProductType.Qa) && (
+                <PriceForm type={type} />
               )}
-              {type === ProductType.Fundraising && <FundraisingForm />}
-              {type === ProductType.Link && <LinkForm form={form} />}
+              {type === ProductType.Link && <LinkForm />}
+              {type === ProductType.Fundraising && (
+                <FundraisingForm form={form} />
+              )}
+              {/* CTA */}
+              {type && (
+                <div className="self-stretch p-6 bg-white rounded-3xl outline outline-1 outline-offset-[-1px] outline-gray-200 space-y-4 overflow-hidden">
+                  <div className="self-stretch justify-start text-zinc-800 text-xl font-bold leading-9">
+                    Call-to-Action Button
+                  </div>
+                  <div className="self-stretch flex flex-col justify-start items-start">
+                    <div className="justify-start text-zinc-800 text-base font-semibold leading-relaxed">
+                      {selectedProductType.cta.title}
+                    </div>
+                    <div className="self-stretch justify-start text-zinc-800 text-base font-normal leading-relaxed">
+                      {selectedProductType.cta.description}
+                    </div>
+                  </div>
+
+                  <TextFormField
+                    name="ctaText"
+                    width="full"
+                    label={selectedProductType.cta.ctaTextLabel}
+                    placeholder={selectedProductType.cta.ctaTextPlaceholder}
+                    required
+                  />
+                </div>
+              )}
             </div>
           </div>
 

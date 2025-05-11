@@ -13,9 +13,9 @@ import (
 
 const createProduct = `-- name: CreateProduct :one
 INSERT INTO store.products
-    ("storeID", name, "shortDescription", description, price, type, metadata, "imageURL", status, "ctaText", "ctaEnabled", "publishedAt")
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-RETURNING "ID", "storeID", name, description, price, metadata, "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription", status, "publishedAt"
+    ("storeID", name, "shortDescription", description, price, type, metadata, "imageURL", status, "ctaText", "ctaEnabled", "publishedAt", discount)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+RETURNING "ID", "storeID", name, description, price, metadata, "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription", status, "publishedAt", discount
 `
 
 type CreateProductParams struct {
@@ -31,6 +31,7 @@ type CreateProductParams struct {
 	CtaText          pgtype.Text
 	CtaEnabled       bool
 	PublishedAt      pgtype.Timestamptz
+	Discount         pgtype.Numeric
 }
 
 func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) (StoreProduct, error) {
@@ -47,6 +48,7 @@ func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) (S
 		arg.CtaText,
 		arg.CtaEnabled,
 		arg.PublishedAt,
+		arg.Discount,
 	)
 	var i StoreProduct
 	err := row.Scan(
@@ -66,6 +68,7 @@ func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) (S
 		&i.ShortDescription,
 		&i.Status,
 		&i.PublishedAt,
+		&i.Discount,
 	)
 	return i, err
 }
@@ -107,7 +110,7 @@ func (q *Queries) DeleteProduct(ctx context.Context, id pgtype.UUID) error {
 }
 
 const getCreatorProductTips = `-- name: GetCreatorProductTips :many
-SELECT "ID", "storeID", name, description, price, metadata, "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription", status, "publishedAt" FROM store.products WHERE "type" = 'tip' AND "storeID" = $1
+SELECT "ID", "storeID", name, description, price, metadata, "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription", status, "publishedAt", discount FROM store.products WHERE "type" = 'tip' AND "storeID" = $1
 `
 
 func (q *Queries) GetCreatorProductTips(ctx context.Context, storeid pgtype.UUID) ([]StoreProduct, error) {
@@ -136,6 +139,7 @@ func (q *Queries) GetCreatorProductTips(ctx context.Context, storeid pgtype.UUID
 			&i.ShortDescription,
 			&i.Status,
 			&i.PublishedAt,
+			&i.Discount,
 		); err != nil {
 			return nil, err
 		}
@@ -148,7 +152,7 @@ func (q *Queries) GetCreatorProductTips(ctx context.Context, storeid pgtype.UUID
 }
 
 const getProduct = `-- name: GetProduct :one
-SELECT "ID", "storeID", name, description, price, metadata, "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription", status, "publishedAt" FROM store.products WHERE "ID" = $1
+SELECT "ID", "storeID", name, description, price, metadata, "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription", status, "publishedAt", discount FROM store.products WHERE "ID" = $1
 `
 
 func (q *Queries) GetProduct(ctx context.Context, id pgtype.UUID) (StoreProduct, error) {
@@ -171,12 +175,13 @@ func (q *Queries) GetProduct(ctx context.Context, id pgtype.UUID) (StoreProduct,
 		&i.ShortDescription,
 		&i.Status,
 		&i.PublishedAt,
+		&i.Discount,
 	)
 	return i, err
 }
 
 const getProducts = `-- name: GetProducts :many
-SELECT "ID", "storeID", name, description, price, metadata, "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription", status, "publishedAt" FROM store.products WHERE "storeID" = $1
+SELECT "ID", "storeID", name, description, price, metadata, "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription", status, "publishedAt", discount FROM store.products WHERE "storeID" = $1
 `
 
 func (q *Queries) GetProducts(ctx context.Context, storeid pgtype.UUID) ([]StoreProduct, error) {
@@ -205,6 +210,7 @@ func (q *Queries) GetProducts(ctx context.Context, storeid pgtype.UUID) ([]Store
 			&i.ShortDescription,
 			&i.Status,
 			&i.PublishedAt,
+			&i.Discount,
 		); err != nil {
 			return nil, err
 		}
@@ -307,9 +313,9 @@ func (q *Queries) GetStoreBySlug(ctx context.Context, slug string) (StoreStore, 
 
 const updateProduct = `-- name: UpdateProduct :one
 UPDATE store.products
-SET name = $2, "shortDescription" = $3, description = $4, price = $5, metadata = $6, "imageURL" = $7, status = $8, "ctaText" = $9, "ctaEnabled" = $10, "publishedAt" = $11
+SET name = $2, "shortDescription" = $3, description = $4, price = $5, metadata = $6, "imageURL" = $7, status = $8, "ctaText" = $9, "ctaEnabled" = $10, "publishedAt" = $11, discount = $12
 WHERE "ID" = $1
-RETURNING "ID", "storeID", name, description, price, metadata, "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription", status, "publishedAt"
+RETURNING "ID", "storeID", name, description, price, metadata, "createdAt", "updatedAt", "imageURL", type, "ctaText", index, "ctaEnabled", "shortDescription", status, "publishedAt", discount
 `
 
 type UpdateProductParams struct {
@@ -324,6 +330,7 @@ type UpdateProductParams struct {
 	CtaText          pgtype.Text
 	CtaEnabled       bool
 	PublishedAt      pgtype.Timestamptz
+	Discount         pgtype.Numeric
 }
 
 func (q *Queries) UpdateProduct(ctx context.Context, arg UpdateProductParams) (StoreProduct, error) {
@@ -339,6 +346,7 @@ func (q *Queries) UpdateProduct(ctx context.Context, arg UpdateProductParams) (S
 		arg.CtaText,
 		arg.CtaEnabled,
 		arg.PublishedAt,
+		arg.Discount,
 	)
 	var i StoreProduct
 	err := row.Scan(
@@ -358,6 +366,7 @@ func (q *Queries) UpdateProduct(ctx context.Context, arg UpdateProductParams) (S
 		&i.ShortDescription,
 		&i.Status,
 		&i.PublishedAt,
+		&i.Discount,
 	)
 	return i, err
 }

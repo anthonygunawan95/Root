@@ -1027,7 +1027,7 @@ CREATE TABLE store.products (
     "storeID" uuid NOT NULL,
     name character varying(255) NOT NULL,
     description text,
-    price numeric(10,2) NOT NULL,
+    price numeric(10,2),
     metadata jsonb DEFAULT '{}'::jsonb,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT now(),
@@ -1038,7 +1038,8 @@ CREATE TABLE store.products (
     "ctaEnabled" boolean DEFAULT false NOT NULL,
     "shortDescription" character varying,
     status public.product_status DEFAULT 'active'::public.product_status NOT NULL,
-    "publishedAt" timestamp with time zone
+    "publishedAt" timestamp with time zone,
+    discount numeric
 );
 
 

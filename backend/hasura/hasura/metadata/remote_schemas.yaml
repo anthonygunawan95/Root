@@ -52,7 +52,7 @@
             contributions: [FundraisingContribution!]
             createdAt: DateTime!
             currentAmount: Float!
-            deadline: DateTime!
+            deadline: DateTime
             description: String
             goalAmount: Float!
             id: ID!
@@ -76,18 +76,19 @@
             createCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
             createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
             createFundraisingCampaign(input: CreateFundraisingCampaignInput!): FundraisingCampaign!
-            createFundraisingContribution(input: CreateFundraisingContributionInput!): FundraisingContribution!
             createLink(input: CreateLinkInput!): Boolean!
-            createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float!, type: String!, metadata: JSON, status: String!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int): Product!
+            createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float, type: String!, metadata: JSON, status: String!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int, discount: Int): Product!
             createStore(name: String!, description: String, slug: String!): Boolean!
+            createTip(input: CreateTipInput!): Boolean!
             deleteProduct(ID: String!): Boolean!
             rejectQuestion(input: RejectQuestionInput!): Question!
             updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
             updateFundraisingCampaign(input: UpdateFundraisingCampaignInput!): FundraisingCampaign!
             updateLink(input: UpdateLinkInput!): Boolean!
-            updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, metadata: JSON, status: String, imageURL: String, ctaText: String, ctaEnabled: Boolean): Product!
+            updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, discount: Int, metadata: JSON, status: String, imageURL: String, ctaText: String, ctaEnabled: Boolean): Product!
             updateProductStatus(ID: String!, status: String!): Boolean!
             updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
+            updateTheme(storeID: String!, themeID: String!): Boolean!
             uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
           type PayPerViewContent {
@@ -98,10 +99,11 @@
           type Product {
             createdAt: DateTime!
             description: String
+            discount: Int
             id: ID!
             metadata: JSON
             name: String!
-            price: Float!
+            price: Float
             publishedAt: DateTime
             shortDescription: String
             status: ProductStatus!
@@ -118,14 +120,17 @@
             updatedAt: DateTime!
           }
           type Query {
+            availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
             campaignCategories: [CampaignCategory!]!
             creatorAnalytics: CreatorAnalytics!
             creatorFundraisingCampaigns: [FundraisingCampaign!]!
             creatorQuestions: [Question!]!
             creatorTips: [ProductWithTips!]!
+            payPerViewContent(productID: String!): PayPerViewContent!
             ping: String!
             product(ID: String!): Product!
             products(slug: String!): [Product!]!
+            store(slug: String!): Store!
             updateProfile(fullName: String!, phoneNumber: String!): Boolean!
             whoami: User!
           }
@@ -140,6 +145,17 @@
             status: QuestionStatus!
             updatedAt: DateTime!
             userEmail: String!
+          }
+          type Store {
+            createdAt: DateTime!
+            creatorID: ID!
+            description: String
+            id: ID!
+            isActive: Boolean
+            name: String!
+            settings: JSON
+            slug: String!
+            updatedAt: DateTime!
           }
           type Tip {
             amount: Int!
@@ -183,6 +199,15 @@
             PENDING
             REJECTED
           }
+          input BuyQnAInput {
+            isPublic: Boolean
+            productID: ID!
+            questionText: String!
+            userEmail: String!
+          }
+          input ClickLinkInput {
+            linkID: ID!
+          }
           input CreateAnswerInput {
             answerText: String!
             questionID: ID!
@@ -193,7 +218,7 @@
             title: String!
           }
           input CreateFundraisingCampaignInput {
-            deadline: DateTime!
+            deadline: DateTime
             description: String!
             goalAmount: Float!
             imageURL: String
@@ -211,6 +236,14 @@
             link: String!
             productID: ID!
           }
+          input CreateTipInput {
+            amount: Int!
+            isAnonymous: Boolean!
+            message: String!
+            productID: ID!
+            userEmail: String!
+            youtubeURL: String
+          }
           input RejectQuestionInput {
             questionID: ID!
             reasonRejected: String!
@@ -227,9 +260,9 @@
             socials: [SocialLinkInput]
           }
           input UpdateFundraisingCampaignInput {
-            amount: Float
             deadline: DateTime
             description: String
+            goalAmount: Float
             id: ID!
             imageURL: String
             title: String
@@ -253,10 +286,11 @@
           type Product {
             createdAt: DateTime!
             description: String
+            discount: Int
             id: ID!
             metadata: JSON
             name: String!
-            price: Float!
+            price: Float
             publishedAt: DateTime
             shortDescription: String
             status: ProductStatus!
@@ -275,6 +309,7 @@
           }
           enum ProductStatus {
             active
+            deleted
             draft
             inactive
           }
@@ -284,6 +319,7 @@
             content
             course
             fundraising
+            link
             qa
             request
             tips
@@ -313,7 +349,7 @@
             buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
             buyQnA(input: BuyQnAInput!): Boolean!
             createFundraisingContribution(input: CreateFundraisingContributionInput!): FundraisingContribution!
-            createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float!, type: String!, metadata: JSON, status: String!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int): Product!
+            createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float, type: String!, metadata: JSON, status: String!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int, discount: Int): Product!
             createTip(input: CreateTipInput!): Boolean!
             deleteProduct(ID: String!): Boolean!
             updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
@@ -327,10 +363,11 @@
           type Product {
             createdAt: DateTime!
             description: String
+            discount: Int
             id: ID!
             metadata: JSON
             name: String!
-            price: Float!
+            price: Float
             publishedAt: DateTime
             shortDescription: String
             status: ProductStatus!
@@ -368,6 +405,7 @@
           }
           enum ProductStatus {
             active
+            deleted
             draft
             inactive
           }
@@ -377,6 +415,7 @@
             content
             course
             fundraising
+            link
             qa
             request
             tips

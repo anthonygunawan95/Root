@@ -124,8 +124,9 @@ export function DatePickerFormField<
                     <Button
                       type="button"
                       variant="outline"
+                      disabled={disabled}
                       className={classNames(
-                        'w-[280px] justify-start text-left font-normal bg-transparent border-neutral-300',
+                        'w-[280px] justify-start text-left font-normal bg-transparent border-neutral-300 px-4 py-3 h-auto',
                         !selectedDate && 'text-muted-foreground'
                       )}
                     >

@@ -1,15 +1,184 @@
+import Fundraising from '@/pages/Themes/ThemeOne/Fundraising'
 import { ProductType } from '@/queries/generated/graphql'
+import { label } from 'motion/dist/react-client'
 import { z } from 'zod'
 
 export const PRODUCT_TYPES = {
-  calendar: 'Calendar',
-  qa: 'Q&A',
+  content: {
+    label: 'Digital Product',
+    description: 'Selling an e-book, template, video, or any downloadable.',
+    generalInfo: {
+      title: 'What are you offering?',
+      description:
+        'Give it a name, provide a description, and make it sound thrilling.',
+      productNameLabel: 'Product Name',
+      productNamePlaceholder: 'Example: Lightroom Presets for Fashion Shoots',
+      shortDescriptionLabel: 'Short Description',
+      shortDescriptionPlaceholder: 'Summarize what this is in 1 line',
+      descriptionLabel: 'What’s inside?',
+      descriptionPlaceholder:
+        'Describe what they’ll get, and how it helps them',
+    },
+    price: {
+      title: 'How much is this worth to your fans?',
+      description:
+        "Set your price and if you're feeling generous, throw in a little discount.",
+    },
+    cta: {
+      title: 'What should the button say on your product page?',
+      description:
+        'Make it clear, direct, and aligned with the action you want fans to take.',
+      ctaTextLabel: 'Button Name',
+      ctaTextPlaceholder: 'Example: Buy Now',
+    },
+  },
+  calendar: {
+    label: 'Calendar Booking',
+    description: 'Let fans schedule mentorship sessions and chats with you.',
+    generalInfo: {
+      title: 'Set up your Q&A',
+      description:
+        'Your audience is curious, now’s your chance to give them answers that matter (and get rewarded for it).',
+      productNameLabel: 'What’s this Q&A called?',
+      productNamePlaceholder: 'Example: Ask Me Anything',
+      shortDescriptionLabel: 'How would you explain it in one line?',
+      shortDescriptionPlaceholder:
+        'I’ll reply with thoughtful based on my experience as a creator',
+      descriptionLabel: 'Want to guide your audience a bit more? (Optional)',
+      descriptionPlaceholder:
+        'You can ask about brand deals, pricing content, managing creative burnout, or building your audience. I’ll reply with detailed answers or tips you can apply',
+    },
+    price: {
+      title: 'How much is this worth to your audience?',
+      description:
+        'Set a price that feels fair for the value you’re offering. If you want to reward early supporters, you can also add a discount.',
+    },
+    cta: {
+      title: 'What do you want your fans to do next?',
+      description:
+        'This is the button they’ll tap, keep it short, clear, and action-focused.',
+      ctaTextLabel: 'Button Name',
+      ctaTextPlaceholder: 'Example: Ask Me Anything',
+    },
+  },
+  qa: {
+    label: 'Q&A',
+    description:
+      'Make space for fans to ask and get rewarded for your answers.',
+    generalInfo: {
+      title: 'Set up your Q&A',
+      description:
+        'Your audience is curious, now’s your chance to give them answers that matter (and get rewarded for it).',
+      productNameLabel: 'What’s this Q&A called?',
+      productNamePlaceholder: 'Example: Ask Me Anything',
+      shortDescriptionLabel: 'How would you explain it in one line?',
+      shortDescriptionPlaceholder:
+        'I’ll reply with thoughtful based on my experience as a creator',
+      descriptionLabel: 'Want to guide your audience a bit more? (Optional)',
+      descriptionPlaceholder:
+        'You can ask about brand deals, pricing content, managing creative burnout, or building your audience. I’ll reply with detailed answers or tips you can apply',
+    },
+    price: {
+      title: 'How much is this worth to your audience?',
+      description:
+        'Set a price that feels fair for the value you’re offering. If you want to reward early supporters, you can also add a discount.',
+    },
+    cta: {
+      title: 'What do you want your fans to do next?',
+      description:
+        'This is the button they’ll tap, keep it short, clear, and action-focused.',
+      ctaTextLabel: 'Button Name',
+      ctaTextPlaceholder: 'Example: Ask Me Anything',
+    },
+  },
+  link: {
+    label: 'Smart Link',
+    description:
+      'Put everything in one place your content, affiliate links, drops, and collabs.',
+    generalInfo: {
+      title: 'Set up your Smart Link page',
+      description:
+        'Make it easy for your audience to find everything about your latest drop, offers, and collabs, all in one place.',
+      productNameLabel: 'Title of your Smart Link page',
+      productNamePlaceholder:
+        'Keep it short & punchy like “Start Here” or “Latest Drops”',
+      shortDescriptionLabel: 'Short description',
+      shortDescriptionPlaceholder:
+        'Example: Find all my content, offers, and links regularly updated',
+      descriptionLabel: '',
+      descriptionPlaceholder: '',
+    },
+    price: {
+      title: '',
+      description: '',
+    },
+    cta: {
+      title: 'What do you want your fans to do next?',
+      description:
+        'This is the button they’ll tap, keep it short, clear, and action-focused.',
+      ctaTextLabel: 'Button Name',
+      ctaTextPlaceholder: 'Example: Shop Now',
+    },
+  },
   // chat: 'Exclusive Chat',
-  content: 'Exclusive Content',
   // course: 'Course',
-  fundraising: 'Fundraising',
-  tips: 'Tips',
-  link: 'Link',
+  fundraising: {
+    label: 'Fundraising',
+    description:
+      'Have a dream or project you want to bring to life? Let your fans support it.',
+    generalInfo: {
+      title: 'Start a Fundraising Campaign',
+      description:
+        'Whether it’s launching a podcast, upgrading gear, or creating something special, let them be part of your journey.',
+      productNameLabel: 'Title of your fundraising campaign',
+      productNamePlaceholder: 'Example: Help Me Launch My First Podcast',
+      shortDescriptionLabel: 'Short description',
+      shortDescriptionPlaceholder:
+        'Example: I’m raising funds for the mic, editor, and studio time to launch',
+      descriptionLabel: 'What’s this about?',
+      descriptionPlaceholder:
+        'Example: This project is a podcast where I talk to creators about their struggles and wins. Your support will help cover gear, editing, and promotion.',
+    },
+    price: {
+      title: '',
+      description: '',
+    },
+    cta: {
+      title: 'What do you want your fans to do next?',
+      description:
+        'This is the button they’ll tap, keep it short, clear, and action-focused.',
+      ctaTextLabel: 'Button Name',
+      ctaTextPlaceholder: 'Example: Make It Happen',
+    },
+  },
+  tips: {
+    label: 'Tips',
+    description: 'Let people support you in the simplest way.',
+    generalInfo: {
+      title: 'Open Your Tip Page',
+      description:
+        'Let your fans say thank you in the simplest way. Whether it’s after a helpful post, a live session, or just because they appreciate you.',
+      productNameLabel: 'Title of your Tip Page',
+      productNamePlaceholder: 'Example: Buy Me a Coffee',
+      shortDescriptionLabel: 'Short description',
+      shortDescriptionPlaceholder:
+        'Tell your fans why this support matters to you',
+      descriptionLabel: 'What’s this about?',
+      descriptionPlaceholder:
+        'Example: This project is a podcast where I talk to creators about their struggles and wins. Your support will help cover gear, editing, and promotion.',
+    },
+    price: {
+      title: '',
+      description: '',
+    },
+    cta: {
+      title: 'What do you want your fans to do next?',
+      description:
+        'This is the button they’ll tap, keep it short, clear, and action-focused.',
+      ctaTextLabel: 'Button Name',
+      ctaTextPlaceholder: 'Example: Support Me',
+    },
+  },
   // request: 'Request',
 }
 
@@ -35,8 +204,9 @@ export const productFormSchema = z
     storeID: z.string(),
     ctaEnabled: z.boolean(),
     shortDescription: z.string(),
-    description: z.string(),
-    price: z.any(),
+    description: z.string().optional(),
+    price: z.any().optional(),
+    discount: z.any().optional(),
     ctaText: z.string(),
     type: z.enum(Object.keys(PRODUCT_TYPES) as [string, ...string[]]),
 
@@ -48,7 +218,7 @@ export const productFormSchema = z
     campaignId: z.string().optional(),
     amount: z.any(),
     deadline: z.string().optional(),
-    url: z.string().optional(),
+    url: z.string().url('Must be a valid URL').optional(),
     file: z
       .any()
       .refine((file) => typeof file === 'string' || file instanceof File, {
@@ -89,12 +259,17 @@ export const productFormSchema = z
       })
     }
 
-    if (!data.description) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'Description is required',
-        path: ['description'],
-      })
+    if (
+      data.type === ProductType.Content ||
+      data.type === ProductType.Fundraising
+    ) {
+      if (!data.description) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Description is required',
+          path: ['description'],
+        })
+      }
     }
 
     if (!data.ctaText) {
@@ -105,13 +280,27 @@ export const productFormSchema = z
       })
     }
 
-    const parsedPrice = Number(data.price)
-    if (isNaN(parsedPrice) || parsedPrice <= 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'Price must be a valid number greater than 0',
-        path: ['price'],
-      })
+    if (data.type === ProductType.Content || data.type === ProductType.Qa) {
+      const parsedPrice = Number(data.price)
+      if (isNaN(parsedPrice) || parsedPrice <= 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Price must be a valid number greater than 0',
+          path: ['price'],
+        })
+      }
+    }
+
+    // Discount validation
+    if (data.discount !== null && data.discount !== undefined) {
+      const parsedDiscount = Number(data.discount)
+      if (isNaN(parsedDiscount) || parsedDiscount <= 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Discount must be a valid number greater than 0',
+          path: ['discount'],
+        })
+      }
     }
 
     // imageURL (cover image)
@@ -194,13 +383,7 @@ export const productFormSchema = z
         })
       }
 
-      if (!data.deadline) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Deadline is required',
-          path: ['deadline'],
-        })
-      } else {
+      if (data.deadline) {
         const deadlineDate = new Date(data.deadline)
         if (isNaN(deadlineDate.getTime())) {
           ctx.addIssue({

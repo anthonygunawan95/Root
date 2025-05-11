@@ -6,6 +6,7 @@ fragment ProductFields on store_products {
   status
   name
   price
+  discount
   ctaText
   index
   type

@@ -13,6 +13,7 @@ export const useCreateProduct = () => {
     shortDescription,
     description,
     price,
+    discount,
     type,
     metadata,
     status,
@@ -26,6 +27,7 @@ export const useCreateProduct = () => {
     shortDescription?: string
     description?: string
     price: number
+    discount: number
     type: ProductType
     metadata?: any
     status: ProductStatus
@@ -42,6 +44,7 @@ export const useCreateProduct = () => {
           description,
           shortDescription,
           price,
+          discount,
           metadata,
           status,
           imageUrl: imageURL,

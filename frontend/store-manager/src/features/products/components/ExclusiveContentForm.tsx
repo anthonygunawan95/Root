@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import { useController } from 'react-hook-form'
 import useProductForm from '../hooks/useProductForm'
 import { getFilenameFromURL } from '../functions'
+import { FormMessage } from '@setia/ui'
 
 type Props = {
   form: ReturnType<typeof useProductForm>['form']
@@ -28,8 +29,6 @@ export default function ExclusiveContentForm({ form }: Props) {
     const file = e.target.files?.[0]
     onChange(file)
   }
-
-  console.log('file', value)
 
   return (
     <div className="w-full flex flex-col gap-3">
@@ -71,7 +70,9 @@ export default function ExclusiveContentForm({ form }: Props) {
       </div>
 
       {error && (
-        <p className="text-sm text-red-500 font-medium">{error.message}</p>
+        <FormMessage className="text-sm font-medium">
+          {error.message}
+        </FormMessage>
       )}
     </div>
   )

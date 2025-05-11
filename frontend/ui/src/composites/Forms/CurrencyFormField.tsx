@@ -15,12 +15,12 @@ import RequiredLabel from './RequiredLabel'
 
 function formatCurrency(currency: string, value: string | null) {
   if (value == null) {
-    return `${currency} `
+    return ''
   }
   // Remove non-numeric characters except for the decimal point
   const numericValue = value.replace(/[^0-9.]/g, '')
   // Format the numeric value with commas for thousands
-  return `${currency} ${numericValue.replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,')}`
+  return `${numericValue.replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,')}`
 }
 
 export type CurrencyFormFieldProps<

@@ -1,19 +1,27 @@
 import { TextFormField } from '@setia/ui'
-import useProductForm from '../hooks/useProductForm'
-import { useEffect } from 'react'
 
-type Props = {
-  form: ReturnType<typeof useProductForm>['form']
-}
-
-export default function LinkForm({ form }: Props) {
+export default function LinkForm() {
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-bold">Link Details</h2>
-
-      <div className="grid grid-cols-1 gap-3">
-        <TextFormField name="url" label="Link" required width="full" />
+    <div className="self-stretch p-6 bg-white rounded-3xl outline outline-1 outline-offset-[-1px] outline-gray-200 space-y-4 overflow-hidden">
+      <div className="self-stretch justify-start text-zinc-800 text-xl font-bold leading-9">
+        What’s inside?
       </div>
+      <div className="self-stretch flex flex-col justify-start items-start">
+        <div className="w-96 h-6 justify-start text-zinc-800 text-base font-semibold leading-relaxed">
+          List key places for audience to visit
+        </div>
+        <div className="self-stretch justify-start text-zinc-800 text-base font-normal leading-relaxed">
+          Include links for your audience to explore. Rearrange them later.
+        </div>
+      </div>
+
+      <TextFormField
+        name="url"
+        label="Add Your Links"
+        width="full"
+        required
+        placeholder="https://brandsite.com/myproject"
+      />
     </div>
   )
 }

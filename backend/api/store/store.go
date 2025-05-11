@@ -167,7 +167,7 @@ func (s *Store) GetProduct(ctx context.Context, id string) (*db.StoreProduct, er
 }
 
 // Add product
-func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, shortDescription string, description string, price float64, productType string, metadata []byte, imageURL *string, productStatus string, ctaText string, ctaEnabled bool) (*db.StoreProduct, error) {
+func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, shortDescription string, description *string, price *float64, productType string, metadata []byte, imageURL *string, productStatus string, ctaText string, ctaEnabled bool, discount *int) (*db.StoreProduct, error) {
 	sl := s.logger.With("store_id", storeID)
 
 	defer sl.Info("create product")
@@ -176,9 +176,7 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 	params := db.CreateProductParams{
 		StoreID:          dbtype.New(storeID).UUID(),
 		Name:             name,
-		Description:      dbtype.New(description).Text(),
 		ShortDescription: dbtype.New(shortDescription).Text(),
-		Price:            dbtype.New(price).Numeric(),
 		Type: db.NullProductType{
 			ProductType: db.ProductType(productType),
 			Valid:       true,
@@ -187,6 +185,17 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 		CtaText:    dbtype.New(ctaText).Text(),
 		CtaEnabled: ctaEnabled,
 	}
+
+	if description != nil {
+		params.Description = dbtype.New(*description).Text()
+	}
+	if price != nil {
+		params.Price = dbtype.New(*price).Numeric()
+	}
+	if discount != nil {
+		params.Discount = dbtype.New(*discount).Numeric()
+	}
+
 	if metadata != nil {
 		params.Metadata = metadata
 	}
@@ -207,7 +216,7 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 }
 
 // Update product
-func (s *Store) UpdateProduct(ctx context.Context, id string, name string, shortDescription string, description string, price float64, metadata []byte, imageURL string, status string, ctaText string, ctaEnabled bool) (*db.StoreProduct, error) {
+func (s *Store) UpdateProduct(ctx context.Context, id string, name string, shortDescription string, description string, price float64, metadata []byte, imageURL string, status string, ctaText string, ctaEnabled bool, discount int) (*db.StoreProduct, error) {
 	sl := s.logger.With("product_id", id)
 
 	defer sl.Info("update product")
@@ -218,6 +227,7 @@ func (s *Store) UpdateProduct(ctx context.Context, id string, name string, short
 			ShortDescription: dbtype.New(shortDescription).Text(),
 			Description:      dbtype.New(description).Text(),
 			Price:            dbtype.New(price).Numeric(),
+			Discount:         dbtype.New(discount).Numeric(),
 			Metadata:         metadata,
 			ImageURL:         dbtype.New(imageURL).Text(),
 			Status:           db.ProductStatus(status),

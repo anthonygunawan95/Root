@@ -42,7 +42,6 @@ export default function useProductForm({
       storeID,
       ctaEnabled: true,
       shortDescription: '',
-      description: '',
       price: undefined,
       ctaText: '',
       type: undefined,
@@ -54,7 +53,8 @@ export default function useProductForm({
       form.setValue('name', productData.name)
       form.setValue('shortDescription', productData.shortDescription || '')
       form.setValue('description', productData.description || '')
-      form.setValue('price', productData.price.toString())
+      form.setValue('price', productData.price?.toString())
+      form.setValue('discount', productData.discount?.toString())
       form.setValue('ctaText', productData.ctaText || '')
       form.setValue('type', productData.type)
       form.setValue('imageURL', productData.imageURL || '')
@@ -120,6 +120,7 @@ export default function useProductForm({
         shortDescription: data.shortDescription,
         description: data.description,
         price: parseInt(data.price),
+        discount: parseInt(data.discount),
         type: data.type as ProductType,
         status: status as ProductStatus,
         imageURL: data.imageURL instanceof File ? undefined : data.imageURL,
@@ -169,7 +170,7 @@ export default function useProductForm({
       if (data.type === ProductType.Fundraising) {
         const fundraisingData = {
           title: data.name,
-          description: data.description,
+          description: data.description || '',
           imageURL: data.imageURL,
           goalAmount: parseInt(data.amount),
           deadline: data.deadline,

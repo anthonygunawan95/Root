@@ -772,6 +772,7 @@ type StoreProduct struct {
 	ShortDescription pgtype.Text
 	Status           ProductStatus
 	PublishedAt      pgtype.Timestamptz
+	Discount         pgtype.Numeric
 }
 
 type StoreStore struct {

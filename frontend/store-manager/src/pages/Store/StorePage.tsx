@@ -118,7 +118,10 @@ export default function StorePage() {
 
   return (
     <div className="h-full w-full">
-      <ProductList products={store.products as Store_Products[]} />
+      <ProductList
+        products={store.products as Store_Products[]}
+        name={store.user.fullName.split(' ')[0]}
+      />
     </div>
   )
 }
