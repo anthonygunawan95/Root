@@ -1,13 +1,13 @@
-import { Store_Products } from "@/queries/generated/graphql";
-import { useStoreState } from "@/state";
-import { Button } from "@setia/ui";
+import { Store_Products } from '@/queries/generated/graphql'
+import { useStoreState } from '@/state'
+import { Button } from '@setia/ui'
 
 interface Props {
   calendar: Store_Products
 }
 
 const MeetingSection = ({ calendar }: Props) => {
-  const { setSelectedProduct } = useStoreState();
+  const { setSelectedProduct } = useStoreState()
 
   return (
     <section className="px-4 pt-6 pb-10 bg-[#282828] text-white md:p-8 lg:p-12 rounded-b-3xl mb-4">
@@ -46,11 +46,15 @@ const MeetingSection = ({ calendar }: Props) => {
         <div className="text-xs text-[#282828] md:text-sm">Time</div>
       </div>
 
-      <Button className="w-full mt-3 bg-[#a27035] text-white text-sm p-4" onClick={() => setSelectedProduct(calendar)}>
+      <Button
+        className="w-full mt-3 rounded-xl bg-[#a27035] text-white text-sm p-4"
+        size="xl"
+        onClick={() => setSelectedProduct(calendar)}
+      >
         {calendar?.ctaText}
       </Button>
     </section>
-  );
+  )
 }
- 
-export default MeetingSection;
+
+export default MeetingSection

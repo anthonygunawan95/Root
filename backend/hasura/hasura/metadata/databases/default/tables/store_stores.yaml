@@ -56,6 +56,7 @@ select_permissions:
         - name
         - settings
         - slug
+        - tagline
         - themeID
         - updatedAt
       filter: {}
@@ -70,6 +71,7 @@ select_permissions:
         - name
         - settings
         - slug
+        - tagline
         - themeID
         - updatedAt
       filter: {}

@@ -17,6 +17,7 @@ import TipSection from './ThemeTwo/TipSection'
 import EmptyProducts from './EmptyProduct'
 import { smoothScrollToElement } from '@setia/ui'
 import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
+import { Tagline } from './ThemeTwo/Tagline'
 
 interface Props {
   store: Store_Stores
@@ -85,6 +86,7 @@ export const ThemeTwo = ({ store }: Props) => {
               <h2 className="text-4xl text-white italic font-['GentyDemo']">
                 {user?.fullName}
               </h2>
+              <Tagline text={store?.tagline || ''} />
               <ChevronDoubleDownIcon
                 className="mx-auto mt-2 w-5 h-5 text-[#9d9fa1] md:w-6 md:h-6 animate-bounce duration-1000"
                 onClick={() => smoothScrollToElement('current-products')}
@@ -95,12 +97,12 @@ export const ThemeTwo = ({ store }: Props) => {
           {selectedProduct && <Forms />}
           <section
             id="current-products"
-            className="px-4 py-6 md:py-12 lg:px-12 bg-[#282828] text-white rounded-t-3xl z-30 relative"
+            className="px-4 py-2 bg-[#282828] text-white rounded-t-3xl z-30 relative"
           >
-            <div className="p-4 md:p-6">
-              <div className="flex justify-between items-center">
-                <h3 className="text-xl font-semibold md:text-2xl">Products</h3>
-                <span className="text-sm text-[#9d9fa1] md:text-base">
+            <div className="p-4">
+              <div className="flex flex-col justify-center items-center">
+                <h3 className="text-xl font-semibold">Products</h3>
+                <span className="text-base text-[#9d9fa1]">
                   Total of {filteredProducts.length} products
                 </span>
               </div>
@@ -109,26 +111,24 @@ export const ThemeTwo = ({ store }: Props) => {
             <div className="space-y-4 mt-4 md:space-y-6">
               {filteredProducts.map((product) => (
                 <div
-                  className="flex bg-[#333333] rounded-lg border border-[#444444] overflow-hidden cursor-pointer"
+                  className="flex bg-white p-2 rounded-lg border border-[#444444] overflow-hidden cursor-pointer"
                   onClick={() => handleClick(product as Store_Products)}
                 >
                   <img
-                    src="/placeholder.svg?height=100&width=100"
+                    src={product.imageURL || '/placeholder.svg'}
                     alt="Weight loss program"
-                    width={100}
-                    height={100}
-                    className="w-24 h-24 object-cover"
+                    className="w-24 h-24 object-cover rounded-lg"
                   />
                   <div className="p-3 flex-1">
-                    <h4 className="font-semibold md:text-lg text-white">
+                    <h4 className="font-bold text-base text-black">
                       {product.name}
                     </h4>
-                    <p className="text-xs text-[#d9d9d9] my-1 md:text-sm md:my-2">
+                    <p className="text-xs text-black my-1">
                       {product.shortDescription}
                     </p>
                     <div className="flex justify-between items-center mt-1">
-                      <span className="text-xs md:text-sm text-[#d9d9d9]">
-                        Interested? Purchase now!
+                      <span className="text-xs text-black font-bold">
+                        {product.ctaText || 'Interested? Purchase now!'}
                       </span>
                       <button className="bg-[#a27035] text-white rounded-full p-1 md:p-2">
                         <ChevronRight size={16} />
@@ -147,49 +147,6 @@ export const ThemeTwo = ({ store }: Props) => {
               qa={qa as Store_Products}
             />
           )}
-
-          <section className="px-4 py-6 bg-[#282828] text-white md:p-8 lg:p-12">
-            <h3 className="text-sm font-normal text-center md:text-base">
-              {user?.fullName}'s current status
-            </h3>
-            <p className="text-xl font-semibold text-center italic mt-1 md:text-2xl">
-              Feeling a little bit blue
-            </p>
-
-            <div className="flex justify-center gap-2 mt-4 md:gap-4">
-              <img
-                src="/placeholder.svg?height=60&width=60"
-                alt="Status moment"
-                width={60}
-                height={60}
-                className="w-14 h-14 rounded-lg object-cover md:w-16 md:h-16"
-              />
-              <img
-                src="/placeholder.svg?height=60&width=60"
-                alt="Status moment"
-                width={60}
-                height={60}
-                className="w-14 h-14 rounded-lg object-cover md:w-16 md:h-16"
-              />
-              <img
-                src="/placeholder.svg?height=60&width=60"
-                alt="Status moment"
-                width={60}
-                height={60}
-                className="w-14 h-14 rounded-lg object-cover md:w-16 md:h-16"
-              />
-              <img
-                src="/placeholder.svg?height=60&width=60"
-                alt="Status moment"
-                width={60}
-                height={60}
-                className="w-14 h-14 rounded-lg object-cover md:w-16 md:h-16"
-              />
-            </div>
-            <p className="text-xs text-center text-[#9d9fa1] mt-2 md:text-sm">
-              Recent moments captured
-            </p>
-          </section>
 
           {calendar && <MeetingSection calendar={calendar as Store_Products} />}
 
