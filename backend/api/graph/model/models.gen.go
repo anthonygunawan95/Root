@@ -161,15 +161,21 @@ type Query struct {
 }
 
 type Question struct {
-	ID           string         `json:"id"`
-	UserEmail    string         `json:"userEmail"`
-	CreatorID    string         `json:"creatorID"`
-	ProductID    string         `json:"productID"`
-	QuestionText string         `json:"questionText"`
-	Status       QuestionStatus `json:"status"`
-	CreatedAt    string         `json:"createdAt"`
-	UpdatedAt    string         `json:"updatedAt"`
-	Answer       *Answer        `json:"answer,omitempty"`
+	ID             string         `json:"id"`
+	UserEmail      string         `json:"userEmail"`
+	CreatorID      string         `json:"creatorID"`
+	ProductID      string         `json:"productID"`
+	QuestionText   string         `json:"questionText"`
+	Status         QuestionStatus `json:"status"`
+	CreatedAt      string         `json:"createdAt"`
+	UpdatedAt      string         `json:"updatedAt"`
+	Answer         *Answer        `json:"answer,omitempty"`
+	ReasonRejected *string        `json:"reasonRejected,omitempty"`
+}
+
+type RejectQuestionInput struct {
+	QuestionID     string `json:"questionID"`
+	ReasonRejected string `json:"reasonRejected"`
 }
 
 type SocialLinkInput struct {

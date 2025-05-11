@@ -10,6 +10,7 @@ SELECT
   qna_questions."isPublic",
   qna_questions."createdAt",
   qna_questions."updatedAt",
+  qna_questions."reasonRejected",
   qna_answers."ID" AS answer_id,
   qna_answers."questionID",
   qna_answers."answerText",
@@ -33,6 +34,12 @@ WHERE "ID" = $1 AND "creatorID" = $2;
 -- name: CreateQuestion :one
 INSERT INTO qna.questions ("creatorID", "userEmail", "productID", "questionText", "status", "isPublic")
 VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING *;
+
+-- name: RejectQuestion :one
+UPDATE qna.questions
+SET "status" = $2, "updatedAt" = NOW(), "reasonRejected" = $3
+WHERE "ID" = $1
 RETURNING *;
 
 -- name: CreateAnswer :one

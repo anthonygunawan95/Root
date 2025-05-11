@@ -32,10 +32,11 @@ interface Props {
   data?: any[]
   columns: ColumnDef<any, any>[]
   loading?: boolean
+  columnVisibility?: Record<string, boolean>
 }
 
 export const DataTable = (props: Props) => {
-  const { data, columns, loading } = props
+  const { data, columns, loading, columnVisibility } = props
 
   // sort
   const [sorting, setSorting] = useState<SortingState>([])
@@ -58,11 +59,14 @@ export const DataTable = (props: Props) => {
     onColumnFiltersChange: setColumnFilters,
     onRowSelectionChange: setRowSelection,
 
+    columnResizeMode: 'onChange',
+
     getFilteredRowModel: getFilteredRowModel(),
     state: {
       sorting,
       columnFilters,
       rowSelection,
+      columnVisibility,
     },
   })
 
@@ -120,13 +124,17 @@ export const DataTable = (props: Props) => {
 
   return (
     <div className="rounded-xl border-gray-200 overflow-hidden">
-      <Table className="rounded-xl">
+      <Table className="table-fixed w-full rounded-xl">
         <TableHeader className="bg-gray-200 text-gray-500 px-3 py-4 rounded-xl">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="px-3 border-none">
               {headerGroup.headers.map((header) => {
                 return (
-                  <TableHead key={header.id} className="px-6 py-4">
+                  <TableHead
+                    key={header.id}
+                    className="px-6 py-4"
+                    style={{ width: header.getSize() }}
+                  >
                     {header.isPlaceholder
                       ? null
                       : flexRender(
@@ -142,7 +150,10 @@ export const DataTable = (props: Props) => {
         <TableBody className="relative">
           {loading ? (
             <TableRow>
-              <TableCell colSpan={data?.length} className="h-12 text-center">
+              <TableCell
+                colSpan={table.getVisibleLeafColumns().length}
+                className="h-12 text-center"
+              >
                 <div className="flex w-full items-center justify-center gap-2">
                   <Loading className="h-4 w-4 mr-0" />
                   Retrieving data...
@@ -157,7 +168,11 @@ export const DataTable = (props: Props) => {
                 className={classNames('border-b border-b-gray-200')}
               >
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className="px-6 py-4">
+                  <TableCell
+                    key={cell.id}
+                    className="px-6 py-4"
+                    style={{ width: cell.column.getSize() }}
+                  >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}
@@ -165,7 +180,10 @@ export const DataTable = (props: Props) => {
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={data?.length} className="h-12 text-center">
+              <TableCell
+                colSpan={table.getVisibleLeafColumns().length}
+                className="h-12 text-center"
+              >
                 No results.
               </TableCell>
             </TableRow>

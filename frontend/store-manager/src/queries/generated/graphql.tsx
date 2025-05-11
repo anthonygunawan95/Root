@@ -198,6 +198,7 @@ export type Mutation = {
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
+  rejectQuestion: Question;
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateFundraisingCampaign: FundraisingCampaign;
   updateLink: Scalars['Boolean']['output'];
@@ -289,6 +290,11 @@ export type MutationCreateTipArgs = {
 
 export type MutationDeleteProductArgs = {
   ID: Scalars['String']['input'];
+};
+
+
+export type MutationRejectQuestionArgs = {
+  input: RejectQuestionInput;
 };
 
 
@@ -460,6 +466,7 @@ export type Question = {
   id: Scalars['ID']['output'];
   productID: Scalars['ID']['output'];
   questionText: Scalars['String']['output'];
+  reasonRejected?: Maybe<Scalars['String']['output']>;
   status: QuestionStatus;
   updatedAt: Scalars['DateTime']['output'];
   userEmail: Scalars['String']['output'];
@@ -471,6 +478,11 @@ export enum QuestionStatus {
   Pending = 'PENDING',
   Rejected = 'REJECTED'
 }
+
+export type RejectQuestionInput = {
+  questionID: Scalars['ID']['input'];
+  reasonRejected: Scalars['String']['input'];
+};
 
 export type SocialLinkInput = {
   id: Scalars['ID']['input'];
@@ -6743,6 +6755,7 @@ export type Mutation_Root = {
   insert_tips_tips?: Maybe<Tips_Tips_Mutation_Response>;
   /** insert a single row into the table: "tips.tips" */
   insert_tips_tips_one?: Maybe<Tips_Tips>;
+  rejectQuestion: Question;
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateFundraisingCampaign: FundraisingCampaign;
   updateLink: Scalars['Boolean']['output'];
@@ -7939,6 +7952,12 @@ export type Mutation_RootInsert_Tips_TipsArgs = {
 export type Mutation_RootInsert_Tips_Tips_OneArgs = {
   object: Tips_Tips_Insert_Input;
   on_conflict?: InputMaybe<Tips_Tips_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootRejectQuestionArgs = {
+  input: RejectQuestionInput;
 };
 
 
@@ -11160,6 +11179,7 @@ export type Qna_Questions = {
   isPublic: Scalars['Boolean']['output'];
   productID: Scalars['uuid']['output'];
   questionText: Scalars['String']['output'];
+  reasonRejected?: Maybe<Scalars['String']['output']>;
   status: Scalars['String']['output'];
   updatedAt: Scalars['timestamptz']['output'];
   userEmail: Scalars['String']['output'];
@@ -11240,6 +11260,7 @@ export type Qna_Questions_Bool_Exp = {
   isPublic?: InputMaybe<Boolean_Comparison_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
   questionText?: InputMaybe<String_Comparison_Exp>;
+  reasonRejected?: InputMaybe<String_Comparison_Exp>;
   status?: InputMaybe<String_Comparison_Exp>;
   updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   userEmail?: InputMaybe<String_Comparison_Exp>;
@@ -11260,6 +11281,7 @@ export type Qna_Questions_Insert_Input = {
   isPublic?: InputMaybe<Scalars['Boolean']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   questionText?: InputMaybe<Scalars['String']['input']>;
+  reasonRejected?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   userEmail?: InputMaybe<Scalars['String']['input']>;
@@ -11274,6 +11296,7 @@ export type Qna_Questions_Max_Fields = {
   expiresAt?: Maybe<Scalars['timestamptz']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   questionText?: Maybe<Scalars['String']['output']>;
+  reasonRejected?: Maybe<Scalars['String']['output']>;
   status?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   userEmail?: Maybe<Scalars['String']['output']>;
@@ -11287,6 +11310,7 @@ export type Qna_Questions_Max_Order_By = {
   expiresAt?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   questionText?: InputMaybe<Order_By>;
+  reasonRejected?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
   userEmail?: InputMaybe<Order_By>;
@@ -11301,6 +11325,7 @@ export type Qna_Questions_Min_Fields = {
   expiresAt?: Maybe<Scalars['timestamptz']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   questionText?: Maybe<Scalars['String']['output']>;
+  reasonRejected?: Maybe<Scalars['String']['output']>;
   status?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   userEmail?: Maybe<Scalars['String']['output']>;
@@ -11314,6 +11339,7 @@ export type Qna_Questions_Min_Order_By = {
   expiresAt?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   questionText?: InputMaybe<Order_By>;
+  reasonRejected?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
   userEmail?: InputMaybe<Order_By>;
@@ -11344,6 +11370,7 @@ export type Qna_Questions_Order_By = {
   isPublic?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   questionText?: InputMaybe<Order_By>;
+  reasonRejected?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
   userEmail?: InputMaybe<Order_By>;
@@ -11370,6 +11397,8 @@ export enum Qna_Questions_Select_Column {
   ProductId = 'productID',
   /** column name */
   QuestionText = 'questionText',
+  /** column name */
+  ReasonRejected = 'reasonRejected',
   /** column name */
   Status = 'status',
   /** column name */
@@ -11399,6 +11428,7 @@ export type Qna_Questions_Set_Input = {
   isPublic?: InputMaybe<Scalars['Boolean']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   questionText?: InputMaybe<Scalars['String']['input']>;
+  reasonRejected?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   userEmail?: InputMaybe<Scalars['String']['input']>;
@@ -11421,6 +11451,7 @@ export type Qna_Questions_Stream_Cursor_Value_Input = {
   isPublic?: InputMaybe<Scalars['Boolean']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   questionText?: InputMaybe<Scalars['String']['input']>;
+  reasonRejected?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   userEmail?: InputMaybe<Scalars['String']['input']>;
@@ -11442,6 +11473,8 @@ export enum Qna_Questions_Update_Column {
   ProductId = 'productID',
   /** column name */
   QuestionText = 'questionText',
+  /** column name */
+  ReasonRejected = 'reasonRejected',
   /** column name */
   Status = 'status',
   /** column name */
@@ -12983,7 +13016,6 @@ export type Store_Products = {
   exception?: Maybe<Calendar_Exceptions>;
   imageURL?: Maybe<Scalars['String']['output']>;
   index: Scalars['Int']['output'];
-  isActive: Scalars['Boolean']['output'];
   metadata?: Maybe<Scalars['jsonb']['output']>;
   name: Scalars['String']['output'];
   /** An array relationship */
@@ -13284,7 +13316,6 @@ export type Store_Products_Bool_Exp = {
   exception?: InputMaybe<Calendar_Exceptions_Bool_Exp>;
   imageURL?: InputMaybe<String_Comparison_Exp>;
   index?: InputMaybe<Int_Comparison_Exp>;
-  isActive?: InputMaybe<Boolean_Comparison_Exp>;
   metadata?: InputMaybe<Jsonb_Comparison_Exp>;
   name?: InputMaybe<String_Comparison_Exp>;
   orders?: InputMaybe<Payments_Orders_Bool_Exp>;
@@ -13351,7 +13382,6 @@ export type Store_Products_Insert_Input = {
   exception?: InputMaybe<Calendar_Exceptions_Obj_Rel_Insert_Input>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   index?: InputMaybe<Scalars['Int']['input']>;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   orders?: InputMaybe<Payments_Orders_Arr_Rel_Insert_Input>;
@@ -13482,7 +13512,6 @@ export type Store_Products_Order_By = {
   exception?: InputMaybe<Calendar_Exceptions_Order_By>;
   imageURL?: InputMaybe<Order_By>;
   index?: InputMaybe<Order_By>;
-  isActive?: InputMaybe<Order_By>;
   metadata?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
   orders_aggregate?: InputMaybe<Payments_Orders_Aggregate_Order_By>;
@@ -13529,8 +13558,6 @@ export enum Store_Products_Select_Column {
   /** column name */
   Index = 'index',
   /** column name */
-  IsActive = 'isActive',
-  /** column name */
   Metadata = 'metadata',
   /** column name */
   Name = 'name',
@@ -13553,17 +13580,13 @@ export enum Store_Products_Select_Column {
 /** select "store_products_aggregate_bool_exp_bool_and_arguments_columns" columns of table "store.products" */
 export enum Store_Products_Select_Column_Store_Products_Aggregate_Bool_Exp_Bool_And_Arguments_Columns {
   /** column name */
-  CtaEnabled = 'ctaEnabled',
-  /** column name */
-  IsActive = 'isActive'
+  CtaEnabled = 'ctaEnabled'
 }
 
 /** select "store_products_aggregate_bool_exp_bool_or_arguments_columns" columns of table "store.products" */
 export enum Store_Products_Select_Column_Store_Products_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns {
   /** column name */
-  CtaEnabled = 'ctaEnabled',
-  /** column name */
-  IsActive = 'isActive'
+  CtaEnabled = 'ctaEnabled'
 }
 
 /** input type for updating data in table "store.products" */
@@ -13575,7 +13598,6 @@ export type Store_Products_Set_Input = {
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   index?: InputMaybe<Scalars['Int']['input']>;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['numeric']['input']>;
@@ -13643,7 +13665,6 @@ export type Store_Products_Stream_Cursor_Value_Input = {
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   index?: InputMaybe<Scalars['Int']['input']>;
-  isActive?: InputMaybe<Scalars['Boolean']['input']>;
   metadata?: InputMaybe<Scalars['jsonb']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   price?: InputMaybe<Scalars['numeric']['input']>;
@@ -13684,8 +13705,6 @@ export enum Store_Products_Update_Column {
   ImageUrl = 'imageURL',
   /** column name */
   Index = 'index',
-  /** column name */
-  IsActive = 'isActive',
   /** column name */
   Metadata = 'metadata',
   /** column name */
@@ -16561,12 +16580,12 @@ export type GetProductWithTipsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetProductWithTipsQuery = { __typename?: 'query_root', creatorTips: Array<{ __typename?: 'ProductWithTips', id: string, title: string, description: string, createdAt: any, updatedAt: any, tips?: Array<{ __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any }> | null }> };
 
-export type QuestionFragment = { __typename?: 'Question', id: string, userEmail: string, creatorID: string, productID: string, questionText: string, status: QuestionStatus, createdAt: any, updatedAt: any, answer?: { __typename?: 'Answer', id: string, questionID: string, creatorID: string, answerText: string, createdAt: any, updatedAt: any } | null };
+export type QuestionFragment = { __typename?: 'Question', id: string, userEmail: string, creatorID: string, productID: string, questionText: string, status: QuestionStatus, reasonRejected?: string | null, createdAt: any, updatedAt: any, answer?: { __typename?: 'Answer', id: string, questionID: string, creatorID: string, answerText: string, createdAt: any, updatedAt: any } | null };
 
 export type GetQuestionsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetQuestionsQuery = { __typename?: 'query_root', creatorQuestions: Array<{ __typename?: 'Question', id: string, userEmail: string, creatorID: string, productID: string, questionText: string, status: QuestionStatus, createdAt: any, updatedAt: any, answer?: { __typename?: 'Answer', id: string, questionID: string, creatorID: string, answerText: string, createdAt: any, updatedAt: any } | null }> };
+export type GetQuestionsQuery = { __typename?: 'query_root', creatorQuestions: Array<{ __typename?: 'Question', id: string, userEmail: string, creatorID: string, productID: string, questionText: string, status: QuestionStatus, reasonRejected?: string | null, createdAt: any, updatedAt: any, answer?: { __typename?: 'Answer', id: string, questionID: string, creatorID: string, answerText: string, createdAt: any, updatedAt: any } | null }> };
 
 export type StoreDetailsQueryVariables = Exact<{
   creatorID: String_Comparison_Exp;
@@ -16581,6 +16600,13 @@ export type StoreThemesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type StoreThemesQuery = { __typename?: 'query_root', store_theme: Array<{ __typename?: 'store_theme', ID: number, createdAt: any, name: string }> };
+
+export type RejectQuestionMutationVariables = Exact<{
+  input: RejectQuestionInput;
+}>;
+
+
+export type RejectQuestionMutation = { __typename?: 'mutation_root', rejectQuestion: { __typename?: 'Question', id: string, reasonRejected?: string | null } };
 
 export type UpdateCalendarAvailabilityMutationVariables = Exact<{
   productID: Scalars['String']['input'];
@@ -16779,6 +16805,7 @@ export const QuestionFragmentDoc = gql`
   productID
   questionText
   status
+  reasonRejected
   createdAt
   updatedAt
   answer {
@@ -17383,6 +17410,40 @@ export function useStoreThemesLazyQuery(baseOptions?: Apollo.LazyQueryHookOption
 export type StoreThemesQueryHookResult = ReturnType<typeof useStoreThemesQuery>;
 export type StoreThemesLazyQueryHookResult = ReturnType<typeof useStoreThemesLazyQuery>;
 export type StoreThemesQueryResult = Apollo.QueryResult<StoreThemesQuery, StoreThemesQueryVariables>;
+export const RejectQuestionDocument = gql`
+    mutation RejectQuestion($input: RejectQuestionInput!) {
+  rejectQuestion(input: $input) {
+    id
+    reasonRejected
+  }
+}
+    `;
+export type RejectQuestionMutationFn = Apollo.MutationFunction<RejectQuestionMutation, RejectQuestionMutationVariables>;
+
+/**
+ * __useRejectQuestionMutation__
+ *
+ * To run a mutation, you first call `useRejectQuestionMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useRejectQuestionMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [rejectQuestionMutation, { data, loading, error }] = useRejectQuestionMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useRejectQuestionMutation(baseOptions?: Apollo.MutationHookOptions<RejectQuestionMutation, RejectQuestionMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<RejectQuestionMutation, RejectQuestionMutationVariables>(RejectQuestionDocument, options);
+      }
+export type RejectQuestionMutationHookResult = ReturnType<typeof useRejectQuestionMutation>;
+export type RejectQuestionMutationResult = Apollo.MutationResult<RejectQuestionMutation>;
+export type RejectQuestionMutationOptions = Apollo.BaseMutationOptions<RejectQuestionMutation, RejectQuestionMutationVariables>;
 export const UpdateCalendarAvailabilityDocument = gql`
     mutation UpdateCalendarAvailability($productID: String!, $rrulePattern: String!, $slotDuration: Int!) {
   updateCalendarAvailability(

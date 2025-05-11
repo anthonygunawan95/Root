@@ -81,6 +81,7 @@
             createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float!, type: String!, metadata: JSON, status: String!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int): Product!
             createStore(name: String!, description: String, slug: String!): Boolean!
             deleteProduct(ID: String!): Boolean!
+            rejectQuestion(input: RejectQuestionInput!): Question!
             updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
             updateFundraisingCampaign(input: UpdateFundraisingCampaignInput!): FundraisingCampaign!
             updateLink(input: UpdateLinkInput!): Boolean!
@@ -135,6 +136,7 @@
             id: ID!
             productID: ID!
             questionText: String!
+            reasonRejected: String
             status: QuestionStatus!
             updatedAt: DateTime!
             userEmail: String!
@@ -208,6 +210,10 @@
           input CreateLinkInput {
             link: String!
             productID: ID!
+          }
+          input RejectQuestionInput {
+            questionID: ID!
+            reasonRejected: String!
           }
           input SocialLinkInput {
             id: ID!

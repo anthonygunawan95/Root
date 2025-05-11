@@ -102,6 +102,7 @@ type Mutation {
 	# qna
 	buyQnA(input: BuyQnAInput!): Boolean!
 	createAnswer(input: CreateAnswerInput!): Answer!
+	rejectQuestion(input: RejectQuestionInput!): Question!
 
 	# fundraising
 	createFundraisingCampaign(
@@ -250,6 +251,7 @@ type Question {
 	createdAt: DateTime!
 	updatedAt: DateTime!
 	answer: Answer
+	reasonRejected: String
 }
 
 input BuyQnAInput {
@@ -278,6 +280,11 @@ type Answer {
 input CreateAnswerInput {
 	questionID: ID!
 	answerText: String!
+}
+
+input RejectQuestionInput {
+	questionID: ID!
+	reasonRejected: String!
 }
 
 type User {

@@ -1,0 +1,6 @@
+mutation RejectQuestion($input: RejectQuestionInput!) {
+  rejectQuestion(input: $input) {
+    id
+    reasonRejected
+  }
+}

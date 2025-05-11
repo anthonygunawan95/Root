@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Question, QuestionStatus } from '@/queries/generated/graphql'
 import { Button } from '@setia/ui'
 import { CheckIcon, Square2StackIcon } from '@heroicons/react/24/outline'
-import { useCreateAnswer } from '@/features/store/hooks/useCreateAnswer'
+import { useCreateAnswer } from '@/features/questions/hooks/useCreateAnswer'
 
 interface QuestionItemProps {
   question: Question

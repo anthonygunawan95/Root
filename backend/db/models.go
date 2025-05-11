@@ -720,16 +720,17 @@ type QnaAnswer struct {
 }
 
 type QnaQuestion struct {
-	ID           pgtype.UUID
-	UserEmail    string
-	CreatorID    string
-	ProductID    pgtype.UUID
-	QuestionText string
-	Status       string
-	IsPublic     bool
-	CreatedAt    pgtype.Timestamptz
-	UpdatedAt    pgtype.Timestamptz
-	ExpiresAt    pgtype.Timestamptz
+	ID             pgtype.UUID
+	UserEmail      string
+	CreatorID      string
+	ProductID      pgtype.UUID
+	QuestionText   string
+	Status         string
+	IsPublic       bool
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+	ExpiresAt      pgtype.Timestamptz
+	ReasonRejected pgtype.Text
 }
 
 type RequestsRequest struct {

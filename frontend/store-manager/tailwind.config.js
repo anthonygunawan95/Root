@@ -13,8 +13,8 @@ export default {
           DEFAULT: '#282828',
         },
         black: {
-          DEFAULT: "#000000",
-          700: "#282828",
+          DEFAULT: '#000000',
+          700: '#282828',
         },
         primary: {
           100: '#e6f5eb',
@@ -32,6 +32,7 @@ export default {
           300: '#D0D5DD',
           400: '#8D97AC',
           500: '#5F6980',
+          600: '#475467',
         },
         foreground: {
           DEFAULT: '#051a51',

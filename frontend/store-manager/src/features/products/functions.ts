@@ -67,12 +67,3 @@ export const getFilenameFromURL = (url: string) => {
   const filename = parts[parts.length - 1]
   return filename
 }
-
-export const getActiveStatuses = () => {
-  return Object.keys(PRODUCT_STATUS)
-    .filter((status) => status !== 'deleted')
-    .map((status) => ({
-      label: PRODUCT_STATUS[status as keyof typeof PRODUCT_STATUS],
-      value: status,
-    }))
-}

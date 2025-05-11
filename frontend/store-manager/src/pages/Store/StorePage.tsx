@@ -13,6 +13,7 @@ import NoStore from '@/features/store/components/NoStore'
 import ProductList from '@/features/products/components/ProductList'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 import { useStore, useUpdateStoreProfile } from '@/features/store/hooks'
+import { Store_Products } from '@/queries/generated/graphql'
 
 export default function StorePage() {
   // toast
@@ -117,7 +118,7 @@ export default function StorePage() {
 
   return (
     <div className="h-full w-full">
-      <ProductList />
+      <ProductList products={store.products as Store_Products[]} />
     </div>
   )
 }

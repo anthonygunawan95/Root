@@ -523,6 +523,32 @@ func (r *mutationResolver) CreateAnswer(ctx context.Context, input model.CreateA
 	}, nil
 }
 
+// RejectQuestion is the resolver for the rejectQuestion field.
+func (r *mutationResolver) RejectQuestion(ctx context.Context, input model.RejectQuestionInput) (*model.Question, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// reject question
+	question, err := r.qna.RejectQuestion(ctx, input.QuestionID, u.UserID, input.ReasonRejected)
+	if err != nil {
+		return nil, err
+	}
+
+	// convert question to model.Question
+	return &model.Question{
+		ID:           UUIDToString(question.ID),
+		ProductID:    UUIDToString(question.ProductID),
+		UserEmail:    question.UserEmail,
+		QuestionText: question.QuestionText,
+		Status:       model.QuestionStatus(question.Status),
+		CreatedAt:    TimestampToString(question.CreatedAt),
+		UpdatedAt:    TimestampToString(question.UpdatedAt),
+	}, nil
+}
+
 // CreateFundraisingCampaign is the resolver for the createFundraisingCampaign field.
 func (r *mutationResolver) CreateFundraisingCampaign(ctx context.Context, input model.CreateFundraisingCampaignInput) (*model.FundraisingCampaign, error) {
 	// get user from context
@@ -927,12 +953,20 @@ func (r *queryResolver) CreatorQuestions(ctx context.Context) ([]*model.Question
 	// convert questions to model.Question
 	var questionsModel []*model.Question
 	for _, q := range questions {
+
+		var reasonRejected *string
+    if q.ReasonRejected.Valid {  // Changed from Status to Valid
+        reason := q.ReasonRejected.String
+        reasonRejected = &reason
+    }
+
 		questionsModel = append(questionsModel, &model.Question{
 			ID:           UUIDToString(q.QuestionID),
 			UserEmail:    q.UserEmail,
 			ProductID:    UUIDToString(q.ProductID),
 			CreatorID:    q.CreatorID,
 			QuestionText: q.QuestionText,
+			ReasonRejected: reasonRejected,
 			Status:       model.QuestionStatus(q.Status),
 			CreatedAt:    TimestampToString(q.CreatedAt),
 			UpdatedAt:    TimestampToString(q.UpdatedAt),

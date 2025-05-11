@@ -975,7 +975,8 @@ CREATE TABLE qna.questions (
     "isPublic" boolean NOT NULL,
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
     "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
-    "expiresAt" timestamp with time zone
+    "expiresAt" timestamp with time zone,
+    "reasonRejected" character varying
 );
 
 

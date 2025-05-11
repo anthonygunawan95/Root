@@ -37,6 +37,7 @@ type DB interface {
 	GetQuestions(ctx context.Context, creatorID string) ([]db.GetQuestionsRow, error)
 	GetQuestion(ctx context.Context, params db.GetQuestionParams) (db.QnaQuestion, error)
 	CreateQuestion(ctx context.Context, params db.CreateQuestionParams) (db.QnaQuestion, error)
+	RejectQuestion(ctx context.Context, params db.RejectQuestionParams) (db.QnaQuestion, error)
 	UpdateQuestionStatus(ctx context.Context, params db.UpdateQuestionStatusParams) (db.QnaQuestion, error)
 	CreateAnswer(ctx context.Context, params db.CreateAnswerParams) (db.QnaAnswer, error)
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
@@ -117,6 +118,46 @@ func (q *QnA) CreateQuestion(ctx context.Context, userEmail string, productID st
 		*logger = *logger.With("error", err)
 		return nil, err
 	}
+
+	return &question, nil
+}
+
+// Reject question
+func (q *QnA) RejectQuestion(ctx context.Context, questionID string, creatorID string, reasonRejected string) (*db.QnaQuestion, error) {
+	logger := q.logger.With("questionID", questionID, "creatorID", creatorID, "reasonRejected", reasonRejected)
+
+	defer logger.Info("reject question")
+
+	// update question status to rejected
+	question, err := q.db.RejectQuestion(ctx, db.RejectQuestionParams{
+		ID:           dbtype.New(questionID).UUID(),
+		Status:       string(QuestionStatusRejected),
+		ReasonRejected: dbtype.New(reasonRejected).Text(),
+	})
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return nil, err
+	}
+
+	// get creator name
+	// creator, err := q.db.GetOAuthUser(ctx, creatorID)
+	// if err != nil {
+	// 	*logger = *logger.With("error", err)
+	// 	return nil, err
+	// }
+
+
+	// todo: create rejected question email template
+	// send notification email to user
+	// err = q.sendgrid.Send(ctx, question.UserEmail, SendgridUserNewQuestionTemplateID, mailer.TemplateData{
+	// 	"question":  question.QuestionText,
+	// 	"creator":   creator.FullName,
+	// 	"userEmail": question.UserEmail,
+	// })
+	// if err != nil {
+	// 	*logger = *logger.With("error", err)
+	// 	return nil, err
+	// }
 
 	return &question, nil
 }

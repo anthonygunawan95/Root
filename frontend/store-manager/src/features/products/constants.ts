@@ -20,6 +20,13 @@ export const PRODUCT_STATUS = {
   deleted: 'Deleted',
 }
 
+export const ACTIVE_STATUSES = Object.keys(PRODUCT_STATUS)
+  .filter((status) => status !== 'deleted')
+  .map((status) => ({
+    label: PRODUCT_STATUS[status as keyof typeof PRODUCT_STATUS],
+    value: status,
+  }))
+
 export const productFormSchema = z
   .object({
     ID: z.string().optional(),

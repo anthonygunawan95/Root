@@ -27,10 +27,15 @@ export default function PageHeading({ title, breadcrumbs }: PageHeadingProps) {
           {breadcrumbs?.map(({ href, name }, index) => (
             <React.Fragment key={index}>
               {index > 0 && <BreadcrumbSeparator />}
-              <BreadcrumbItem key={index}>
-                <BreadcrumbLink href={href}>
-                  {href ? <Link to={href}>{name}</Link> : name}
-                </BreadcrumbLink>
+              <BreadcrumbItem
+                key={index}
+                className={`${
+                  index === breadcrumbs.length - 1
+                    ? 'text-black-700'
+                    : 'text-gray-600'
+                }`}
+              >
+                {href ? <Link to={href}>{name}</Link> : name}
               </BreadcrumbItem>
             </React.Fragment>
           ))}
