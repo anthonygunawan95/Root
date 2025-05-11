@@ -1,47 +1,58 @@
-import { ChevronRight } from "lucide-react";
-import { useParams } from "react-router-dom";
+import { ChevronRight } from 'lucide-react'
+import { useParams } from 'react-router-dom'
 
-import { Store_Products, Store_Stores } from "@/queries/generated/graphql";
+import {
+  ProductStatus,
+  Store_Products,
+  Store_Stores,
+} from '@/queries/generated/graphql'
 
-import { useStoreState } from "@/state";
+import { useStoreState } from '@/state'
 
-import SocialIcon from "./SocialIcon";
-import Forms from "./Forms";
-import QnASection from "./ThemeTwo/QnASection";
-import MeetingSection from "./ThemeTwo/MeetingSection";
-import TipSection from "./ThemeTwo/TipSection";
-import EmptyProducts from "./EmptyProduct";
+import SocialIcon from './SocialIcon'
+import Forms from './Forms'
+import QnASection from './ThemeTwo/QnASection'
+import MeetingSection from './ThemeTwo/MeetingSection'
+import TipSection from './ThemeTwo/TipSection'
+import EmptyProducts from './EmptyProduct'
+import { smoothScrollToElement } from '@setia/ui'
+import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 
 interface Props {
-  store: Store_Stores;
+  store: Store_Stores
 }
 
 export const ThemeTwo = ({ store }: Props) => {
-  const { slug } = useParams();
-  const { selectedProduct, setSelectedProduct } = useStoreState();
- 
-  const filteredProducts = store?.products?.filter((product) => product.isActive && !['fundraising', 'tips', 'calendar', 'qa'].includes(product.type)) || [];
-  const products = filteredProducts || [];
+  const { slug } = useParams()
+  const { selectedProduct, setSelectedProduct } = useStoreState()
 
-  const qa = store?.products?.find((val) => val.type === "qa");
-  const calendar = store?.products?.find((val) => val.type === "calendar");
-  const tip = store?.products?.find((val) => val.type === "tips");
-  
-  const user = store?.user || null;
+  const filteredProducts = store?.products?.filter(
+    (product) =>
+      product.status === ProductStatus.Active &&
+      !['fundraising', 'tips', 'calendar', 'qa'].includes(product.type)
+  )
+
+  const qa = store?.products?.find((val) => val.type === 'qa')
+  const calendar = store?.products?.find((val) => val.type === 'calendar')
+  const tip = store?.products?.find((val) => val.type === 'tips')
+
+  const user = store?.user || null
 
   const handleClick = (product: Store_Products) => {
-    setSelectedProduct(product);
-  };
+    setSelectedProduct(product)
+  }
 
   return (
-    <div className="flex flex-col min-h-screen bg-white max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-4xl mx-auto">
-      <header className="flex justify-between items-center p-4 mx-auto w-full">
-        <div className="text-2xl font-bold">root</div>
+    <div className="flex flex-col min-h-screen bg-white max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-4xl relative">
+      <header className="flex justify-between items-center mx-auto w-full absolute top-0 left-0 right-0 z-10 p-4">
+        <div>
+          <img src="/root-white.svg" alt="root" className="w-20" />
+        </div>
         <div className="flex space-x-4">
           {user?.social_links.map((link) => (
             <div
               key={`${link.username}-${link.platform}`}
-              className={link.isActive ? "" : "hidden"}
+              className={link.isActive ? '' : 'hidden'}
             >
               <a
                 href={link.url!}
@@ -56,45 +67,47 @@ export const ThemeTwo = ({ store }: Props) => {
         </div>
       </header>
 
-      <main className="flex-1">
-        <div className="mx-auto">
-          <section className="relative">
-            <div className="mx-auto max-w-md mb-6">
+      <main className="h-screen">
+        <div className="h-full">
+          <section className="relative h-full">
+            <div className="mx-auto max-w-md mb-6 h-full">
               <img
-                src={user?.user_profile?.avatarURL || "/placeholder.svg"}
+                src={user?.user_profile?.avatarURL || '/placeholder.svg'}
                 alt={user?.fullName}
-                width={450}
-                height={450}
-                className="w-full h-auto object-cover"
+                className="w-full h-[105vh] object-cover"
               />
             </div>
 
-            <div className="text-center md:text-center p-4 md:py-12">
-              <h1 className="text-lg font-normal md:text-xl lg:text-2xl">
+            <div className="text-center md:text-center p-4 pb-12 md:py-12 absolute z-20 bottom-0 left-0 right-0 flex flex-col gap-4">
+              <h1 className="text-2xl font-normal text-[#d9d9d9]">
                 Creating with
               </h1>
-              <h2 className="text-3xl font-bold italic md:text-4xl lg:text-5xl">
+              <h2 className="text-4xl text-white italic font-['GentyDemo']">
                 {user?.fullName}
               </h2>
-              <p className="text-sm mt-2 md:mt-4 md:text-base">
-                {store?.description}
-              </p>
+              <ChevronDoubleDownIcon
+                className="mx-auto mt-2 w-5 h-5 text-[#9d9fa1] md:w-6 md:h-6 animate-bounce duration-1000"
+                onClick={() => smoothScrollToElement('current-products')}
+              />
             </div>
           </section>
 
           {selectedProduct && <Forms />}
-          <section className="px-4 py-6 md:py-12 lg:px-12 bg-[#282828] text-white rounded-t-3xl">
+          <section
+            id="current-products"
+            className="px-4 py-6 md:py-12 lg:px-12 bg-[#282828] text-white rounded-t-3xl z-30 relative"
+          >
             <div className="p-4 md:p-6">
               <div className="flex justify-between items-center">
                 <h3 className="text-xl font-semibold md:text-2xl">Products</h3>
                 <span className="text-sm text-[#9d9fa1] md:text-base">
-                  Total of {products.length} products
+                  Total of {filteredProducts.length} products
                 </span>
               </div>
             </div>
 
             <div className="space-y-4 mt-4 md:space-y-6">
-              {products.map((product) => (
+              {filteredProducts.map((product) => (
                 <div
                   className="flex bg-[#333333] rounded-lg border border-[#444444] overflow-hidden cursor-pointer"
                   onClick={() => handleClick(product as Store_Products)}
@@ -124,12 +137,15 @@ export const ThemeTwo = ({ store }: Props) => {
                   </div>
                 </div>
               ))}
-              {products.length === 0 && <EmptyProducts />}
+              {filteredProducts.length === 0 && <EmptyProducts />}
             </div>
           </section>
 
           {qa && (
-            <QnASection avatarURL={user?.user_profile?.avatarURL || "/placeholder.svg"} qa={qa as Store_Products} />
+            <QnASection
+              avatarURL={user?.user_profile?.avatarURL || '/placeholder.svg'}
+              qa={qa as Store_Products}
+            />
           )}
 
           <section className="px-4 py-6 bg-[#282828] text-white md:p-8 lg:p-12">
@@ -175,9 +191,7 @@ export const ThemeTwo = ({ store }: Props) => {
             </p>
           </section>
 
-          {calendar && (
-            <MeetingSection calendar={calendar as Store_Products} />
-          )}
+          {calendar && <MeetingSection calendar={calendar as Store_Products} />}
 
           {tip && (
             <TipSection fullName={user?.fullName} tip={tip as Store_Products} />
@@ -198,5 +212,5 @@ export const ThemeTwo = ({ store }: Props) => {
         </div>
       </footer>
     </div>
-  );
-};
+  )
+}

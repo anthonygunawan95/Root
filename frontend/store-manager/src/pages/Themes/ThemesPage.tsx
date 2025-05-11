@@ -1,25 +1,103 @@
-import { ROUTES } from "@/constants/routes";
-import { useStoreThemes } from "@/hooks";
-import { useWhoami } from "@/hooks/auth/useWhoami";
-import { StoreThemeFragment } from "@/queries/generated/graphql";
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { ROUTES } from '@/constants/routes'
+import { useStoreThemes } from '@/hooks'
+import { useWhoami } from '@/hooks/auth/useWhoami'
+import {
+  Oauth_Users,
+  Store_Products,
+  Store_Stores,
+  StoreThemeFragment,
+} from '@/queries/generated/graphql'
+import { Button, classNames } from '@setia/ui'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import ThemeOne from './ThemeOne'
+import { ThemeTwo } from './ThemeTwo'
+import {
+  template_fundraising,
+  template_products,
+  template_qa,
+  template_tips,
+} from './data'
+import { template_calendar } from './data'
+import { useStore } from '@/features/store/hooks'
 
 export const ThemesPage = () => {
-  const { data } = useWhoami();
+  const { data } = useWhoami()
 
   // themes
-  const { getStoreThemes, loading, error, data: themes } = useStoreThemes();
+  const {
+    getStoreThemes,
+    loading: themesLoading,
+    error,
+    data: themes,
+    updateTheme,
+    updateThemeLoading,
+  } = useStoreThemes()
 
   useEffect(() => {
-    getStoreThemes();
-  }, []);
+    getStoreThemes()
+  }, [])
 
   // navigation
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error.message}</div>;
+  const [themeId, setThemeId] = useState<string | null>(null)
+  const selectedTheme = useMemo(
+    () => themes?.store_theme.find((theme) => theme.ID.toString() === themeId),
+    [themes, themeId]
+  )
+  // store
+  const { store, storeLoading } = useStore()
+  const isUsed = useMemo(() => {
+    return store?.themeID === selectedTheme?.ID
+  }, [store, selectedTheme])
+  console.log('store: ', store)
+
+  // products
+  const products = useMemo(
+    () =>
+      store?.products?.filter(
+        (val) => val.status === 'active' && val.type === 'content'
+      ),
+    [store?.products]
+  )
+  const displayProducts = products?.length === 0 ? template_products : products
+  console.log('displayProducts: ', displayProducts)
+
+  // fundraising
+  const fundraising = useMemo(
+    () => store?.products?.find((val) => val.type === 'fundraising'),
+    [store?.products]
+  )
+  const displayFundraising = fundraising || template_fundraising
+
+  // tips
+  const tip = useMemo(
+    () => store?.products?.find((val) => val.type === 'tips'),
+    [store?.products]
+  )
+  const displayTip = tip || template_tips
+
+  // qna
+  const qa = useMemo(
+    () => store?.products?.find((val) => val.type === 'qa'),
+    [store?.products]
+  )
+  const displayQa = qa || template_qa
+
+  // calendar
+  const calendar = useMemo(
+    () => store?.products?.find((val) => val.type === 'calendar'),
+    [store?.products]
+  )
+  const displayCalendar = calendar || template_calendar
+
+  // button disabled
+  const buttonLoading = storeLoading || themesLoading || updateThemeLoading
+  const buttonDisabled = isUsed || buttonLoading
+
+  if (themesLoading) return <div>Loading...</div>
+  if (error) return <div>Error: {error.message}</div>
 
   return (
     <div className="h-full w-full">
@@ -37,34 +115,127 @@ export const ThemesPage = () => {
       </div>
 
       {/** Themes selection */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-6 p-6">
-        {themes?.store_theme.map((theme) => (
-          <ThemeItem
-            key={theme.ID}
-            theme={theme}
-            onClick={() => {
-              navigate(`${ROUTES.THEMES}/${theme.ID}`);
-            }}
-          />
-        ))}
+      <div className="p-6 relative flex flex-row gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6 ">
+          {themes?.store_theme.map((theme) => (
+            <ThemeItem
+              key={theme.ID}
+              theme={theme}
+              onClick={() => {
+                setThemeId(theme.ID.toString())
+              }}
+              selectedThemeId={themeId}
+            />
+          ))}
+        </div>
+
+        {/** Preview */}
+        <div
+          className={classNames(
+            'min-w-[420px] p-6 bg-gray-200 rounded-3xl inline-flex flex-col justify-start items-center gap-6 overflow-hidden top-6 h-fit sticky',
+            themeId ? '' : 'opacity-0'
+          )}
+        >
+          <div className="self-stretch inline-flex justify-between items-start">
+            <div className="flex flex-row items-center justify-between w-full">
+              <p className="justify-start text-zinc-800 text-xl font-bold leading-9">
+                Preview
+              </p>
+              <Button
+                variant="primary"
+                className="rounded-full"
+                disabled={buttonDisabled}
+                onClick={() => {
+                  if (selectedTheme) {
+                    updateTheme(store?.ID, selectedTheme.ID.toString())
+                  }
+                }}
+                loading={buttonLoading}
+              >
+                {buttonLoading
+                  ? 'Loading...'
+                  : buttonDisabled
+                  ? '✓ Used'
+                  : 'Use for free'}
+              </Button>
+            </div>
+            <div
+              className={classNames(
+                'h-9 p-0.5 bg-gray-300 rounded-lg flex justify-start items-start',
+                'hidden'
+              )}
+            >
+              {/** Desktop view button */}
+              <div className="self-stretch p-2.5 bg-gray-300 rounded-md flex justify-center items-center gap-1 cursor-pointer hover:bg-stone-200">
+                <div className="w-4 h-4 relative overflow-hidden">
+                  <div className="w-3.5 h-2.5 left-[1.33px] top-[2px] absolute outline outline-[1.50px] outline-offset-[-0.75px] outline-neutral-800"></div>
+                  <div className="w-1.5 h-0 left-[5.33px] top-[14px] absolute outline outline-[1.50px] outline-offset-[-0.75px] outline-neutral-800"></div>
+                  <div className="w-0 h-[2.67px] left-[8px] top-[11.33px] absolute outline outline-[1.50px] outline-offset-[-0.75px] outline-neutral-800"></div>
+                </div>
+              </div>
+
+              {/** Mobile view button */}
+              <div className="self-stretch p-2.5 bg-stone-50 rounded-md flex justify-center items-center gap-1 cursor-pointer">
+                <div className="w-4 h-4 relative overflow-hidden">
+                  <div className="w-2.5 h-3.5 left-[3.33px] top-[1.33px] absolute outline outline-[1.50px] outline-offset-[-0.75px] outline-neutral-800"></div>
+                  <div className="w-[0.01px] h-0 left-[8px] top-[12px] absolute outline outline-[1.50px] outline-offset-[-0.75px] outline-neutral-800"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/** Mobile live preview */}
+          <div className="w-full aspect-[1/2] rounded-3xl max-w-[420px] max-h-[600px] overflow-auto">
+            {themeId === '1' && (
+              <ThemeOne
+                store={store as Store_Stores}
+                fundraising={displayFundraising as Store_Products}
+                tips={displayTip as Store_Products}
+                qa={displayQa as Store_Products}
+                calendar={displayCalendar as Store_Products}
+                products={displayProducts as Store_Products[]}
+                user={store?.user as Oauth_Users}
+              />
+            )}
+            {themeId === '2' && (
+              <ThemeTwo
+                store={store as Store_Stores}
+                fundraising={displayFundraising as Store_Products}
+                tips={displayTip as Store_Products}
+                qa={displayQa as Store_Products}
+                calendar={displayCalendar as Store_Products}
+                products={displayProducts as Store_Products[]}
+                user={store?.user as Oauth_Users}
+              />
+            )}
+          </div>
+        </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-const url =
-  "https://s3-alpha-sig.figma.com/img/c84f/8258/b04206104670f223f48bdd03b355699b?Expires=1746403200&Key-Pair-Id=APKAQ4GOSFWCW27IBOMQ&Signature=cq4l8aSnkgh8DAhgGMuN-acEq0iqVfzFV7sU6JkG2WYyTMtSHexUjosY7M-nh0MpoOF2hDQzRlOOkSR~YR0JGQTOL7Y4DIuC1eDCWCBdGBMEGabjBRDU06ub0TM7n0K-rnkB-MvjmVguH3Uych5nYRLfL1HQ3hgJKT0kHCl-6qUz0ShMud12fqru1Tiz~nPu34-rSgYxQAz9X6Rog7tRcIn1QrjPZOOMEKq4xYWHuzN4pUbWETXSXSWUKLnLxOIeEijQ4Gzi6cCchSM6b0B8TTZxN2BNJKufyV5QazKMic4tgI2a4zDN-HUIekeg5EXk~U-YWZT~SJJqgT8oVtid3A__";
+const url = '/themes/1-thumbnail.png'
 const ThemeItem = ({
   theme,
   onClick,
+  selectedThemeId,
 }: {
-  theme: StoreThemeFragment;
-  onClick: () => void;
+  theme: StoreThemeFragment
+  onClick: () => void
+  selectedThemeId: string | null
 }) => {
   return (
     <div onClick={onClick}>
       {/** image */}
-      <div className=" aspect-[1/1.75] relative rounded-3xl overflow-hidden group cursor-pointer hover:opacity-80 duration-300">
+      <div
+        className={classNames(
+          ' aspect-[1/1.75] relative rounded-3xl overflow-hidden group cursor-pointer hover:opacity-80 duration-300',
+          selectedThemeId === theme.ID.toString()
+            ? 'border-4 border-primary'
+            : ''
+        )}
+      >
         <img
           src={url}
           className="group-hover:-translate-y-[25%] transition-all duration-1000 ease-in-out"
@@ -77,5 +248,5 @@ const ThemeItem = ({
         <p className="text-sm text-gray-500">Free · General</p>
       </div>
     </div>
-  );
-};
+  )
+}

@@ -1,48 +1,51 @@
-import { Store_Products } from "@/queries/generated/graphql";
-import { Button } from "@setia/ui";
+import { Store_Products } from '@/queries/generated/graphql'
+import { Button } from '@setia/ui'
 
 interface Props {
-  avatarURL: string;
-  qa: Store_Products;
+  avatarURL: string
+  qa: Store_Products
 }
 
 const QnASection = ({ qa, avatarURL }: Props) => {
   return (
     <>
-      <div className="px-4 mb-2">
-        <div className="bg-[#282828] text-white text-sm text-center py-1 rounded-full">
+      {/** Header */}
+      <div className="px-4 mb-3">
+        <div className="bg-[#282828] text-white text-sm text-center py-1.5 rounded-full">
           Paid QnA sessions
         </div>
       </div>
 
-      <div className="px-4 mb-6">
-        <h2 className="font-bold mb-4 text-2xl text-center">
+      {/** Title */}
+      <div className="px-4 mb-5">
+        <h2 className="font-bold mb-4 text-3xl text-center">
           Pay to stay slay!
         </h2>
       </div>
 
+      {/** Content */}
       <div className="px-4 mb-6">
-        <div className="bg-zinc-800 rounded-2xl p-4 text-white">
+        <div className="bg-black-700 rounded-2xl p-6 text-white flex flex-col gap-5">
           <div className="flex items-center gap-4">
-            <div className="relative w-10 h-10 overflow-hidden rounded-full">
+            <div className="relative w-12 h-12 overflow-hidden rounded-full">
               <img
-                src={avatarURL}
+                src={qa.imageURL || avatarURL || '/placeholder.svg'}
                 alt="Profile"
                 className="w-full h-full object-cover"
               />
             </div>
-            <h2 className="text-xl font-semibold">{qa.name}</h2>
+            <h2 className="text-2xl font-semibold">{qa.name}</h2>
           </div>
 
-          <p className="mt-3 text-gray-300 text-md">{qa.description}</p>
+          <p className="text-white/70 text-md">{qa.description}</p>
 
-          <Button className="w-full mt-3 bg-[#a27035] text-white text-sm p-4">
-            {qa.ctaText}
+          <Button className="w-full bg-[#a27035] border border-white text-white text-sm h-12 px-7 py-3 rounded-xl">
+            <p className="font-semibold">{qa.ctaText}</p>
           </Button>
         </div>
       </div>
     </>
-  );
-};
+  )
+}
 
-export default QnASection;
+export default QnASection

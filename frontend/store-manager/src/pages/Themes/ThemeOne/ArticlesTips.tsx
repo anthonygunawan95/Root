@@ -1,9 +1,21 @@
-import { Star } from "lucide-react";
+import { Star } from 'lucide-react'
 
 const items = [
-  { key: 1, label: "Strength Training Tips", description: "Boost your strength with these essential t..." },
-  { key: 2, label: "Strength Training Tips", description: "Boost your strength with these essential t..." },
-  { key: 3, label: "Strength Training Tips", description: "Boost your strength with these essential t..." },
+  {
+    key: 1,
+    label: 'Strength Training Tips',
+    description: 'Boost your strength with these essential t...',
+  },
+  {
+    key: 2,
+    label: 'Strength Training Tips',
+    description: 'Boost your strength with these essential t...',
+  },
+  {
+    key: 3,
+    label: 'Strength Training Tips',
+    description: 'Boost your strength with these essential t...',
+  },
 ]
 
 const ArticlesTips = () => {
@@ -23,11 +35,16 @@ const ArticlesTips = () => {
 
       <div className="px-3 space-y-3 mb-6">
         {items.map((item) => (
-          <div key={item.key} className="bg-white border border-[#eaecf0] rounded-lg overflow-hidden hover:shadow-md transition-shadow cursor-pointer">
+          <div
+            key={item.key}
+            className="bg-white border border-[#eaecf0] rounded-lg overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
+          >
             <div className="flex">
               <div className="p-3 flex-1">
                 <h3 className="text-base font-bold">{item.label}</h3>
-                <p className="text-xs text-gray-600 mt-0.5">Boost your strength with these essential t...</p>
+                <p className="text-xs text-gray-600 mt-0.5">
+                  Boost your strength with these essential t...
+                </p>
               </div>
               <div className="relative w-24 h-24">
                 <div className="absolute top-1 right-1 bg-white rounded-full p-0.5">
@@ -46,7 +63,7 @@ const ArticlesTips = () => {
         ))}
       </div>
     </>
-  );
+  )
 }
- 
-export default ArticlesTips;
+
+export default ArticlesTips

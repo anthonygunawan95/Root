@@ -1,59 +1,53 @@
-import { Bookmark, Info } from "lucide-react";
-import { useRef, useState } from "react";
+import { Bookmark, Info } from 'lucide-react'
+import { useRef, useState } from 'react'
 
-import { Button, Progress } from "@setia/ui";
-import { Store_Products } from "@/queries/generated/graphql";
+import { Button, formatDateDDMMYYYY, Progress } from '@setia/ui'
+import { Store_Products } from '@/queries/generated/graphql'
 
 interface Props {
-  fundraising: Store_Products;
+  fundraising: Store_Products
 }
 
-const formatDate = (date: string | Date) => {
-  const d = new Date(date);
-  return d.toLocaleDateString("id-ID");
-};
-
 const formatIDR = (number: number) => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(number);
-};
+  }).format(number)
+}
 
 const Fundraising = ({ fundraising }: Props) => {
-  const campaign = fundraising.campaign;
+  const campaign = fundraising.campaign
 
   const totalFund =
-    campaign?.contributions?.reduce((acc, val) => acc + val.amount, 0) || 0;
+    campaign?.contributions?.reduce((acc, val) => acc + val.amount, 0) || 0
 
   return (
-    <div className="bg-[#282828] rounded-lg overflow-hidden p-4">
+    <div className="bg-[#282828] rounded-2xl overflow-hidden p-6">
       <div className="text-white mb-6">
         <div className="flex items-center mb-2">
-          <h3 className="text-lg font-bold">{fundraising.name}</h3>
-          <Bookmark className="ml-2 w-5 h-5 text-white" />
+          <h3 className="font-bold text-2xl">{fundraising.name}</h3>
         </div>
-        <p className="text-xs text-gray-300 mb-4">{fundraising.description}</p>
+        <p className="text-xs text-white/70 mb-4">{fundraising.description}</p>
 
         <div className="flex justify-center">
           <img
-            src={fundraising.imageURL || "/placeholder.svg"}
+            src={fundraising.imageURL || '/placeholder.svg'}
             alt={fundraising.name}
-            width={80}
-            height={80}
-            className="w-full h-64 object-cover rounded-md"
+            className="w-full object-cover rounded-xl max-h-[240px]"
           />
         </div>
       </div>
 
       {campaign && (
-        <div className="bg-white rounded-lg p-4">
-          <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-2">
-            <h3 className="font-bold">{campaign?.title}</h3>
-            <span className="text-xs text-[#9d9fa1] mt-1 sm:mt-0">
-              {formatDate(campaign?.deadline)}
+        <div className="bg-white rounded-lg p-3">
+          <div className="flex justify-between items-center mb-2">
+            <h3 className="font-bold overflow-hidden text-ellipsis whitespace-nowrap">
+              {campaign?.title}
+            </h3>
+            <span className="text-xs text-black-700">
+              Until {formatDateDDMMYYYY(campaign?.deadline)}
             </span>
           </div>
 
@@ -61,27 +55,36 @@ const Fundraising = ({ fundraising }: Props) => {
             <Progress value={(totalFund / campaign?.amount) * 100} />
           </div>
 
-          <div className="flex justify-between text-xs mb-3">
+          <div className="flex justify-between text-xs mb-4">
             <div>
-              <p className="text-[#9d9fa1]">Have Funded</p>
+              <p className="text-black-700">Have Funded</p>
               <p className="font-bold">{formatIDR(totalFund)}</p>
             </div>
             <div className="text-right">
-              <p className="text-[#9d9fa1]">Targeted Fund</p>
+              <p className="text-black-700">Targeted Fund</p>
               <p className="font-bold">{formatIDR(campaign?.amount)}</p>
             </div>
           </div>
 
           <div className="flex gap-2 justify-center items-center">
-            <Button className="flex items-center justify-center rounded-md border border-[#eaecf0] px-3 py-2 text-sm flex-1 hover:bg-[#f9f9f9] transition-colors">
+            <Button className="flex items-center justify-center rounded-md px-3 py-2 text-sm flex-1 hover:bg-[#f9f9f9] transition-colors">
               More Information
-              <Info className="w-4 h-4 ml-1" />
+              <img
+                src={'/arrow-right-circle.svg'}
+                className="w-4 h-4 ml-1 text-black"
+              />
+            </Button>
+
+            <Button className="flex items-center justify-center bg-[#a27035] text-white px-3 py-2 text-sm flex-1 hover:bg-[#b88040] transition-colors !h-10 !rounded-xl overflow-hidden text-ellipsis whitespace-nowrap">
+              <p className="overflow-hidden text-ellipsis whitespace-nowrap">
+                {fundraising?.ctaText}
+              </p>
             </Button>
           </div>
         </div>
       )}
     </div>
-  );
-};
+  )
+}
 
-export default Fundraising;
+export default Fundraising

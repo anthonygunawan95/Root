@@ -1,70 +1,115 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   Button,
+  parseRRule,
+  generateTimeSlotMap,
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@setia/ui";
-import { useParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Store_Products } from "@/queries/generated/graphql";
+  convertMonthToNumber,
+} from '@setia/ui'
+import { useParams } from 'react-router-dom'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Store_Products } from '@/queries/generated/graphql'
+import { format } from 'date-fns'
 
 const months = [
-  { label: "January", value: "1" },
-  { label: "February", value: "2" },
-  { label: "March", value: "3" },
-  { label: "April", value: "4" },
-  { label: "May", value: "5" },
-  { label: "June", value: "6" },
-  { label: "July", value: "7" },
-  { label: "August", value: "8" },
-  { label: "September", value: "9" },
-  { label: "October", value: "10" },
-  { label: "November", value: "11" },
-  { label: "December", value: "12" },
-];
+  { label: 'January', value: '1' },
+  { label: 'February', value: '2' },
+  { label: 'March', value: '3' },
+  { label: 'April', value: '4' },
+  { label: 'May', value: '5' },
+  { label: 'June', value: '6' },
+  { label: 'July', value: '7' },
+  { label: 'August', value: '8' },
+  { label: 'September', value: '9' },
+  { label: 'October', value: '10' },
+  { label: 'November', value: '11' },
+  { label: 'December', value: '12' },
+]
 
 const dates = [
-  { day: "Sun", date: 5, available: 0, status: "Sold" },
-  { day: "Mon", date: 6, available: 6, status: "6 available" },
-  { day: "Tue", date: 7, available: 10, status: "10 available" },
-  { day: "Wed", date: 8, available: 12, status: "12 available" },
-  { day: "Thu", date: 9, available: 24, status: "24 available" },
-  { day: "Fri", date: 10, available: 18, status: "18 available" },
-  { day: "Sat", date: 11, available: 8, status: "8 available" },
-  { day: "Sun", date: 12, available: 15, status: "15 available" },
-  { day: "Mon", date: 13, available: 20, status: "20 available" },
-];
+  { day: 'Sun', date: 5, available: 0, status: 'Sold' },
+  { day: 'Mon', date: 6, available: 6, status: '6 available' },
+  { day: 'Tue', date: 7, available: 10, status: '10 available' },
+  { day: 'Wed', date: 8, available: 12, status: '12 available' },
+  { day: 'Thu', date: 9, available: 24, status: '24 available' },
+  { day: 'Fri', date: 10, available: 18, status: '18 available' },
+  { day: 'Sat', date: 11, available: 8, status: '8 available' },
+  { day: 'Sun', date: 12, available: 15, status: '15 available' },
+  { day: 'Mon', date: 13, available: 20, status: '20 available' },
+]
 
 interface Props {
-  calendar: Store_Products;
+  calendar: Store_Products
 }
 
 const MeetingSection = ({ calendar }: Props) => {
-  const { slug } = useParams();
-  const [_, setSelectedDate] = useState(1);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const { slug } = useParams()
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
 
-  const scroll = (direction: "left" | "right") => {
-    if (!scrollContainerRef.current) return;
+  // display available dates
+  const availableDates = useMemo(() => {
+    const currentDate = new Date()
+    const currentYear = currentDate.getFullYear()
+    const currentMonth = currentDate.getMonth()
 
-    const container = scrollContainerRef.current;
-    const scrollAmount = container.clientWidth * 0.8;
+    // Generate time slots for the current year
+    const allTimeSlots = generateTimeSlotMap(
+      parseRRule(calendar.availability?.rrulePattern || ''),
+      currentYear
+    )
 
-    const targetPosition =
-      direction === "left"
-        ? container.scrollLeft - scrollAmount
-        : container.scrollLeft + scrollAmount;
+    // Filter to only include current month and next 3 months
+    const filteredTimeSlots: Record<string, any> = {}
 
-    container.scrollTo({
-      left: targetPosition,
-      behavior: "smooth",
-    });
-  };
+    // Get all month names
+    const monthNames = Object.keys(allTimeSlots)
+
+    // Filter months to include only current and next 3 months
+    for (let i = currentMonth; i < currentMonth + 3 && i < 12; i++) {
+      const monthName = monthNames[i]
+      if (monthName && allTimeSlots[monthName]) {
+        // For current month, filter out past dates
+        if (i === currentMonth) {
+          const currentDay = currentDate.getDate()
+          filteredTimeSlots[monthName] = {
+            ...allTimeSlots[monthName],
+            dates: allTimeSlots[monthName].dates.filter(
+              (date) => date >= currentDay
+            ),
+          }
+        } else {
+          filteredTimeSlots[monthName] = allTimeSlots[monthName]
+        }
+      }
+    }
+
+    return filteredTimeSlots
+  }, [calendar.availability])
+  const [selectedMonth, setSelectedMonth] = useState(
+    Object.keys(availableDates)[0]
+  )
+  const [selectedDate, setSelectedDate] = useState(
+    availableDates[Object.keys(availableDates)[0]].dates[0]
+  )
+  useEffect(() => {
+    if (Object.keys(availableDates).length > 0) {
+      setSelectedMonth(Object.keys(availableDates)[0])
+
+      if (availableDates[Object.keys(availableDates)[0]].dates.length > 0) {
+        setSelectedDate(availableDates[Object.keys(availableDates)[0]].dates[0])
+      }
+    }
+  }, [availableDates])
+  const selectedMonthDates = useMemo(
+    () => availableDates[selectedMonth],
+    [availableDates, selectedMonth]
+  )
 
   return (
     <>
@@ -76,15 +121,15 @@ const MeetingSection = ({ calendar }: Props) => {
 
       <div className="px-4 mb-6">
         <h2 className="font-bold mb-4 text-2xl text-center">{calendar.name}</h2>
-        <Select>
-          <SelectTrigger className="w-full rounded-full">
+        <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+          <SelectTrigger className="w-full rounded-full h-12 px-4">
             <SelectValue placeholder="Select month" />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              {months.map((month) => (
-                <SelectItem key={month.value} value={month.value}>
-                  {month.label}
+              {Object.keys(availableDates).map((month) => (
+                <SelectItem key={month} value={month}>
+                  {month}
                 </SelectItem>
               ))}
             </SelectGroup>
@@ -94,65 +139,46 @@ const MeetingSection = ({ calendar }: Props) => {
 
       <div className="relative px-4 mb-6">
         <div className="relative">
-          <button
-            onClick={() => scroll("left")}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 bg-white rounded-full shadow-md p-1 hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-gray-200"
-            aria-label="Scroll left"
-          >
-            <ChevronLeft className="h-4 w-4 text-gray-600" />
-          </button>
-
           <div
             ref={scrollContainerRef}
-            className="flex overflow-x-auto gap-1.5 pb-3 scrollbar-hide scroll-smooth"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            className="flex overflow-x-auto gap-4 pb-3 scrollbar-hide scroll-smooth"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {dates.map((date, index) => (
+            {selectedMonthDates.dates.map((date: any, index: any) => (
               <div
                 key={index}
                 className={`
-                  flex-shrink-0 w-[calc(20%-3px)] min-w-[60px]
+                  flex-shrink-0 flex flex-col gap-1 w-[calc(20%-3px)] !min-w-[80px]
                   rounded-lg p-2 text-center cursor-pointer border border-[#eaecf0]
                   ${
-                    date.day === "Mon" && date.date === 6
-                      ? "bg-[#a27035] text-white"
-                      : "bg-white"
+                    selectedDate === date
+                      ? 'bg-[#a27035] text-white'
+                      : 'bg-white'
                   }
-                  ${date.status === "Sold" ? "opacity-70" : ""}
-                  transition-transform hover:scale-[1.02]
+                  ${date.status === 'Sold' ? 'opacity-70' : ''}
                 `}
-                onClick={() => setSelectedDate(date.date)}
+                onClick={() => {
+                  setSelectedDate(date)
+                }}
               >
-                <div className="text-xs font-medium">{date.day}</div>
-                <div className="text-xl font-bold">{date.date}</div>
-                <div
-                  className={`text-[10px] ${
-                    date.day === "Mon" && date.date === 6
-                      ? "text-white"
-                      : "text-[#5f6980]"
-                  }`}
-                >
-                  {date.status}
+                <div className="text-base font-medium">
+                  {format(
+                    new Date(
+                      new Date().getFullYear(),
+                      convertMonthToNumber(selectedMonth),
+                      date
+                    ),
+                    'eee'
+                  )}
                 </div>
+                <div className="text-4xl font-bold">{date}</div>
               </div>
             ))}
           </div>
-
-          <button
-            onClick={() => scroll("right")}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 bg-white rounded-full shadow-md p-1 hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-gray-200"
-            aria-label="Scroll right"
-          >
-            <ChevronRight className="h-4 w-4 text-gray-600" />
-          </button>
         </div>
-
-        <Button className="w-full mt-3 bg-[#a27035] text-white text-sm p-4">
-          {calendar.ctaText}
-        </Button>
       </div>
     </>
-  );
-};
+  )
+}
 
-export default MeetingSection;
+export default MeetingSection

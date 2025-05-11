@@ -63,11 +63,16 @@ export default function ProductImageFormField({ form }: Props) {
                   </Button>
                 </>
               ) : (
-                <img
-                  src={'/img/upload_product.png'}
-                  alt="Upload"
-                  className="object-cover rounded-xl w-full aspect-square"
-                />
+                <div className="h-full w-full rounded-xl border-2 border-dashed border-primary flex items-center justify-center">
+                  <img
+                    src="/img/upload_product_bg.svg"
+                    className="h-full w-full"
+                  />
+                  <img
+                    src="/img/upload_product_center.svg"
+                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+                  />
+                </div>
               )}
             </div>
 

@@ -226,64 +226,6 @@ export const ThemeDetailsPage = () => {
             </div>
           </div>
         </div>
-
-        {/** Preview */}
-        <div className="min-w-96 p-6 bg-gray-200 rounded-3xl inline-flex flex-col justify-start items-center gap-6 overflow-hidden sticky top-6 h-fit">
-          <div className="self-stretch inline-flex justify-between items-start">
-            <div className="justify-start text-zinc-800 text-xl font-bold leading-9">
-              Live Preview
-            </div>
-            <div
-              className={classNames(
-                'h-9 p-0.5 bg-gray-300 rounded-lg flex justify-start items-start',
-                'hidden'
-              )}
-            >
-              {/** Desktop view button */}
-              <div className="self-stretch p-2.5 bg-gray-300 rounded-md flex justify-center items-center gap-1 cursor-pointer hover:bg-stone-200">
-                <div className="w-4 h-4 relative overflow-hidden">
-                  <div className="w-3.5 h-2.5 left-[1.33px] top-[2px] absolute outline outline-[1.50px] outline-offset-[-0.75px] outline-neutral-800"></div>
-                  <div className="w-1.5 h-0 left-[5.33px] top-[14px] absolute outline outline-[1.50px] outline-offset-[-0.75px] outline-neutral-800"></div>
-                  <div className="w-0 h-[2.67px] left-[8px] top-[11.33px] absolute outline outline-[1.50px] outline-offset-[-0.75px] outline-neutral-800"></div>
-                </div>
-              </div>
-
-              {/** Mobile view button */}
-              <div className="self-stretch p-2.5 bg-stone-50 rounded-md flex justify-center items-center gap-1 cursor-pointer">
-                <div className="w-4 h-4 relative overflow-hidden">
-                  <div className="w-2.5 h-3.5 left-[3.33px] top-[1.33px] absolute outline outline-[1.50px] outline-offset-[-0.75px] outline-neutral-800"></div>
-                  <div className="w-[0.01px] h-0 left-[8px] top-[12px] absolute outline outline-[1.50px] outline-offset-[-0.75px] outline-neutral-800"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/** Mobile live preview */}
-          <div className="w-full aspect-[1/2] rounded-3xl max-w-[384px] max-h-[600px] overflow-auto">
-            {themeId === '1' && (
-              <ThemeOne
-                store={store as Store_Stores}
-                fundraising={displayFundraising as Store_Products}
-                tips={displayTip as Store_Products}
-                qa={displayQa as Store_Products}
-                calendar={displayCalendar as Store_Products}
-                products={displayProducts as Store_Products[]}
-                user={store?.user as Oauth_Users}
-              />
-            )}
-            {themeId === '2' && (
-              <ThemeTwo
-                store={store as Store_Stores}
-                fundraising={displayFundraising as Store_Products}
-                tips={displayTip as Store_Products}
-                qa={displayQa as Store_Products}
-                calendar={displayCalendar as Store_Products}
-                products={displayProducts as Store_Products[]}
-                user={store?.user as Oauth_Users}
-              />
-            )}
-          </div>
-        </div>
       </div>
     </div>
   )
