@@ -66,14 +66,14 @@ export default function ProductForm({ form, formType }: Props) {
                       name="shortDescription"
                       label="Short Description"
                       width="full"
-                      placeholder="Enter short description"
+                      placeholder="Enter short description (max 140 characters)"
                       required
                     />
 
                     <TextAreaFormField
                       name="description"
                       label="Description"
-                      placeholder="Enter description (max 140 characters)"
+                      placeholder="Enter description"
                       required
                     />
                   </>
