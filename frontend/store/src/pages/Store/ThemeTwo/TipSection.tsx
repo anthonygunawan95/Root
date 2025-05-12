@@ -63,10 +63,10 @@ const TipSection = ({ fullName, tip }: Props) => {
     <section className="px-4 py-6 md:p-8 lg:p-12">
       <h3 className="text-xl font-bold italic text-center md:text-2xl">
         Start{' '}
-        <span className="text-black text-2xl font-['GentyDemo']">root</span> ing
-        for
+        <span className="text-black text-2xl pacifico font-black">root</span>{' '}
+        ing for
       </h3>
-      <h2 className="text-4xl font-bold italic text-center font-['GentyDemo']">
+      <h2 className="text-4xl font-bold italic text-center pacifico">
         {fullName}
       </h2>
 

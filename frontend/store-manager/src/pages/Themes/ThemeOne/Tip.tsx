@@ -20,8 +20,6 @@ interface Props {
 }
 
 const Tip = ({ tip }: Props) => {
-  const [isOpen, setIsOpen] = useState(false)
-
   return (
     <div>
       <p className="text-center mb-3 text-sm">

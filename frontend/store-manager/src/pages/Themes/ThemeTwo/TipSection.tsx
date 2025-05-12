@@ -1,35 +1,48 @@
-import { Store_Products } from "@/queries/generated/graphql";
-import { Button, classNames, formatSats, Input, toast } from "@setia/ui";
-import { useState } from "react";
+import { Store_Products } from '@/queries/generated/graphql'
+import {
+  Button,
+  classNames,
+  formatCurrency,
+  formatIDR,
+  formatIDRWithoutRp,
+  formatSats,
+  Input,
+  toast,
+} from '@setia/ui'
+import { useState } from 'react'
 
 interface Props {
-  fullName: string;
-  tip: Store_Products;
+  fullName: string
+  tip: Store_Products
 }
 
-const nominals = [25_000, 50_000, 100_000, 250_000, 500_000];
+const nominals = [25_000, 50_000, 100_000, 250_000, 500_000]
 
 const TipSection = ({ fullName, tip }: Props) => {
-  const [amount, setAmount] = useState(0);
-  const [message, setMessage] = useState("");
+  const [amount, setAmount] = useState(0)
+  const [message, setMessage] = useState('')
 
   const selectAmount = (data: number) => {
     if (data === amount) {
-      setAmount(0);
-      return;
+      setAmount(0)
+      return
     }
 
-    setAmount(data);
-  };
+    setAmount(data)
+  }
 
   return (
     <section className="px-4 py-6">
       <h3 className="text-xl font-bold italic text-center">
-        Start tipping for
+        Start{' '}
+        <span className="text-black text-2xl pacifico font-black">root</span>{' '}
+        ing for
       </h3>
-      <h2 className="text-3xl font-bold italic text-center">{fullName}</h2>
+      <h2 className="text-4xl font-bold italic text-center pacifico">
+        {fullName}
+      </h2>
 
-      <p className="text-sm text-center text-[#4b4b4b] mt-2">
+      <p className="text-base text-center text-black/70 mt-2">
         Tip amount (in IDR)
       </p>
 
@@ -38,15 +51,15 @@ const TipSection = ({ fullName, tip }: Props) => {
           <button
             key={data}
             className={classNames(
-              "border border-[#d9d9d9] rounded-full py-2 text-sm",
-              amount === data ? "border-[#a27035] text-[#a27035]" : ""
+              'border border-[#d9d9d9] rounded-xl py-2 text-sm',
+              amount === data ? 'border-[#a27035] text-[#a27035]' : ''
             )}
             onClick={() => selectAmount(data)}
           >
-            {formatSats(data)}
+            {formatIDRWithoutRp(data)}
           </button>
         ))}
-        <button className="border border-[#d9d9d9] rounded-full py-2 text-sm">
+        <button className="border border-[#d9d9d9] rounded-xl py-2 text-sm">
           Custom
         </button>
       </div>
@@ -60,11 +73,14 @@ const TipSection = ({ fullName, tip }: Props) => {
         />
       </div>
 
-      <Button className="w-full bg-[#a27035] text-white py-3 rounded-lg mt-4 font-medium">
+      <Button
+        className="w-full bg-[#a27035] text-white py-3 rounded-xl mt-4 font-medium"
+        size="xl"
+      >
         {tip.ctaText}
       </Button>
     </section>
-  );
-};
+  )
+}
 
-export default TipSection;
+export default TipSection

@@ -17,6 +17,7 @@ import ArticlesTips from './ThemeOne/ArticlesTips'
 import EmptyProducts from './EmptyProduct'
 import SocialIcon from './SocialIcon'
 import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
+import { Tagline } from './ThemeOne/Tagline'
 
 interface Props {
   store: Store_Stores
@@ -120,9 +121,7 @@ const ThemeOne = ({
                   <h1 className="text-3xl font-bold mb-1 text-center">
                     {user?.fullName}
                   </h1>
-                  <p className="text-lg text-center mb-8">
-                    {store?.description}
-                  </p>
+                  {store.tagline && <Tagline text={store.tagline} />}
                   <p className="text-sm opacity-70 mt-1">@{store.slug}</p>
                 </div>
               </div>
@@ -142,13 +141,13 @@ const ThemeOne = ({
 
       {/** Current Products */}
       <section id="current-products" className="pt-4">
-        <div className="px-4 mb-2 px-6 px-8 mb-6">
-          <div className="flex flex-col flex-row justify-between items-center">
+        <div className="px-4 mb-2">
+          <div className="flex flex-col justify-between items-center">
             <h2 className="font-bold text-3xl">Current products</h2>
           </div>
         </div>
 
-        <div className="px-4 mb-5 px-6 px-8 mb-12">
+        <div className="px-4 mb-5">
           <div className="bg-[#282828] px-3 text-white text-sm text-center py-1.5 rounded-full">
             Total of{' '}
             <span className="font-bold">{products.length} products</span> by @
@@ -156,8 +155,8 @@ const ThemeOne = ({
           </div>
         </div>
 
-        <div className="px-4 mb-8 px-6 px-8 mb-12">
-          <div className="space-y-3 space-y-0 grid gap-4 gap-6">
+        <div className="px-4 mb-8">
+          <div className="space-y-3 grid gap-4">
             {products.map((product) => (
               <motion.div
                 key={product.ID}
@@ -176,7 +175,7 @@ const ThemeOne = ({
       {/** Fundraising */}
       {fundraising && (
         <div className="px-4 my-16">
-          <div className="flex flex-col flex-row justify-between items-center mb-4 mb-6">
+          <div className="flex flex-col justify-between items-center mb-4">
             <h2 className="font-bold text-3xl">Join the fun!</h2>
           </div>
 

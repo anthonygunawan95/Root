@@ -83,7 +83,7 @@ export const ThemeTwo = ({ store }: Props) => {
               <h1 className="text-2xl font-normal text-[#d9d9d9]">
                 Creating with
               </h1>
-              <h2 className="text-4xl text-white italic font-['GentyDemo']">
+              <h2 className="text-4xl text-white italic pacifico">
                 {user?.fullName}
               </h2>
               <Tagline text={store?.tagline || ''} />

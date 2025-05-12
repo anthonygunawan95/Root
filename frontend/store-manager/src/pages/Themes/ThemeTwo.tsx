@@ -1,26 +1,29 @@
-import { ChevronRight } from "lucide-react";
-import { useParams } from "react-router-dom";
+import { ChevronRight } from 'lucide-react'
+import { useParams } from 'react-router-dom'
 
 import {
   Oauth_Users,
   Store_Products,
   Store_Stores,
-} from "@/queries/generated/graphql";
+} from '@/queries/generated/graphql'
 
-import SocialIcon from "./SocialIcon";
-import QnASection from "./ThemeTwo/QnASection";
-import MeetingSection from "./ThemeTwo/MeetingSection";
-import TipSection from "./ThemeTwo/TipSection";
-import EmptyProducts from "./EmptyProduct";
+import SocialIcon from './SocialIcon'
+import QnASection from './ThemeTwo/QnASection'
+import MeetingSection from './ThemeTwo/MeetingSection'
+import TipSection from './ThemeTwo/TipSection'
+import EmptyProducts from './EmptyProduct'
+import { Tagline } from './ThemeTwo/Tagline'
+import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
+import { smoothScrollToElement } from '@setia/ui'
 
 interface Props {
-  store: Store_Stores;
-  fundraising: Store_Products;
-  tips: Store_Products;
-  qa: Store_Products;
-  calendar: Store_Products;
-  products: Store_Products[];
-  user: Oauth_Users;
+  store: Store_Stores
+  fundraising: Store_Products
+  tips: Store_Products
+  qa: Store_Products
+  calendar: Store_Products
+  products: Store_Products[]
+  user: Oauth_Users
 }
 
 export const ThemeTwo = ({
@@ -33,18 +36,20 @@ export const ThemeTwo = ({
   user,
 }: Props) => {
   if (!store) {
-    return <div>Store not found</div>;
+    return <div>Store not found</div>
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-white max-w-md mx-auto">
-      <header className="flex justify-between items-center p-4 mx-auto w-full">
-        <div className="text-2xl font-bold">root</div>
+    <div className="flex flex-col min-h-svh bg-white max-w-md relative">
+      <header className="flex justify-between items-center mx-auto w-full absolute top-0 left-0 right-0 z-10 p-4">
+        <div>
+          <img src="/root-white.svg" alt="root" className="w-20" />
+        </div>
         <div className="flex space-x-4">
           {user?.social_links.map((link) => (
             <div
               key={`${link.username}-${link.platform}`}
-              className={link.isActive ? "" : "hidden"}
+              className={link.isActive ? '' : 'hidden'}
             >
               <a
                 href={link.url!}
@@ -59,33 +64,40 @@ export const ThemeTwo = ({
         </div>
       </header>
 
-      <main className="flex-1">
-        <div className="mx-auto">
-          <section className="relative">
-            <div className="mx-auto max-w-md mb-6">
+      <main className="h-[600px]">
+        <div className="h-full">
+          <section className="relative h-full">
+            <div className="mx-auto max-w-md mb-6 h-full">
               <img
-                src={
-                  store.user.user_profiles?.[0]?.avatarURL || "/placeholder.svg"
-                }
+                src={user?.user_profiles[0]?.avatarURL || '/placeholder.svg'}
                 alt={user?.fullName}
-                width={450}
-                height={450}
-                className="w-full h-auto object-cover"
+                className="w-full h-[620px] object-cover"
               />
             </div>
 
-            <div className="text-center p-4">
-              <h1 className="text-lg font-normal">Creating with</h1>
-              <h2 className="text-3xl font-bold italic">{user?.fullName}</h2>
-              <p className="text-sm mt-2">{store?.description}</p>
+            <div className="text-center p-4 pb-6 absolute z-20 bottom-0 left-0 right-0 flex flex-col gap-4">
+              <h1 className="text-2xl font-normal text-[#d9d9d9]">
+                Creating with
+              </h1>
+              <h2 className="text-4xl text-white italic pacifico">
+                {user?.fullName}
+              </h2>
+              <Tagline text={store?.tagline || ''} />
+              <ChevronDoubleDownIcon
+                className="mx-auto mt-2 w-5 h-5 text-[#9d9fa1] animate-bounce duration-1000"
+                onClick={() => smoothScrollToElement('current-products')}
+              />
             </div>
           </section>
 
-          <section className="px-4 py-6 bg-[#282828] text-white rounded-t-3xl">
+          <section
+            id="current-products"
+            className="px-4 py-2 bg-[#282828] text-white rounded-t-3xl z-30 relative"
+          >
             <div className="p-4">
-              <div className="flex justify-between items-center">
+              <div className="flex flex-col justify-center items-center">
                 <h3 className="text-xl font-semibold">Products</h3>
-                <span className="text-sm text-[#9d9fa1]">
+                <span className="text-base text-[#9d9fa1]">
                   Total of {products.length} products
                 </span>
               </div>
@@ -93,22 +105,22 @@ export const ThemeTwo = ({
 
             <div className="space-y-4 mt-4">
               {products.map((product) => (
-                <div className="flex bg-[#333333] rounded-lg border border-[#444444] overflow-hidden cursor-pointer">
+                <div className="flex bg-white p-2 rounded-lg border border-[#444444] overflow-hidden cursor-pointer">
                   <img
-                    src="/placeholder.svg?height=100&width=100"
+                    src={product.imageURL || '/placeholder.svg'}
                     alt="Weight loss program"
-                    width={100}
-                    height={100}
-                    className="w-24 h-24 object-cover"
+                    className="w-24 h-24 object-cover rounded-lg"
                   />
                   <div className="p-3 flex-1">
-                    <h4 className="font-semibold text-white">{product.name}</h4>
-                    <p className="text-xs text-[#d9d9d9] my-1">
+                    <h4 className="font-bold text-base text-black">
+                      {product.name}
+                    </h4>
+                    <p className="text-xs text-black my-1">
                       {product.shortDescription}
                     </p>
                     <div className="flex justify-between items-center mt-1">
-                      <span className="text-xs text-[#d9d9d9]">
-                        Interested? Purchase now!
+                      <span className="text-xs text-black font-bold">
+                        {product.ctaText || 'Interested? Purchase now!'}
                       </span>
                       <button className="bg-[#a27035] text-white rounded-full p-1">
                         <ChevronRight size={16} />
@@ -121,57 +133,21 @@ export const ThemeTwo = ({
             </div>
           </section>
 
-          <QnASection
-            avatarURL={user?.user_profile?.avatarURL || "/placeholder.svg"}
-            qa={qa as Store_Products}
-          />
+          {qa && (
+            <QnASection
+              avatarURL={user?.user_profile?.avatarURL || '/placeholder.svg'}
+              qa={qa as Store_Products}
+            />
+          )}
 
-          <section className="px-4 py-6 bg-[#282828] text-white">
-            <h3 className="text-sm font-normal text-center">
-              {user?.fullName}'s current status
-            </h3>
-            <p className="text-xl font-semibold text-center italic mt-1">
-              Feeling a little bit blue
-            </p>
+          {calendar && <MeetingSection calendar={calendar as Store_Products} />}
 
-            <div className="flex justify-center gap-2 mt-4">
-              <img
-                src="/placeholder.svg?height=60&width=60"
-                alt="Status moment"
-                width={60}
-                height={60}
-                className="w-14 h-14 rounded-lg object-cover"
-              />
-              <img
-                src="/placeholder.svg?height=60&width=60"
-                alt="Status moment"
-                width={60}
-                height={60}
-                className="w-14 h-14 rounded-lg object-cover"
-              />
-              <img
-                src="/placeholder.svg?height=60&width=60"
-                alt="Status moment"
-                width={60}
-                height={60}
-                className="w-14 h-14 rounded-lg object-cover"
-              />
-              <img
-                src="/placeholder.svg?height=60&width=60"
-                alt="Status moment"
-                width={60}
-                height={60}
-                className="w-14 h-14 rounded-lg object-cover"
-              />
-            </div>
-            <p className="text-xs text-center text-[#9d9fa1] mt-2">
-              Recent moments captured
-            </p>
-          </section>
-
-          <MeetingSection calendar={calendar as Store_Products} />
-
-          <TipSection fullName={user?.fullName} tip={tips as Store_Products} />
+          {tips && (
+            <TipSection
+              fullName={user?.fullName}
+              tip={tips as Store_Products}
+            />
+          )}
         </div>
       </main>
 
@@ -179,6 +155,8 @@ export const ThemeTwo = ({
         <div className="flex justify-between items-center max-w-7xl mx-auto">
           <div>
             <span className="text-lg font-bold">root</span> for
+            <br />
+            <span className="text-sm">@{store.slug}</span>
           </div>
           <button className="border border-white rounded-full px-6 py-2 text-sm">
             Subscribe
@@ -186,5 +164,5 @@ export const ThemeTwo = ({
         </div>
       </footer>
     </div>
-  );
-};
+  )
+}

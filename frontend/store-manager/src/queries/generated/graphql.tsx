@@ -103,7 +103,7 @@ export type CreateCampaignUpdateInput = {
 };
 
 export type CreateFundraisingCampaignInput = {
-  deadline: Scalars['DateTime']['input'];
+  deadline?: InputMaybe<Scalars['DateTime']['input']>;
   description: Scalars['String']['input'];
   goalAmount: Scalars['Float']['input'];
   imageURL?: InputMaybe<Scalars['String']['input']>;
@@ -148,7 +148,7 @@ export type FundraisingCampaign = {
   contributions?: Maybe<Array<FundraisingContribution>>;
   createdAt: Scalars['DateTime']['output'];
   currentAmount: Scalars['Float']['output'];
-  deadline: Scalars['DateTime']['output'];
+  deadline?: Maybe<Scalars['DateTime']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   goalAmount: Scalars['Float']['output'];
   id: Scalars['ID']['output'];
@@ -560,9 +560,9 @@ export type Tip = {
 };
 
 export type UpdateFundraisingCampaignInput = {
-  amount?: InputMaybe<Scalars['Float']['input']>;
   deadline?: InputMaybe<Scalars['DateTime']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
+  goalAmount?: InputMaybe<Scalars['Float']['input']>;
   id: Scalars['ID']['input'];
   imageURL?: InputMaybe<Scalars['String']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
@@ -13017,7 +13017,7 @@ export type Store_Products = {
   description?: Maybe<Scalars['String']['output']>;
   /** An object relationship */
   detail?: Maybe<Link_Details>;
-  discount: Scalars['numeric']['output'];
+  discount?: Maybe<Scalars['numeric']['output']>;
   /** An object relationship */
   exception?: Maybe<Calendar_Exceptions>;
   imageURL?: Maybe<Scalars['String']['output']>;
@@ -13032,7 +13032,7 @@ export type Store_Products = {
   pay_per_view_contents: Array<Content_Pay_Per_View_Content>;
   /** An aggregate relationship */
   pay_per_view_contents_aggregate: Content_Pay_Per_View_Content_Aggregate;
-  price: Scalars['numeric']['output'];
+  price?: Maybe<Scalars['numeric']['output']>;
   /** An array relationship */
   product_views: Array<Analytics_Product_Views>;
   /** An aggregate relationship */
@@ -13850,6 +13850,7 @@ export type Store_Stores = {
   subscriptions: Array<Payments_Subscriptions>;
   /** An aggregate relationship */
   subscriptions_aggregate: Payments_Subscriptions_Aggregate;
+  tagline?: Maybe<Scalars['String']['output']>;
   /** An object relationship */
   theme: Store_Theme;
   themeID: Scalars['Int']['output'];
@@ -14082,6 +14083,7 @@ export type Store_Stores_Bool_Exp = {
   store_views_aggregate?: InputMaybe<Analytics_Store_Views_Aggregate_Bool_Exp>;
   subscriptions?: InputMaybe<Payments_Subscriptions_Bool_Exp>;
   subscriptions_aggregate?: InputMaybe<Payments_Subscriptions_Aggregate_Bool_Exp>;
+  tagline?: InputMaybe<String_Comparison_Exp>;
   theme?: InputMaybe<Store_Theme_Bool_Exp>;
   themeID?: InputMaybe<Int_Comparison_Exp>;
   updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
@@ -14131,6 +14133,7 @@ export type Store_Stores_Insert_Input = {
   store_metrics?: InputMaybe<Analytics_Store_Metrics_Arr_Rel_Insert_Input>;
   store_views?: InputMaybe<Analytics_Store_Views_Arr_Rel_Insert_Input>;
   subscriptions?: InputMaybe<Payments_Subscriptions_Arr_Rel_Insert_Input>;
+  tagline?: InputMaybe<Scalars['String']['input']>;
   theme?: InputMaybe<Store_Theme_Obj_Rel_Insert_Input>;
   themeID?: InputMaybe<Scalars['Int']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -14146,6 +14149,7 @@ export type Store_Stores_Max_Fields = {
   description?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   slug?: Maybe<Scalars['String']['output']>;
+  tagline?: Maybe<Scalars['String']['output']>;
   themeID?: Maybe<Scalars['Int']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
@@ -14158,6 +14162,7 @@ export type Store_Stores_Max_Order_By = {
   description?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
   slug?: InputMaybe<Order_By>;
+  tagline?: InputMaybe<Order_By>;
   themeID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
 };
@@ -14171,6 +14176,7 @@ export type Store_Stores_Min_Fields = {
   description?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   slug?: Maybe<Scalars['String']['output']>;
+  tagline?: Maybe<Scalars['String']['output']>;
   themeID?: Maybe<Scalars['Int']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
@@ -14183,6 +14189,7 @@ export type Store_Stores_Min_Order_By = {
   description?: InputMaybe<Order_By>;
   name?: InputMaybe<Order_By>;
   slug?: InputMaybe<Order_By>;
+  tagline?: InputMaybe<Order_By>;
   themeID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
 };
@@ -14225,6 +14232,7 @@ export type Store_Stores_Order_By = {
   store_metrics_aggregate?: InputMaybe<Analytics_Store_Metrics_Aggregate_Order_By>;
   store_views_aggregate?: InputMaybe<Analytics_Store_Views_Aggregate_Order_By>;
   subscriptions_aggregate?: InputMaybe<Payments_Subscriptions_Aggregate_Order_By>;
+  tagline?: InputMaybe<Order_By>;
   theme?: InputMaybe<Store_Theme_Order_By>;
   themeID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
@@ -14260,6 +14268,8 @@ export enum Store_Stores_Select_Column {
   /** column name */
   Slug = 'slug',
   /** column name */
+  Tagline = 'tagline',
+  /** column name */
   ThemeId = 'themeID',
   /** column name */
   UpdatedAt = 'updatedAt'
@@ -14287,6 +14297,7 @@ export type Store_Stores_Set_Input = {
   name?: InputMaybe<Scalars['String']['input']>;
   settings?: InputMaybe<Scalars['jsonb']['input']>;
   slug?: InputMaybe<Scalars['String']['input']>;
+  tagline?: InputMaybe<Scalars['String']['input']>;
   themeID?: InputMaybe<Scalars['Int']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
@@ -14342,6 +14353,7 @@ export type Store_Stores_Stream_Cursor_Value_Input = {
   name?: InputMaybe<Scalars['String']['input']>;
   settings?: InputMaybe<Scalars['jsonb']['input']>;
   slug?: InputMaybe<Scalars['String']['input']>;
+  tagline?: InputMaybe<Scalars['String']['input']>;
   themeID?: InputMaybe<Scalars['Int']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
@@ -14375,6 +14387,8 @@ export enum Store_Stores_Update_Column {
   Settings = 'settings',
   /** column name */
   Slug = 'slug',
+  /** column name */
+  Tagline = 'tagline',
   /** column name */
   ThemeId = 'themeID',
   /** column name */
@@ -16539,7 +16553,7 @@ export type CreateFundraisingCampaignMutationVariables = Exact<{
 }>;
 
 
-export type CreateFundraisingCampaignMutation = { __typename?: 'mutation_root', createFundraisingCampaign: { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline: any, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null } };
+export type CreateFundraisingCampaignMutation = { __typename?: 'mutation_root', createFundraisingCampaign: { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null } };
 
 export type CreateLinkMutationVariables = Exact<{
   input: CreateLinkInput;
@@ -16588,7 +16602,7 @@ export type DeleteProductMutation = { __typename?: 'mutation_root', deleteProduc
 export type GetFundraisingsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetFundraisingsQuery = { __typename?: 'query_root', creatorFundraisingCampaigns: Array<{ __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline: any, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null }> };
+export type GetFundraisingsQuery = { __typename?: 'query_root', creatorFundraisingCampaigns: Array<{ __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null }> };
 
 export type PayPerViewContentFragment = { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string };
 
@@ -16599,14 +16613,14 @@ export type PayPerViewContentQueryVariables = Exact<{
 
 export type PayPerViewContentQuery = { __typename?: 'query_root', payPerViewContent: { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string } };
 
-export type ProductFieldsFragment = { __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, discount: any, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null };
+export type ProductFieldsFragment = { __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null };
 
 export type GetProductQueryVariables = Exact<{
   id: Scalars['uuid']['input'];
 }>;
 
 
-export type GetProductQuery = { __typename?: 'query_root', store_products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, discount: any, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }> };
+export type GetProductQuery = { __typename?: 'query_root', store_products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }> };
 
 export type ProductWithTipsFragment = { __typename?: 'ProductWithTips', id: string, title: string, description: string, createdAt: any, updatedAt: any, tips?: Array<{ __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any }> | null };
 
@@ -16629,7 +16643,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price: any, discount: any, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, tagline?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
 export type StoreThemeFragment = { __typename?: 'store_theme', ID: number, createdAt: any, name: string };
 
@@ -16654,14 +16668,14 @@ export type UpdateCalendarAvailabilityMutationVariables = Exact<{
 
 export type UpdateCalendarAvailabilityMutation = { __typename?: 'mutation_root', updateCalendarAvailability: boolean };
 
-export type FundraisingCampaignFragment = { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline: any, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null };
+export type FundraisingCampaignFragment = { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null };
 
 export type UpdateFundraisingCampaignMutationVariables = Exact<{
   input: UpdateFundraisingCampaignInput;
 }>;
 
 
-export type UpdateFundraisingCampaignMutation = { __typename?: 'mutation_root', updateFundraisingCampaign: { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline: any, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null } };
+export type UpdateFundraisingCampaignMutation = { __typename?: 'mutation_root', updateFundraisingCampaign: { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null } };
 
 export type UpdateLinkMutationVariables = Exact<{
   input: UpdateLinkInput;
@@ -17368,6 +17382,7 @@ export const StoreDetailsDocument = gql`
     slug
     isActive
     description
+    tagline
     user {
       fullName
       email

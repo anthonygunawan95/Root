@@ -1,8 +1,8 @@
-import { Store_Products } from "@/queries/generated/graphql";
-import { Button } from "@setia/ui";
+import { Store_Products } from '@/queries/generated/graphql'
+import { Button } from '@setia/ui'
 
 interface Props {
-  calendar: Store_Products;
+  calendar: Store_Products
 }
 
 const MeetingSection = ({ calendar }: Props) => {
@@ -37,11 +37,14 @@ const MeetingSection = ({ calendar }: Props) => {
         <div className="text-xs text-[#282828]">Time</div>
       </div>
 
-      <Button className="w-full mt-3 bg-[#a27035] text-white text-sm p-4">
+      <Button
+        className="w-full mt-3 rounded-xl bg-[#a27035] text-white text-sm p-4"
+        size="xl"
+      >
         {calendar?.ctaText}
       </Button>
     </section>
-  );
-};
+  )
+}
 
-export default MeetingSection;
+export default MeetingSection

@@ -9,6 +9,7 @@ query storeDetails($creatorID: String_comparison_exp!) {
     slug
     isActive
     description
+    tagline
     user {
       fullName
       email

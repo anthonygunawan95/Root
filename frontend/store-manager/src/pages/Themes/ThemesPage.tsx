@@ -185,7 +185,7 @@ export const ThemesPage = () => {
           </div>
 
           {/** Mobile live preview */}
-          <div className="w-full aspect-[1/2] rounded-3xl max-w-[420px] max-h-[600px] overflow-auto">
+          <div className="w-full aspect-[1/2] rounded-3xl max-w-[420px] max-h-[600px] overflow-auto bg-white">
             {themeId === '1' && (
               <ThemeOne
                 store={store as Store_Stores}
