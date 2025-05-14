@@ -74,6 +74,7 @@ export default function useProductForm({
       if (productData.type === ProductType.Fundraising) {
         form.setValue('amount', productData.campaign?.amount.toString())
         form.setValue('deadline', productData.campaign?.deadline)
+        form.setValue('campaignId', productData.campaign?.ID)
       }
 
       if (productData.type === ProductType.Content) {

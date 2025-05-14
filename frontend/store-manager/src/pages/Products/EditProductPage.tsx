@@ -8,6 +8,7 @@ import { useProductDetail } from '@/features/products/hooks/useProductDetail'
 import { useApolloClient } from '@apollo/client'
 import { Store_Products } from '@/queries/generated/graphql'
 import ProductFormActions from '@/features/products/components/ProductFormActions'
+import { PRODUCT_TYPES } from '@/features/products/constants'
 
 export default function EditProductPage() {
   const navigate = useNavigate()
@@ -40,7 +41,9 @@ export default function EditProductPage() {
       <div className="text-black flex flex-col gap-8">
         <div className="flex items-center justify-between">
           <PageHeading
-            title="Edit Product"
+            title={`Edit ${
+              PRODUCT_TYPES[product?.type as keyof typeof PRODUCT_TYPES]?.label
+            }`}
             breadcrumbs={[
               { name: 'Product Listing', href: '/store' },
               { name: 'Edit Product' },

@@ -217,7 +217,7 @@ export const productFormSchema = z
     to: z.string().optional(),
     campaignId: z.string().optional(),
     amount: z.any(),
-    deadline: z.string().optional(),
+    deadline: z.any().optional(),
     url: z.string().url('Must be a valid URL').optional(),
     file: z
       .any()
@@ -282,7 +282,7 @@ export const productFormSchema = z
 
     if (data.type === ProductType.Content || data.type === ProductType.Qa) {
       const parsedPrice = Number(data.price)
-      if (isNaN(parsedPrice) || parsedPrice <= 0) {
+      if (isNaN(parsedPrice)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: 'Price must be a valid number greater than 0',
@@ -294,10 +294,10 @@ export const productFormSchema = z
     // Discount validation
     if (data.discount !== null && data.discount !== undefined) {
       const parsedDiscount = Number(data.discount)
-      if (isNaN(parsedDiscount) || parsedDiscount <= 0) {
+      if (isNaN(parsedDiscount)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: 'Discount must be a valid number greater than 0',
+          message: 'Discount must be a valid number',
           path: ['discount'],
         })
       }

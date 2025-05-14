@@ -38,6 +38,9 @@ export default function ProductForm({ form, formType }: Props) {
   const type = form.watch('type')
   const selectedProductType = PRODUCT_TYPES[type as keyof typeof PRODUCT_TYPES]
 
+  console.log('errors: ', form.formState.errors)
+  console.log('values', form.getValues())
+
   return (
     <Form {...form}>
       <form>
