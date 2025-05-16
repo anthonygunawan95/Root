@@ -8,6 +8,9 @@ auth:
 deploy-api:
 	cd backend/api && make deploy-production
 
+deploy-api-windows:
+	cd backend/api && make deploy-production-windows
+
 deploy-dashboard:
 	cd frontend/store-manager && pnpm build && npx wrangler pages publish ./build --branch main
 
