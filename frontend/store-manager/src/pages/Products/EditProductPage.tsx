@@ -53,7 +53,7 @@ export default function EditProductPage() {
             handleSaveAndPublish={handleSaveAndPublish}
             handleSaveAsDraft={handleSaveAsDraft}
             form={form}
-            productId={productId}
+            product={product as Store_Products}
           />
         </div>
 

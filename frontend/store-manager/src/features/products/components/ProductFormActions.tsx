@@ -2,26 +2,27 @@ import { Link } from 'react-router-dom'
 import { Button } from '@setia/ui'
 import useProductForm from '../hooks/useProductForm'
 import DeleteProductDialog from './DeleteProductDialog'
+import { Store_Products } from '@/queries/generated/graphql'
 
 type Props = {
   handleSaveAndPublish: () => void
   handleSaveAsDraft: () => void
   form: ReturnType<typeof useProductForm>['form']
-  productId?: string
+  product?: Store_Products
 }
 
 export default function ProductFormActions({
   handleSaveAndPublish,
   handleSaveAsDraft,
   form,
-  productId,
+  product,
 }: Props) {
   return (
     <div className="flex items-center gap-3">
       {/* todo: change to component */}
 
       <div className="inline-flex justify-start items-start gap-3">
-        {productId && (
+        {product?.ID && (
           <DeleteProductDialog
             triggerComponent={
               <Button
@@ -33,19 +34,22 @@ export default function ProductFormActions({
                 </div>
               </Button>
             }
-            productID={productId}
+            productID={product.ID}
           />
         )}
 
-        <Button
-          onClick={handleSaveAsDraft}
-          loading={form.formState.isSubmitting}
-          className="px-5 py-2.5 bg-gray-200 rounded-[39px] flex justify-center items-center gap-1"
-        >
-          <div className="text-center justify-start text-zinc-800 text-sm font-semibold leading-normal">
-            SAVE AS DRAFT
-          </div>
-        </Button>
+        {!product?.publishedAt && (
+          <Button
+            onClick={handleSaveAsDraft}
+            loading={form.formState.isSubmitting}
+            className="px-5 py-2.5 bg-gray-200 rounded-[39px] flex justify-center items-center gap-1"
+          >
+            <div className="text-center justify-start text-zinc-800 text-sm font-semibold leading-normal">
+              SAVE AS DRAFT
+            </div>
+          </Button>
+        )}
+
         <Button
           loading={form.formState.isSubmitting}
           onClick={handleSaveAndPublish}

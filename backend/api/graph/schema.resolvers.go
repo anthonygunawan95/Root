@@ -52,7 +52,7 @@ func (r *mutationResolver) CreateProduct(ctx context.Context, name string, store
 	if err != nil {
 		return nil, err
 	}
-	p, err := r.store.CreateProduct(ctx, storeID, name, *shortDescription, description, price, typeArg, metadataBytes, nil, status, *ctaText, *ctaEnabled, discount)
+	p, err := r.store.CreateProduct(ctx, storeID, name, shortDescription, description, price, typeArg, metadataBytes, nil, status, *ctaText, *ctaEnabled, discount)
 	if err != nil {
 		return nil, err
 	}

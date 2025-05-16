@@ -167,7 +167,7 @@ func (s *Store) GetProduct(ctx context.Context, id string) (*db.StoreProduct, er
 }
 
 // Add product
-func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, shortDescription string, description *string, price *float64, productType string, metadata []byte, imageURL *string, productStatus string, ctaText string, ctaEnabled bool, discount *int) (*db.StoreProduct, error) {
+func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, shortDescription *string, description *string, price *float64, productType string, metadata []byte, imageURL *string, productStatus string, ctaText string, ctaEnabled bool, discount *int) (*db.StoreProduct, error) {
 	sl := s.logger.With("store_id", storeID)
 
 	defer sl.Info("create product")
@@ -176,7 +176,6 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 	params := db.CreateProductParams{
 		StoreID:          dbtype.New(storeID).UUID(),
 		Name:             name,
-		ShortDescription: dbtype.New(shortDescription).Text(),
 		Type: db.NullProductType{
 			ProductType: db.ProductType(productType),
 			Valid:       true,
@@ -184,6 +183,10 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 		Status: db.ProductStatus(productStatus),
 		CtaText:    dbtype.New(ctaText).Text(),
 		CtaEnabled: ctaEnabled,
+	}
+
+	if shortDescription != nil {
+		params.ShortDescription = dbtype.New(*shortDescription).Text()
 	}
 
 	if description != nil {
