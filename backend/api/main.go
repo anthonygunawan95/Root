@@ -373,7 +373,7 @@ func main() {
 		// create analytics entry
 		err = a.CreateStoreView(ctx, getIP(r), getUserAgent(r), body.Slug)
 		if err != nil {
-			w.WriteHeader(http.StatusInternalServerError)
+			w.WriteHeader(http.StatusTooManyRequests)
 			w.Write([]byte(err.Error()))
 			return
 		}
@@ -397,7 +397,7 @@ func main() {
 		// create analytics entry
 		err = a.CreateProductView(ctx, getIP(r), getUserAgent(r), body.ProductID)
 		if err != nil {
-			w.WriteHeader(http.StatusInternalServerError)
+			w.WriteHeader(http.StatusTooManyRequests)
 			w.Write([]byte(err.Error()))
 			return
 		}
@@ -413,7 +413,7 @@ func main() {
 		}
 		err := json.NewDecoder(r.Body).Decode(&body)
 		if err != nil {
-			w.WriteHeader(http.StatusBadRequest)
+			w.WriteHeader(http.StatusTooManyRequests)
 			w.Write([]byte(err.Error()))
 			return
 		}
@@ -421,7 +421,7 @@ func main() {
 		// create analytics entry
 		err = l.ClickLink(ctx, getIP(r), getUserAgent(r), body.ProductID)
 		if err != nil {
-			w.WriteHeader(http.StatusInternalServerError)
+			w.WriteHeader(http.StatusTooManyRequests)
 			w.Write([]byte(err.Error()))
 			return
 		}
