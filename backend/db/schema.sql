@@ -1059,7 +1059,8 @@ CREATE TABLE store.stores (
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT now(),
     "creatorID" character varying NOT NULL,
-    "themeID" integer DEFAULT 1 NOT NULL
+    "themeID" integer DEFAULT 1 NOT NULL,
+    tagline character varying
 );
 
 

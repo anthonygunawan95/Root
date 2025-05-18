@@ -33,9 +33,15 @@ export const ThemeTwo = ({ store }: Props) => {
       !['fundraising', 'tips', 'calendar', 'qa'].includes(product.type)
   )
 
-  const qa = store?.products?.find((val) => val.type === 'qa')
-  const calendar = store?.products?.find((val) => val.type === 'calendar')
-  const tip = store?.products?.find((val) => val.type === 'tips')
+  const qa = store?.products?.find(
+    (val) => val.type === 'qa' && val.status === ProductStatus.Active
+  )
+  const calendar = store?.products?.find(
+    (val) => val.type === 'calendar' && val.status === ProductStatus.Active
+  )
+  const tip = store?.products?.find(
+    (val) => val.type === 'tips' && val.status === ProductStatus.Active
+  )
 
   const user = store?.user || null
 

@@ -14,6 +14,7 @@ import ProductList from '@/features/products/components/ProductList'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 import { useStore, useUpdateStoreProfile } from '@/features/store/hooks'
 import { Store_Products } from '@/queries/generated/graphql'
+import { useAuthState } from '@/state'
 
 export default function StorePage() {
   // toast
@@ -118,10 +119,7 @@ export default function StorePage() {
 
   return (
     <div className="h-full w-full">
-      <ProductList
-        products={store.products as Store_Products[]}
-        name={store.user.fullName.split(' ')[0]}
-      />
+      <ProductList products={store.products as Store_Products[]} />
     </div>
   )
 }

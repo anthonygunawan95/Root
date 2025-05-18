@@ -13,6 +13,9 @@ import useAnswerForm from '../hooks/useAnswerForm'
 import { Question, QuestionStatus } from '@/queries/generated/graphql'
 import { useQuestionState } from '../state/useQuestionState'
 import { useApolloClient } from '@apollo/client'
+import { Reply } from 'lucide-react'
+import { format } from 'date-fns'
+import { useMemo } from 'react'
 
 type Props = {
   triggerComponent: React.ReactNode
@@ -46,6 +49,14 @@ export default function ReplyQuestionDialog({
     },
   })
 
+  const expiryDate = useMemo(
+    () =>
+      new Date(
+        new Date(questionData.createdAt).getTime() + 48 * 60 * 60 * 1000
+      ),
+    [questionData]
+  ) // 48 hours after creation
+
   return (
     <Dialog>
       <DialogTrigger asChild>{triggerComponent}</DialogTrigger>
@@ -53,25 +64,23 @@ export default function ReplyQuestionDialog({
         className="text-black max-w-2xl"
         aria-describedby="description"
       >
-        <div className="bg-gray-50 inline-flex flex-col gap-6 overflow-hidden">
-          <div className="flex-1 self-stretch inline-flex flex-col justify-between items-start gap-3">
-            <div className="self-stretch flex flex-col justify-start items-start gap-2">
-              <div className="h-6 justify-start text-gray-500 text-base font-semibold leading-relaxed">
-                Question
+        <div className=" rounded-3xl inline-flex flex-col justify-center items-start gap-6 overflow-hidden">
+          <div className="self-stretch flex flex-col justify-start items-center gap-5">
+            <div className="w-12 h-12 relative bg-green-100 rounded-2xl">
+              <Reply className="w-6 h-6 left-[12px] top-[12px] absolute overflow-hidden text-primary" />
+            </div>
+            <div className="self-stretch flex flex-col justify-start items-start gap-1">
+              <div className="justify-start">
+                <span className="text-gray-500 text-xs font-normal leading-tight">
+                  From <b>{questionData.userEmail}</b>
+                </span>
               </div>
-              <div className="self-stretch justify-start text-gray-900 text-base font-bold leading-relaxed">
+              <div className="self-stretch justify-start text-zinc-800 text-xl font-bold leading-9">
                 {questionData.questionText}
               </div>
             </div>
-            <div className="self-stretch flex flex-col justify-center items-start gap-0.5">
-              <div className="justify-start">
-                <span className="text-gray-500 text-xs font-normal  leading-tight">
-                  {`From ${questionData.userEmail}`}
-                </span>
-              </div>
-            </div>
           </div>
-          <div className="flex flex-col flex-1 gap-6">
+          <div className="flex flex-col flex-1 gap-6 w-full">
             {readOnly ? (
               <div className="self-stretch flex flex-col justify-start items-start gap-2">
                 <div className="h-6 justify-start text-gray-500 text-base font-semibold leading-relaxed">
@@ -84,6 +93,12 @@ export default function ReplyQuestionDialog({
             ) : (
               <>
                 <AnswerForm form={form} />
+                <div className="justify-start">
+                  <span className="text-gray-500 text-xs font-normal leading-tight">
+                    Answer before{' '}
+                    <b>{format(expiryDate, 'MMM dd, yyyy HH:mm')}</b>
+                  </span>
+                </div>
                 <div className="self-stretch inline-flex justify-end items-start">
                   <div className="flex justify-start items-center gap-3">
                     <DialogClose asChild>

@@ -786,6 +786,7 @@ type StoreStore struct {
 	UpdatedAt   pgtype.Timestamptz
 	CreatorID   string
 	ThemeID     int32
+	Tagline     pgtype.Text
 }
 
 type StoreTheme struct {

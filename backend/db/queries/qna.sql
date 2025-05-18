@@ -19,13 +19,24 @@ SELECT
   qna_answers."updatedAt" AS answer_updated_at
 FROM qna.questions AS qna_questions
 LEFT JOIN qna.answers AS qna_answers ON qna_questions."ID" = qna_answers."questionID"
-WHERE qna_questions."creatorID" = $1;
+WHERE qna_questions."creatorID" = $1
+ORDER BY qna_questions."isPublic" DESC, qna_questions."createdAt" DESC;
+
+-- name: GetQuestionsByStatus :many
+SELECT *
+FROM qna.questions
+WHERE "status" = $1;
 
 -- name: UpdateQuestionStatus :one
 UPDATE qna.questions
 SET "status" = $2, "updatedAt" = NOW()
 WHERE "ID" = $1 AND "creatorID" = $3
 RETURNING *;
+
+-- name: UpdateQuestionPublicity :exec
+UPDATE qna.questions
+SET "isPublic" = $2, "updatedAt" = NOW()
+WHERE "ID" = $1;
 
 -- name: GetQuestion :one
 SELECT * FROM qna.questions

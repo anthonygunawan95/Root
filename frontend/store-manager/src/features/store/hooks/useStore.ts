@@ -3,7 +3,7 @@ import { useAuthState } from '@/state'
 import { useEffect } from 'react'
 
 export const useStore = () => {
-  const { isAuthenticated, userID } = useAuthState()
+  const { isAuthenticated, userID, setFirstName } = useAuthState()
 
   const shouldFetch = isAuthenticated && userID !== null
   const { data, loading, error, refetch } = useStoreDetailsQuery({
@@ -19,6 +19,7 @@ export const useStore = () => {
   useEffect(() => {
     if (data) {
       localStorage.setItem('storeID', data.store_stores[0]?.ID || '') //todo: remove
+      setFirstName(data.store_stores[0]?.user.fullName.split(' ')[0])
     }
   }, [data])
 

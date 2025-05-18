@@ -78,7 +78,7 @@ INSERT INTO store.stores
     ("creatorID", name, description, slug, settings)
 VALUES
     ($1, $2, $3, $4, $5)
-RETURNING "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID"
+RETURNING "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline
 `
 
 type CreateStoreParams struct {
@@ -223,7 +223,7 @@ func (q *Queries) GetProducts(ctx context.Context, storeid pgtype.UUID) ([]Store
 }
 
 const getStore = `-- name: GetStore :one
-SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID" FROM store.stores WHERE "slug" = $1
+SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline FROM store.stores WHERE "slug" = $1
 `
 
 // store
@@ -241,12 +241,13 @@ func (q *Queries) GetStore(ctx context.Context, slug string) (StoreStore, error)
 		&i.UpdatedAt,
 		&i.CreatorID,
 		&i.ThemeID,
+		&i.Tagline,
 	)
 	return i, err
 }
 
 const getStoreByCreatorID = `-- name: GetStoreByCreatorID :one
-SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID" FROM store.stores WHERE "creatorID" = $1
+SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline FROM store.stores WHERE "creatorID" = $1
 `
 
 func (q *Queries) GetStoreByCreatorID(ctx context.Context, creatorid string) (StoreStore, error) {
@@ -263,12 +264,13 @@ func (q *Queries) GetStoreByCreatorID(ctx context.Context, creatorid string) (St
 		&i.UpdatedAt,
 		&i.CreatorID,
 		&i.ThemeID,
+		&i.Tagline,
 	)
 	return i, err
 }
 
 const getStoreByID = `-- name: GetStoreByID :one
-SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID" FROM store.stores WHERE "ID" = $1
+SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline FROM store.stores WHERE "ID" = $1
 `
 
 func (q *Queries) GetStoreByID(ctx context.Context, id pgtype.UUID) (StoreStore, error) {
@@ -285,12 +287,13 @@ func (q *Queries) GetStoreByID(ctx context.Context, id pgtype.UUID) (StoreStore,
 		&i.UpdatedAt,
 		&i.CreatorID,
 		&i.ThemeID,
+		&i.Tagline,
 	)
 	return i, err
 }
 
 const getStoreBySlug = `-- name: GetStoreBySlug :one
-SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID" FROM store.stores WHERE "slug" = $1
+SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline FROM store.stores WHERE "slug" = $1
 `
 
 func (q *Queries) GetStoreBySlug(ctx context.Context, slug string) (StoreStore, error) {
@@ -307,6 +310,7 @@ func (q *Queries) GetStoreBySlug(ctx context.Context, slug string) (StoreStore, 
 		&i.UpdatedAt,
 		&i.CreatorID,
 		&i.ThemeID,
+		&i.Tagline,
 	)
 	return i, err
 }

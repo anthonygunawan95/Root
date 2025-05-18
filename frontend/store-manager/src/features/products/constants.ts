@@ -294,10 +294,10 @@ export const productFormSchema = z
     // Discount validation
     if (data.discount !== null && data.discount !== undefined) {
       const parsedDiscount = Number(data.discount)
-      if (isNaN(parsedDiscount)) {
+      if (isNaN(parsedDiscount) || parsedDiscount < 0 || parsedDiscount > 100) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: 'Discount must be a valid number',
+          message: 'Discount must be a valid number between 0 and 100',
           path: ['discount'],
         })
       }

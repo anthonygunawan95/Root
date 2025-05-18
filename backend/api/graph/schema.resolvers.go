@@ -553,6 +553,17 @@ func (r *mutationResolver) RejectQuestion(ctx context.Context, input model.Rejec
 	}, nil
 }
 
+// UpdateQuestionPublicity is the resolver for the updateQuestionPublicity field.
+func (r *mutationResolver) UpdateQuestionPublicity(ctx context.Context, questionID string, isPublic bool) (bool, error) {
+	// update question publicity
+	_, err := r.qna.UpdateQuestionPublicity(ctx, questionID, isPublic)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
+}
+
 // CreateFundraisingCampaign is the resolver for the createFundraisingCampaign field.
 func (r *mutationResolver) CreateFundraisingCampaign(ctx context.Context, input model.CreateFundraisingCampaignInput) (*model.FundraisingCampaign, error) {
 	// get user from context
@@ -980,21 +991,22 @@ func (r *queryResolver) CreatorQuestions(ctx context.Context) ([]*model.Question
 	for _, q := range questions {
 
 		var reasonRejected *string
-    if q.ReasonRejected.Valid {  // Changed from Status to Valid
-        reason := q.ReasonRejected.String
-        reasonRejected = &reason
-    }
+		if q.ReasonRejected.Valid { // Changed from Status to Valid
+			reason := q.ReasonRejected.String
+			reasonRejected = &reason
+		}
 
 		questionsModel = append(questionsModel, &model.Question{
-			ID:           UUIDToString(q.QuestionID),
-			UserEmail:    q.UserEmail,
-			ProductID:    UUIDToString(q.ProductID),
-			CreatorID:    q.CreatorID,
-			QuestionText: q.QuestionText,
+			ID:             UUIDToString(q.QuestionID),
+			UserEmail:      q.UserEmail,
+			ProductID:      UUIDToString(q.ProductID),
+			CreatorID:      q.CreatorID,
+			QuestionText:   q.QuestionText,
+			IsPublic:       q.IsPublic,
 			ReasonRejected: reasonRejected,
-			Status:       model.QuestionStatus(q.Status),
-			CreatedAt:    TimestampToString(q.CreatedAt),
-			UpdatedAt:    TimestampToString(q.UpdatedAt),
+			Status:         model.QuestionStatus(q.Status),
+			CreatedAt:      TimestampToString(q.CreatedAt),
+			UpdatedAt:      TimestampToString(q.UpdatedAt),
 			Answer: &model.Answer{
 				ID:         UUIDToString(q.AnswerID),
 				QuestionID: UUIDToString(q.QuestionID),
