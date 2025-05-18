@@ -16,6 +16,10 @@ import { ThemesPage } from './pages/Themes/ThemesPage'
 import { ThemeDetailsPage } from './pages/Themes/ThemeDetailsPage'
 import AddProductPage from './pages/Products/AddProductPage'
 import EditProductPage from './pages/Products/EditProductPage'
+import { OnboardingProfilePage } from './pages/Onboarding/OnboardingProfile'
+import { OnboardingStorePage } from './pages/Onboarding/OnboardingStore'
+import { OnboardingSocialMediaPage } from './pages/Onboarding/OnboardingSocialMedia'
+import { OnboardingSuccessPage } from './pages/Onboarding/OnboardingSuccess'
 export const App = () => {
   return (
     <ApolloProvider>
@@ -23,10 +27,25 @@ export const App = () => {
         <Routes>
           <Route path={ROUTES.SIGN_IN} element={<SignInPage />} />
           <Route path={ROUTES.SIGN_UP} element={<SignUpPage />} />
-          <Route path={ROUTES.ONBOARDING} element={<OnboardingPage />} />
 
           {/** Authenticated Routes */}
           <Route element={<Layout />}>
+            <Route
+              path={ROUTES.ONBOARDING_PROFILE}
+              element={<OnboardingProfilePage />}
+            />
+            <Route
+              path={ROUTES.ONBOARDING_STORE}
+              element={<OnboardingStorePage />}
+            />
+            <Route
+              path={ROUTES.ONBOARDING_SOCIALS}
+              element={<OnboardingSocialMediaPage />}
+            />
+            <Route
+              path={ROUTES.ONBOARDING_SUCCESS}
+              element={<OnboardingSuccessPage />}
+            />
             <Route path={ROUTES.HOME} element={<Homepage />} />
             <Route path={ROUTES.STORE} element={<StorePage />} />
             <Route path={ROUTES.ADD_PRODUCT} element={<AddProductPage />} />

@@ -1,3 +1,13 @@
-mutation CreateStore($name: String!, $description: String, $slug: String!) {
-  createStore(name: $name, description: $description, slug: $slug)
+mutation CreateStore(
+  $name: String!
+  $description: String
+  $slug: String!
+  $categories: [String!]!
+) {
+  createStore(
+    name: $name
+    description: $description
+    slug: $slug
+    categories: $categories
+  )
 }

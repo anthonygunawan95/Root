@@ -49,6 +49,7 @@ select_permissions:
     permission:
       columns:
         - ID
+        - categories
         - createdAt
         - creatorID
         - description
@@ -64,6 +65,7 @@ select_permissions:
     permission:
       columns:
         - ID
+        - categories
         - createdAt
         - creatorID
         - description

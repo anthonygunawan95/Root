@@ -5,7 +5,7 @@ import { Loading } from '../Loading'
 import { cva } from 'class-variance-authority'
 
 const buttonVariants = {
-  primary: tw`bg-primary text-primary-foreground shadow`,
+  primary: tw`bg-primary-button text-primary-foreground shadow`,
   dark: tw`bg-gray-700 text-white shadow-sm`,
   destructive: tw`bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90`,
   outline: tw`border border-primary-border bg-background shadow-sm hover:bg-accent hover:text-accent-foreground`,

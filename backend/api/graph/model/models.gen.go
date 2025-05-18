@@ -204,6 +204,12 @@ type Store struct {
 	UpdatedAt   string  `json:"updatedAt"`
 }
 
+type StoreCategory struct {
+	ID           string `json:"id"`
+	Value        string `json:"value"`
+	DisplayValue string `json:"displayValue"`
+}
+
 type Tip struct {
 	ID          string  `json:"id"`
 	UserEmail   string  `json:"userEmail"`

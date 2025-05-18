@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 13.20 (Debian 13.20-1.pgdg120+1)
--- Dumped by pg_dump version 13.20 (Debian 13.20-1.pgdg120+1)
+-- Dumped from database version 13.18 (Debian 13.18-1.pgdg120+1)
+-- Dumped by pg_dump version 13.18 (Debian 13.18-1.pgdg120+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -233,19 +233,6 @@ CREATE TYPE public.user_role AS ENUM (
 
 
 ALTER TYPE public.user_role OWNER TO postgres;
-
---
--- Name: product_status; Type: TYPE; Schema: store; Owner: postgres
---
-
-CREATE TYPE store.product_status AS ENUM (
-    'active',
-    'inactive',
-    'draft'
-);
-
-
-ALTER TYPE store.product_status OWNER TO postgres;
 
 --
 -- Name: product_type; Type: TYPE; Schema: store; Owner: postgres
@@ -1019,6 +1006,18 @@ CREATE TABLE requests.responses (
 ALTER TABLE requests.responses OWNER TO postgres;
 
 --
+-- Name: categories; Type: TABLE; Schema: store; Owner: postgres
+--
+
+CREATE TABLE store.categories (
+    value character varying NOT NULL,
+    display_value character varying NOT NULL
+);
+
+
+ALTER TABLE store.categories OWNER TO postgres;
+
+--
 -- Name: products; Type: TABLE; Schema: store; Owner: postgres
 --
 
@@ -1046,6 +1045,18 @@ CREATE TABLE store.products (
 ALTER TABLE store.products OWNER TO postgres;
 
 --
+-- Name: store_categories; Type: TABLE; Schema: store; Owner: postgres
+--
+
+CREATE TABLE store.store_categories (
+    "storeID" uuid NOT NULL,
+    category character varying NOT NULL
+);
+
+
+ALTER TABLE store.store_categories OWNER TO postgres;
+
+--
 -- Name: stores; Type: TABLE; Schema: store; Owner: postgres
 --
 
@@ -1059,7 +1070,9 @@ CREATE TABLE store.stores (
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT now(),
     "creatorID" character varying NOT NULL,
-    "themeID" integer DEFAULT 1 NOT NULL
+    "themeID" integer DEFAULT 1 NOT NULL,
+    tagline character varying,
+    categories text
 );
 
 
@@ -1522,11 +1535,35 @@ ALTER TABLE ONLY requests.responses
 
 
 --
+-- Name: categories categories_pkey; Type: CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.categories
+    ADD CONSTRAINT categories_pkey PRIMARY KEY (value);
+
+
+--
+-- Name: categories categories_value_key; Type: CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.categories
+    ADD CONSTRAINT categories_value_key UNIQUE (value);
+
+
+--
 -- Name: products products_pkey; Type: CONSTRAINT; Schema: store; Owner: postgres
 --
 
 ALTER TABLE ONLY store.products
     ADD CONSTRAINT products_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: store_categories store_categories_pkey; Type: CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.store_categories
+    ADD CONSTRAINT store_categories_pkey PRIMARY KEY ("storeID", category);
 
 
 --
@@ -1608,6 +1645,20 @@ CREATE INDEX hdb_scheduled_event_status ON hdb_catalog.hdb_scheduled_events USIN
 --
 
 CREATE UNIQUE INDEX hdb_version_one_row ON hdb_catalog.hdb_version USING btree (((version IS NOT NULL)));
+
+
+--
+-- Name: category_index; Type: INDEX; Schema: store; Owner: postgres
+--
+
+CREATE INDEX category_index ON store.store_categories USING btree (category);
+
+
+--
+-- Name: storeID_index; Type: INDEX; Schema: store; Owner: postgres
+--
+
+CREATE INDEX "storeID_index" ON store.store_categories USING btree ("storeID");
 
 
 --
@@ -1938,6 +1989,14 @@ ALTER TABLE ONLY requests.responses
 
 ALTER TABLE ONLY store.products
     ADD CONSTRAINT products_storeid_fkey FOREIGN KEY ("storeID") REFERENCES store.stores("ID");
+
+
+--
+-- Name: store_categories store_categories_storeID_fkey; Type: FK CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.store_categories
+    ADD CONSTRAINT "store_categories_storeID_fkey" FOREIGN KEY ("storeID") REFERENCES store.stores("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

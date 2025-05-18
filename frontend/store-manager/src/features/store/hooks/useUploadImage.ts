@@ -8,6 +8,7 @@ export const useUploadImage = () => {
 
   const uploadProfilePicture = async (file: File) => {
     try {
+      setLoading(true)
       const formData = new FormData()
       formData.append('file', file)
       formData.append('userID', userID || '')
@@ -37,6 +38,7 @@ export const useUploadImage = () => {
       console.error('Upload error:', error)
       // Optionally show error to user
       setLoading(false)
+      return null
     }
   }
 

@@ -10,6 +10,7 @@ export default {
         primary: {
           // DEFAULT: "rgb(93, 57, 192)",
           // hover: "rgba(93, 57, 192, 0.5)",
+          button: '#157147',
           DEFAULT: 'var(--primary)',
           foreground: '#fff',
           border: 'var(--primary-border)',

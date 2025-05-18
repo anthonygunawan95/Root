@@ -278,6 +278,7 @@ export type MutationCreateProductArgs = {
 
 
 export type MutationCreateStoreArgs = {
+  categories: Array<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   slug: Scalars['String']['input'];
@@ -420,11 +421,13 @@ export type Query = {
   creatorFundraisingCampaigns: Array<FundraisingCampaign>;
   creatorQuestions: Array<Question>;
   creatorTips: Array<ProductWithTips>;
+  isStoreSlugAvailable: Scalars['Boolean']['output'];
   payPerViewContent: PayPerViewContent;
   ping: Scalars['String']['output'];
   product: Product;
   products: Array<Product>;
   store: Store;
+  storeCategories: Array<StoreCategory>;
   updateProfile: Scalars['Boolean']['output'];
   whoami: User;
 };
@@ -433,6 +436,11 @@ export type Query = {
 export type QueryAvailableTimeSlotsArgs = {
   date: Scalars['DateTime']['input'];
   productID: Scalars['String']['input'];
+};
+
+
+export type QueryIsStoreSlugAvailableArgs = {
+  slug: Scalars['String']['input'];
 };
 
 
@@ -511,6 +519,13 @@ export type Store = {
   settings?: Maybe<Scalars['JSON']['output']>;
   slug: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
+};
+
+export type StoreCategory = {
+  __typename?: 'StoreCategory';
+  displayValue: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  value: Scalars['String']['output'];
 };
 
 /** Boolean expression to compare columns of type "String". All fields are combined with logical 'AND'. */
@@ -6606,10 +6621,18 @@ export type Mutation_Root = {
   delete_requests_responses?: Maybe<Requests_Responses_Mutation_Response>;
   /** delete single row from the table: "requests.responses" */
   delete_requests_responses_by_pk?: Maybe<Requests_Responses>;
+  /** delete data from the table: "store.categories" */
+  delete_store_categories?: Maybe<Store_Categories_Mutation_Response>;
+  /** delete single row from the table: "store.categories" */
+  delete_store_categories_by_pk?: Maybe<Store_Categories>;
   /** delete data from the table: "store.products" */
   delete_store_products?: Maybe<Store_Products_Mutation_Response>;
   /** delete single row from the table: "store.products" */
   delete_store_products_by_pk?: Maybe<Store_Products>;
+  /** delete data from the table: "store.store_categories" */
+  delete_store_store_categories?: Maybe<Store_Store_Categories_Mutation_Response>;
+  /** delete single row from the table: "store.store_categories" */
+  delete_store_store_categories_by_pk?: Maybe<Store_Store_Categories>;
   /** delete data from the table: "store.stores" */
   delete_store_stores?: Maybe<Store_Stores_Mutation_Response>;
   /** delete single row from the table: "store.stores" */
@@ -6742,10 +6765,18 @@ export type Mutation_Root = {
   insert_requests_responses?: Maybe<Requests_Responses_Mutation_Response>;
   /** insert a single row into the table: "requests.responses" */
   insert_requests_responses_one?: Maybe<Requests_Responses>;
+  /** insert data into the table: "store.categories" */
+  insert_store_categories?: Maybe<Store_Categories_Mutation_Response>;
+  /** insert a single row into the table: "store.categories" */
+  insert_store_categories_one?: Maybe<Store_Categories>;
   /** insert data into the table: "store.products" */
   insert_store_products?: Maybe<Store_Products_Mutation_Response>;
   /** insert a single row into the table: "store.products" */
   insert_store_products_one?: Maybe<Store_Products>;
+  /** insert data into the table: "store.store_categories" */
+  insert_store_store_categories?: Maybe<Store_Store_Categories_Mutation_Response>;
+  /** insert a single row into the table: "store.store_categories" */
+  insert_store_store_categories_one?: Maybe<Store_Store_Categories>;
   /** insert data into the table: "store.stores" */
   insert_store_stores?: Maybe<Store_Stores_Mutation_Response>;
   /** insert a single row into the table: "store.stores" */
@@ -6946,12 +6977,24 @@ export type Mutation_Root = {
   update_requests_responses_by_pk?: Maybe<Requests_Responses>;
   /** update multiples rows of table: "requests.responses" */
   update_requests_responses_many?: Maybe<Array<Maybe<Requests_Responses_Mutation_Response>>>;
+  /** update data of the table: "store.categories" */
+  update_store_categories?: Maybe<Store_Categories_Mutation_Response>;
+  /** update single row of the table: "store.categories" */
+  update_store_categories_by_pk?: Maybe<Store_Categories>;
+  /** update multiples rows of table: "store.categories" */
+  update_store_categories_many?: Maybe<Array<Maybe<Store_Categories_Mutation_Response>>>;
   /** update data of the table: "store.products" */
   update_store_products?: Maybe<Store_Products_Mutation_Response>;
   /** update single row of the table: "store.products" */
   update_store_products_by_pk?: Maybe<Store_Products>;
   /** update multiples rows of table: "store.products" */
   update_store_products_many?: Maybe<Array<Maybe<Store_Products_Mutation_Response>>>;
+  /** update data of the table: "store.store_categories" */
+  update_store_store_categories?: Maybe<Store_Store_Categories_Mutation_Response>;
+  /** update single row of the table: "store.store_categories" */
+  update_store_store_categories_by_pk?: Maybe<Store_Store_Categories>;
+  /** update multiples rows of table: "store.store_categories" */
+  update_store_store_categories_many?: Maybe<Array<Maybe<Store_Store_Categories_Mutation_Response>>>;
   /** update data of the table: "store.stores" */
   update_store_stores?: Maybe<Store_Stores_Mutation_Response>;
   /** update single row of the table: "store.stores" */
@@ -7053,6 +7096,7 @@ export type Mutation_RootCreateProductArgs = {
 
 /** mutation root */
 export type Mutation_RootCreateStoreArgs = {
+  categories: Array<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   slug: Scalars['String']['input'];
@@ -7436,6 +7480,18 @@ export type Mutation_RootDelete_Requests_Responses_By_PkArgs = {
 
 
 /** mutation root */
+export type Mutation_RootDelete_Store_CategoriesArgs = {
+  where: Store_Categories_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Store_Categories_By_PkArgs = {
+  value: Scalars['String']['input'];
+};
+
+
+/** mutation root */
 export type Mutation_RootDelete_Store_ProductsArgs = {
   where: Store_Products_Bool_Exp;
 };
@@ -7444,6 +7500,19 @@ export type Mutation_RootDelete_Store_ProductsArgs = {
 /** mutation root */
 export type Mutation_RootDelete_Store_Products_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Store_Store_CategoriesArgs = {
+  where: Store_Store_Categories_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Store_Store_Categories_By_PkArgs = {
+  category: Scalars['String']['input'];
+  storeID: Scalars['uuid']['input'];
 };
 
 
@@ -7904,6 +7973,20 @@ export type Mutation_RootInsert_Requests_Responses_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_Store_CategoriesArgs = {
+  objects: Array<Store_Categories_Insert_Input>;
+  on_conflict?: InputMaybe<Store_Categories_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Store_Categories_OneArgs = {
+  object: Store_Categories_Insert_Input;
+  on_conflict?: InputMaybe<Store_Categories_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_Store_ProductsArgs = {
   objects: Array<Store_Products_Insert_Input>;
   on_conflict?: InputMaybe<Store_Products_On_Conflict>;
@@ -7914,6 +7997,20 @@ export type Mutation_RootInsert_Store_ProductsArgs = {
 export type Mutation_RootInsert_Store_Products_OneArgs = {
   object: Store_Products_Insert_Input;
   on_conflict?: InputMaybe<Store_Products_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Store_Store_CategoriesArgs = {
+  objects: Array<Store_Store_Categories_Insert_Input>;
+  on_conflict?: InputMaybe<Store_Store_Categories_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Store_Store_Categories_OneArgs = {
+  object: Store_Store_Categories_Insert_Input;
+  on_conflict?: InputMaybe<Store_Store_Categories_On_Conflict>;
 };
 
 
@@ -8688,6 +8785,26 @@ export type Mutation_RootUpdate_Requests_Responses_ManyArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdate_Store_CategoriesArgs = {
+  _set?: InputMaybe<Store_Categories_Set_Input>;
+  where: Store_Categories_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Store_Categories_By_PkArgs = {
+  _set?: InputMaybe<Store_Categories_Set_Input>;
+  pk_columns: Store_Categories_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Store_Categories_ManyArgs = {
+  updates: Array<Store_Categories_Updates>;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdate_Store_ProductsArgs = {
   _append?: InputMaybe<Store_Products_Append_Input>;
   _delete_at_path?: InputMaybe<Store_Products_Delete_At_Path_Input>;
@@ -8716,6 +8833,26 @@ export type Mutation_RootUpdate_Store_Products_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Store_Products_ManyArgs = {
   updates: Array<Store_Products_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Store_Store_CategoriesArgs = {
+  _set?: InputMaybe<Store_Store_Categories_Set_Input>;
+  where: Store_Store_Categories_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Store_Store_Categories_By_PkArgs = {
+  _set?: InputMaybe<Store_Store_Categories_Set_Input>;
+  pk_columns: Store_Store_Categories_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Store_Store_Categories_ManyArgs = {
+  updates: Array<Store_Store_Categories_Updates>;
 };
 
 
@@ -11605,6 +11742,7 @@ export type Query_Root = {
   fundraising_contributions_aggregate: Fundraising_Contributions_Aggregate;
   /** fetch data from the table: "fundraising.contributions" using primary key columns */
   fundraising_contributions_by_pk?: Maybe<Fundraising_Contributions>;
+  isStoreSlugAvailable: Scalars['Boolean']['output'];
   /** fetch data from the table: "link.clicks" */
   link_clicks: Array<Link_Clicks>;
   /** fetch aggregated fields from the table: "link.clicks" */
@@ -11688,12 +11826,25 @@ export type Query_Root = {
   /** fetch data from the table: "requests.responses" using primary key columns */
   requests_responses_by_pk?: Maybe<Requests_Responses>;
   store: Store;
+  storeCategories: Array<StoreCategory>;
+  /** fetch data from the table: "store.categories" */
+  store_categories: Array<Store_Categories>;
+  /** fetch aggregated fields from the table: "store.categories" */
+  store_categories_aggregate: Store_Categories_Aggregate;
+  /** fetch data from the table: "store.categories" using primary key columns */
+  store_categories_by_pk?: Maybe<Store_Categories>;
   /** fetch data from the table: "store.products" */
   store_products: Array<Store_Products>;
   /** fetch aggregated fields from the table: "store.products" */
   store_products_aggregate: Store_Products_Aggregate;
   /** fetch data from the table: "store.products" using primary key columns */
   store_products_by_pk?: Maybe<Store_Products>;
+  /** fetch data from the table: "store.store_categories" */
+  store_store_categories: Array<Store_Store_Categories>;
+  /** fetch aggregated fields from the table: "store.store_categories" */
+  store_store_categories_aggregate: Store_Store_Categories_Aggregate;
+  /** fetch data from the table: "store.store_categories" using primary key columns */
+  store_store_categories_by_pk?: Maybe<Store_Store_Categories>;
   /** fetch data from the table: "store.stores" */
   store_stores: Array<Store_Stores>;
   /** fetch aggregated fields from the table: "store.stores" */
@@ -12118,6 +12269,11 @@ export type Query_RootFundraising_Contributions_By_PkArgs = {
 };
 
 
+export type Query_RootIsStoreSlugAvailableArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
 export type Query_RootLink_ClicksArgs = {
   distinct_on?: InputMaybe<Array<Link_Clicks_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -12437,6 +12593,29 @@ export type Query_RootStoreArgs = {
 };
 
 
+export type Query_RootStore_CategoriesArgs = {
+  distinct_on?: InputMaybe<Array<Store_Categories_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Categories_Order_By>>;
+  where?: InputMaybe<Store_Categories_Bool_Exp>;
+};
+
+
+export type Query_RootStore_Categories_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Store_Categories_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Categories_Order_By>>;
+  where?: InputMaybe<Store_Categories_Bool_Exp>;
+};
+
+
+export type Query_RootStore_Categories_By_PkArgs = {
+  value: Scalars['String']['input'];
+};
+
+
 export type Query_RootStore_ProductsArgs = {
   distinct_on?: InputMaybe<Array<Store_Products_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -12457,6 +12636,30 @@ export type Query_RootStore_Products_AggregateArgs = {
 
 export type Query_RootStore_Products_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootStore_Store_CategoriesArgs = {
+  distinct_on?: InputMaybe<Array<Store_Store_Categories_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Store_Categories_Order_By>>;
+  where?: InputMaybe<Store_Store_Categories_Bool_Exp>;
+};
+
+
+export type Query_RootStore_Store_Categories_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Store_Store_Categories_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Store_Categories_Order_By>>;
+  where?: InputMaybe<Store_Store_Categories_Bool_Exp>;
+};
+
+
+export type Query_RootStore_Store_Categories_By_PkArgs = {
+  category: Scalars['String']['input'];
+  storeID: Scalars['uuid']['input'];
 };
 
 
@@ -12997,6 +13200,142 @@ export type Requests_Responses_Updates = {
   _set?: InputMaybe<Requests_Responses_Set_Input>;
   /** filter the rows which have to be updated */
   where: Requests_Responses_Bool_Exp;
+};
+
+/** columns and relationships of "store.categories" */
+export type Store_Categories = {
+  __typename?: 'store_categories';
+  display_value: Scalars['String']['output'];
+  value: Scalars['String']['output'];
+};
+
+/** aggregated selection of "store.categories" */
+export type Store_Categories_Aggregate = {
+  __typename?: 'store_categories_aggregate';
+  aggregate?: Maybe<Store_Categories_Aggregate_Fields>;
+  nodes: Array<Store_Categories>;
+};
+
+/** aggregate fields of "store.categories" */
+export type Store_Categories_Aggregate_Fields = {
+  __typename?: 'store_categories_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Store_Categories_Max_Fields>;
+  min?: Maybe<Store_Categories_Min_Fields>;
+};
+
+
+/** aggregate fields of "store.categories" */
+export type Store_Categories_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Store_Categories_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "store.categories". All fields are combined with a logical 'AND'. */
+export type Store_Categories_Bool_Exp = {
+  _and?: InputMaybe<Array<Store_Categories_Bool_Exp>>;
+  _not?: InputMaybe<Store_Categories_Bool_Exp>;
+  _or?: InputMaybe<Array<Store_Categories_Bool_Exp>>;
+  display_value?: InputMaybe<String_Comparison_Exp>;
+  value?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "store.categories" */
+export enum Store_Categories_Constraint {
+  /** unique or primary key constraint on columns "value" */
+  CategoriesPkey = 'categories_pkey',
+  /** unique or primary key constraint on columns "value" */
+  CategoriesValueKey = 'categories_value_key'
+}
+
+/** input type for inserting data into table "store.categories" */
+export type Store_Categories_Insert_Input = {
+  display_value?: InputMaybe<Scalars['String']['input']>;
+  value?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Store_Categories_Max_Fields = {
+  __typename?: 'store_categories_max_fields';
+  display_value?: Maybe<Scalars['String']['output']>;
+  value?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Store_Categories_Min_Fields = {
+  __typename?: 'store_categories_min_fields';
+  display_value?: Maybe<Scalars['String']['output']>;
+  value?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "store.categories" */
+export type Store_Categories_Mutation_Response = {
+  __typename?: 'store_categories_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Store_Categories>;
+};
+
+/** on_conflict condition type for table "store.categories" */
+export type Store_Categories_On_Conflict = {
+  constraint: Store_Categories_Constraint;
+  update_columns?: Array<Store_Categories_Update_Column>;
+  where?: InputMaybe<Store_Categories_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "store.categories". */
+export type Store_Categories_Order_By = {
+  display_value?: InputMaybe<Order_By>;
+  value?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: store.categories */
+export type Store_Categories_Pk_Columns_Input = {
+  value: Scalars['String']['input'];
+};
+
+/** select columns of table "store.categories" */
+export enum Store_Categories_Select_Column {
+  /** column name */
+  DisplayValue = 'display_value',
+  /** column name */
+  Value = 'value'
+}
+
+/** input type for updating data in table "store.categories" */
+export type Store_Categories_Set_Input = {
+  display_value?: InputMaybe<Scalars['String']['input']>;
+  value?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "store_categories" */
+export type Store_Categories_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Store_Categories_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Store_Categories_Stream_Cursor_Value_Input = {
+  display_value?: InputMaybe<Scalars['String']['input']>;
+  value?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "store.categories" */
+export enum Store_Categories_Update_Column {
+  /** column name */
+  DisplayValue = 'display_value',
+  /** column name */
+  Value = 'value'
+}
+
+export type Store_Categories_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Store_Categories_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Store_Categories_Bool_Exp;
 };
 
 /** columns and relationships of "store.products" */
@@ -13819,10 +14158,146 @@ export type Store_Products_Variance_Order_By = {
   price?: InputMaybe<Order_By>;
 };
 
+/** columns and relationships of "store.store_categories" */
+export type Store_Store_Categories = {
+  __typename?: 'store_store_categories';
+  category: Scalars['String']['output'];
+  storeID: Scalars['uuid']['output'];
+};
+
+/** aggregated selection of "store.store_categories" */
+export type Store_Store_Categories_Aggregate = {
+  __typename?: 'store_store_categories_aggregate';
+  aggregate?: Maybe<Store_Store_Categories_Aggregate_Fields>;
+  nodes: Array<Store_Store_Categories>;
+};
+
+/** aggregate fields of "store.store_categories" */
+export type Store_Store_Categories_Aggregate_Fields = {
+  __typename?: 'store_store_categories_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Store_Store_Categories_Max_Fields>;
+  min?: Maybe<Store_Store_Categories_Min_Fields>;
+};
+
+
+/** aggregate fields of "store.store_categories" */
+export type Store_Store_Categories_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Store_Store_Categories_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "store.store_categories". All fields are combined with a logical 'AND'. */
+export type Store_Store_Categories_Bool_Exp = {
+  _and?: InputMaybe<Array<Store_Store_Categories_Bool_Exp>>;
+  _not?: InputMaybe<Store_Store_Categories_Bool_Exp>;
+  _or?: InputMaybe<Array<Store_Store_Categories_Bool_Exp>>;
+  category?: InputMaybe<String_Comparison_Exp>;
+  storeID?: InputMaybe<Uuid_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "store.store_categories" */
+export enum Store_Store_Categories_Constraint {
+  /** unique or primary key constraint on columns "storeID", "category" */
+  StoreCategoriesPkey = 'store_categories_pkey'
+}
+
+/** input type for inserting data into table "store.store_categories" */
+export type Store_Store_Categories_Insert_Input = {
+  category?: InputMaybe<Scalars['String']['input']>;
+  storeID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** aggregate max on columns */
+export type Store_Store_Categories_Max_Fields = {
+  __typename?: 'store_store_categories_max_fields';
+  category?: Maybe<Scalars['String']['output']>;
+  storeID?: Maybe<Scalars['uuid']['output']>;
+};
+
+/** aggregate min on columns */
+export type Store_Store_Categories_Min_Fields = {
+  __typename?: 'store_store_categories_min_fields';
+  category?: Maybe<Scalars['String']['output']>;
+  storeID?: Maybe<Scalars['uuid']['output']>;
+};
+
+/** response of any mutation on the table "store.store_categories" */
+export type Store_Store_Categories_Mutation_Response = {
+  __typename?: 'store_store_categories_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Store_Store_Categories>;
+};
+
+/** on_conflict condition type for table "store.store_categories" */
+export type Store_Store_Categories_On_Conflict = {
+  constraint: Store_Store_Categories_Constraint;
+  update_columns?: Array<Store_Store_Categories_Update_Column>;
+  where?: InputMaybe<Store_Store_Categories_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "store.store_categories". */
+export type Store_Store_Categories_Order_By = {
+  category?: InputMaybe<Order_By>;
+  storeID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: store.store_categories */
+export type Store_Store_Categories_Pk_Columns_Input = {
+  category: Scalars['String']['input'];
+  storeID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "store.store_categories" */
+export enum Store_Store_Categories_Select_Column {
+  /** column name */
+  Category = 'category',
+  /** column name */
+  StoreId = 'storeID'
+}
+
+/** input type for updating data in table "store.store_categories" */
+export type Store_Store_Categories_Set_Input = {
+  category?: InputMaybe<Scalars['String']['input']>;
+  storeID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** Streaming cursor of the table "store_store_categories" */
+export type Store_Store_Categories_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Store_Store_Categories_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Store_Store_Categories_Stream_Cursor_Value_Input = {
+  category?: InputMaybe<Scalars['String']['input']>;
+  storeID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** update columns of table "store.store_categories" */
+export enum Store_Store_Categories_Update_Column {
+  /** column name */
+  Category = 'category',
+  /** column name */
+  StoreId = 'storeID'
+}
+
+export type Store_Store_Categories_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Store_Store_Categories_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Store_Store_Categories_Bool_Exp;
+};
+
 /** columns and relationships of "store.stores" */
 export type Store_Stores = {
   __typename?: 'store_stores';
   ID: Scalars['uuid']['output'];
+  categories?: Maybe<Scalars['String']['output']>;
   /** An array relationship */
   course_details: Array<Content_Course_Details>;
   /** An aggregate relationship */
@@ -14066,6 +14541,7 @@ export type Store_Stores_Bool_Exp = {
   _and?: InputMaybe<Array<Store_Stores_Bool_Exp>>;
   _not?: InputMaybe<Store_Stores_Bool_Exp>;
   _or?: InputMaybe<Array<Store_Stores_Bool_Exp>>;
+  categories?: InputMaybe<String_Comparison_Exp>;
   course_details?: InputMaybe<Content_Course_Details_Bool_Exp>;
   course_details_aggregate?: InputMaybe<Content_Course_Details_Aggregate_Bool_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
@@ -14121,6 +14597,7 @@ export type Store_Stores_Inc_Input = {
 /** input type for inserting data into table "store.stores" */
 export type Store_Stores_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  categories?: InputMaybe<Scalars['String']['input']>;
   course_details?: InputMaybe<Content_Course_Details_Arr_Rel_Insert_Input>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
@@ -14144,6 +14621,7 @@ export type Store_Stores_Insert_Input = {
 export type Store_Stores_Max_Fields = {
   __typename?: 'store_stores_max_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
+  categories?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
@@ -14157,6 +14635,7 @@ export type Store_Stores_Max_Fields = {
 /** order by max() on columns of table "store.stores" */
 export type Store_Stores_Max_Order_By = {
   ID?: InputMaybe<Order_By>;
+  categories?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   description?: InputMaybe<Order_By>;
@@ -14171,6 +14650,7 @@ export type Store_Stores_Max_Order_By = {
 export type Store_Stores_Min_Fields = {
   __typename?: 'store_stores_min_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
+  categories?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
@@ -14184,6 +14664,7 @@ export type Store_Stores_Min_Fields = {
 /** order by min() on columns of table "store.stores" */
 export type Store_Stores_Min_Order_By = {
   ID?: InputMaybe<Order_By>;
+  categories?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   description?: InputMaybe<Order_By>;
@@ -14220,6 +14701,7 @@ export type Store_Stores_On_Conflict = {
 /** Ordering options when selecting data from "store.stores". */
 export type Store_Stores_Order_By = {
   ID?: InputMaybe<Order_By>;
+  categories?: InputMaybe<Order_By>;
   course_details_aggregate?: InputMaybe<Content_Course_Details_Aggregate_Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
@@ -14253,6 +14735,8 @@ export type Store_Stores_Prepend_Input = {
 export enum Store_Stores_Select_Column {
   /** column name */
   Id = 'ID',
+  /** column name */
+  Categories = 'categories',
   /** column name */
   CreatedAt = 'createdAt',
   /** column name */
@@ -14290,6 +14774,7 @@ export enum Store_Stores_Select_Column_Store_Stores_Aggregate_Bool_Exp_Bool_Or_A
 /** input type for updating data in table "store.stores" */
 export type Store_Stores_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  categories?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
@@ -14346,6 +14831,7 @@ export type Store_Stores_Stream_Cursor_Input = {
 /** Initial value of the column from where the streaming should start */
 export type Store_Stores_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  categories?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
@@ -14373,6 +14859,8 @@ export type Store_Stores_Sum_Order_By = {
 export enum Store_Stores_Update_Column {
   /** column name */
   Id = 'ID',
+  /** column name */
+  Categories = 'categories',
   /** column name */
   CreatedAt = 'createdAt',
   /** column name */
@@ -14990,6 +15478,14 @@ export type Subscription_Root = {
   requests_responses_by_pk?: Maybe<Requests_Responses>;
   /** fetch data from the table in a streaming manner: "requests.responses" */
   requests_responses_stream: Array<Requests_Responses>;
+  /** fetch data from the table: "store.categories" */
+  store_categories: Array<Store_Categories>;
+  /** fetch aggregated fields from the table: "store.categories" */
+  store_categories_aggregate: Store_Categories_Aggregate;
+  /** fetch data from the table: "store.categories" using primary key columns */
+  store_categories_by_pk?: Maybe<Store_Categories>;
+  /** fetch data from the table in a streaming manner: "store.categories" */
+  store_categories_stream: Array<Store_Categories>;
   /** fetch data from the table: "store.products" */
   store_products: Array<Store_Products>;
   /** fetch aggregated fields from the table: "store.products" */
@@ -14998,6 +15494,14 @@ export type Subscription_Root = {
   store_products_by_pk?: Maybe<Store_Products>;
   /** fetch data from the table in a streaming manner: "store.products" */
   store_products_stream: Array<Store_Products>;
+  /** fetch data from the table: "store.store_categories" */
+  store_store_categories: Array<Store_Store_Categories>;
+  /** fetch aggregated fields from the table: "store.store_categories" */
+  store_store_categories_aggregate: Store_Store_Categories_Aggregate;
+  /** fetch data from the table: "store.store_categories" using primary key columns */
+  store_store_categories_by_pk?: Maybe<Store_Store_Categories>;
+  /** fetch data from the table in a streaming manner: "store.store_categories" */
+  store_store_categories_stream: Array<Store_Store_Categories>;
   /** fetch data from the table: "store.stores" */
   store_stores: Array<Store_Stores>;
   /** fetch aggregated fields from the table: "store.stores" */
@@ -15929,6 +16433,36 @@ export type Subscription_RootRequests_Responses_StreamArgs = {
 };
 
 
+export type Subscription_RootStore_CategoriesArgs = {
+  distinct_on?: InputMaybe<Array<Store_Categories_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Categories_Order_By>>;
+  where?: InputMaybe<Store_Categories_Bool_Exp>;
+};
+
+
+export type Subscription_RootStore_Categories_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Store_Categories_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Categories_Order_By>>;
+  where?: InputMaybe<Store_Categories_Bool_Exp>;
+};
+
+
+export type Subscription_RootStore_Categories_By_PkArgs = {
+  value: Scalars['String']['input'];
+};
+
+
+export type Subscription_RootStore_Categories_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Store_Categories_Stream_Cursor_Input>>;
+  where?: InputMaybe<Store_Categories_Bool_Exp>;
+};
+
+
 export type Subscription_RootStore_ProductsArgs = {
   distinct_on?: InputMaybe<Array<Store_Products_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -15956,6 +16490,37 @@ export type Subscription_RootStore_Products_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Store_Products_Stream_Cursor_Input>>;
   where?: InputMaybe<Store_Products_Bool_Exp>;
+};
+
+
+export type Subscription_RootStore_Store_CategoriesArgs = {
+  distinct_on?: InputMaybe<Array<Store_Store_Categories_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Store_Categories_Order_By>>;
+  where?: InputMaybe<Store_Store_Categories_Bool_Exp>;
+};
+
+
+export type Subscription_RootStore_Store_Categories_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Store_Store_Categories_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Store_Store_Categories_Order_By>>;
+  where?: InputMaybe<Store_Store_Categories_Bool_Exp>;
+};
+
+
+export type Subscription_RootStore_Store_Categories_By_PkArgs = {
+  category: Scalars['String']['input'];
+  storeID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootStore_Store_Categories_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Store_Store_Categories_Stream_Cursor_Input>>;
+  where?: InputMaybe<Store_Store_Categories_Bool_Exp>;
 };
 
 
@@ -16587,6 +17152,7 @@ export type CreateStoreMutationVariables = Exact<{
   name: Scalars['String']['input'];
   description?: InputMaybe<Scalars['String']['input']>;
   slug: Scalars['String']['input'];
+  categories: Array<Scalars['String']['input']> | Scalars['String']['input'];
 }>;
 
 
@@ -16638,6 +17204,11 @@ export type GetQuestionsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetQuestionsQuery = { __typename?: 'query_root', creatorQuestions: Array<{ __typename?: 'Question', id: string, userEmail: string, creatorID: string, productID: string, questionText: string, status: QuestionStatus, reasonRejected?: string | null, createdAt: any, updatedAt: any, answer?: { __typename?: 'Answer', id: string, questionID: string, creatorID: string, answerText: string, createdAt: any, updatedAt: any } | null }> };
 
+export type StoreCategoriesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type StoreCategoriesQuery = { __typename?: 'query_root', storeCategories: Array<{ __typename?: 'StoreCategory', value: string, displayValue: string }> };
+
 export type StoreDetailsQueryVariables = Exact<{
   creatorID: String_Comparison_Exp;
 }>;
@@ -16651,6 +17222,13 @@ export type StoreThemesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type StoreThemesQuery = { __typename?: 'query_root', store_theme: Array<{ __typename?: 'store_theme', ID: number, createdAt: any, name: string }> };
+
+export type IsStoreSlugAvailableQueryVariables = Exact<{
+  slug: Scalars['String']['input'];
+}>;
+
+
+export type IsStoreSlugAvailableQuery = { __typename?: 'query_root', isStoreSlugAvailable: boolean };
 
 export type RejectQuestionMutationVariables = Exact<{
   input: RejectQuestionInput;
@@ -17135,8 +17713,13 @@ export type CreateProductMutationHookResult = ReturnType<typeof useCreateProduct
 export type CreateProductMutationResult = Apollo.MutationResult<CreateProductMutation>;
 export type CreateProductMutationOptions = Apollo.BaseMutationOptions<CreateProductMutation, CreateProductMutationVariables>;
 export const CreateStoreDocument = gql`
-    mutation CreateStore($name: String!, $description: String, $slug: String!) {
-  createStore(name: $name, description: $description, slug: $slug)
+    mutation CreateStore($name: String!, $description: String, $slug: String!, $categories: [String!]!) {
+  createStore(
+    name: $name
+    description: $description
+    slug: $slug
+    categories: $categories
+  )
 }
     `;
 export type CreateStoreMutationFn = Apollo.MutationFunction<CreateStoreMutation, CreateStoreMutationVariables>;
@@ -17157,6 +17740,7 @@ export type CreateStoreMutationFn = Apollo.MutationFunction<CreateStoreMutation,
  *      name: // value for 'name'
  *      description: // value for 'description'
  *      slug: // value for 'slug'
+ *      categories: // value for 'categories'
  *   },
  * });
  */
@@ -17370,6 +17954,41 @@ export function useGetQuestionsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptio
 export type GetQuestionsQueryHookResult = ReturnType<typeof useGetQuestionsQuery>;
 export type GetQuestionsLazyQueryHookResult = ReturnType<typeof useGetQuestionsLazyQuery>;
 export type GetQuestionsQueryResult = Apollo.QueryResult<GetQuestionsQuery, GetQuestionsQueryVariables>;
+export const StoreCategoriesDocument = gql`
+    query storeCategories {
+  storeCategories {
+    value
+    displayValue
+  }
+}
+    `;
+
+/**
+ * __useStoreCategoriesQuery__
+ *
+ * To run a query within a React component, call `useStoreCategoriesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useStoreCategoriesQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStoreCategoriesQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useStoreCategoriesQuery(baseOptions?: Apollo.QueryHookOptions<StoreCategoriesQuery, StoreCategoriesQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<StoreCategoriesQuery, StoreCategoriesQueryVariables>(StoreCategoriesDocument, options);
+      }
+export function useStoreCategoriesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<StoreCategoriesQuery, StoreCategoriesQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<StoreCategoriesQuery, StoreCategoriesQueryVariables>(StoreCategoriesDocument, options);
+        }
+export type StoreCategoriesQueryHookResult = ReturnType<typeof useStoreCategoriesQuery>;
+export type StoreCategoriesLazyQueryHookResult = ReturnType<typeof useStoreCategoriesLazyQuery>;
+export type StoreCategoriesQueryResult = Apollo.QueryResult<StoreCategoriesQuery, StoreCategoriesQueryVariables>;
 export const StoreDetailsDocument = gql`
     query storeDetails($creatorID: String_comparison_exp!) {
   store_stores(where: {creatorID: $creatorID}) {
@@ -17467,6 +18086,39 @@ export function useStoreThemesLazyQuery(baseOptions?: Apollo.LazyQueryHookOption
 export type StoreThemesQueryHookResult = ReturnType<typeof useStoreThemesQuery>;
 export type StoreThemesLazyQueryHookResult = ReturnType<typeof useStoreThemesLazyQuery>;
 export type StoreThemesQueryResult = Apollo.QueryResult<StoreThemesQuery, StoreThemesQueryVariables>;
+export const IsStoreSlugAvailableDocument = gql`
+    query IsStoreSlugAvailable($slug: String!) {
+  isStoreSlugAvailable(slug: $slug)
+}
+    `;
+
+/**
+ * __useIsStoreSlugAvailableQuery__
+ *
+ * To run a query within a React component, call `useIsStoreSlugAvailableQuery` and pass it any options that fit your needs.
+ * When your component renders, `useIsStoreSlugAvailableQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useIsStoreSlugAvailableQuery({
+ *   variables: {
+ *      slug: // value for 'slug'
+ *   },
+ * });
+ */
+export function useIsStoreSlugAvailableQuery(baseOptions: Apollo.QueryHookOptions<IsStoreSlugAvailableQuery, IsStoreSlugAvailableQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<IsStoreSlugAvailableQuery, IsStoreSlugAvailableQueryVariables>(IsStoreSlugAvailableDocument, options);
+      }
+export function useIsStoreSlugAvailableLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<IsStoreSlugAvailableQuery, IsStoreSlugAvailableQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<IsStoreSlugAvailableQuery, IsStoreSlugAvailableQueryVariables>(IsStoreSlugAvailableDocument, options);
+        }
+export type IsStoreSlugAvailableQueryHookResult = ReturnType<typeof useIsStoreSlugAvailableQuery>;
+export type IsStoreSlugAvailableLazyQueryHookResult = ReturnType<typeof useIsStoreSlugAvailableLazyQuery>;
+export type IsStoreSlugAvailableQueryResult = Apollo.QueryResult<IsStoreSlugAvailableQuery, IsStoreSlugAvailableQueryVariables>;
 export const RejectQuestionDocument = gql`
     mutation RejectQuestion($input: RejectQuestionInput!) {
   rejectQuestion(input: $input) {

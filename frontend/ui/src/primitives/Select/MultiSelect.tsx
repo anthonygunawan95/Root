@@ -63,7 +63,18 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
         <SelectTrigger
           className={classNames('w-full justify-between', className)}
         >
-          {value.length === 0 ? placeholder : `${value.length} selected`}
+          <p
+            className={classNames(
+              'overflow-hidden text-ellipsis whitespace-nowrap',
+              value.length > 0 ? 'text-black' : 'text-neutral-400'
+            )}
+          >
+            {value.length > 0
+              ? value
+                  .map((v) => options.find((o) => o.value === v)?.label)
+                  .join(', ')
+              : placeholder}
+          </p>
         </SelectTrigger>
         <SelectContent className="w-full p-0" align="start">
           {searchEnabled && (
@@ -104,7 +115,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
         </SelectContent>
       </Select>
 
-      <div className="flex flex-wrap gap-2 mt-2">
+      {/* <div className="flex flex-wrap gap-2 mt-2">
         {value.map((selectedValue) => {
           const option = options.find((o) => o.value === selectedValue)
           if (!option) return null
@@ -123,7 +134,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
             </div>
           )
         })}
-      </div>
+      </div> */}
     </div>
   )
 }

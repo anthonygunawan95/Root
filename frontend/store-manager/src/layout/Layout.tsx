@@ -16,7 +16,6 @@ export const Layout = () => {
       try {
         // Get the JWT token from Clerk
         const token = await getToken()
-        console.log('token', token)
 
         if (!token) {
           // not authenticated, redirect to sign in page
@@ -39,12 +38,15 @@ export const Layout = () => {
   const { setUserID } = useAuthState()
   const { data, loading, error } = useWhoami()
   useEffect(() => {
+    if (!data) return
+
     if (data) {
       setUserID(data.whoami.id)
     }
+
     // if user's info not complete, navigate to onboarding page
     if (!data?.whoami.onboarded) {
-      // navigate(ROUTES.ONBOARDING);
+      navigate(ROUTES.ONBOARDING_STORE)
     }
   }, [data])
 

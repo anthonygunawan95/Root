@@ -16,12 +16,21 @@ UPDATE store.stores
 SET "name" = $2, "description" = $3, "slug" = $4, "isActive" = $5
 WHERE "ID" = $1;
 
--- name: CreateStore :exec
+-- name: CreateStore :one
 INSERT INTO store.stores
     ("creatorID", name, description, slug, settings)
 VALUES
     ($1, $2, $3, $4, $5)
 RETURNING *;
+
+-- name: AddStoreCategory :exec
+INSERT INTO store.store_categories
+    ("storeID", "category")
+VALUES
+    ($1, $2);
+
+-- name: GetStoreCategories :many
+SELECT * FROM store.categories;
 
 -- name: GetProducts :many
 SELECT * FROM store.products WHERE "storeID" = $1;

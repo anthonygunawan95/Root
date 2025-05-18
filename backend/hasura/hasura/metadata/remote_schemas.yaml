@@ -78,7 +78,7 @@
             createFundraisingCampaign(input: CreateFundraisingCampaignInput!): FundraisingCampaign!
             createLink(input: CreateLinkInput!): Boolean!
             createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float, type: String!, metadata: JSON, status: String!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int, discount: Int): Product!
-            createStore(name: String!, description: String, slug: String!): Boolean!
+            createStore(name: String!, description: String, slug: String!, categories: [String!]!): Boolean!
             createTip(input: CreateTipInput!): Boolean!
             deleteProduct(ID: String!): Boolean!
             rejectQuestion(input: RejectQuestionInput!): Question!
@@ -126,11 +126,13 @@
             creatorFundraisingCampaigns: [FundraisingCampaign!]!
             creatorQuestions: [Question!]!
             creatorTips: [ProductWithTips!]!
+            isStoreSlugAvailable(slug: String!): Boolean!
             payPerViewContent(productID: String!): PayPerViewContent!
             ping: String!
             product(ID: String!): Product!
             products(slug: String!): [Product!]!
             store(slug: String!): Store!
+            storeCategories: [StoreCategory!]!
             updateProfile(fullName: String!, phoneNumber: String!): Boolean!
             whoami: User!
           }
@@ -156,6 +158,11 @@
             settings: JSON
             slug: String!
             updatedAt: DateTime!
+          }
+          type StoreCategory {
+            displayValue: String!
+            id: ID!
+            value: String!
           }
           type Tip {
             amount: Int!
@@ -271,59 +278,6 @@
             link: String!
             productID: ID!
           }
-    - role: creator
-      definition:
-        schema: |
-          schema {
-            query: Query
-            mutation: Mutation
-          }
-          scalar DateTime
-          scalar JSON
-          type Mutation {
-            deleteProduct(ID: String!): Boolean!
-          }
-          type Product {
-            createdAt: DateTime!
-            description: String
-            discount: Int
-            id: ID!
-            metadata: JSON
-            name: String!
-            price: Float
-            publishedAt: DateTime
-            shortDescription: String
-            status: ProductStatus!
-            storeID: ID!
-            type: ProductType!
-            updatedAt: DateTime!
-          }
-          type Query {
-            ping: String!
-            product(ID: String!): Product!
-            products(slug: String!): [Product!]!
-          }
-          type Store {
-            id: ID!
-            name: String!
-          }
-          enum ProductStatus {
-            active
-            deleted
-            draft
-            inactive
-          }
-          enum ProductType {
-            calendar
-            chat
-            content
-            course
-            fundraising
-            link
-            qa
-            request
-            tips
-          }
     - role: public
       definition:
         schema: |
@@ -377,6 +331,7 @@
           }
           type Query {
             availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
+            isStoreSlugAvailable(slug: String!): Boolean!
             payPerViewContent(productID: String!): PayPerViewContent!
             ping: String!
             product(ID: String!): Product!
@@ -451,4 +406,57 @@
           }
           input SocialLinkInputs {
             socials: [SocialLinkInput]
+          }
+    - role: creator
+      definition:
+        schema: |
+          schema {
+            query: Query
+            mutation: Mutation
+          }
+          scalar DateTime
+          scalar JSON
+          type Mutation {
+            deleteProduct(ID: String!): Boolean!
+          }
+          type Product {
+            createdAt: DateTime!
+            description: String
+            discount: Int
+            id: ID!
+            metadata: JSON
+            name: String!
+            price: Float
+            publishedAt: DateTime
+            shortDescription: String
+            status: ProductStatus!
+            storeID: ID!
+            type: ProductType!
+            updatedAt: DateTime!
+          }
+          type Query {
+            ping: String!
+            product(ID: String!): Product!
+            products(slug: String!): [Product!]!
+          }
+          type Store {
+            id: ID!
+            name: String!
+          }
+          enum ProductStatus {
+            active
+            deleted
+            draft
+            inactive
+          }
+          enum ProductType {
+            calendar
+            chat
+            content
+            course
+            fundraising
+            link
+            qa
+            request
+            tips
           }

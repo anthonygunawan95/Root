@@ -1,0 +1,9 @@
+table:
+  name: store_categories
+  schema: store
+select_permissions:
+  - role: user
+    permission:
+      columns:
+        - storeID
+      filter: {}
