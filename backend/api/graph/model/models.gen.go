@@ -44,6 +44,12 @@ type CampaignUpdate struct {
 	UpdatedAt  string `json:"updatedAt"`
 }
 
+type Category struct {
+	ID           string `json:"id"`
+	Value        string `json:"value"`
+	DisplayValue string `json:"displayValue"`
+}
+
 type ClickLinkInput struct {
 	LinkID string `json:"linkID"`
 }
@@ -179,6 +185,12 @@ type RejectQuestionInput struct {
 	ReasonRejected string `json:"reasonRejected"`
 }
 
+type ServiceFeeInput struct {
+	ID          string      `json:"ID"`
+	ProductType ProductType `json:"productType"`
+	FeeTaker    FeeTaker    `json:"feeTaker"`
+}
+
 type SocialLinkInput struct {
 	ID         string `json:"id"`
 	IsVerified *bool  `json:"isVerified,omitempty"`
@@ -205,9 +217,8 @@ type Store struct {
 }
 
 type StoreCategory struct {
-	ID           string `json:"id"`
-	Value        string `json:"value"`
-	DisplayValue string `json:"displayValue"`
+	ID       string `json:"id"`
+	Category string `json:"category"`
 }
 
 type Tip struct {
@@ -236,6 +247,16 @@ type UpdateLinkInput struct {
 	Link      string `json:"link"`
 }
 
+type UpdateStoreProfileInput struct {
+	StoreID         string             `json:"storeID"`
+	Categories      []string           `json:"categories,omitempty"`
+	StoreName       string             `json:"storeName"`
+	Slug            string             `json:"slug"`
+	Socials         []*SocialLinkInput `json:"socials,omitempty"`
+	ServiceFees     []*ServiceFeeInput `json:"serviceFees,omitempty"`
+	ThankyouMessage *string            `json:"thankyouMessage,omitempty"`
+}
+
 type User struct {
 	ID          string  `json:"id"`
 	Email       string  `json:"email"`
@@ -243,6 +264,47 @@ type User struct {
 	Role        string  `json:"role"`
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
 	Onboarded   *bool   `json:"onboarded,omitempty"`
+}
+
+type FeeTaker string
+
+const (
+	FeeTakerCreator   FeeTaker = "creator"
+	FeeTakerSupporter FeeTaker = "supporter"
+)
+
+var AllFeeTaker = []FeeTaker{
+	FeeTakerCreator,
+	FeeTakerSupporter,
+}
+
+func (e FeeTaker) IsValid() bool {
+	switch e {
+	case FeeTakerCreator, FeeTakerSupporter:
+		return true
+	}
+	return false
+}
+
+func (e FeeTaker) String() string {
+	return string(e)
+}
+
+func (e *FeeTaker) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = FeeTaker(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid FeeTaker", str)
+	}
+	return nil
+}
+
+func (e FeeTaker) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 type ProductStatus string

@@ -41,10 +41,10 @@ export const OnboardingStorePage = () => {
 
   // convert store categories to options
   const storeCategoryOptions = useMemo(() => {
-    if (!storeCategories?.storeCategories) return []
+    if (!storeCategories?.categories) return []
 
     // Create array of categories
-    const categories = storeCategories.storeCategories.map((category) => ({
+    const categories = storeCategories.categories.map((category) => ({
       label: category.displayValue,
       value: category.value,
     }))
@@ -88,6 +88,7 @@ export const OnboardingStorePage = () => {
     }
     if (formData.categories.includes('others')) {
       data.categories = [formData.others]
+      formData.categories = [formData.others]
     }
     await createStore({
       name: formData.name,

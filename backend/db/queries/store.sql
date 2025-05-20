@@ -13,7 +13,7 @@ SELECT * FROM store.stores WHERE "slug" = $1;
 
 -- name: UpdateStore :exec
 UPDATE store.stores
-SET "name" = $2, "description" = $3, "slug" = $4, "isActive" = $5
+SET "name" = $2, "description" = $3, "slug" = $4, "isActive" = $5, "thankyouMessage" = $6
 WHERE "ID" = $1;
 
 -- name: CreateStore :one
@@ -29,8 +29,14 @@ INSERT INTO store.store_categories
 VALUES
     ($1, $2);
 
--- name: GetStoreCategories :many
+-- name: CleanStoreCategories :exec
+DELETE FROM store.store_categories WHERE "storeID" = $1;
+
+-- name: GetCategories :many
 SELECT * FROM store.categories;
+
+-- name: GetStoreCategories :many
+SELECT * FROM store.store_categories WHERE "storeID" = $1;
 
 -- name: GetProducts :many
 SELECT * FROM store.products WHERE "storeID" = $1;

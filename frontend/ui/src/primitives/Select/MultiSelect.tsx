@@ -61,7 +61,10 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
         selectColor={selectColor}
       >
         <SelectTrigger
-          className={classNames('w-full justify-between', className)}
+          className={classNames(
+            'w-full justify-between px-4 py-3 h-auto',
+            className
+          )}
         >
           <p
             className={classNames(
@@ -99,7 +102,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
                     className={`mr-2 flex h-4 w-4 items-center justify-center rounded-sm border
                       ${
                         value.includes(option.value)
-                          ? 'border-blue-500 bg-blue-500 text-white'
+                          ? 'border-primary bg-primary text-white'
                           : 'border-gray-300'
                       }`}
                   >

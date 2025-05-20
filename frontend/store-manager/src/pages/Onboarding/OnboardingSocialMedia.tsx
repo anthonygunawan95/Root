@@ -1,5 +1,6 @@
 import { ROUTES } from '@/constants/routes'
-import { useStore, useUpdateStoreProfile } from '@/features/store/hooks'
+import { getPrefix } from '@/features/profile/functions'
+import { useStore, useUpdateStore } from '@/features/store/hooks'
 import { useCreateStore } from '@/features/store/hooks/useCreateStore'
 import { useWhoami } from '@/hooks/auth/useWhoami'
 import { SocialLinkInputs } from '@/queries/generated/graphql'
@@ -11,6 +12,7 @@ import {
   Switch,
   useToast,
 } from '@setia/ui'
+import { get } from 'http'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -139,13 +141,14 @@ export const OnboardingSocialMediaPage = () => {
                 ...social,
                 username: value,
                 isActive: active,
+                url: getPrefix(platform) + value,
                 id: social.id || '',
               }
             : social
         ) || [],
     })
   }
-  const { updateStore, updateStoreLoading } = useUpdateStoreProfile()
+  const { updateStore, updateStoreLoading } = useUpdateStore()
   const { toast } = useToast()
 
   // submit
@@ -230,24 +233,6 @@ export const OnboardingSocialMediaPage = () => {
     navigate(ROUTES.ONBOARDING_PROFILE)
   }
 
-  const getPrefix = (platform: string) => {
-    switch (platform) {
-      case 'instagram':
-        return 'https://instagram.com/'
-      case 'tiktok':
-        return 'https://tiktok.com/'
-      case 'youtube':
-        return 'https://youtube.com/'
-      case 'twitter':
-        return 'https://x.com/'
-      case 'linkedin':
-        return 'https://linkedin.com/in/'
-      case 'personal_website':
-        return 'https://'
-      default:
-        return 'https://'
-    }
-  }
   const buttonLoading = updateStoreLoading || storeLoading
   const buttonDisabled = buttonLoading
 

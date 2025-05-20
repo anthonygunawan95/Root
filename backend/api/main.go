@@ -24,6 +24,7 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/api/link"
 	"github.com/RootCreatorID/monorepo/backend/api/mailer"
 	"github.com/RootCreatorID/monorepo/backend/api/payment"
+	"github.com/RootCreatorID/monorepo/backend/api/profile"
 	"github.com/RootCreatorID/monorepo/backend/api/qna"
 	"github.com/RootCreatorID/monorepo/backend/api/social_link"
 	"github.com/RootCreatorID/monorepo/backend/api/store"
@@ -53,6 +54,8 @@ var (
 	CloudflareSecretKey   string
 	CloudflareBucketName  string
 	CloudflarePublicR2URL string
+	CloudflareZoneId      string
+	CloudflareApiToken    string
 
 	// google
 	GoogleProjectID string
@@ -88,6 +91,8 @@ func init() {
 	flag.StringVar(&CloudflareSecretKey, "cloudflare-secret-key", "your-cloudflare-secret-key", "Cloudflare secret key")
 	flag.StringVar(&CloudflareBucketName, "cloudflare-bucket-name", "your-cloudflare-bucket-name", "Cloudflare bucket name")
 	flag.StringVar(&CloudflarePublicR2URL, "cloudflare-public-r2-url", "https://your-cloudflare-account-id.r2.cloudflarestorage.com", "Cloudflare public R2 URL")
+	flag.StringVar(&CloudflareZoneId, "cloudflare-zone-id", "your-cloudflare-zone-id", "Cloudflare zone ID")
+	flag.StringVar(&CloudflareApiToken, "cloudflare-api-token", "your-cloudflare-api-token", "Cloudflare API token")
 
 	// sendgrid
 	flag.StringVar(&SendgridSecret, "sendgrid-secret", "your-sendgrid-secret", "Sendgrid secret")
@@ -179,6 +184,16 @@ func main() {
 	CloudflarePublicR2URL = os.Getenv("CLOUDFLARE_PUBLIC_R2_URL")
 	if CloudflarePublicR2URL == "" {
 		CloudflarePublicR2URL = "https://your-cloudflare-account-id.r2.cloudflarestorage.com"
+	}
+
+	CloudflareZoneId = os.Getenv("CLOUDFLARE_ZONE_ID")
+	if CloudflareZoneId == "" {
+		CloudflareZoneId = "your-cloudflare-zone-id"
+	}
+
+	CloudflareApiToken = os.Getenv("CLOUDFLARE_API_TOKEN")
+	if CloudflareApiToken == "" {
+		CloudflareApiToken = "your-cloudflare-api-token"
 	}
 
 	// sendgrid
@@ -275,7 +290,7 @@ func main() {
 	c := calendar.New(db.NewPGX[calendar.DB](pool), g, sg, SendgridOrderStatusTemplateID, SendgridCreatorCalendarInviteTemplateID, sl)
 
 	// content
-	cn := content.New(db.NewPGX[content.DB](pool), CloudflareAccountID, CloudflareAccessKey, CloudflareSecretKey, CloudflareBucketName, CloudflarePublicR2URL, sg, SendgridCreatorOrderTemplateID, SendgridContentOrderStatusTemplateID, sl, ClerkIssuer)
+	cn := content.New(db.NewPGX[content.DB](pool), CloudflareAccountID, CloudflareAccessKey, CloudflareSecretKey, CloudflareBucketName, CloudflarePublicR2URL, CloudflareZoneId, CloudflareApiToken, sg, SendgridCreatorOrderTemplateID, SendgridContentOrderStatusTemplateID, sl, ClerkIssuer)
 	mux.HandleFunc("/api/content/upload", cn.HandleUpload)
 	mux.HandleFunc("/api/images/upload", cn.HandleUploadImage)
 	mux.HandleFunc("/api/avatar/upload", cn.HandleUploadAvatar)
@@ -301,6 +316,9 @@ func main() {
 	// link
 	l := link.New(db.NewPGX[link.DB](pool), sl)
 
+	// profile
+	profile := profile.New(db.NewPGX[profile.DB](pool), sl)
+
 	// register the graphQL handler
 	srv := graph.New(
 		s,
@@ -314,6 +332,7 @@ func main() {
 		a,
 		l,
 		auth,
+		profile,
 		sl.WithGroup("graphQL"),
 	)
 

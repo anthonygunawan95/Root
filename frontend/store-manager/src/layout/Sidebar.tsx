@@ -13,6 +13,8 @@ import {
   MessageCircle,
   PersonStanding,
   Store,
+  User,
+  UserIcon,
 } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import {
@@ -33,6 +35,7 @@ import { DropdownMenu } from '@setia/ui'
 import { useAuth } from '@clerk/clerk-react'
 import { useWhoami } from '@/hooks/auth/useWhoami'
 import { useStore } from '@/features/store/hooks'
+import { useStoreState } from '@/state/useStoreState'
 
 const menus = [
   { icon: 'dashboard', label: 'Dashboard', route: ROUTES.HOME },
@@ -106,6 +109,8 @@ export const Sidebar = () => {
   const { store, storeError, storeLoading, refetchStore } = useStore()
   const { data: whoami } = useWhoami()
 
+  const { avatar, storeName } = useStoreState()
+
   const pathname = window.location.pathname
 
   return (
@@ -113,18 +118,18 @@ export const Sidebar = () => {
       <div className="p-2 py-4 border-b border-[#406744]">
         <div className="flex items-center gap-3 bg-white/10 p-2 rounded-md cursor-pointer">
           <div className="bg-black rounded-md w-10 h-10 flex items-center justify-center">
-            {store?.user.user_profiles[0].avatarURL ? (
+            {avatar ? (
               <img
-                src={store?.user.user_profiles[0].avatarURL}
+                src={avatar}
                 alt="Profile"
                 className="w-full h-full object-cover rounded-md"
               />
             ) : (
-              <span className="text-white font-bold">{store?.name[0]}</span>
+              <span className="text-white font-bold">{storeName?.[0]}</span>
             )}
           </div>
           <div>
-            <h2 className="font-medium">{store?.name || 'No store yet'}</h2>
+            <h2 className="font-medium">{storeName || 'No store yet'}</h2>
             <p className="text-xs opacity-70">Free Plan</p>
           </div>
           {/* <button className="ml-auto text-white">
@@ -167,6 +172,19 @@ export const Sidebar = () => {
           >
             <img src="/dashboard.svg" alt="Dashboard" className="h-5 w-5" />
             <span>Dashboard</span>
+          </Link>
+
+          {/** Profile link */}
+          <Link
+            to={ROUTES.PROFILE}
+            className={`flex items-center gap-3 px-2 py-2 rounded-md ${
+              pathname === ROUTES.PROFILE
+                ? 'bg-white/[0.15]'
+                : 'hover:bg-white/5'
+            }`}
+          >
+            <UserIcon className="h-5 w-5 fill-white" />
+            <span>My Profile</span>
           </Link>
 
           {/** My store accordion */}
@@ -247,12 +265,9 @@ export const Sidebar = () => {
 
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-gray-300">
-            {store?.user.user_profiles[0].avatarURL ? (
+            {avatar ? (
               <img
-                src={
-                  store?.user.user_profiles[0].avatarURL ||
-                  '/placeholder.svg?height=32&width=32'
-                }
+                src={avatar || '/placeholder.svg?height=32&width=32'}
                 alt="Profile"
                 width={32}
                 height={32}

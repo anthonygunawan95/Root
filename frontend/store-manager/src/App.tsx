@@ -20,6 +20,7 @@ import { OnboardingProfilePage } from './pages/Onboarding/OnboardingProfile'
 import { OnboardingStorePage } from './pages/Onboarding/OnboardingStore'
 import { OnboardingSocialMediaPage } from './pages/Onboarding/OnboardingSocialMedia'
 import { OnboardingSuccessPage } from './pages/Onboarding/OnboardingSuccess'
+import ProfilePage from './pages/Profile/ProfilePage'
 export const App = () => {
   return (
     <ApolloProvider>
@@ -50,6 +51,7 @@ export const App = () => {
             <Route path={ROUTES.STORE} element={<StorePage />} />
             <Route path={ROUTES.ADD_PRODUCT} element={<AddProductPage />} />
             <Route path={ROUTES.EDIT_PRODUCT} element={<EditProductPage />} />
+            <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
             <Route
               path={ROUTES.APPOINTMENTS}
               element={<div>APPOINTMENTS</div>}

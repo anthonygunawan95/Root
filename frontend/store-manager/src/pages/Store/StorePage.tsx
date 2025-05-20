@@ -12,7 +12,7 @@ import { useUploadImage } from '@/features/store/hooks/useUploadImage'
 import NoStore from '@/features/store/components/NoStore'
 import ProductList from '@/features/products/components/ProductList'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
-import { useStore, useUpdateStoreProfile } from '@/features/store/hooks'
+import { useStore, useUpdateStore } from '@/features/store/hooks'
 import { Store_Products } from '@/queries/generated/graphql'
 
 export default function StorePage() {
@@ -40,8 +40,7 @@ export default function StorePage() {
   // edit store
   const [loading, setLoading] = useState(false)
   const { uploadProfilePicture } = useUploadImage()
-  const { updateStore, updateStoreError, updateStoreLoading } =
-    useUpdateStoreProfile()
+  const { updateStore, updateStoreError, updateStoreLoading } = useUpdateStore()
   const [isEditStoreFormOpen, setIsEditStoreFormOpen] = useState(false)
   const onClickEditStore = () => {
     setIsEditStoreFormOpen(true)

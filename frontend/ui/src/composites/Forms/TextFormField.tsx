@@ -22,6 +22,8 @@ export type TextFormFieldProps<
 > & {
   name: TName
   label?: string
+  labelClassName?: string
+  descriptionClassName?: string
   description?: string
   hasValueChangedFeedback?: boolean
   onChangeFieldValue?: ChangeEventHandler<HTMLInputElement>
@@ -34,6 +36,8 @@ export function TextFormField<
   name,
   label,
   description,
+  labelClassName,
+  descriptionClassName,
   required,
   disabled,
   hasValueChangedFeedback,
@@ -50,7 +54,7 @@ export function TextFormField<
         return (
           <FormItem>
             {label && (
-              <FormLabel>
+              <FormLabel className={labelClassName}>
                 {label}
                 {required && <RequiredLabel className="ml-1" />}
               </FormLabel>
@@ -58,6 +62,7 @@ export function TextFormField<
             <FormControl>
               <Input
                 type="text"
+                variant={fieldState.error ? 'error' : 'default'}
                 disabled={formState.isSubmitting || disabled}
                 {...props}
                 onChange={(event) => {
@@ -71,7 +76,11 @@ export function TextFormField<
                 {...field}
               />
             </FormControl>
-            {description && <FormDescription>{description}</FormDescription>}
+            {description && (
+              <FormDescription className={descriptionClassName}>
+                {description}
+              </FormDescription>
+            )}
             <FormMessage />
           </FormItem>
         )

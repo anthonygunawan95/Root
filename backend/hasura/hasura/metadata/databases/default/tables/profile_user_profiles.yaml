@@ -26,17 +26,17 @@ select_permissions:
   - role: user
     permission:
       columns:
+        - ID
         - avatarURL
         - bannerURL
+        - bio
+        - birthdate
+        - createdAt
         - gender
         - location
         - phoneNumber
+        - updatedAt
         - userID
         - username
         - website
-        - birthdate
-        - bio
-        - createdAt
-        - updatedAt
-        - ID
       filter: {}

@@ -40,7 +40,7 @@ export default {
           DEFAULT: 'var(--background)',
         },
         destructive: {
-          DEFAULT: '#FF0000',
+          DEFAULT: '#EF4444',
         },
       },
       boxShadow: {
