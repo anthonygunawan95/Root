@@ -7,6 +7,8 @@ export const QUESTION_STATUS = {
   EXPIRED: 'Expired',
 }
 
+export const MAX_HIGHLIGHTED_QUESTIONS = 5
+
 export const QUESTION_STATUS_FILTERS = Object.keys(QUESTION_STATUS).map(
   (status) => ({
     label: QUESTION_STATUS[status as keyof typeof QUESTION_STATUS],

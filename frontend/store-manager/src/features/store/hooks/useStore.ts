@@ -4,7 +4,7 @@ import { useStoreState } from '@/state/useStoreState'
 import { useEffect } from 'react'
 
 export const useStore = () => {
-  const { isAuthenticated, userID } = useAuthState()
+  const { isAuthenticated, userID, setFirstName } = useAuthState()
   const { setStoreName, setAvatar } = useStoreState()
 
   const shouldFetch = isAuthenticated && userID !== null
@@ -23,6 +23,7 @@ export const useStore = () => {
       localStorage.setItem('storeID', data.store_stores[0]?.ID || '') //todo: remove
       setStoreName(data.store_stores[0]?.name || '')
       setAvatar(data.store_stores[0]?.user.user_profiles[0]?.avatarURL || '')
+      setFirstName(data.store_stores[0]?.user.fullName.split(' ')[0] || '')
     }
   }, [data])
 

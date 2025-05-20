@@ -1,10 +1,16 @@
 import { ColumnDef } from '@tanstack/react-table'
 import { Question } from '@/queries/generated/graphql'
-import { format, formatDistanceToNowStrict } from 'date-fns'
+import {
+  format,
+  formatDistance,
+  formatDistanceStrict,
+  formatDistanceToNowStrict,
+} from 'date-fns'
 import { Eye, EyeIcon, Pin, ReplyIcon, XIcon } from 'lucide-react'
 import { Button } from '@setia/ui'
 import RejectQuestionDialog from './RejectQuestionDialog'
 import ReplyQuestionDialog from './ReplyQuestionDialog'
+import HighlightButton from './HighlightButton'
 
 export const questionColumns: ColumnDef<Question>[] = [
   {
@@ -39,15 +45,17 @@ export const questionColumns: ColumnDef<Question>[] = [
     ),
   },
   {
-    accessorKey: 'timeAgo',
-    header: 'Time Ago',
+    accessorKey: 'timeRemaining',
+    header: 'Time Remaining',
     cell: ({ row }) => {
       const createdDate = new Date(row.original.createdAt)
+      const expiryDate = new Date(createdDate.getTime() + 48 * 60 * 60 * 1000) // 48 hours after creation
+      const now = new Date()
       return (
         <div className="mix-blend-multiply inline-flex justify-start items-start">
           <div className="px-2 py-0.5 bg-red-100 rounded-2xl flex justify-center items-center">
             <div className="text-center justify-start text-red-800 text-xs font-medium leading-none">
-              {formatDistanceToNowStrict(createdDate, { addSuffix: true })}
+              {formatDistanceStrict(expiryDate, now)}
             </div>
           </div>
         </div>
@@ -63,8 +71,12 @@ export const questionColumns: ColumnDef<Question>[] = [
           {/* Reply */}
           <ReplyQuestionDialog
             triggerComponent={
-              <Button variant="ghost" className="border-0">
-                <ReplyIcon className="h-4 w-4" />
+              <Button
+                variant="ghost"
+                className="border-0 text-primary font-bold"
+              >
+                <ReplyIcon className="h-4 w-4 mr-2" />
+                REPLY
               </Button>
             }
             questionData={row.original}
@@ -73,7 +85,7 @@ export const questionColumns: ColumnDef<Question>[] = [
           {/* Reject (e.g., delete) */}
           <RejectQuestionDialog
             triggerComponent={
-              <Button variant="ghost" className="border-0">
+              <Button variant="ghost" className="border-0 text-primary">
                 <XIcon className="h-4 w-4" />
               </Button>
             }
@@ -89,20 +101,17 @@ export const questionColumns: ColumnDef<Question>[] = [
     cell: ({ row }) => {
       return (
         <div className="flex items-center gap-2 justify-end">
+          <HighlightButton question={row.original} />
+
           <ReplyQuestionDialog
             triggerComponent={
-              <Button variant="ghost" className="border-0">
+              <Button variant="ghost" className="border-0 text-primary">
                 <Eye className="h-4 w-4" />
               </Button>
             }
             questionData={row.original}
             readOnly
           />
-
-          {/* todo: add pin functionality */}
-          {/* <Button variant="ghost" className="border-0">
-            <Pin className="h-4 w-4" />
-          </Button> */}
         </div>
       )
     },

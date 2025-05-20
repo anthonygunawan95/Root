@@ -173,6 +173,7 @@ type Question struct {
 	CreatorID      string         `json:"creatorID"`
 	ProductID      string         `json:"productID"`
 	QuestionText   string         `json:"questionText"`
+	IsPublic       bool           `json:"isPublic"`
 	Status         QuestionStatus `json:"status"`
 	CreatedAt      string         `json:"createdAt"`
 	UpdatedAt      string         `json:"updatedAt"`

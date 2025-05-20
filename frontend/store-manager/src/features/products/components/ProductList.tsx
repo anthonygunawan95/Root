@@ -8,17 +8,19 @@ import { ProductStatus, Store_Products } from '@/queries/generated/graphql'
 import { productColumns } from './ProductColumns'
 import { useDebounce } from '@/hooks/useDebounce'
 import StatusFilter from '@/components/StatusFilter'
+import { useAuthState } from '@/state'
 
 type Props = {
   products: Store_Products[]
-  name: string
 }
 
-export default function ProductList({ products, name }: Props) {
+export default function ProductList({ products }: Props) {
   const [selectedStatus, setSelectedStatus] = useState('all')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebounce(search, 300)
+
+  const { firstName } = useAuthState()
 
   const statuses = [
     {
@@ -61,7 +63,7 @@ export default function ProductList({ products, name }: Props) {
         <div className="self-stretch inline-flex justify-between items-center gap-16">
           <div className="w-96 inline-flex flex-col justify-start items-start gap-1.5">
             <div className="justify-start text-zinc-800 text-xl font-semibold leading-9">
-              Hey {name},
+              Hey {firstName},
             </div>
             <div className="self-stretch justify-center text-zinc-800 text-4xl font-semibold leading-10">
               Let's set up something great for your fans

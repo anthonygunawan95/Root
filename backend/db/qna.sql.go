@@ -128,6 +128,7 @@ SELECT
 FROM qna.questions AS qna_questions
 LEFT JOIN qna.answers AS qna_answers ON qna_questions."ID" = qna_answers."questionID"
 WHERE qna_questions."creatorID" = $1
+ORDER BY qna_questions."isPublic" DESC, qna_questions."createdAt" DESC
 `
 
 type GetQuestionsRow struct {
@@ -187,6 +188,44 @@ func (q *Queries) GetQuestions(ctx context.Context, creatorid string) ([]GetQues
 	return items, nil
 }
 
+const getQuestionsByStatus = `-- name: GetQuestionsByStatus :many
+SELECT "ID", "userEmail", "creatorID", "productID", "questionText", status, "isPublic", "createdAt", "updatedAt", "expiresAt", "reasonRejected"
+FROM qna.questions
+WHERE "status" = $1
+`
+
+func (q *Queries) GetQuestionsByStatus(ctx context.Context, status string) ([]QnaQuestion, error) {
+	rows, err := q.db.Query(ctx, getQuestionsByStatus, status)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []QnaQuestion
+	for rows.Next() {
+		var i QnaQuestion
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserEmail,
+			&i.CreatorID,
+			&i.ProductID,
+			&i.QuestionText,
+			&i.Status,
+			&i.IsPublic,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.ExpiresAt,
+			&i.ReasonRejected,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const rejectQuestion = `-- name: RejectQuestion :one
 UPDATE qna.questions
 SET "status" = $2, "updatedAt" = NOW(), "reasonRejected" = $3
@@ -217,6 +256,22 @@ func (q *Queries) RejectQuestion(ctx context.Context, arg RejectQuestionParams) 
 		&i.ReasonRejected,
 	)
 	return i, err
+}
+
+const updateQuestionPublicity = `-- name: UpdateQuestionPublicity :exec
+UPDATE qna.questions
+SET "isPublic" = $2, "updatedAt" = NOW()
+WHERE "ID" = $1
+`
+
+type UpdateQuestionPublicityParams struct {
+	ID       pgtype.UUID
+	IsPublic bool
+}
+
+func (q *Queries) UpdateQuestionPublicity(ctx context.Context, arg UpdateQuestionPublicityParams) error {
+	_, err := q.db.Exec(ctx, updateQuestionPublicity, arg.ID, arg.IsPublic)
+	return err
 }
 
 const updateQuestionStatus = `-- name: UpdateQuestionStatus :one

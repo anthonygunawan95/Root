@@ -17,6 +17,7 @@ require (
 	github.com/jackc/pgx/v5 v5.6.0
 	github.com/lestrrat-go/jwx v1.2.30
 	github.com/linden/httplog v0.0.3
+	github.com/robfig/cron/v3 v3.0.1
 	github.com/rs/cors v1.11.1
 	github.com/vektah/gqlparser/v2 v2.5.17
 	github.com/xendit/xendit-go/v6 v6.2.0

@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/signal"
 	"strconv"
 	"strings"
 	"time"
@@ -26,12 +27,14 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/api/payment"
 	"github.com/RootCreatorID/monorepo/backend/api/profile"
 	"github.com/RootCreatorID/monorepo/backend/api/qna"
+	"github.com/RootCreatorID/monorepo/backend/api/scheduler"
 	"github.com/RootCreatorID/monorepo/backend/api/social_link"
 	"github.com/RootCreatorID/monorepo/backend/api/store"
 	"github.com/RootCreatorID/monorepo/backend/api/tips"
 	"github.com/RootCreatorID/monorepo/backend/db"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/linden/httplog"
+	"github.com/robfig/cron/v3"
 	"github.com/rs/cors"
 )
 
@@ -450,10 +453,31 @@ func main() {
 		w.Write([]byte("ok"))
 	})
 
+
+
+	// cron
+	jobs := scheduler.New(ctx, qa) // qa is your QnA instance
+
+	GracefulShutdown(jobs.Cron)
+
+
 	err = http.ListenAndServe(fmt.Sprintf(":%d", Port), middleware.Handler(mux))
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+func GracefulShutdown(c *cron.Cron) {
+	go func() {
+		sigCh := make(chan os.Signal, 1)
+		signal.Notify(sigCh, os.Interrupt)
+		<-sigCh
+		log.Println("Shutting down...")
+		if c != nil {
+			c.Stop()
+		}
+		os.Exit(0)
+	}()
 }
 
 func getIP(r *http.Request) string {

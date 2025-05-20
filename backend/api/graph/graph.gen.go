@@ -136,6 +136,7 @@ type ComplexityRoot struct {
 		UpdateLink                    func(childComplexity int, input model.UpdateLinkInput) int
 		UpdateProduct                 func(childComplexity int, id string, name *string, shortDescription *string, description *string, price *float64, discount *int, metadata model.JSON, status *string, imageURL *string, ctaText *string, ctaEnabled *bool) int
 		UpdateProductStatus           func(childComplexity int, id string, status string) int
+		UpdateQuestionPublicity       func(childComplexity int, questionID string, isPublic bool) int
 		UpdateStore                   func(childComplexity int, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) int
 		UpdateStoreProfile            func(childComplexity int, input model.UpdateStoreProfileInput) int
 		UpdateTheme                   func(childComplexity int, storeID string, themeID string) int
@@ -197,6 +198,7 @@ type ComplexityRoot struct {
 		CreatedAt      func(childComplexity int) int
 		CreatorID      func(childComplexity int) int
 		ID             func(childComplexity int) int
+		IsPublic       func(childComplexity int) int
 		ProductID      func(childComplexity int) int
 		QuestionText   func(childComplexity int) int
 		ReasonRejected func(childComplexity int) int
@@ -261,6 +263,7 @@ type MutationResolver interface {
 	BuyQnA(ctx context.Context, input model.BuyQnAInput) (bool, error)
 	CreateAnswer(ctx context.Context, input model.CreateAnswerInput) (*model.Answer, error)
 	RejectQuestion(ctx context.Context, input model.RejectQuestionInput) (*model.Question, error)
+	UpdateQuestionPublicity(ctx context.Context, questionID string, isPublic bool) (bool, error)
 	CreateFundraisingCampaign(ctx context.Context, input model.CreateFundraisingCampaignInput) (*model.FundraisingCampaign, error)
 	UpdateFundraisingCampaign(ctx context.Context, input model.UpdateFundraisingCampaignInput) (*model.FundraisingCampaign, error)
 	CreateFundraisingContribution(ctx context.Context, input model.CreateFundraisingContributionInput) (*model.FundraisingContribution, error)
@@ -850,6 +853,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.UpdateProductStatus(childComplexity, args["ID"].(string), args["status"].(string)), true
 
+	case "Mutation.updateQuestionPublicity":
+		if e.complexity.Mutation.UpdateQuestionPublicity == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateQuestionPublicity_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.UpdateQuestionPublicity(childComplexity, args["questionID"].(string), args["isPublic"].(bool)), true
+
 	case "Mutation.updateStore":
 		if e.complexity.Mutation.UpdateStore == nil {
 			break
@@ -1231,6 +1246,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Question.ID(childComplexity), true
+
+	case "Question.isPublic":
+		if e.complexity.Question.IsPublic == nil {
+			break
+		}
+
+		return e.complexity.Question.IsPublic(childComplexity), true
 
 	case "Question.productID":
 		if e.complexity.Question.ProductID == nil {
@@ -3092,6 +3114,65 @@ func (ec *executionContext) field_Mutation_updateProduct_argsCtaEnabled(
 	}
 
 	var zeroVal *bool
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_updateQuestionPublicity_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	arg0, err := ec.field_Mutation_updateQuestionPublicity_argsQuestionID(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["questionID"] = arg0
+	arg1, err := ec.field_Mutation_updateQuestionPublicity_argsIsPublic(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["isPublic"] = arg1
+	return args, nil
+}
+func (ec *executionContext) field_Mutation_updateQuestionPublicity_argsQuestionID(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (string, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["questionID"]
+	if !ok {
+		var zeroVal string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("questionID"))
+	if tmp, ok := rawArgs["questionID"]; ok {
+		return ec.unmarshalNString2string(ctx, tmp)
+	}
+
+	var zeroVal string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_updateQuestionPublicity_argsIsPublic(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (bool, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["isPublic"]
+	if !ok {
+		var zeroVal bool
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("isPublic"))
+	if tmp, ok := rawArgs["isPublic"]; ok {
+		return ec.unmarshalNBoolean2bool(ctx, tmp)
+	}
+
+	var zeroVal bool
 	return zeroVal, nil
 }
 
@@ -6826,6 +6907,8 @@ func (ec *executionContext) fieldContext_Mutation_rejectQuestion(ctx context.Con
 				return ec.fieldContext_Question_productID(ctx, field)
 			case "questionText":
 				return ec.fieldContext_Question_questionText(ctx, field)
+			case "isPublic":
+				return ec.fieldContext_Question_isPublic(ctx, field)
 			case "status":
 				return ec.fieldContext_Question_status(ctx, field)
 			case "createdAt":
@@ -6848,6 +6931,61 @@ func (ec *executionContext) fieldContext_Mutation_rejectQuestion(ctx context.Con
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_rejectQuestion_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateQuestionPublicity(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_updateQuestionPublicity(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().UpdateQuestionPublicity(rctx, fc.Args["questionID"].(string), fc.Args["isPublic"].(bool))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_updateQuestionPublicity(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateQuestionPublicity_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -9023,6 +9161,8 @@ func (ec *executionContext) fieldContext_Query_creatorQuestions(_ context.Contex
 				return ec.fieldContext_Question_productID(ctx, field)
 			case "questionText":
 				return ec.fieldContext_Question_questionText(ctx, field)
+			case "isPublic":
+				return ec.fieldContext_Question_isPublic(ctx, field)
 			case "status":
 				return ec.fieldContext_Question_status(ctx, field)
 			case "createdAt":
@@ -9620,6 +9760,50 @@ func (ec *executionContext) fieldContext_Question_questionText(_ context.Context
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Question_isPublic(ctx context.Context, field graphql.CollectedField, obj *model.Question) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Question_isPublic(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.IsPublic, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Question_isPublic(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Question",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
 		},
 	}
 	return fc, nil
@@ -14062,6 +14246,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "updateQuestionPublicity":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateQuestionPublicity(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "createFundraisingCampaign":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_createFundraisingCampaign(ctx, field)
@@ -14760,6 +14951,11 @@ func (ec *executionContext) _Question(ctx context.Context, sel ast.SelectionSet,
 			}
 		case "questionText":
 			out.Values[i] = ec._Question_questionText(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "isPublic":
+			out.Values[i] = ec._Question_isPublic(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

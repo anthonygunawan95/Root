@@ -5,6 +5,7 @@ fragment Question on Question {
   productID
   questionText
   status
+  isPublic
   reasonRejected
   createdAt
   updatedAt

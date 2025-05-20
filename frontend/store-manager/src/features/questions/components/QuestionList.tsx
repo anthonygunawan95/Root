@@ -6,12 +6,14 @@ import { questionColumns } from './QuestionColumn'
 import { DataTable } from '@setia/ui'
 import StatusFilter from '@/components/StatusFilter'
 import { useQuestionState } from '../state/useQuestionState'
+import { useAuthState } from '@/state'
 
 type Props = {
   questions: Question[]
 }
 export default function QuestionList({ questions }: Props) {
   const { selectedStatus, setSelectedStatus } = useQuestionState()
+  const { firstName } = useAuthState()
 
   const filteredData = useMemo(() => {
     return questions.filter((q) => {
@@ -23,7 +25,7 @@ export default function QuestionList({ questions }: Props) {
     const status = selectedStatus.toUpperCase()
     return {
       reasonRejected: status === QuestionStatus.Rejected,
-      timeAgo: status === QuestionStatus.Pending,
+      timeRemaining: status === QuestionStatus.Pending,
       newActions: status === QuestionStatus.Pending,
       repliedActions: status === QuestionStatus.Answered,
     }
@@ -32,14 +34,13 @@ export default function QuestionList({ questions }: Props) {
   return (
     <div className="p-6">
       <div className="text-black flex flex-col gap-8">
-        <div className="flex items-center justify-between">
-          <PageHeading
-            title="Q&A"
-            breadcrumbs={[
-              { name: 'Product Listing', href: '/store' },
-              { name: 'Q&A' },
-            ]}
-          />
+        <div className="inline-flex flex-col justify-start items-start gap-1.5">
+          <div className="justify-start text-zinc-800 text-xl font-semibold leading-9">
+            Hey {firstName},
+          </div>
+          <div className="self-stretch justify-center text-zinc-800 text-4xl font-semibold leading-10">
+            Let’s turn questions into real connection
+          </div>
         </div>
 
         <StatusFilter<Question>

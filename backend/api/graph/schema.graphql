@@ -116,6 +116,7 @@ type Mutation {
 	buyQnA(input: BuyQnAInput!): Boolean!
 	createAnswer(input: CreateAnswerInput!): Answer!
 	rejectQuestion(input: RejectQuestionInput!): Question!
+	updateQuestionPublicity(questionID: String!, isPublic: Boolean!): Boolean!
 
 	# fundraising
 	createFundraisingCampaign(
@@ -281,6 +282,7 @@ type Question {
 	creatorID: String!
 	productID: ID!
 	questionText: String!
+	isPublic: Boolean!
 	status: QuestionStatus!
 	createdAt: DateTime!
 	updatedAt: DateTime!

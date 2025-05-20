@@ -75,10 +75,18 @@ const ThemeOne = ({ store }: Props) => {
   )
   const user = store?.user || null
 
-  const fundraising = store?.products?.find((val) => val.type === 'fundraising')
-  const tip = store?.products?.find((val) => val.type === 'tips')
-  const qa = store?.products?.find((val) => val.type === 'qa')
-  const calendar = store?.products?.find((val) => val.type === 'calendar')
+  const fundraising = store?.products?.find(
+    (val) => val.type === 'fundraising' && val.status === ProductStatus.Active
+  )
+  const tip = store?.products?.find(
+    (val) => val.type === 'tips' && val.status === ProductStatus.Active
+  )
+  const qa = store?.products?.find(
+    (val) => val.type === 'qa' && val.status === ProductStatus.Active
+  )
+  const calendar = store?.products?.find(
+    (val) => val.type === 'calendar' && val.status === ProductStatus.Active
+  )
 
   const { selectedProduct } = useStoreState()
 

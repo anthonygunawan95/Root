@@ -1,6 +1,6 @@
 - name: API
   definition:
-    url: "{{API_URL}}/graphql"
+    url: '{{API_URL}}/graphql'
     timeout_seconds: 60
     customization: {}
     forward_client_headers: true
@@ -92,6 +92,7 @@
             updateLink(input: UpdateLinkInput!): Boolean!
             updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, discount: Int, metadata: JSON, status: String, imageURL: String, ctaText: String, ctaEnabled: Boolean): Product!
             updateProductStatus(ID: String!, status: String!): Boolean!
+            updateQuestionPublicity(questionID: String!, isPublic: Boolean!): Boolean!
             updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
             updateStoreProfile(input: UpdateStoreProfileInput!): Boolean!
             updateTheme(storeID: String!, themeID: String!): Boolean!
@@ -148,6 +149,7 @@
             createdAt: DateTime!
             creatorID: String!
             id: ID!
+            isPublic: Boolean!
             productID: ID!
             questionText: String!
             reasonRejected: String

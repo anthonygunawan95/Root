@@ -217,6 +217,7 @@ export type Mutation = {
   updateLink: Scalars['Boolean']['output'];
   updateProduct: Product;
   updateProductStatus: Scalars['Boolean']['output'];
+  updateQuestionPublicity: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
   updateStoreProfile: Scalars['Boolean']['output'];
   updateTheme: Scalars['Boolean']['output'];
@@ -349,6 +350,12 @@ export type MutationUpdateProductArgs = {
 export type MutationUpdateProductStatusArgs = {
   ID: Scalars['String']['input'];
   status: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateQuestionPublicityArgs = {
+  isPublic: Scalars['Boolean']['input'];
+  questionID: Scalars['String']['input'];
 };
 
 
@@ -501,6 +508,7 @@ export type Question = {
   createdAt: Scalars['DateTime']['output'];
   creatorID: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  isPublic: Scalars['Boolean']['output'];
   productID: Scalars['ID']['output'];
   questionText: Scalars['String']['output'];
   reasonRejected?: Maybe<Scalars['String']['output']>;
@@ -6857,6 +6865,7 @@ export type Mutation_Root = {
   updateLink: Scalars['Boolean']['output'];
   updateProduct: Product;
   updateProductStatus: Scalars['Boolean']['output'];
+  updateQuestionPublicity: Scalars['Boolean']['output'];
   updateStore: Scalars['Boolean']['output'];
   updateStoreProfile: Scalars['Boolean']['output'];
   updateTheme: Scalars['Boolean']['output'];
@@ -8197,6 +8206,13 @@ export type Mutation_RootUpdateProductArgs = {
 export type Mutation_RootUpdateProductStatusArgs = {
   ID: Scalars['String']['input'];
   status: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateQuestionPublicityArgs = {
+  isPublic: Scalars['Boolean']['input'];
+  questionID: Scalars['String']['input'];
 };
 
 
@@ -17703,12 +17719,12 @@ export type GetProductWithTipsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetProductWithTipsQuery = { __typename?: 'query_root', creatorTips: Array<{ __typename?: 'ProductWithTips', id: string, title: string, description: string, createdAt: any, updatedAt: any, tips?: Array<{ __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any }> | null }> };
 
-export type QuestionFragment = { __typename?: 'Question', id: string, userEmail: string, creatorID: string, productID: string, questionText: string, status: QuestionStatus, reasonRejected?: string | null, createdAt: any, updatedAt: any, answer?: { __typename?: 'Answer', id: string, questionID: string, creatorID: string, answerText: string, createdAt: any, updatedAt: any } | null };
+export type QuestionFragment = { __typename?: 'Question', id: string, userEmail: string, creatorID: string, productID: string, questionText: string, status: QuestionStatus, isPublic: boolean, reasonRejected?: string | null, createdAt: any, updatedAt: any, answer?: { __typename?: 'Answer', id: string, questionID: string, creatorID: string, answerText: string, createdAt: any, updatedAt: any } | null };
 
 export type GetQuestionsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetQuestionsQuery = { __typename?: 'query_root', creatorQuestions: Array<{ __typename?: 'Question', id: string, userEmail: string, creatorID: string, productID: string, questionText: string, status: QuestionStatus, reasonRejected?: string | null, createdAt: any, updatedAt: any, answer?: { __typename?: 'Answer', id: string, questionID: string, creatorID: string, answerText: string, createdAt: any, updatedAt: any } | null }> };
+export type GetQuestionsQuery = { __typename?: 'query_root', creatorQuestions: Array<{ __typename?: 'Question', id: string, userEmail: string, creatorID: string, productID: string, questionText: string, status: QuestionStatus, isPublic: boolean, reasonRejected?: string | null, createdAt: any, updatedAt: any, answer?: { __typename?: 'Answer', id: string, questionID: string, creatorID: string, answerText: string, createdAt: any, updatedAt: any } | null }> };
 
 export type StoreDetailsQueryVariables = Exact<{
   creatorID: String_Comparison_Exp;
@@ -17788,6 +17804,14 @@ export type UpdateProductStatusMutationVariables = Exact<{
 
 
 export type UpdateProductStatusMutation = { __typename?: 'mutation_root', updateProductStatus: boolean };
+
+export type UpdateQuestionPublicityMutationVariables = Exact<{
+  questionID: Scalars['String']['input'];
+  isPublic: Scalars['Boolean']['input'];
+}>;
+
+
+export type UpdateQuestionPublicityMutation = { __typename?: 'mutation_root', updateQuestionPublicity: boolean };
 
 export type UpdateStoreMutationVariables = Exact<{
   storeId: Scalars['String']['input'];
@@ -17946,6 +17970,7 @@ export const QuestionFragmentDoc = gql`
   productID
   questionText
   status
+  isPublic
   reasonRejected
   createdAt
   updatedAt
@@ -18860,6 +18885,38 @@ export function useUpdateProductStatusMutation(baseOptions?: Apollo.MutationHook
 export type UpdateProductStatusMutationHookResult = ReturnType<typeof useUpdateProductStatusMutation>;
 export type UpdateProductStatusMutationResult = Apollo.MutationResult<UpdateProductStatusMutation>;
 export type UpdateProductStatusMutationOptions = Apollo.BaseMutationOptions<UpdateProductStatusMutation, UpdateProductStatusMutationVariables>;
+export const UpdateQuestionPublicityDocument = gql`
+    mutation UpdateQuestionPublicity($questionID: String!, $isPublic: Boolean!) {
+  updateQuestionPublicity(questionID: $questionID, isPublic: $isPublic)
+}
+    `;
+export type UpdateQuestionPublicityMutationFn = Apollo.MutationFunction<UpdateQuestionPublicityMutation, UpdateQuestionPublicityMutationVariables>;
+
+/**
+ * __useUpdateQuestionPublicityMutation__
+ *
+ * To run a mutation, you first call `useUpdateQuestionPublicityMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateQuestionPublicityMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateQuestionPublicityMutation, { data, loading, error }] = useUpdateQuestionPublicityMutation({
+ *   variables: {
+ *      questionID: // value for 'questionID'
+ *      isPublic: // value for 'isPublic'
+ *   },
+ * });
+ */
+export function useUpdateQuestionPublicityMutation(baseOptions?: Apollo.MutationHookOptions<UpdateQuestionPublicityMutation, UpdateQuestionPublicityMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateQuestionPublicityMutation, UpdateQuestionPublicityMutationVariables>(UpdateQuestionPublicityDocument, options);
+      }
+export type UpdateQuestionPublicityMutationHookResult = ReturnType<typeof useUpdateQuestionPublicityMutation>;
+export type UpdateQuestionPublicityMutationResult = Apollo.MutationResult<UpdateQuestionPublicityMutation>;
+export type UpdateQuestionPublicityMutationOptions = Apollo.BaseMutationOptions<UpdateQuestionPublicityMutation, UpdateQuestionPublicityMutationVariables>;
 export const UpdateStoreDocument = gql`
     mutation UpdateStore($storeId: String!, $description: String, $imageUrl: String, $isActive: Boolean, $name: String!, $slug: String!, $socials: SocialLinkInputs) {
   updateStore(
