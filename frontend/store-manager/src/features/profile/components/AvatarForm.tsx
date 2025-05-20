@@ -59,7 +59,9 @@ export default function AvatarForm({ form, store }: Props) {
                 <>
                   <img
                     src={
-                      value instanceof File ? URL.createObjectURL(value) : value
+                      value instanceof File
+                        ? URL.createObjectURL(value)
+                        : value + '?t=' + Date.now()
                     }
                     alt="Preview"
                     className="object-cover rounded-xl w-full aspect-square"

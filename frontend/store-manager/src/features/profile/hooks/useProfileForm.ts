@@ -11,8 +11,7 @@ import {
 } from '@/queries/generated/graphql'
 import { getPrefix } from '../functions'
 import { useUploadImage } from '@/features/store/hooks/useUploadImage'
-import { useApolloClient } from '@apollo/client'
-import { useStore } from '@/features/store/hooks'
+import { useStoreState } from '@/state/useStoreState'
 
 export type UseProfileFormProps = {
   onSuccess?: () => void
@@ -37,9 +36,7 @@ export default function useProfileForm({
 
   const { uploadProfilePicture } = useUploadImage()
 
-  const client = useApolloClient()
-
-  console.log('form: ', form.getValues())
+  const { setAvatar, setStoreName } = useStoreState()
 
   const handleSubmit = async (data: Inputs) => {
     try {
@@ -71,6 +68,7 @@ export default function useProfileForm({
           })
           return
         }
+        setAvatar(imageURL + '?t=' + Date.now())
       }
 
       response = await _updateStoreProfile({
@@ -103,7 +101,7 @@ export default function useProfileForm({
         throw new Error('Failed to update store profile')
       }
 
-      client.refetchQueries({ include: ['storeDetails'] })
+      setStoreName(data.storeName)
 
       onSuccess?.()
       return true
