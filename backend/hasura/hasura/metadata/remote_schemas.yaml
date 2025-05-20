@@ -1,6 +1,6 @@
 - name: API
   definition:
-    url: '{{API_URL}}/graphql'
+    url: "{{API_URL}}/graphql"
     timeout_seconds: 60
     customization: {}
     forward_client_headers: true
@@ -39,6 +39,11 @@
             id: ID!
             title: String!
             updatedAt: DateTime!
+          }
+          type Category {
+            displayValue: String!
+            id: ID!
+            value: String!
           }
           type CreatorAnalytics {
             contributors: [AnalyticsContributor!]!
@@ -88,6 +93,7 @@
             updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, discount: Int, metadata: JSON, status: String, imageURL: String, ctaText: String, ctaEnabled: Boolean): Product!
             updateProductStatus(ID: String!, status: String!): Boolean!
             updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
+            updateStoreProfile(input: UpdateStoreProfileInput!): Boolean!
             updateTheme(storeID: String!, themeID: String!): Boolean!
             uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
@@ -122,17 +128,18 @@
           type Query {
             availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
             campaignCategories: [CampaignCategory!]!
+            categories: [Category!]!
             creatorAnalytics: CreatorAnalytics!
             creatorFundraisingCampaigns: [FundraisingCampaign!]!
             creatorQuestions: [Question!]!
             creatorTips: [ProductWithTips!]!
-            isStoreSlugAvailable(slug: String!): Boolean!
+            isStoreSlugAvailable(slug: String!, storeID: String): Boolean!
             payPerViewContent(productID: String!): PayPerViewContent!
             ping: String!
             product(ID: String!): Product!
             products(slug: String!): [Product!]!
             store(slug: String!): Store!
-            storeCategories: [StoreCategory!]!
+            storeCategories(storeID: String!): [StoreCategory!]!
             updateProfile(fullName: String!, phoneNumber: String!): Boolean!
             whoami: User!
           }
@@ -160,9 +167,8 @@
             updatedAt: DateTime!
           }
           type StoreCategory {
-            displayValue: String!
+            category: String!
             id: ID!
-            value: String!
           }
           type Tip {
             amount: Int!
@@ -182,6 +188,10 @@
             onboarded: Boolean
             phoneNumber: String
             role: String!
+          }
+          enum FeeTaker {
+            creator
+            supporter
           }
           enum ProductStatus {
             active
@@ -255,6 +265,11 @@
             questionID: ID!
             reasonRejected: String!
           }
+          input ServiceFeeInput {
+            ID: ID!
+            feeTaker: FeeTaker!
+            productType: ProductType!
+          }
           input SocialLinkInput {
             id: ID!
             isActive: Boolean!
@@ -277,6 +292,15 @@
           input UpdateLinkInput {
             link: String!
             productID: ID!
+          }
+          input UpdateStoreProfileInput {
+            categories: [String!]
+            serviceFees: [ServiceFeeInput]
+            slug: String!
+            socials: [SocialLinkInput]
+            storeID: String!
+            storeName: String!
+            thankyouMessage: String
           }
     - role: public
       definition:
@@ -331,7 +355,7 @@
           }
           type Query {
             availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
-            isStoreSlugAvailable(slug: String!): Boolean!
+            isStoreSlugAvailable(slug: String!, storeID: String): Boolean!
             payPerViewContent(productID: String!): PayPerViewContent!
             ping: String!
             product(ID: String!): Product!

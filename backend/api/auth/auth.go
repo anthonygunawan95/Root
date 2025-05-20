@@ -21,6 +21,7 @@ type DB interface {
 	GetOAuthUser(ctx context.Context, id string) (db.OauthUser, error)
 	CreateCreator(ctx context.Context, params db.CreateCreatorParams) error
 	CreateSocialLink(ctx context.Context, params db.CreateSocialLinkParams) error
+	CreateServiceFee(ctx context.Context, params db.CreateServiceFeeParams) error
 	CreateUserProfile(ctx context.Context, params db.CreateUserProfileParams) error
 	GetUserProfileByUsername(ctx context.Context, username dbtype.Text) (db.ProfileUserProfile, error)
 }
@@ -181,6 +182,20 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 		log.Printf("\n\nFailed to create Personal Website 3 social link: %v\n\n", err)
 	}
 
+	serviceFees := []db.CreateServiceFeeParams{
+		{UserID: event.Data.ID, ProductType: db.ProductType("content"), FeeTaker: db.FeeTaker("supporter")},
+		{UserID: event.Data.ID, ProductType: db.ProductType("qa"), FeeTaker: db.FeeTaker("supporter")},
+		{UserID: event.Data.ID, ProductType: db.ProductType("fundraising"), FeeTaker: db.FeeTaker("supporter")},
+		{UserID: event.Data.ID, ProductType: db.ProductType("tips"), FeeTaker: db.FeeTaker("supporter")},
+		{UserID: event.Data.ID, ProductType: db.ProductType("calendar"), FeeTaker: db.FeeTaker("supporter")},
+	}
+
+	for _, fee := range serviceFees {
+		err := a.db.CreateServiceFee(r.Context(), fee)
+		if err != nil {
+			log.Printf("Failed to create service fee for productType %s and feeTaker %s: %v\n", fee.ProductType, fee.FeeTaker, err)
+		}
+	}
 	// create user profile
 	username := strings.Split(email, "@")[0]
 

@@ -1,2 +1,2 @@
 export * from './useStore'
-export * from './useUpdateStoreProfile'
+export * from './useUpdateStore'

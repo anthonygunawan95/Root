@@ -110,7 +110,10 @@ const StyledInput = styled.input<StyledInputProps>(
     hasIcon,
     hasPrefix,
   }) => [
-    tw`text-black focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 focus:border placeholder:text-neutral-400`,
+    tw`text-black focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 placeholder:text-neutral-400`,
+    variant === 'error'
+      ? tw`!border-destructive focus:!border-destructive`
+      : tw`focus:border`,
     inputVariants[variant],
     inputSizes[inputSize],
     inputWidths[width],

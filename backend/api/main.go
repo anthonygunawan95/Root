@@ -24,6 +24,7 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/api/link"
 	"github.com/RootCreatorID/monorepo/backend/api/mailer"
 	"github.com/RootCreatorID/monorepo/backend/api/payment"
+	"github.com/RootCreatorID/monorepo/backend/api/profile"
 	"github.com/RootCreatorID/monorepo/backend/api/qna"
 	"github.com/RootCreatorID/monorepo/backend/api/social_link"
 	"github.com/RootCreatorID/monorepo/backend/api/store"
@@ -301,6 +302,9 @@ func main() {
 	// link
 	l := link.New(db.NewPGX[link.DB](pool), sl)
 
+	// profile
+	profile := profile.New(db.NewPGX[profile.DB](pool), sl)
+
 	// register the graphQL handler
 	srv := graph.New(
 		s,
@@ -314,6 +318,7 @@ func main() {
 		a,
 		l,
 		auth,
+		profile,
 		sl.WithGroup("graphQL"),
 	)
 

@@ -1,6 +1,0 @@
-query storeCategories {
-  storeCategories {
-    value
-    displayValue
-  }
-}

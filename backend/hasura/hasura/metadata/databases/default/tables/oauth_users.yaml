@@ -10,6 +10,13 @@ object_relationships:
           name: user_profiles
           schema: profile
 array_relationships:
+  - name: service_fees
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: service_fees
+          schema: profile
   - name: social_links
     using:
       foreign_key_constraint_on:

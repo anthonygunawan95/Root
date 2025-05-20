@@ -1,7 +1,7 @@
 import {
   useCreateStoreMutation,
   useIsStoreSlugAvailableLazyQuery,
-  useStoreCategoriesLazyQuery,
+  useCategoriesLazyQuery,
 } from '@/queries/generated/graphql'
 
 export const useCreateStore = () => {
@@ -12,7 +12,7 @@ export const useCreateStore = () => {
   const [
     _getStoreCategories,
     { loading: loadingStoreCategories, data: storeCategories },
-  ] = useStoreCategoriesLazyQuery()
+  ] = useCategoriesLazyQuery()
 
   const onSubmitCreateStore = async (store: {
     name: string
@@ -41,7 +41,7 @@ export const useCreateStore = () => {
 
   const getStoreCategories = async () => {
     const { data } = await _getStoreCategories()
-    return data?.storeCategories
+    return data?.categories
   }
 
   return {

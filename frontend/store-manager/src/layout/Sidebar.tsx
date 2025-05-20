@@ -13,6 +13,8 @@ import {
   MessageCircle,
   PersonStanding,
   Store,
+  User,
+  UserIcon,
 } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import {
@@ -120,7 +122,7 @@ export const Sidebar = () => {
                 className="w-full h-full object-cover rounded-md"
               />
             ) : (
-              <span className="text-white font-bold">{store?.name[0]}</span>
+              <span className="text-white font-bold">{store?.name?.[0]}</span>
             )}
           </div>
           <div>
@@ -167,6 +169,19 @@ export const Sidebar = () => {
           >
             <img src="/dashboard.svg" alt="Dashboard" className="h-5 w-5" />
             <span>Dashboard</span>
+          </Link>
+
+          {/** Profile link */}
+          <Link
+            to={ROUTES.PROFILE}
+            className={`flex items-center gap-3 px-2 py-2 rounded-md ${
+              pathname === ROUTES.PROFILE
+                ? 'bg-white/[0.15]'
+                : 'hover:bg-white/5'
+            }`}
+          >
+            <UserIcon className="h-5 w-5 fill-white" />
+            <span>My Profile</span>
           </Link>
 
           {/** My store accordion */}

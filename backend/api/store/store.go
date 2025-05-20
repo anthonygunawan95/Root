@@ -31,7 +31,9 @@ type DB interface {
 	GetStoreByCreatorID(ctx context.Context, creatorID string) (db.StoreStore, error)
 	UpdateTheme(ctx context.Context, params db.UpdateThemeParams) error
 	AddStoreCategory(ctx context.Context, params db.AddStoreCategoryParams) error
-	GetStoreCategories(ctx context.Context) ([]db.StoreCategory, error)
+	CleanStoreCategories(ctx context.Context, storeID dbtype.UUID) error
+	GetCategories(ctx context.Context) ([]db.StoreCategory, error)
+	GetStoreCategories(ctx context.Context, storeID dbtype.UUID) ([]db.StoreStoreCategory, error)
 }
 
 // Get store
@@ -83,8 +85,8 @@ func (s *Store) UpdateTheme(ctx context.Context, storeID string, themeID int) er
 }
 
 // Update store
-func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive bool) error {
-	sl := s.logger.With("slug", slug, "name", name, "description", description, "isActive", isActive)
+func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive bool, thankyouMessage *string) error {
+	sl := s.logger.With("slug", slug, "name", name, "description", description, "isActive", isActive, "thankyouMessage", thankyouMessage)
 
 	defer sl.Info("update store")
 
@@ -97,6 +99,10 @@ func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, na
 	}
 	if description != nil {
 		params.Description = dbtype.New(*description).Text()
+	}
+
+	if thankyouMessage != nil {
+		params.ThankyouMessage = dbtype.New(*thankyouMessage).Text()
 	}
 
 	err := s.db.UpdateStore(ctx, params)
@@ -132,6 +138,7 @@ func (s *Store) CreateStore(ctx context.Context, name string, description string
 			StoreID:  store.ID,
 			Category: category,
 		})
+
 		if err != nil {
 			*sl = *sl.With("error", fmt.Sprintf("failed to add category: %v", err))
 			return err
@@ -188,8 +195,8 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 
 	// create product in the database.
 	params := db.CreateProductParams{
-		StoreID:          dbtype.New(storeID).UUID(),
-		Name:             name,
+		StoreID: dbtype.New(storeID).UUID(),
+		Name:    name,
 		Type: db.NullProductType{
 			ProductType: db.ProductType(productType),
 			Valid:       true,
@@ -338,14 +345,37 @@ func (s *Store) GetCreatorStore(ctx context.Context, creatorID string) (*db.Stor
 	return &store, nil
 }
 
-// Get store categories
-func (s *Store) GetStoreCategories(ctx context.Context) ([]db.StoreCategory, error) {
-	categories, err := s.db.GetStoreCategories(ctx)
+// Get categories
+func (s *Store) GetCategories(ctx context.Context) ([]db.StoreCategory, error) {
+	categories, err := s.db.GetCategories(ctx)
 	if err != nil {
 		return nil, err
 	}
 
 	return categories, nil
+}
+
+// Get store categories
+func (s *Store) GetStoreCategories(ctx context.Context, storeID string) ([]db.StoreStoreCategory, error) {
+	categories, err := s.db.GetStoreCategories(ctx, dbtype.New(storeID).UUID())
+	if err != nil {
+		return nil, err
+	}
+
+	return categories, nil
+}
+
+// add categories
+func (s *Store) AddStoreCategory(ctx context.Context, storeID string, category string) error {
+	return s.db.AddStoreCategory(ctx, db.AddStoreCategoryParams{
+		StoreID:  dbtype.New(storeID).UUID(),
+		Category: category,
+	})
+}
+
+// clean categories
+func (s *Store) CleanStoreCategories(ctx context.Context, storeID string) error {
+	return s.db.CleanStoreCategories(ctx, dbtype.New(storeID).UUID())
 }
 
 func (s *Store) UUIDToString(uuid dbtype.UUID) string {

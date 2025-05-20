@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 13.18 (Debian 13.18-1.pgdg120+1)
--- Dumped by pg_dump version 13.18 (Debian 13.18-1.pgdg120+1)
+-- Dumped from database version 13.20 (Debian 13.20-1.pgdg120+1)
+-- Dumped by pg_dump version 13.20 (Debian 13.20-1.pgdg120+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -175,6 +175,18 @@ CREATE TYPE payments.payment_status AS ENUM (
 ALTER TYPE payments.payment_status OWNER TO postgres;
 
 --
+-- Name: fee_taker; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.fee_taker AS ENUM (
+    'creator',
+    'supporter'
+);
+
+
+ALTER TYPE public.fee_taker OWNER TO postgres;
+
+--
 -- Name: payment_status; Type: TYPE; Schema: public; Owner: postgres
 --
 
@@ -233,6 +245,19 @@ CREATE TYPE public.user_role AS ENUM (
 
 
 ALTER TYPE public.user_role OWNER TO postgres;
+
+--
+-- Name: product_status; Type: TYPE; Schema: store; Owner: postgres
+--
+
+CREATE TYPE store.product_status AS ENUM (
+    'active',
+    'inactive',
+    'draft'
+);
+
+
+ALTER TYPE store.product_status OWNER TO postgres;
 
 --
 -- Name: product_type; Type: TYPE; Schema: store; Owner: postgres
@@ -876,6 +901,20 @@ CREATE TABLE payments.withdrawals (
 ALTER TABLE payments.withdrawals OWNER TO postgres;
 
 --
+-- Name: service_fees; Type: TABLE; Schema: profile; Owner: postgres
+--
+
+CREATE TABLE profile.service_fees (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "productType" public.product_type NOT NULL,
+    "feeTaker" public.fee_taker NOT NULL,
+    "userID" character varying NOT NULL
+);
+
+
+ALTER TABLE profile.service_fees OWNER TO postgres;
+
+--
 -- Name: social_links; Type: TABLE; Schema: profile; Owner: postgres
 --
 
@@ -959,7 +998,7 @@ CREATE TABLE qna.questions (
     "productID" uuid NOT NULL,
     "questionText" text NOT NULL,
     status character varying NOT NULL,
-    "isPublic" boolean NOT NULL,
+    "isPublic" boolean DEFAULT false NOT NULL,
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
     "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
     "expiresAt" timestamp with time zone,
@@ -1072,7 +1111,8 @@ CREATE TABLE store.stores (
     "creatorID" character varying NOT NULL,
     "themeID" integer DEFAULT 1 NOT NULL,
     tagline character varying,
-    categories text
+    categories text,
+    "thankyouMessage" text
 );
 
 
@@ -1468,6 +1508,14 @@ ALTER TABLE ONLY payments.subscriptions
 
 ALTER TABLE ONLY payments.withdrawals
     ADD CONSTRAINT withdrawal_requests_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: service_fees service_fees_pkey; Type: CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.service_fees
+    ADD CONSTRAINT service_fees_pkey PRIMARY KEY ("ID");
 
 
 --
@@ -1909,6 +1957,14 @@ ALTER TABLE ONLY payments.orders
 
 ALTER TABLE ONLY payments.subscriptions
     ADD CONSTRAINT subscription_plans_storeid_fkey FOREIGN KEY ("storeID") REFERENCES store.stores("ID");
+
+
+--
+-- Name: service_fees service_fees_userID_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.service_fees
+    ADD CONSTRAINT "service_fees_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE CASCADE;
 
 
 --

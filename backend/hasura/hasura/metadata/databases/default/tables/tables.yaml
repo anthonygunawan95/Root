@@ -21,6 +21,7 @@
 - "!include payments_orders.yaml"
 - "!include payments_subscriptions.yaml"
 - "!include payments_withdrawals.yaml"
+- "!include profile_service_fees.yaml"
 - "!include profile_social_links.yaml"
 - "!include profile_user_metrics.yaml"
 - "!include profile_user_profiles.yaml"
