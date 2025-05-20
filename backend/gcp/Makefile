@@ -16,6 +16,13 @@ _deploy:
 	# deploy the new build.
 	gcloud run deploy ${NAME} --image=${TAG}:latest --region=${REGION}
 
+_deploy-windows:
+	@echo Building for Linux...
+	set GOOS=linux& set GOARCH=amd64& go build -o main
+	docker build -t ${TAG} -f ${DOCKERFILE_PATH}/Dockerfile .
+	docker push ${TAG}
+	gcloud run deploy ${NAME} --image=${TAG}:latest --region=${REGION}
+
 _auth:
 	gcloud auth login
 	gcloud auth application-default login
