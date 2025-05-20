@@ -15,16 +15,17 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/RootCreatorID/monorepo/backend/api/auth"
 	"github.com/RootCreatorID/monorepo/backend/api/graph/model"
+	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
 )
 
 // CreateStore is the resolver for the createStore field.
-func (r *mutationResolver) CreateStore(ctx context.Context, name string, description *string, slug string) (bool, error) {
+func (r *mutationResolver) CreateStore(ctx context.Context, name string, description *string, slug string, categories []string) (bool, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return false, err
 	}
 
-	err = r.store.CreateStore(ctx, name, *description, u.UserID, slug)
+	err = r.store.CreateStore(ctx, name, *description, u.UserID, slug, categories)
 	if err != nil {
 		return false, err
 	}
@@ -208,7 +209,7 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 	}
 
 	// update store
-	err = r.store.UpdateStore(ctx, storeID, slug, name, description, *isActive, *imageURL)
+	err = r.store.UpdateStore(ctx, storeID, slug, name, description, *isActive, nil)
 	if err != nil {
 		return false, err
 	}
@@ -236,6 +237,68 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 
 			// update social link
 			err = r.social.UpdateSocialLink(ctx, s.ID, s.Platform, s.Username, s.URL, false, s.IsActive)
+			if err != nil {
+				return false, err
+			}
+		}
+	}
+
+	return true, nil
+}
+
+// UpdateStoreProfile is the resolver for the updateStoreProfile field.
+func (r *mutationResolver) UpdateStoreProfile(ctx context.Context, input model.UpdateStoreProfileInput) (bool, error) {
+	// check if store exists
+	store, err := r.store.GetStoreByID(ctx, input.StoreID)
+	if err != nil {
+		return false, err
+	}
+
+	// check if user is the owner
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+	if store.CreatorID != u.UserID {
+		return false, fmt.Errorf("user is not the owner")
+	}
+
+	// update store
+	err = r.store.UpdateStore(ctx, input.StoreID, input.Slug, input.StoreName, nil, true, input.ThankyouMessage)
+	if err != nil {
+		return false, err
+	}
+
+	//clean categories
+	err = r.store.CleanStoreCategories(ctx, input.StoreID)
+	if err != nil {
+		return false, err
+	}
+
+	// add categories
+	for _, category := range input.Categories {
+		err := r.store.AddStoreCategory(ctx, input.StoreID, category)
+		if err != nil {
+			return false, err
+		}
+	}
+
+	//update social links
+	if input.Socials != nil {
+		for _, s := range input.Socials {
+			// update social link
+			err = r.social.UpdateSocialLink(ctx, s.ID, s.Platform, s.Username, s.URL, false, s.IsActive)
+			if err != nil {
+				return false, err
+			}
+		}
+	}
+
+	//update service fees
+	if input.ServiceFees != nil {
+		for _, s := range input.ServiceFees {
+			// update service fees
+			err = r.profile.UpdateServiceFee(ctx, s.ID, s.ProductType.String(), s.FeeTaker.String())
 			if err != nil {
 				return false, err
 			}
@@ -902,6 +965,57 @@ func (r *queryResolver) PayPerViewContent(ctx context.Context, productID string)
 	}, nil
 }
 
+// IsStoreSlugAvailable is the resolver for the isStoreSlugAvailable field.
+func (r *queryResolver) IsStoreSlugAvailable(ctx context.Context, slug string, storeID *string) (bool, error) {
+	store, err := r.store.GetStore(ctx, slug)
+	if err == dbtype.ErrNoRows {
+		return true, nil
+	}
+
+	if storeID != nil {
+		if *storeID == UUIDToString(store.ID) {
+			return true, nil
+		}
+	}
+
+	return false, nil
+}
+
+// StoreCategories is the resolver for the storeCategories field.
+func (r *queryResolver) StoreCategories(ctx context.Context, storeID string) ([]*model.StoreCategory, error) {
+	storeCategories, err := r.store.GetStoreCategories(ctx, storeID)
+	if err != nil {
+		return nil, err
+	}
+
+	var storeCategoriesModel []*model.StoreCategory
+	for _, v := range storeCategories {
+		storeCategoriesModel = append(storeCategoriesModel, &model.StoreCategory{
+			Category: v.Category,
+		})
+	}
+
+	return storeCategoriesModel, nil
+}
+
+// Categories is the resolver for the categories field.
+func (r *queryResolver) Categories(ctx context.Context) ([]*model.Category, error) {
+	storeCategories, err := r.store.GetCategories(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var storeCategoriesModel []*model.Category
+	for _, v := range storeCategories {
+		storeCategoriesModel = append(storeCategoriesModel, &model.Category{
+			Value:        v.Value,
+			DisplayValue: v.DisplayValue,
+		})
+	}
+
+	return storeCategoriesModel, nil
+}
+
 // Whoami is the resolver for the whoami field.
 func (r *queryResolver) Whoami(ctx context.Context) (*model.User, error) {
 	// user ID from context
@@ -909,7 +1023,6 @@ func (r *queryResolver) Whoami(ctx context.Context) (*model.User, error) {
 	if err != nil {
 		return nil, err
 	}
-	log.Println("user ID:", u.UserID)
 
 	// get user from db
 	user, err := r.auth.GetUser(ctx, u.UserID)
@@ -919,13 +1032,16 @@ func (r *queryResolver) Whoami(ctx context.Context) (*model.User, error) {
 
 	// check if user is onboarded
 	onboarded := true
-	if !user.PhoneNumber.Valid {
-		onboarded = false
-	}
 	if user.FullName == "" {
 		onboarded = false
 	}
 	if user.Email == "" {
+		onboarded = false
+	}
+
+	// check if user has a store
+	_, err = r.store.GetCreatorStore(ctx, u.UserID)
+	if err == dbtype.ErrNoRows {
 		onboarded = false
 	}
 
@@ -1218,3 +1334,40 @@ func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
 
 type mutationResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }
+
+// !!! WARNING !!!
+// The code below was going to be deleted when updating resolvers. It has been copied here so you have
+// one last chance to move it out of harms way if you want. There are two reasons this happens:
+//  - When renaming or deleting a resolver the old code will be put in here. You can safely delete
+//    it when you're done.
+//  - You have helper methods in this file. Move them out to keep these resolver files clean.
+/*
+	}
+
+// CreatorFundraisingCampaigns is the resolver for the creatorFundraisingCampaigns field.
+	func (r *queryResolver) CreatorFundraisingCampaigns(ctx context.Context) ( []*model.FundraisingCampaign,  error){
+		panic(fmt.Errorf("not implemented: CreatorFundraisingCampaigns - creatorFundraisingCampaigns"))
+	}
+
+// CampaignCategories is the resolver for the campaignCategories field.
+	func (r *queryResolver) CampaignCategories(ctx context.Context) ( []*model.CampaignCategory,  error){
+		panic(fmt.Errorf("not implemented: CampaignCategories - campaignCategories"))
+	}
+
+// CreatorTips is the resolver for the creatorTips field.
+	func (r *queryResolver) CreatorTips(ctx context.Context) ( []*model.ProductWithTips,  error){
+		panic(fmt.Errorf("not implemented: CreatorTips - creatorTips"))
+	}
+
+// CreatorAnalytics is the resolver for the creatorAnalytics field.
+	func (r *queryResolver) CreatorAnalytics(ctx context.Context) ( *model.CreatorAnalytics,  error){
+		panic(fmt.Errorf("not implemented: CreatorAnalytics - creatorAnalytics"))
+	}
+
+
+
+// Mutation returns MutationResolver implementation.
+	func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
+// Query returns QueryResolver implementation.
+	func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
+*/

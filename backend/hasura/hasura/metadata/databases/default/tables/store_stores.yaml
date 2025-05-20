@@ -23,6 +23,13 @@ array_relationships:
         table:
           name: products
           schema: store
+  - name: store_categories
+    using:
+      foreign_key_constraint_on:
+        column: storeID
+        table:
+          name: store_categories
+          schema: store
   - name: store_metrics
     using:
       foreign_key_constraint_on:
@@ -49,6 +56,7 @@ select_permissions:
     permission:
       columns:
         - ID
+        - categories
         - createdAt
         - creatorID
         - description
@@ -64,6 +72,7 @@ select_permissions:
     permission:
       columns:
         - ID
+        - categories
         - createdAt
         - creatorID
         - description
@@ -72,6 +81,7 @@ select_permissions:
         - settings
         - slug
         - tagline
+        - thankyouMessage
         - themeID
         - updatedAt
       filter: {}

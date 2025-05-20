@@ -18,6 +18,20 @@ UPDATE profile.social_links
 SET "username" = $2, "url" = $3, "isVerified" = $4, "isActive" = $5
 WHERE "ID" = $1;
 
+-- name: CreateServiceFee :exec
+INSERT INTO profile.service_fees ("userID", "productType", "feeTaker")
+VALUES ($1, $2, $3);
+
+-- name: UpdateServiceFee :exec
+UPDATE profile.service_fees
+SET "productType" = $2, "feeTaker" = $3
+WHERE "ID" = $1;
+
+-- name: GetUserProfileByUsername :one
+SELECT *
+FROM profile.user_profiles
+WHERE "username" = $1;
+
 -- name: CreateUserProfile :exec
 INSERT INTO profile.user_profiles ("userID", "username", "gender", "birthdate", "phoneNumber", "avatarURL", "website", "bio")
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8);

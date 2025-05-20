@@ -10,7 +10,8 @@ export default {
         primary: {
           // DEFAULT: "rgb(93, 57, 192)",
           // hover: "rgba(93, 57, 192, 0.5)",
-          DEFAULT: 'var(--primary)',
+          button: '#157147',
+          DEFAULT: '#0D462C',
           foreground: '#fff',
           border: 'var(--primary-border)',
           hover: 'var(--primary-hover)',
@@ -30,7 +31,7 @@ export default {
         foreground: 'var(--foreground)',
         background: 'var(--background)',
         destructive: {
-          DEFAULT: 'hsl(var(--destructive))',
+          DEFAULT: '#EF4444',
           foreground: 'hsl(var(--destructive-foreground))',
         },
         disabled: 'var(--disabled)',

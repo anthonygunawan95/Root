@@ -11,6 +11,22 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const createServiceFee = `-- name: CreateServiceFee :exec
+INSERT INTO profile.service_fees ("userID", "productType", "feeTaker")
+VALUES ($1, $2, $3)
+`
+
+type CreateServiceFeeParams struct {
+	UserID      string
+	ProductType ProductType
+	FeeTaker    FeeTaker
+}
+
+func (q *Queries) CreateServiceFee(ctx context.Context, arg CreateServiceFeeParams) error {
+	_, err := q.db.Exec(ctx, createServiceFee, arg.UserID, arg.ProductType, arg.FeeTaker)
+	return err
+}
+
 const createSocialLink = `-- name: CreateSocialLink :exec
 INSERT INTO profile.social_links ("userID", "platform", "username", "url", "isVerified", "isActive")
 VALUES ($1, $2, $3, $4, $5, $6)
@@ -90,6 +106,33 @@ func (q *Queries) GetSocialLink(ctx context.Context, id pgtype.UUID) (ProfileSoc
 	return i, err
 }
 
+const getUserProfileByUsername = `-- name: GetUserProfileByUsername :one
+SELECT "ID", bio, location, website, "avatarURL", "bannerURL", "phoneNumber", birthdate, gender, "createdAt", "updatedAt", username, "userID"
+FROM profile.user_profiles
+WHERE "username" = $1
+`
+
+func (q *Queries) GetUserProfileByUsername(ctx context.Context, username pgtype.Text) (ProfileUserProfile, error) {
+	row := q.db.QueryRow(ctx, getUserProfileByUsername, username)
+	var i ProfileUserProfile
+	err := row.Scan(
+		&i.ID,
+		&i.Bio,
+		&i.Location,
+		&i.Website,
+		&i.AvatarURL,
+		&i.BannerURL,
+		&i.PhoneNumber,
+		&i.Birthdate,
+		&i.Gender,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Username,
+		&i.UserID,
+	)
+	return i, err
+}
+
 const getUserSocialLinks = `-- name: GetUserSocialLinks :many
 SELECT "ID", platform, username, url, "isVerified", "createdAt", "updatedAt", "isActive", "userID"
 FROM profile.social_links
@@ -125,6 +168,23 @@ func (q *Queries) GetUserSocialLinks(ctx context.Context, userid string) ([]Prof
 		return nil, err
 	}
 	return items, nil
+}
+
+const updateServiceFee = `-- name: UpdateServiceFee :exec
+UPDATE profile.service_fees
+SET "productType" = $2, "feeTaker" = $3
+WHERE "ID" = $1
+`
+
+type UpdateServiceFeeParams struct {
+	ID          pgtype.UUID
+	ProductType ProductType
+	FeeTaker    FeeTaker
+}
+
+func (q *Queries) UpdateServiceFee(ctx context.Context, arg UpdateServiceFeeParams) error {
+	_, err := q.db.Exec(ctx, updateServiceFee, arg.ID, arg.ProductType, arg.FeeTaker)
+	return err
 }
 
 const updateSocialLink = `-- name: UpdateSocialLink :exec

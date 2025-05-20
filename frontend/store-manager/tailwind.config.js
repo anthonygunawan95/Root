@@ -12,14 +12,13 @@ export default {
           50: '#F9F9F9',
           DEFAULT: '#282828',
         },
-        black: {
-          DEFAULT: '#000000',
-          700: '#282828',
+        'blue-black': {
+          500: '#5F6980',
         },
         primary: {
           100: '#e6f5eb',
           border: '#3E9A6F',
-          DEFAULT: '#115C39',
+          DEFAULT: '#0D462C',
         },
         green: {
           400: '#3E9A6F',
@@ -41,7 +40,7 @@ export default {
           DEFAULT: 'var(--background)',
         },
         destructive: {
-          DEFAULT: '#FF0000',
+          DEFAULT: '#EF4444',
         },
       },
       boxShadow: {

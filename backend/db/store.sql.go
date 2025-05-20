@@ -11,6 +11,32 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const addStoreCategory = `-- name: AddStoreCategory :exec
+INSERT INTO store.store_categories
+    ("storeID", "category")
+VALUES
+    ($1, $2)
+`
+
+type AddStoreCategoryParams struct {
+	StoreID  pgtype.UUID
+	Category string
+}
+
+func (q *Queries) AddStoreCategory(ctx context.Context, arg AddStoreCategoryParams) error {
+	_, err := q.db.Exec(ctx, addStoreCategory, arg.StoreID, arg.Category)
+	return err
+}
+
+const cleanStoreCategories = `-- name: CleanStoreCategories :exec
+DELETE FROM store.store_categories WHERE "storeID" = $1
+`
+
+func (q *Queries) CleanStoreCategories(ctx context.Context, storeid pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, cleanStoreCategories, storeid)
+	return err
+}
+
 const createProduct = `-- name: CreateProduct :one
 INSERT INTO store.products
     ("storeID", name, "shortDescription", description, price, type, metadata, "imageURL", status, "ctaText", "ctaEnabled", "publishedAt", discount)
@@ -73,12 +99,12 @@ func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) (S
 	return i, err
 }
 
-const createStore = `-- name: CreateStore :exec
+const createStore = `-- name: CreateStore :one
 INSERT INTO store.stores
     ("creatorID", name, description, slug, settings)
 VALUES
     ($1, $2, $3, $4, $5)
-RETURNING "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline
+RETURNING "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline, categories, "thankyouMessage"
 `
 
 type CreateStoreParams struct {
@@ -89,15 +115,31 @@ type CreateStoreParams struct {
 	Settings    []byte
 }
 
-func (q *Queries) CreateStore(ctx context.Context, arg CreateStoreParams) error {
-	_, err := q.db.Exec(ctx, createStore,
+func (q *Queries) CreateStore(ctx context.Context, arg CreateStoreParams) (StoreStore, error) {
+	row := q.db.QueryRow(ctx, createStore,
 		arg.CreatorID,
 		arg.Name,
 		arg.Description,
 		arg.Slug,
 		arg.Settings,
 	)
-	return err
+	var i StoreStore
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Description,
+		&i.Slug,
+		&i.Settings,
+		&i.IsActive,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.CreatorID,
+		&i.ThemeID,
+		&i.Tagline,
+		&i.Categories,
+		&i.ThankyouMessage,
+	)
+	return i, err
 }
 
 const deleteProduct = `-- name: DeleteProduct :exec
@@ -107,6 +149,30 @@ DELETE FROM store.products WHERE "ID" = $1
 func (q *Queries) DeleteProduct(ctx context.Context, id pgtype.UUID) error {
 	_, err := q.db.Exec(ctx, deleteProduct, id)
 	return err
+}
+
+const getCategories = `-- name: GetCategories :many
+SELECT value, display_value FROM store.categories
+`
+
+func (q *Queries) GetCategories(ctx context.Context) ([]StoreCategory, error) {
+	rows, err := q.db.Query(ctx, getCategories)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []StoreCategory
+	for rows.Next() {
+		var i StoreCategory
+		if err := rows.Scan(&i.Value, &i.DisplayValue); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const getCreatorProductTips = `-- name: GetCreatorProductTips :many
@@ -223,7 +289,7 @@ func (q *Queries) GetProducts(ctx context.Context, storeid pgtype.UUID) ([]Store
 }
 
 const getStore = `-- name: GetStore :one
-SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline FROM store.stores WHERE "slug" = $1
+SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline, categories, "thankyouMessage" FROM store.stores WHERE "slug" = $1
 `
 
 // store
@@ -242,12 +308,14 @@ func (q *Queries) GetStore(ctx context.Context, slug string) (StoreStore, error)
 		&i.CreatorID,
 		&i.ThemeID,
 		&i.Tagline,
+		&i.Categories,
+		&i.ThankyouMessage,
 	)
 	return i, err
 }
 
 const getStoreByCreatorID = `-- name: GetStoreByCreatorID :one
-SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline FROM store.stores WHERE "creatorID" = $1
+SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline, categories, "thankyouMessage" FROM store.stores WHERE "creatorID" = $1
 `
 
 func (q *Queries) GetStoreByCreatorID(ctx context.Context, creatorid string) (StoreStore, error) {
@@ -265,12 +333,14 @@ func (q *Queries) GetStoreByCreatorID(ctx context.Context, creatorid string) (St
 		&i.CreatorID,
 		&i.ThemeID,
 		&i.Tagline,
+		&i.Categories,
+		&i.ThankyouMessage,
 	)
 	return i, err
 }
 
 const getStoreByID = `-- name: GetStoreByID :one
-SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline FROM store.stores WHERE "ID" = $1
+SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline, categories, "thankyouMessage" FROM store.stores WHERE "ID" = $1
 `
 
 func (q *Queries) GetStoreByID(ctx context.Context, id pgtype.UUID) (StoreStore, error) {
@@ -288,12 +358,14 @@ func (q *Queries) GetStoreByID(ctx context.Context, id pgtype.UUID) (StoreStore,
 		&i.CreatorID,
 		&i.ThemeID,
 		&i.Tagline,
+		&i.Categories,
+		&i.ThankyouMessage,
 	)
 	return i, err
 }
 
 const getStoreBySlug = `-- name: GetStoreBySlug :one
-SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline FROM store.stores WHERE "slug" = $1
+SELECT "ID", name, description, slug, settings, "isActive", "createdAt", "updatedAt", "creatorID", "themeID", tagline, categories, "thankyouMessage" FROM store.stores WHERE "slug" = $1
 `
 
 func (q *Queries) GetStoreBySlug(ctx context.Context, slug string) (StoreStore, error) {
@@ -311,8 +383,34 @@ func (q *Queries) GetStoreBySlug(ctx context.Context, slug string) (StoreStore, 
 		&i.CreatorID,
 		&i.ThemeID,
 		&i.Tagline,
+		&i.Categories,
+		&i.ThankyouMessage,
 	)
 	return i, err
+}
+
+const getStoreCategories = `-- name: GetStoreCategories :many
+SELECT "storeID", category FROM store.store_categories WHERE "storeID" = $1
+`
+
+func (q *Queries) GetStoreCategories(ctx context.Context, storeid pgtype.UUID) ([]StoreStoreCategory, error) {
+	rows, err := q.db.Query(ctx, getStoreCategories, storeid)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []StoreStoreCategory
+	for rows.Next() {
+		var i StoreStoreCategory
+		if err := rows.Scan(&i.StoreID, &i.Category); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const updateProduct = `-- name: UpdateProduct :one
@@ -394,16 +492,17 @@ func (q *Queries) UpdateProductStatus(ctx context.Context, arg UpdateProductStat
 
 const updateStore = `-- name: UpdateStore :exec
 UPDATE store.stores
-SET "name" = $2, "description" = $3, "slug" = $4, "isActive" = $5
+SET "name" = $2, "description" = $3, "slug" = $4, "isActive" = $5, "thankyouMessage" = $6
 WHERE "ID" = $1
 `
 
 type UpdateStoreParams struct {
-	ID          pgtype.UUID
-	Name        string
-	Description pgtype.Text
-	Slug        string
-	IsActive    bool
+	ID              pgtype.UUID
+	Name            string
+	Description     pgtype.Text
+	Slug            string
+	IsActive        bool
+	ThankyouMessage pgtype.Text
 }
 
 func (q *Queries) UpdateStore(ctx context.Context, arg UpdateStoreParams) error {
@@ -413,6 +512,7 @@ func (q *Queries) UpdateStore(ctx context.Context, arg UpdateStoreParams) error 
 		arg.Description,
 		arg.Slug,
 		arg.IsActive,
+		arg.ThankyouMessage,
 	)
 	return err
 }

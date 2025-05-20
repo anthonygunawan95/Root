@@ -22,6 +22,8 @@ export type TextAreaFormFieldProps<
 > & {
   name: TName
   label?: string
+  labelClassname?: string
+  descriptionClassName?: string
   description?: string
   hasValueChangedFeedback?: boolean
   onChangeFieldValue?: ChangeEventHandler<HTMLTextAreaElement>
@@ -34,6 +36,8 @@ export function TextAreaFormField<
   name,
   label,
   description,
+  labelClassname,
+  descriptionClassName,
   required,
   disabled,
   hasValueChangedFeedback,
@@ -51,7 +55,7 @@ export function TextAreaFormField<
         return (
           <FormItem>
             {label && (
-              <FormLabel>
+              <FormLabel className={labelClassname}>
                 {label}
                 {required && <RequiredLabel className="ml-1" />}
               </FormLabel>
@@ -71,7 +75,11 @@ export function TextAreaFormField<
                 {...field}
               />
             </FormControl>
-            {description && <FormDescription>{description}</FormDescription>}
+            {description && (
+              <FormDescription className={descriptionClassName}>
+                {description}
+              </FormDescription>
+            )}
             <FormMessage />
           </FormItem>
         )

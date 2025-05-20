@@ -11,6 +11,48 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type FeeTaker string
+
+const (
+	FeeTakerCreator   FeeTaker = "creator"
+	FeeTakerSupporter FeeTaker = "supporter"
+)
+
+func (e *FeeTaker) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = FeeTaker(s)
+	case string:
+		*e = FeeTaker(s)
+	default:
+		return fmt.Errorf("unsupported scan type for FeeTaker: %T", src)
+	}
+	return nil
+}
+
+type NullFeeTaker struct {
+	FeeTaker FeeTaker
+	Valid    bool // Valid is true if FeeTaker is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullFeeTaker) Scan(value interface{}) error {
+	if value == nil {
+		ns.FeeTaker, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.FeeTaker.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullFeeTaker) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.FeeTaker), nil
+}
+
 type OauthUserrole string
 
 const (
@@ -674,6 +716,13 @@ type PaymentsWithdrawal struct {
 	UserID      pgtype.Text
 }
 
+type ProfileServiceFee struct {
+	ID          pgtype.UUID
+	ProductType ProductType
+	FeeTaker    FeeTaker
+	UserID      string
+}
+
 type ProfileSocialLink struct {
 	ID         pgtype.UUID
 	Platform   string
@@ -755,6 +804,11 @@ type RequestsResponse struct {
 	UpdatedAt   pgtype.Timestamptz
 }
 
+type StoreCategory struct {
+	Value        string
+	DisplayValue string
+}
+
 type StoreProduct struct {
 	ID               pgtype.UUID
 	StoreID          pgtype.UUID
@@ -776,17 +830,24 @@ type StoreProduct struct {
 }
 
 type StoreStore struct {
-	ID          pgtype.UUID
-	Name        string
-	Description pgtype.Text
-	Slug        string
-	Settings    []byte
-	IsActive    bool
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
-	CreatorID   string
-	ThemeID     int32
-	Tagline     pgtype.Text
+	ID              pgtype.UUID
+	Name            string
+	Description     pgtype.Text
+	Slug            string
+	Settings        []byte
+	IsActive        bool
+	CreatedAt       pgtype.Timestamptz
+	UpdatedAt       pgtype.Timestamptz
+	CreatorID       string
+	ThemeID         int32
+	Tagline         pgtype.Text
+	Categories      pgtype.Text
+	ThankyouMessage pgtype.Text
+}
+
+type StoreStoreCategory struct {
+	StoreID  pgtype.UUID
+	Category string
 }
 
 type StoreTheme struct {

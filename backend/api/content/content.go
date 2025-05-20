@@ -492,18 +492,18 @@ func (c *Content) UploadImage(ctx context.Context, creatorID string, productID s
 
 	// update product
 	_, err = c.db.UpdateProduct(ctx, db.UpdateProductParams{
-		ID:          dbtype.New(productID).UUID(),
-		Name:        product.Name,
-		Description: product.Description,
+		ID:               dbtype.New(productID).UUID(),
+		Name:             product.Name,
+		Description:      product.Description,
 		ShortDescription: product.ShortDescription,
-		PublishedAt: product.PublishedAt,
-		Discount:    product.Discount,
-		Price:       product.Price,
-		Metadata:    product.Metadata,
-		Status:      product.Status,
-		CtaEnabled:  product.CtaEnabled,
-		CtaText:     product.CtaText,
-		ImageURL:    dbtype.New(fileURL).Text(),
+		PublishedAt:      product.PublishedAt,
+		Discount:         product.Discount,
+		Price:            product.Price,
+		Metadata:         product.Metadata,
+		Status:           product.Status,
+		CtaEnabled:       product.CtaEnabled,
+		CtaText:          product.CtaText,
+		ImageURL:         dbtype.New(fileURL).Text(),
 	})
 	if err != nil {
 		logger.Error("failed to update product", "error", err)
@@ -550,8 +550,8 @@ func (c *Content) UploadAvatarImage(ctx context.Context, userID string, content 
 	return fileURL, nil
 }
 
-func New(db DB, R2AccountID string, R2AccessKey string, R2SecretKey string, R2BucketName string, R2URL string, sendgrid *mailer.Sendgrid, creatorOrderTemplateID string, orderTemplateID string, logger *slog.Logger, jwtIssuer string) *Content {
-	r2client, err := NewR2Client(R2AccountID, R2AccessKey, R2SecretKey, R2BucketName)
+func New(db DB, R2AccountID string, R2AccessKey string, R2SecretKey string, R2BucketName string, R2URL string, R2ZoneId string, R2ApiToken string, sendgrid *mailer.Sendgrid, creatorOrderTemplateID string, orderTemplateID string, logger *slog.Logger, jwtIssuer string) *Content {
+	r2client, err := NewR2Client(R2AccountID, R2AccessKey, R2SecretKey, R2BucketName, R2ZoneId, R2ApiToken)
 	if err != nil {
 		log.Fatalf("unable to create R2 client: %v", err)
 	}

@@ -38,6 +38,8 @@ export type MultiSelectFormFieldProps<
     name: TName
     label?: string
     description?: string
+    labelClassName?: string
+    descriptionClassName?: string
     placeholder?: string
     items: MultiSelectItemType<TValue>[]
     getItemValue?: GetItemValueCallback<TValue>
@@ -55,6 +57,8 @@ export function MultiSelectFormField<
   label,
   description,
   required,
+  labelClassName,
+  descriptionClassName,
   disabled,
   clearable,
   hasValueChangedFeedback,
@@ -80,7 +84,7 @@ export function MultiSelectFormField<
         return (
           <FormItem>
             {label && (
-              <FormLabel>
+              <FormLabel className={labelClassName}>
                 {label}
                 {required && <RequiredLabel className="ml-1" />}
               </FormLabel>
@@ -98,7 +102,11 @@ export function MultiSelectFormField<
                 value={field.value || []}
               />
             </div>
-            {description && <FormDescription>{description}</FormDescription>}
+            {description && (
+              <FormDescription className={descriptionClassName}>
+                {description}
+              </FormDescription>
+            )}
             <FormMessage />
           </FormItem>
         )

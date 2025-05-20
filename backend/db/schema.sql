@@ -175,6 +175,18 @@ CREATE TYPE payments.payment_status AS ENUM (
 ALTER TYPE payments.payment_status OWNER TO postgres;
 
 --
+-- Name: fee_taker; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.fee_taker AS ENUM (
+    'creator',
+    'supporter'
+);
+
+
+ALTER TYPE public.fee_taker OWNER TO postgres;
+
+--
 -- Name: payment_status; Type: TYPE; Schema: public; Owner: postgres
 --
 
@@ -889,6 +901,20 @@ CREATE TABLE payments.withdrawals (
 ALTER TABLE payments.withdrawals OWNER TO postgres;
 
 --
+-- Name: service_fees; Type: TABLE; Schema: profile; Owner: postgres
+--
+
+CREATE TABLE profile.service_fees (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "productType" public.product_type NOT NULL,
+    "feeTaker" public.fee_taker NOT NULL,
+    "userID" character varying NOT NULL
+);
+
+
+ALTER TABLE profile.service_fees OWNER TO postgres;
+
+--
 -- Name: social_links; Type: TABLE; Schema: profile; Owner: postgres
 --
 
@@ -972,7 +998,7 @@ CREATE TABLE qna.questions (
     "productID" uuid NOT NULL,
     "questionText" text NOT NULL,
     status character varying NOT NULL,
-    "isPublic" boolean NOT NULL,
+    "isPublic" boolean DEFAULT false NOT NULL,
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
     "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
     "expiresAt" timestamp with time zone,
@@ -1019,6 +1045,18 @@ CREATE TABLE requests.responses (
 ALTER TABLE requests.responses OWNER TO postgres;
 
 --
+-- Name: categories; Type: TABLE; Schema: store; Owner: postgres
+--
+
+CREATE TABLE store.categories (
+    value character varying NOT NULL,
+    display_value character varying NOT NULL
+);
+
+
+ALTER TABLE store.categories OWNER TO postgres;
+
+--
 -- Name: products; Type: TABLE; Schema: store; Owner: postgres
 --
 
@@ -1046,6 +1084,18 @@ CREATE TABLE store.products (
 ALTER TABLE store.products OWNER TO postgres;
 
 --
+-- Name: store_categories; Type: TABLE; Schema: store; Owner: postgres
+--
+
+CREATE TABLE store.store_categories (
+    "storeID" uuid NOT NULL,
+    category character varying NOT NULL
+);
+
+
+ALTER TABLE store.store_categories OWNER TO postgres;
+
+--
 -- Name: stores; Type: TABLE; Schema: store; Owner: postgres
 --
 
@@ -1060,7 +1110,9 @@ CREATE TABLE store.stores (
     "updatedAt" timestamp with time zone DEFAULT now(),
     "creatorID" character varying NOT NULL,
     "themeID" integer DEFAULT 1 NOT NULL,
-    tagline character varying
+    tagline character varying,
+    categories text,
+    "thankyouMessage" text
 );
 
 
@@ -1459,6 +1511,14 @@ ALTER TABLE ONLY payments.withdrawals
 
 
 --
+-- Name: service_fees service_fees_pkey; Type: CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.service_fees
+    ADD CONSTRAINT service_fees_pkey PRIMARY KEY ("ID");
+
+
+--
 -- Name: social_links social_links_pkey; Type: CONSTRAINT; Schema: profile; Owner: postgres
 --
 
@@ -1523,11 +1583,35 @@ ALTER TABLE ONLY requests.responses
 
 
 --
+-- Name: categories categories_pkey; Type: CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.categories
+    ADD CONSTRAINT categories_pkey PRIMARY KEY (value);
+
+
+--
+-- Name: categories categories_value_key; Type: CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.categories
+    ADD CONSTRAINT categories_value_key UNIQUE (value);
+
+
+--
 -- Name: products products_pkey; Type: CONSTRAINT; Schema: store; Owner: postgres
 --
 
 ALTER TABLE ONLY store.products
     ADD CONSTRAINT products_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: store_categories store_categories_pkey; Type: CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.store_categories
+    ADD CONSTRAINT store_categories_pkey PRIMARY KEY ("storeID", category);
 
 
 --
@@ -1609,6 +1693,20 @@ CREATE INDEX hdb_scheduled_event_status ON hdb_catalog.hdb_scheduled_events USIN
 --
 
 CREATE UNIQUE INDEX hdb_version_one_row ON hdb_catalog.hdb_version USING btree (((version IS NOT NULL)));
+
+
+--
+-- Name: category_index; Type: INDEX; Schema: store; Owner: postgres
+--
+
+CREATE INDEX category_index ON store.store_categories USING btree (category);
+
+
+--
+-- Name: storeID_index; Type: INDEX; Schema: store; Owner: postgres
+--
+
+CREATE INDEX "storeID_index" ON store.store_categories USING btree ("storeID");
 
 
 --
@@ -1862,6 +1960,14 @@ ALTER TABLE ONLY payments.subscriptions
 
 
 --
+-- Name: service_fees service_fees_userID_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.service_fees
+    ADD CONSTRAINT "service_fees_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE CASCADE;
+
+
+--
 -- Name: social_links social_links_userID_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
 --
 
@@ -1939,6 +2045,14 @@ ALTER TABLE ONLY requests.responses
 
 ALTER TABLE ONLY store.products
     ADD CONSTRAINT products_storeid_fkey FOREIGN KEY ("storeID") REFERENCES store.stores("ID");
+
+
+--
+-- Name: store_categories store_categories_storeID_fkey; Type: FK CONSTRAINT; Schema: store; Owner: postgres
+--
+
+ALTER TABLE ONLY store.store_categories
+    ADD CONSTRAINT "store_categories_storeID_fkey" FOREIGN KEY ("storeID") REFERENCES store.stores("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

@@ -1,0 +1,1 @@
+CREATE TABLE "store"."store_categories" ("storeID" uuid NOT NULL, "categoryID" uuid NOT NULL, PRIMARY KEY ("storeID","categoryID") , FOREIGN KEY ("storeID") REFERENCES "store"."stores"("ID") ON UPDATE restrict ON DELETE restrict, FOREIGN KEY ("categoryID") REFERENCES "store"."categories"("ID") ON UPDATE restrict ON DELETE restrict);

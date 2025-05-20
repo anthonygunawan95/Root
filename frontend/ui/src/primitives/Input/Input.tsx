@@ -20,8 +20,8 @@ const inputVariants = {
 const inputSizes = {
   default: tw`h-auto px-4 py-3 text-sm`,
   sm: tw`h-8 pr-2 py-1 text-xs`,
-  lg: tw`h-10 pr-4 py-3`,
-  xl: tw`h-12 pr-5 py-4 text-lg`,
+  lg: tw`h-10 pr-3 py-3`,
+  xl: tw`h-[52px] pr-3 text-base`,
 }
 
 const inputWidths = {
@@ -39,8 +39,8 @@ const inputColors = {
 const inputPadding = {
   default: tw`pl-3`,
   sm: tw`pl-2`,
-  lg: tw`pl-4`,
-  xl: tw`pl-5`,
+  lg: tw`pl-3`,
+  xl: tw`pl-3`,
 }
 
 const inputWithIconPadding = {
@@ -69,8 +69,8 @@ const iconMap: { [key: string]: IconDefinition } = {
 const iconStyles = {
   default: tw`left-3`,
   sm: tw`left-2`,
-  lg: tw`left-4`,
-  xl: tw`left-4`,
+  lg: tw`left-3`,
+  xl: tw`left-3`,
 }
 
 const iconColors = {
@@ -110,7 +110,10 @@ const StyledInput = styled.input<StyledInputProps>(
     hasIcon,
     hasPrefix,
   }) => [
-    tw`text-black focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 focus:border`,
+    tw`text-black focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 placeholder:text-neutral-400`,
+    variant === 'error'
+      ? tw`!border-destructive focus:!border-destructive`
+      : tw`focus:border`,
     inputVariants[variant],
     inputSizes[inputSize],
     inputWidths[width],
@@ -133,7 +136,9 @@ export interface InputProps
   icon?: keyof typeof iconMap
   errorMessage?: string
   prefix?: string
+  prefixComponent?: any
   prefixClassName?: string
+  prefixIcon?: React.ReactNode
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -148,7 +153,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       icon,
       errorMessage,
       prefix,
+      prefixComponent,
       prefixClassName,
+      prefixIcon,
       ...props
     },
     ref
@@ -157,7 +164,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
     // prefix styling
     const prefixRef = React.useRef<HTMLSpanElement>(null)
+    const prefixIconRef = React.useRef<HTMLDivElement>(null)
     const [prefixWidth, setPrefixWidth] = React.useState(0)
+    const [prefixIconWidth, setPrefixIconWidth] = React.useState(0)
 
     React.useEffect(() => {
       if (prefixRef.current && prefix) {
@@ -166,6 +175,14 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         setPrefixWidth(width)
       }
     }, [prefix])
+
+    React.useEffect(() => {
+      if (prefixIconRef.current && prefixIcon) {
+        // Get the actual width of the prefix icon
+        const width = prefixIconRef.current.getBoundingClientRect().width
+        setPrefixIconWidth(width + 8)
+      }
+    }, [prefixIcon])
 
     const getIconColor = (
       inputColor: keyof typeof inputColors,
@@ -188,9 +205,25 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       return iconColors[inputColor]
     }
 
+    const getTotalPrefixWidth = () => {
+      let totalWidth = 0
+      if (prefix) totalWidth += prefixWidth
+      if (prefixIcon) totalWidth += prefixIconWidth
+      return totalWidth
+    }
+
     return (
       <>
         <StyledInputWrapper>
+          {prefixComponent}
+          {prefixIcon && (
+            <div
+              ref={prefixIconRef}
+              className="absolute left-3 flex items-center"
+            >
+              {prefixIcon}
+            </div>
+          )}
           {icon && (
             <IconWrapper inputSize={inputSize}>
               <FontAwesomeIcon
@@ -205,13 +238,16 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               offsetWidth={prefixWidth}
               inputSize={inputSize}
               className={prefixClassName}
+              style={
+                prefixIcon ? { left: `${prefixIconWidth + 12}px` } : undefined
+              }
             >
               {prefix}
             </StyledPrefix>
           )}
           <StyledInput
             type={type}
-            variant={variant}
+            variant={errorMessage ? 'error' : variant}
             inputSize={inputSize}
             width={width}
             className={classNames(
@@ -220,9 +256,15 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               type === 'file' ? '!h-auto' : ''
             )}
             style={
-              prefix
+              prefix || prefixIcon
                 ? {
-                    paddingLeft: `calc(${prefixWidth}px + 1rem)`,
+                    paddingLeft: `calc(${getTotalPrefixWidth()}px + ${
+                      inputSize === 'lg'
+                        ? '0.5rem'
+                        : inputSize === 'xl'
+                        ? '0.75rem'
+                        : '0.75rem'
+                    })`,
                   }
                 : {}
             }

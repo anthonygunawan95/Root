@@ -1,0 +1,3 @@
+query IsStoreSlugAvailable($slug: String!, $storeID: String) {
+  isStoreSlugAvailable(slug: $slug, storeID: $storeID)
+}

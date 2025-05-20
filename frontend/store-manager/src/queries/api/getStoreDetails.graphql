@@ -9,7 +9,11 @@ query storeDetails($creatorID: String_comparison_exp!) {
     slug
     isActive
     description
+    thankyouMessage
     tagline
+    store_categories {
+      category
+    }
     user {
       fullName
       email
@@ -27,6 +31,11 @@ query storeDetails($creatorID: String_comparison_exp!) {
         url
         username
         isActive
+      }
+      service_fees {
+        ID
+        productType
+        feeTaker
       }
     }
   }

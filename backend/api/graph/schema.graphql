@@ -5,6 +5,11 @@ type Query {
 	store(slug: String!): Store!
 	payPerViewContent(productID: String!): PayPerViewContent!
 
+	# store
+	isStoreSlugAvailable(slug: String!, storeID: String): Boolean!
+	storeCategories(storeID: String!): [StoreCategory!]!
+	categories: [Category!]!
+
 	# profile
 	whoami: User!
 	updateProfile(fullName: String!, phoneNumber: String!): Boolean!
@@ -40,7 +45,12 @@ type AnalyticsContributor {
 }
 
 type Mutation {
-	createStore(name: String!, description: String, slug: String!): Boolean!
+	createStore(
+		name: String!
+		description: String
+		slug: String!
+		categories: [String!]!
+	): Boolean!
 	createProduct(
 		name: String!
 		storeID: String!
@@ -82,6 +92,7 @@ type Mutation {
 		imageURL: String
 		socials: SocialLinkInputs
 	): Boolean!
+	updateStoreProfile(input: UpdateStoreProfileInput!): Boolean!
 	updateTheme(storeID: String!, themeID: String!): Boolean!
 
 	# calendar
@@ -125,6 +136,17 @@ type Mutation {
 	# product link
 	createLink(input: CreateLinkInput!): Boolean!
 	updateLink(input: UpdateLinkInput!): Boolean!
+}
+
+type Category {
+	id: ID!
+	value: String!
+	displayValue: String!
+}
+
+type StoreCategory {
+	id: ID!
+	category: String!
 }
 
 input CreateLinkInput {
@@ -210,6 +232,16 @@ type CampaignUpdate {
 	content: String!
 	createdAt: DateTime!
 	updatedAt: DateTime!
+}
+
+input UpdateStoreProfileInput {
+	storeID: String!
+	categories: [String!]
+	storeName: String!
+	slug: String!
+	socials: [SocialLinkInput]
+	serviceFees: [ServiceFeeInput]
+	thankyouMessage: String
 }
 
 input CreateCampaignUpdateInput {
@@ -319,6 +351,12 @@ input SocialLinkInput {
 	isActive: Boolean!
 }
 
+input ServiceFeeInput {
+	ID: ID!
+	productType: ProductType!
+	feeTaker: FeeTaker!
+}
+
 type Store {
 	id: ID!
 	creatorID: ID!
@@ -369,4 +407,9 @@ enum ProductStatus {
 	inactive
 	draft
 	deleted
+}
+
+enum FeeTaker {
+	creator
+	supporter
 }

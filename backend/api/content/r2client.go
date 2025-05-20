@@ -1,9 +1,13 @@
 package content
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
+	"log"
+	"net/http"
 	"os"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -16,9 +20,11 @@ type R2Client struct {
 	client    *s3.Client
 	bucket    string
 	publicURL string
+	zoneID    string
+	apiToken  string
 }
 
-func NewR2Client(accountID string, accessKey string, secretKey string, bucket string) (*R2Client, error) {
+func NewR2Client(accountID string, accessKey string, secretKey string, bucket string, zoneId string, apiToken string) (*R2Client, error) {
 	// Create a custom endpoint resolver
 	customResolver := aws.EndpointResolverFunc(func(service, region string) (aws.Endpoint, error) {
 		return aws.Endpoint{
@@ -42,6 +48,8 @@ func NewR2Client(accountID string, accessKey string, secretKey string, bucket st
 		client:    s3.NewFromConfig(cfg),
 		bucket:    bucket,
 		publicURL: "https://cdn.rootnow.online",
+		zoneID:    zoneId,
+		apiToken:  apiToken,
 	}, nil
 }
 
@@ -117,6 +125,13 @@ func (c *R2Client) DeleteFile(key string) error {
 }
 
 func (c *R2Client) Upload(ctx context.Context, key string, content any) (string, error) {
+
+	// Purge the cache from Cloudflare
+	// err := c.PurgeCache(fmt.Sprintf("%s/%s", c.publicURL, key))
+	// if err != nil {
+	// 	return "", fmt.Errorf("upload successful but failed to purge cache: %w", err)
+	// }
+
 	// Upload the content
 	_, err := c.client.PutObject(ctx, &s3.PutObjectInput{
 		Bucket: aws.String(c.bucket),
@@ -129,4 +144,38 @@ func (c *R2Client) Upload(ctx context.Context, key string, content any) (string,
 
 	// Return the public URL
 	return fmt.Sprintf("%s/%s", c.publicURL, key), nil
+}
+
+func (c *R2Client) PurgeCache(url string) error {
+	purgeURL := fmt.Sprintf("https://api.cloudflare.com/client/v4/zones/%s/purge_cache", c.zoneID)
+
+	body, err := json.Marshal(map[string][]string{
+		"files": {url},
+	})
+	if err != nil {
+		return fmt.Errorf("failed to marshal purge body: %w", err)
+	}
+
+	log.Println("purge url:", purgeURL)
+	log.Println("purge body:", string(body))
+
+	req, err := http.NewRequest(http.MethodPost, purgeURL, bytes.NewBuffer(body))
+	if err != nil {
+		return fmt.Errorf("failed to create purge request: %w", err)
+	}
+
+	req.Header.Set("Authorization", "Bearer "+c.apiToken)
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("failed to send purge request: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("purge failed with status: %s", resp.Status)
+	}
+
+	return nil
 }

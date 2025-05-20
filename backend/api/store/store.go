@@ -21,7 +21,7 @@ type DB interface {
 	GetStore(ctx context.Context, slug string) (db.StoreStore, error)
 	GetStoreByID(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
 	UpdateStore(ctx context.Context, params db.UpdateStoreParams) error
-	CreateStore(ctx context.Context, params db.CreateStoreParams) error
+	CreateStore(ctx context.Context, params db.CreateStoreParams) (db.StoreStore, error)
 	GetProducts(ctx context.Context, storeID dbtype.UUID) ([]db.StoreProduct, error)
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
 	CreateProduct(ctx context.Context, params db.CreateProductParams) (db.StoreProduct, error)
@@ -30,6 +30,10 @@ type DB interface {
 	DeleteProduct(ctx context.Context, id dbtype.UUID) error
 	GetStoreByCreatorID(ctx context.Context, creatorID string) (db.StoreStore, error)
 	UpdateTheme(ctx context.Context, params db.UpdateThemeParams) error
+	AddStoreCategory(ctx context.Context, params db.AddStoreCategoryParams) error
+	CleanStoreCategories(ctx context.Context, storeID dbtype.UUID) error
+	GetCategories(ctx context.Context) ([]db.StoreCategory, error)
+	GetStoreCategories(ctx context.Context, storeID dbtype.UUID) ([]db.StoreStoreCategory, error)
 }
 
 // Get store
@@ -81,8 +85,8 @@ func (s *Store) UpdateTheme(ctx context.Context, storeID string, themeID int) er
 }
 
 // Update store
-func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive bool, imageURL string) error {
-	sl := s.logger.With("slug", slug)
+func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive bool, thankyouMessage *string) error {
+	sl := s.logger.With("slug", slug, "name", name, "description", description, "isActive", isActive, "thankyouMessage", thankyouMessage)
 
 	defer sl.Info("update store")
 
@@ -97,6 +101,10 @@ func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, na
 		params.Description = dbtype.New(*description).Text()
 	}
 
+	if thankyouMessage != nil {
+		params.ThankyouMessage = dbtype.New(*thankyouMessage).Text()
+	}
+
 	err := s.db.UpdateStore(ctx, params)
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to update store: %v", err))
@@ -107,13 +115,13 @@ func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, na
 }
 
 // Create store
-func (s *Store) CreateStore(ctx context.Context, name string, description string, creatorID string, slug string) error {
+func (s *Store) CreateStore(ctx context.Context, name string, description string, creatorID string, slug string, categories []string) error {
 	sl := s.logger.With("name", name, "creator_id", creatorID, "slug", slug)
 
 	defer sl.Info("create store")
 
 	// create store in the database.
-	err := s.db.CreateStore(ctx, db.CreateStoreParams{
+	store, err := s.db.CreateStore(ctx, db.CreateStoreParams{
 		Name:        name,
 		Description: dbtype.New(description).Text(),
 		CreatorID:   creatorID,
@@ -122,6 +130,19 @@ func (s *Store) CreateStore(ctx context.Context, name string, description string
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to create store: %v", err))
 		return err
+	}
+
+	// add categories
+	for _, category := range categories {
+		err := s.db.AddStoreCategory(ctx, db.AddStoreCategoryParams{
+			StoreID:  store.ID,
+			Category: category,
+		})
+
+		if err != nil {
+			*sl = *sl.With("error", fmt.Sprintf("failed to add category: %v", err))
+			return err
+		}
 	}
 
 	return nil
@@ -174,13 +195,13 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 
 	// create product in the database.
 	params := db.CreateProductParams{
-		StoreID:          dbtype.New(storeID).UUID(),
-		Name:             name,
+		StoreID: dbtype.New(storeID).UUID(),
+		Name:    name,
 		Type: db.NullProductType{
 			ProductType: db.ProductType(productType),
 			Valid:       true,
 		},
-		Status: db.ProductStatus(productStatus),
+		Status:     db.ProductStatus(productStatus),
 		CtaText:    dbtype.New(ctaText).Text(),
 		CtaEnabled: ctaEnabled,
 	}
@@ -206,7 +227,7 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 		params.ImageURL = dbtype.New(*imageURL).Text()
 	}
 	if db.ProductStatus(productStatus) == db.ProductStatusActive {
-    params.PublishedAt = dbtype.New(time.Now()).Timestamptz()
+		params.PublishedAt = dbtype.New(time.Now()).Timestamptz()
 	}
 
 	product, err := s.db.CreateProduct(ctx, params)
@@ -225,28 +246,28 @@ func (s *Store) UpdateProduct(ctx context.Context, id string, name string, short
 	defer sl.Info("update product")
 
 	params := db.UpdateProductParams{
-			ID:               dbtype.New(id).UUID(),
-			Name:             name,
-			ShortDescription: dbtype.New(shortDescription).Text(),
-			Description:      dbtype.New(description).Text(),
-			Price:            dbtype.New(price).Numeric(),
-			Discount:         dbtype.New(discount).Numeric(),
-			Metadata:         metadata,
-			ImageURL:         dbtype.New(imageURL).Text(),
-			Status:           db.ProductStatus(status),
-			CtaText:         dbtype.New(ctaText).Text(),
-			CtaEnabled:      ctaEnabled,
+		ID:               dbtype.New(id).UUID(),
+		Name:             name,
+		ShortDescription: dbtype.New(shortDescription).Text(),
+		Description:      dbtype.New(description).Text(),
+		Price:            dbtype.New(price).Numeric(),
+		Discount:         dbtype.New(discount).Numeric(),
+		Metadata:         metadata,
+		ImageURL:         dbtype.New(imageURL).Text(),
+		Status:           db.ProductStatus(status),
+		CtaText:          dbtype.New(ctaText).Text(),
+		CtaEnabled:       ctaEnabled,
 	}
 
 	// Set published_at when status changes to active
 	if db.ProductStatus(status) == db.ProductStatusActive {
-			params.PublishedAt = dbtype.New(time.Now()).Timestamptz()
+		params.PublishedAt = dbtype.New(time.Now()).Timestamptz()
 	}
 
 	product, err := s.db.UpdateProduct(ctx, params)
 	if err != nil {
-			*sl = *sl.With("error", fmt.Sprintf("failed to update product: %v", err))
-			return nil, err
+		*sl = *sl.With("error", fmt.Sprintf("failed to update product: %v", err))
+		return nil, err
 	}
 
 	return &product, nil
@@ -259,19 +280,19 @@ func (s *Store) UpdateProductStatus(ctx context.Context, id string, status strin
 	defer sl.Info("update product status")
 
 	params := db.UpdateProductStatusParams{
-			ID:               dbtype.New(id).UUID(),
-			Status:           db.ProductStatus(status),
+		ID:     dbtype.New(id).UUID(),
+		Status: db.ProductStatus(status),
 	}
 
 	// Set published_at when status changes to active
 	if db.ProductStatus(status) == db.ProductStatusActive {
-			params.PublishedAt = dbtype.New(time.Now()).Timestamptz()
+		params.PublishedAt = dbtype.New(time.Now()).Timestamptz()
 	}
 
 	err := s.db.UpdateProductStatus(ctx, params)
 	if err != nil {
-			*sl = *sl.With("error", fmt.Sprintf("failed to update product: %v", err))
-			return err
+		*sl = *sl.With("error", fmt.Sprintf("failed to update product: %v", err))
+		return err
 	}
 
 	return nil
@@ -322,6 +343,39 @@ func (s *Store) GetCreatorStore(ctx context.Context, creatorID string) (*db.Stor
 	}
 
 	return &store, nil
+}
+
+// Get categories
+func (s *Store) GetCategories(ctx context.Context) ([]db.StoreCategory, error) {
+	categories, err := s.db.GetCategories(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return categories, nil
+}
+
+// Get store categories
+func (s *Store) GetStoreCategories(ctx context.Context, storeID string) ([]db.StoreStoreCategory, error) {
+	categories, err := s.db.GetStoreCategories(ctx, dbtype.New(storeID).UUID())
+	if err != nil {
+		return nil, err
+	}
+
+	return categories, nil
+}
+
+// add categories
+func (s *Store) AddStoreCategory(ctx context.Context, storeID string, category string) error {
+	return s.db.AddStoreCategory(ctx, db.AddStoreCategoryParams{
+		StoreID:  dbtype.New(storeID).UUID(),
+		Category: category,
+	})
+}
+
+// clean categories
+func (s *Store) CleanStoreCategories(ctx context.Context, storeID string) error {
+	return s.db.CleanStoreCategories(ctx, dbtype.New(storeID).UUID())
 }
 
 func (s *Store) UUIDToString(uuid dbtype.UUID) string {

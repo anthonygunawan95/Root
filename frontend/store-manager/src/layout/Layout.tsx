@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react'
 import { useWhoami } from '@/hooks/auth/useWhoami'
 import { ROUTES } from '@/constants/routes'
 import { useAuthState } from '@/state'
+import Lottie from 'lottie-react'
+import LoadingAnimation from '../../public/loading.json'
 
 export const Layout = () => {
   const { getToken } = useAuth()
@@ -16,7 +18,6 @@ export const Layout = () => {
       try {
         // Get the JWT token from Clerk
         const token = await getToken()
-        console.log('token', token)
 
         if (!token) {
           // not authenticated, redirect to sign in page
@@ -39,12 +40,15 @@ export const Layout = () => {
   const { setUserID } = useAuthState()
   const { data, loading, error } = useWhoami()
   useEffect(() => {
+    if (!data) return
+
     if (data) {
       setUserID(data.whoami.id)
     }
+
     // if user's info not complete, navigate to onboarding page
     if (!data?.whoami.onboarded) {
-      // navigate(ROUTES.ONBOARDING);
+      navigate(ROUTES.ONBOARDING_STORE)
     }
   }, [data])
 
@@ -57,7 +61,18 @@ export const Layout = () => {
     }
   }, [isSignedIn, isLoaded])
 
-  if (tokenLoading) return <p>Loading...</p>
+  if (tokenLoading || loading)
+    return (
+      <div className="fixed inset-0 h-screen w-screen flex items-center justify-center bg-white">
+        <Lottie
+          animationData={LoadingAnimation}
+          loop={true}
+          autoplay={true}
+          className="!max-w-[600px]"
+        />
+      </div>
+    )
+
   if (tokenError) return <p>Error: {tokenError}</p>
 
   return (

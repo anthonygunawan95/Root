@@ -1,0 +1,12 @@
+table:
+  name: service_fees
+  schema: profile
+select_permissions:
+  - role: user
+    permission:
+      columns:
+        - userID
+        - feeTaker
+        - productType
+        - ID
+      filter: {}

@@ -22,6 +22,7 @@ export default function NoStore() {
     description: string
     slug: string
     imageFile?: File
+    categories: string[]
   }) => {
     setLoading(true)
     console.log('create store: ', store)

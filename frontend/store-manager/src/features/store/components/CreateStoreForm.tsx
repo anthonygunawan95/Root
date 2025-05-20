@@ -7,46 +7,48 @@ import {
   Input,
   TooltipButton,
   classNames,
-} from "@setia/ui";
-import { ImageIcon } from "lucide-react";
-import { useState } from "react";
+} from '@setia/ui'
+import { ImageIcon } from 'lucide-react'
+import { useState } from 'react'
 
 interface Props {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  open: boolean
+  onOpenChange: (open: boolean) => void
   onSubmit: (store: {
-    name: string;
-    description: string;
-    slug: string;
-    imageFile?: File;
-  }) => void;
-  loading?: boolean;
+    name: string
+    description: string
+    slug: string
+    imageFile?: File
+    categories: string[]
+  }) => void
+  loading?: boolean
 }
 
 export const CreateStoreForm = (props: Props) => {
-  const { open, onOpenChange, onSubmit, loading } = props;
+  const { open, onOpenChange, onSubmit, loading } = props
   const [formStore, setFormStore] = useState({
-    name: "",
-    description: "",
-    slug: "",
-  });
+    name: '',
+    description: '',
+    slug: '',
+    categories: [],
+  })
 
   // image upload
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log("handle file change");
-    const file = e.target.files?.[0];
+    console.log('handle file change')
+    const file = e.target.files?.[0]
     if (file) {
-      setSelectedFile(file);
+      setSelectedFile(file)
     }
-  };
+  }
 
   const handleSubmit = () => {
     if (!formStore.name || !formStore.slug) {
-      return;
+      return
     }
-    onSubmit({ ...formStore, imageFile: selectedFile || undefined });
-  };
+    onSubmit({ ...formStore, imageFile: selectedFile || undefined })
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -64,15 +66,15 @@ export const CreateStoreForm = (props: Props) => {
                 width="full"
                 accept=".png,.jpg,.jpeg"
                 onChange={(e) => {
-                  const file = e.target.files?.[0];
+                  const file = e.target.files?.[0]
                   if (file) {
                     if (file.size > 5 * 1024 * 1024) {
                       alert(
-                        "File size exceeds 5MB limit. Please select a smaller file."
-                      );
-                      e.target.value = "";
+                        'File size exceeds 5MB limit. Please select a smaller file.'
+                      )
+                      e.target.value = ''
                     } else {
-                      handleFileChange(e);
+                      handleFileChange(e)
                     }
                   }
                 }}
@@ -81,7 +83,7 @@ export const CreateStoreForm = (props: Props) => {
               <Button
                 className="group h-auto !p-0 relative"
                 disabled={loading}
-                onClick={() => document.getElementById("image-upload")?.click()}
+                onClick={() => document.getElementById('image-upload')?.click()}
               >
                 <div className="relative">
                   {selectedFile ? (
@@ -113,7 +115,7 @@ export const CreateStoreForm = (props: Props) => {
               inputSize="lg"
               width="full"
               onChange={(e) => {
-                setFormStore({ ...formStore, name: e.target.value });
+                setFormStore({ ...formStore, name: e.target.value })
               }}
               disabled={loading}
               placeholder="Enter your store name"
@@ -124,10 +126,10 @@ export const CreateStoreForm = (props: Props) => {
               <p className="text-base mb-0">Store URL</p>
               <TooltipButton>
                 <p>
-                  Your store URL will be{" "}
+                  Your store URL will be{' '}
                   <span className="font-semibold text-blue-500">
                     https://store.rootnow.online/
-                    {formStore.slug === "" ? "your-store-url" : formStore.slug}
+                    {formStore.slug === '' ? 'your-store-url' : formStore.slug}
                   </span>
                 </p>
               </TooltipButton>
@@ -138,7 +140,7 @@ export const CreateStoreForm = (props: Props) => {
               width="full"
               prefix="https://store.rootnow.online/"
               onChange={(e) => {
-                setFormStore({ ...formStore, slug: e.target.value });
+                setFormStore({ ...formStore, slug: e.target.value })
               }}
               disabled={loading}
               placeholder="your-store-name"
@@ -149,7 +151,7 @@ export const CreateStoreForm = (props: Props) => {
             <textarea
               value={formStore.description}
               onChange={(e) => {
-                setFormStore({ ...formStore, description: e.target.value });
+                setFormStore({ ...formStore, description: e.target.value })
               }}
               className="w-full py-3 px-4 bg-white focus:border-black rounded-md border border-neutral-300"
               rows={5}
@@ -172,5 +174,5 @@ export const CreateStoreForm = (props: Props) => {
         </div>
       </DialogContent>
     </Dialog>
-  );
-};
+  )
+}
