@@ -6,6 +6,27 @@ export const SocialLinksPopup = () => {
   const { socialLinksPopupOpen, setSocialLinksPopupOpen } = useStoreState()
   const { store } = useStore()
 
+  const getPlatformName = (platform: string) => {
+    switch (platform) {
+      case 'twitter':
+        return 'X'
+      case 'instagram':
+        return 'Instagram'
+      case 'facebook':
+        return 'Facebook'
+      case 'tiktok':
+        return 'TikTok'
+      case 'youtube':
+        return 'YouTube'
+      case 'linkedin':
+        return 'LinkedIn'
+      case 'personal_website':
+        return 'Other Links'
+      default:
+        return 'Other Links'
+    }
+  }
+
   if (!socialLinksPopupOpen) return null
 
   return (
@@ -56,7 +77,7 @@ export const SocialLinksPopup = () => {
                         src={`/icons/${link.platform}.svg`}
                       />
                       <div className="self-stretch text-center justify-center text-zinc-800 text-xs font-normal font-['Inter'] leading-none">
-                        Instagram
+                        {getPlatformName(link.platform)}
                       </div>
                     </div>
                   ))}
