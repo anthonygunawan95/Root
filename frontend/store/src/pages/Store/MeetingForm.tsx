@@ -1,9 +1,11 @@
-import { DatePicker } from "@/components";
-import { useAvailableTimeSlots, useBuyMeeting, useStoreState } from "@/state";
-import { useTracking } from "@/state/analytics/useTracking";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { DatePicker } from '@/components'
+import { useAvailableTimeSlots, useBuyMeeting, useStoreState } from '@/state'
+import { useTracking } from '@/state/analytics/useTracking'
+import { getUserEmail } from '@/utils/userEmail'
+import { XMarkIcon } from '@heroicons/react/24/outline'
 import {
   Button,
+  classNames,
   convertMonthToNumber,
   formatCurrency,
   formatIDR,
@@ -13,16 +15,16 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-} from "@setia/ui";
-import { addHours, format, parseISO } from "date-fns";
-import { XIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+} from '@setia/ui'
+import { addHours, format, parseISO } from 'date-fns'
+import { XIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 interface MeetingForm {
-  date: Date | null;
-  formattedDate: string;
-  timeslot: string;
-  email: string;
+  date: Date | null
+  formattedDate: string
+  timeslot: string
+  email: string
 }
 export const MeetingForm = () => {
   const {
@@ -34,136 +36,158 @@ export const MeetingForm = () => {
     setProductType,
     selectedDate,
     selectedMonth,
-  } = useStoreState();
+  } = useStoreState()
 
   // track product view
-  const { trackProductView } = useTracking();
+  const { trackProductView } = useTracking()
   useEffect(() => {
     const track = async () => {
-      await trackProductView(selectedProduct?.ID);
-    };
+      await trackProductView(selectedProduct?.ID)
+    }
 
-    track();
-  }, [selectedProduct]);
+    track()
+  }, [selectedProduct])
 
-  const { buyMeeting, buyMeetingLoading } = useBuyMeeting();
+  const { buyMeeting, buyMeetingLoading } = useBuyMeeting()
   const [formProduct, setFormProduct] = useState<MeetingForm>({
     date: null,
-    timeslot: "",
-    formattedDate: "",
-    email: "",
-  });
+    timeslot: '',
+    formattedDate: '',
+    email: getUserEmail(), // prefill user email
+  })
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<{
-    label: string;
-    value: string;
+    label: string
+    value: string
   }>({
-    label: "",
-    value: "",
-  });
+    label: '',
+    value: '',
+  })
   const [timeSlotOptions, setTimeSlotOptions] = useState<
     { label: string; value: string }[]
-  >([]);
+  >([])
 
   // need to also get creator's booked time slots and disable them
   const { getAvailableTimeSlots, availableTimeSlotsLoading } =
-    useAvailableTimeSlots();
+    useAvailableTimeSlots()
   useEffect(() => {
     if (selectedProduct && selectedDate && selectedMonth) {
-      const filterDate = new Date();
-      filterDate.setMonth(convertMonthToNumber(selectedMonth));
-      filterDate.setDate(selectedDate);
+      const filterDate = new Date()
+      filterDate.setMonth(convertMonthToNumber(selectedMonth))
+      filterDate.setDate(selectedDate)
       getSelectedDayAvailableTimeSlots(
         selectedProduct.ID,
-        format(filterDate, "yyyy-MM-dd") + "T00:00:00"
-      );
+        format(filterDate, 'yyyy-MM-dd') + 'T00:00:00'
+      )
     }
-  }, [selectedProduct, selectedDate, selectedMonth]);
+  }, [selectedProduct, selectedDate, selectedMonth])
   const getSelectedDayAvailableTimeSlots = async (
     productID: string,
     date: string
   ) => {
-    console.log("productID: ", productID, "date: ", date);
+    console.log('productID: ', productID, 'date: ', date)
     try {
       const timeSlots = await getAvailableTimeSlots({
         productID: productID,
         date: date,
-      });
+      })
 
       if (timeSlots.length === 0) {
         setSelectedTimeSlot({
-          label: "No time slots available",
-          value: "",
-        });
-        setTimeSlotOptions([]);
-        return;
+          label: 'No time slots available',
+          value: '',
+        })
+        setTimeSlotOptions([])
+        return
       }
 
       // generate options
-      const timeSlotOptions: { label: string; value: string }[] = [];
+      const timeSlotOptions: { label: string; value: string }[] = []
       for (let i = 0; i < timeSlots.length; i++) {
-        const byHour = timeSlots[i].split(":")[0];
-        const byMinute = timeSlots[i].split(":")[1];
-        const isAm = byHour < 12;
-        const hour = byHour <= 12 ? byHour : byHour - 12;
-        const minute = byMinute;
+        const byHour = timeSlots[i].split(':')[0]
+        const byMinute = timeSlots[i].split(':')[1]
+        const isAm = byHour < 12
+        const hour = byHour <= 12 ? byHour : byHour - 12
+        const minute = byMinute
         const timeSlot = {
-          label: `${hour}:${minute} ${isAm ? "AM" : "PM"}`,
+          label: `${hour}:${minute} ${isAm ? 'AM' : 'PM'}`,
           value: `${hour}:${minute}`,
-        };
-        timeSlotOptions.push(timeSlot);
+        }
+        timeSlotOptions.push(timeSlot)
       }
-      setSelectedTimeSlot(timeSlotOptions[0]);
-      setTimeSlotOptions(timeSlotOptions);
+      setSelectedTimeSlot(timeSlotOptions[0])
+      setTimeSlotOptions(timeSlotOptions)
     } catch (e) {
-      console.log(e);
+      console.log(e)
     }
-  };
+  }
 
   const onSubmit = async () => {
     try {
       if (selectedProduct) {
-        formProduct.timeslot = selectedTimeSlot.value;
-        const filterDate = new Date();
-        filterDate.setMonth(convertMonthToNumber(selectedMonth));
-        filterDate.setDate(selectedDate);
+        formProduct.timeslot = selectedTimeSlot.value
+        const filterDate = new Date()
+        filterDate.setMonth(convertMonthToNumber(selectedMonth))
+        filterDate.setDate(selectedDate)
 
         // check if am/pm
-        if (selectedTimeSlot.label.includes("PM")) {
-          var curTimeslot = formProduct.timeslot.split(":");
-          curTimeslot[0] = (parseInt(curTimeslot[0]) + 12).toString();
-          formProduct.timeslot = curTimeslot.join(":");
+        if (selectedTimeSlot.label.includes('PM')) {
+          var curTimeslot = formProduct.timeslot.split(':')
+          curTimeslot[0] = (parseInt(curTimeslot[0]) + 12).toString()
+          formProduct.timeslot = curTimeslot.join(':')
         }
-        console.log("timeslot: ", formProduct.timeslot, selectedTimeSlot);
+        console.log('timeslot: ', formProduct.timeslot, selectedTimeSlot)
         formProduct.formattedDate = formatDateForBackend(
           filterDate,
           formProduct.timeslot
-        );
-        console.log("formProduct: ", formProduct);
-        setPaymentPopupOpen(true);
-        setProductType("calendar");
+        )
+        console.log('formProduct: ', formProduct)
+
+        // if free, just buy it no payment needed
+        if (showFree) {
+          const success = await buyMeeting({
+            productID: selectedProduct.ID,
+            date: formProduct.formattedDate,
+            email: formProduct.email,
+          })
+
+          if (success) {
+            setSelectedProduct(null)
+          }
+          return
+        }
+
+        setPaymentPopupOpen(true)
+        setProductType('calendar')
         setBuyMeetingParams({
           productID: selectedProduct.ID,
           date: formProduct.formattedDate,
           email: formProduct.email,
-        });
+        })
       }
     } catch (e) {
-      console.log(e);
+      console.log(e)
     }
-  };
+  }
 
   const formatDateForBackend = (date: Date, timeSlot: string) => {
-    console.log("date: ", date, "timeslot: ", timeSlot);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
+    console.log('date: ', date, 'timeslot: ', timeSlot)
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
 
-    return `${year}-${month}-${day}T${timeSlot}:00`;
-  };
+    return `${year}-${month}-${day}T${timeSlot}:00`
+  }
 
-  console.log("selected product: ", selectedProduct);
+  console.log('selected product: ', selectedProduct)
 
-  if (!selectedProduct) return null;
+  const showDiscounted =
+    selectedProduct &&
+    selectedProduct.discount !== 0 &&
+    selectedProduct.discount
+
+  const showFree = selectedProduct && selectedProduct.price === 0
+
+  if (!selectedProduct) return null
 
   return (
     <>
@@ -178,7 +202,7 @@ export const MeetingForm = () => {
         <div className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[196px] w-full">
           {/** image  */}
           <img
-            src={selectedProduct.imageURL || "/placeholder.svg"}
+            src={selectedProduct.imageURL || '/placeholder.svg'}
             alt={selectedProduct.name}
             className="w-full aspect-[1.5] object-cover rounded-t-3xl"
           />
@@ -188,9 +212,37 @@ export const MeetingForm = () => {
             <p className="text-base text-black-700 font-bold">
               {selectedProduct.name}
             </p>
-            <p className="text-xl text-black-700 font-bold">
-              {formatIDR(selectedProduct.price)}
-            </p>
+            <div className="flex flex-col items-start">
+              <p
+                className={classNames(
+                  'text-xl text-black font-bold hidden',
+                  showDiscounted && 'line-through text-black/40 text-base block'
+                )}
+              >
+                {formatIDR(selectedProduct.price)}
+              </p>
+              <p
+                className={classNames(
+                  'text-black font-bold text-xl flex flex-row items-center gap-2',
+                  showDiscounted && 'text-black text-2xl'
+                )}
+              >
+                {showFree
+                  ? 'Free'
+                  : formatIDR(
+                      ((100 - selectedProduct.discount) / 100) *
+                        selectedProduct.price
+                    )}
+                <span
+                  className={classNames(
+                    'text-sm bg-red-100 p-1 rounded-lg text-red-500 hidden',
+                    showDiscounted && 'block'
+                  )}
+                >
+                  -{selectedProduct.discount}%
+                </span>
+              </p>
+            </div>
           </div>
 
           {/** description */}
@@ -208,9 +260,9 @@ export const MeetingForm = () => {
               onValueChange={(value) => {
                 const timeSlot = timeSlotOptions.find(
                   (time) => time.value === value
-                );
-                if (!timeSlot) return;
-                setSelectedTimeSlot(timeSlot);
+                )
+                if (!timeSlot) return
+                setSelectedTimeSlot(timeSlot)
               }}
               disabled={
                 buyMeetingLoading ||
@@ -220,7 +272,7 @@ export const MeetingForm = () => {
             >
               <SelectTrigger className="!rounded-xl">
                 {availableTimeSlotsLoading
-                  ? "Loading..."
+                  ? 'Loading...'
                   : selectedTimeSlot.label}
               </SelectTrigger>
               <SelectContent>
@@ -247,7 +299,7 @@ export const MeetingForm = () => {
               variant="primary"
               width="full"
               size="xl"
-              disabled={buyMeetingLoading || formProduct.email === ""}
+              disabled={buyMeetingLoading || formProduct.email === ''}
               loading={buyMeetingLoading}
               onClick={() => onSubmit()}
               className="!rounded-xl !bg-[#A27035]"
@@ -258,5 +310,5 @@ export const MeetingForm = () => {
         </div>
       </div>
     </>
-  );
-};
+  )
+}

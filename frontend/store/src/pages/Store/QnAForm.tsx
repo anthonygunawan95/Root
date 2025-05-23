@@ -1,14 +1,15 @@
-import { useStoreState } from "@/state";
-import { useTracking } from "@/state/analytics/useTracking";
-import { useBuyQnA } from "@/state/store/useBuyQnA";
-import { XMarkIcon } from "@heroicons/react/24/outline";
-import { Button, formatCurrency, formatIDR, Input } from "@setia/ui";
-import { XIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useStoreState } from '@/state'
+import { useTracking } from '@/state/analytics/useTracking'
+import { useBuyQnA } from '@/state/store/useBuyQnA'
+import { getUserEmail } from '@/utils/userEmail'
+import { XMarkIcon } from '@heroicons/react/24/outline'
+import { Button, classNames, formatCurrency, formatIDR, Input } from '@setia/ui'
+import { XIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 interface QnAForm {
-  email: string;
-  question: string;
+  email: string
+  question: string
 }
 
 export const QnAForm = () => {
@@ -18,42 +19,64 @@ export const QnAForm = () => {
     setPaymentPopupOpen,
     setBuyQnAParams,
     setProductType,
-  } = useStoreState();
-  const { buyQnA, loading } = useBuyQnA();
+  } = useStoreState()
+  const { buyQnA, loading } = useBuyQnA()
   const [formProduct, setFormProduct] = useState<QnAForm>({
-    email: "",
-    question: "",
-  });
+    email: getUserEmail(), // prefill user email
+    question: '',
+  })
 
   // track product view
-  const { trackProductView } = useTracking();
+  const { trackProductView } = useTracking()
   useEffect(() => {
     const track = async () => {
-      await trackProductView(selectedProduct?.ID);
-    };
+      await trackProductView(selectedProduct?.ID)
+    }
 
-    track();
-  }, [selectedProduct]);
+    track()
+  }, [selectedProduct])
 
   const onSubmit = async () => {
     try {
       if (selectedProduct) {
-        console.log("formProduct: ", formProduct);
-        setPaymentPopupOpen(true);
-        setProductType("qa");
+        console.log('formProduct: ', formProduct)
+
+        // if free, just buy it no payment needed
+        if (showFree) {
+          const success = await buyQnA({
+            productID: selectedProduct.ID,
+            email: formProduct.email,
+            question: formProduct.question,
+          })
+
+          if (success) {
+            setSelectedProduct(null)
+          }
+          return
+        }
+
+        setPaymentPopupOpen(true)
+        setProductType('qa')
         setBuyQnAParams({
           productID: selectedProduct.ID,
           email: formProduct.email,
           question: formProduct.question,
-        });
+        })
       }
     } catch (e) {
-      console.log(e);
+      console.log(e)
     }
-  };
-  console.log("selectedProduct", selectedProduct);
+  }
 
-  if (!selectedProduct) return null;
+  const showDiscounted =
+    selectedProduct &&
+    selectedProduct.discount !== 0 &&
+    selectedProduct.discount
+
+  const showFree = selectedProduct && selectedProduct.price === 0
+  console.log('free: ', showFree)
+
+  if (!selectedProduct) return null
 
   return (
     <div className="bg-white rounded-t-3xl z-10 absolute max-h-[90dvh] w-screen bottom-0">
@@ -63,11 +86,11 @@ export const QnAForm = () => {
         onClick={() => setSelectedProduct(null)}
       >
         <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
-      </Button>{" "}
+      </Button>{' '}
       <div className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[242px] w-full">
         {/** image  */}
         <img
-          src={selectedProduct.imageURL || "/placeholder.svg"}
+          src={selectedProduct.imageURL || '/placeholder.svg'}
           alt={selectedProduct.name}
           className="w-full aspect-[1.5] object-cover rounded-t-3xl"
         />
@@ -77,9 +100,37 @@ export const QnAForm = () => {
           <p className="text-base text-black-700 font-bold">
             {selectedProduct.name}
           </p>
-          <p className="text-xl text-black-700 font-bold">
-            {formatIDR(selectedProduct.price)}
-          </p>
+          <div className="flex flex-col items-start">
+            <p
+              className={classNames(
+                'text-xl text-black font-bold hidden',
+                showDiscounted && 'line-through text-black/40 text-base block'
+              )}
+            >
+              {formatIDR(selectedProduct.price)}
+            </p>
+            <p
+              className={classNames(
+                'text-black font-bold text-xl flex flex-row items-center gap-2',
+                showDiscounted && 'text-black text-2xl'
+              )}
+            >
+              {showFree
+                ? 'Free'
+                : formatIDR(
+                    ((100 - selectedProduct.discount) / 100) *
+                      selectedProduct.price
+                  )}
+              <span
+                className={classNames(
+                  'text-sm bg-red-100 p-1 rounded-lg text-red-500 hidden',
+                  showDiscounted && 'block'
+                )}
+              >
+                -{selectedProduct.discount}%
+              </span>
+            </p>
+          </div>
         </div>
 
         {/** description */}
@@ -118,7 +169,7 @@ export const QnAForm = () => {
             width="full"
             size="xl"
             disabled={
-              loading || formProduct.email === "" || formProduct.question === ""
+              loading || formProduct.email === '' || formProduct.question === ''
             }
             loading={loading}
             onClick={() => onSubmit()}
@@ -129,5 +180,5 @@ export const QnAForm = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

@@ -1,10 +1,12 @@
-import { DatePicker } from "@/components";
-import { useStoreState } from "@/state";
-import { useTracking } from "@/state/analytics/useTracking";
-import { useBuyContent } from "@/state/store/useBuyContent";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { DatePicker } from '@/components'
+import { useStoreState } from '@/state'
+import { useTracking } from '@/state/analytics/useTracking'
+import { useBuyContent } from '@/state/store/useBuyContent'
+import { getUserEmail } from '@/utils/userEmail'
+import { XMarkIcon } from '@heroicons/react/24/outline'
 import {
   Button,
+  classNames,
   formatCurrency,
   formatIDR,
   Input,
@@ -12,13 +14,13 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-} from "@setia/ui";
-import { addHours, format, parseISO } from "date-fns";
-import { XIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+} from '@setia/ui'
+import { addHours, format, parseISO } from 'date-fns'
+import { XIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 interface ContentForm {
-  email: string;
+  email: string
 }
 export const ContentForm = () => {
   const {
@@ -28,40 +30,62 @@ export const ContentForm = () => {
     setProductType,
     setBuyContentParams,
     setPaymentPopupOpen,
-  } = useStoreState();
-  const { buyContent, buyContentLoading } = useBuyContent();
+  } = useStoreState()
+  const { buyContent, buyContentLoading } = useBuyContent()
   const [formProduct, setFormProduct] = useState<ContentForm>({
-    email: "",
-  });
+    email: getUserEmail(), // prefill user email
+  })
 
   // track product view
-  const { trackProductView } = useTracking();
+  const { trackProductView } = useTracking()
   useEffect(() => {
     const track = async () => {
-      await trackProductView(selectedProduct?.ID);
-    };
+      await trackProductView(selectedProduct?.ID)
+    }
 
-    track();
-  }, [selectedProduct]);
+    track()
+  }, [selectedProduct])
 
   const onSubmit = async () => {
     try {
-      console.log("on submit", selectedProduct, formProduct);
-      if (selectedProduct && formProduct.email !== "") {
-        console.log("formProduct: ", formProduct);
-        setPaymentPopupOpen(true);
-        setProductType("content");
+      console.log('on submit', selectedProduct, formProduct)
+      if (selectedProduct && formProduct.email !== '') {
+        console.log('formProduct: ', formProduct)
+
+        // if free, just buy it no payment needed
+        if (showFree) {
+          const success = await buyContent({
+            productID: selectedProduct.ID,
+            email: formProduct.email,
+          })
+
+          if (success) {
+            setSelectedProduct(null)
+          }
+          return
+        }
+
+        setPaymentPopupOpen(true)
+        setProductType('content')
         setBuyContentParams({
           productID: selectedProduct.ID,
           email: formProduct.email,
-        });
+        })
       }
     } catch (e) {
-      console.log(e);
+      console.log(e)
     }
-  };
+  }
 
-  if (!selectedProduct) return null;
+  const showDiscounted =
+    selectedProduct &&
+    selectedProduct.discount !== 0 &&
+    selectedProduct.discount
+
+  const showFree = selectedProduct && selectedProduct.price === 0
+  console.log('free: ', showFree)
+
+  if (!selectedProduct) return null
 
   return (
     <>
@@ -76,7 +100,7 @@ export const ContentForm = () => {
         <div className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[132px] w-full">
           {/** image  */}
           <img
-            src={selectedProduct.imageURL || "/placeholder.svg"}
+            src={selectedProduct.imageURL || '/placeholder.svg'}
             alt={selectedProduct.name}
             className="w-full aspect-[1.5] object-cover rounded-t-3xl"
           />
@@ -86,9 +110,37 @@ export const ContentForm = () => {
             <p className="text-base text-black-700 font-bold">
               {selectedProduct.name}
             </p>
-            <p className="text-xl text-black-700 font-bold">
-              {formatIDR(selectedProduct.price)}
-            </p>
+            <div className="flex flex-col items-start">
+              <p
+                className={classNames(
+                  'text-6xl text-black font-bold hidden',
+                  showDiscounted && 'line-through text-black/40 text-base block'
+                )}
+              >
+                {formatIDR(selectedProduct.price)}
+              </p>
+              <p
+                className={classNames(
+                  'text-black font-bold text-xl flex flex-row items-center gap-2',
+                  showDiscounted && 'text-black text-2xl'
+                )}
+              >
+                {showFree
+                  ? 'Free'
+                  : formatIDR(
+                      ((100 - selectedProduct.discount) / 100) *
+                        selectedProduct.price
+                    )}
+                <span
+                  className={classNames(
+                    'text-sm bg-red-100 p-1 rounded-lg text-red-500 hidden',
+                    showDiscounted && 'block'
+                  )}
+                >
+                  -{selectedProduct.discount}%
+                </span>
+              </p>
+            </div>
           </div>
 
           {/** description */}
@@ -116,7 +168,7 @@ export const ContentForm = () => {
               variant="primary"
               width="full"
               size="xl"
-              disabled={buyContentLoading || formProduct.email === ""}
+              disabled={buyContentLoading || formProduct.email === ''}
               loading={buyContentLoading}
               onClick={() => onSubmit()}
               className="!rounded-xl !bg-[#A27035]"
@@ -127,5 +179,5 @@ export const ContentForm = () => {
         </div>
       </div>
     </>
-  );
-};
+  )
+}

@@ -12,6 +12,7 @@ query storeDetails($slug: String_comparison_exp!) {
       index
       type
       ID
+      discount
       availability {
         createdAt
         productID

@@ -15,13 +15,13 @@ const QnASection = ({ qa, avatarURL }: Props) => {
       <h3 className="font-semibold text-center text-2xl">Pay to stay slay!</h3>
       <p className="text-base text-center text-white/70">Paid Q&A session</p>
 
-      <div className="flex h-24 items-center gap-3 mt-4 bg-white p-3 rounded-xl md:p-4 border border-[#444444]">
+      <div className="flex items-center gap-3 mt-4 bg-white p-3 rounded-xl md:p-4 border border-[#444444]">
         <img
           src={avatarURL}
           alt={qa.name}
           width={50}
           height={50}
-          className="w-12 h-12 rounded-full object-cover"
+          className="w-12 h-12 min-w-12 min-h-12 rounded-full object-cover"
         />
         <div>
           <p className="text-base font-bold text-black">{qa?.name}</p>

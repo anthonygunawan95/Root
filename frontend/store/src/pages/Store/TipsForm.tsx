@@ -1,9 +1,10 @@
 import {
   CreateFundraisingCampaignInput,
   CreateFundraisingContributionInput,
-} from "@/queries/generated/graphql";
-import { useStoreState } from "@/state";
-import { useTracking } from "@/state/analytics/useTracking";
+} from '@/queries/generated/graphql'
+import { useStoreState } from '@/state'
+import { useTracking } from '@/state/analytics/useTracking'
+import { getUserEmail } from '@/utils/userEmail'
 import {
   Button,
   Checkbox,
@@ -12,10 +13,10 @@ import {
   formatIDR,
   Input,
   Progress,
-} from "@setia/ui";
-import { XIcon } from "lucide-react";
-import { useRef } from "react";
-import { useEffect, useState } from "react";
+} from '@setia/ui'
+import { XIcon } from 'lucide-react'
+import { useRef } from 'react'
+import { useEffect, useState } from 'react'
 
 export const TipsForm = () => {
   const {
@@ -25,40 +26,48 @@ export const TipsForm = () => {
     tipsParams,
     setTipsParams,
     setSelectedProduct,
-  } = useStoreState();
+  } = useStoreState()
+
+  // prefill user email
+  useEffect(() => {
+    setTipsParams({
+      ...tipsParams,
+      userEmail: getUserEmail(),
+    })
+  }, [])
 
   // track product view
-  const { trackProductView } = useTracking();
+  const { trackProductView } = useTracking()
   useEffect(() => {
     const track = async () => {
-      await trackProductView(selectedProduct?.ID);
-    };
+      await trackProductView(selectedProduct?.ID)
+    }
 
-    track();
-  }, [selectedProduct]);
+    track()
+  }, [selectedProduct])
 
   const onSubmit = async () => {
     try {
-      console.log("on submit", selectedProduct, tipsParams);
-      if (selectedProduct && tipsParams.userEmail !== "") {
-        console.log("tipsParams: ", tipsParams);
-        setPaymentPopupOpen(true);
-        setProductType("tips");
+      console.log('on submit', selectedProduct, tipsParams)
+      if (selectedProduct && tipsParams.userEmail !== '') {
+        console.log('tipsParams: ', tipsParams)
+        setPaymentPopupOpen(true)
+        setProductType('tips')
       }
     } catch (e) {
-      console.log(e);
+      console.log(e)
     }
-  };
+  }
 
-  const formRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLDivElement>(null)
 
-  if (!selectedProduct) return null;
+  if (!selectedProduct) return null
 
   const totalFund =
     selectedProduct.campaign?.contributions?.reduce(
       (acc, val) => acc + val.amount,
       0
-    ) || 0;
+    ) || 0
 
   return (
     <>
@@ -74,7 +83,7 @@ export const TipsForm = () => {
         <div className="relative overflow-y-auto max-h-[calc(90dvh)] pb-[320px] w-full">
           {/** image  */}
           <img
-            src={selectedProduct.imageURL || "/placeholder.svg"}
+            src={selectedProduct.imageURL || '/placeholder.svg'}
             alt={selectedProduct.name}
             className="w-full aspect-[1.5] object-cover rounded-t-3xl"
           />
@@ -162,7 +171,7 @@ export const TipsForm = () => {
             variant="primary"
             width="full"
             size="xl"
-            disabled={tipsParams.userEmail === "" || tipsParams.amount === 0}
+            disabled={tipsParams.userEmail === '' || tipsParams.amount === 0}
             onClick={() => onSubmit()}
             className="!rounded-xl !bg-[#A27035]"
           >
@@ -171,5 +180,5 @@ export const TipsForm = () => {
         </div>
       </div>
     </>
-  );
-};
+  )
+}

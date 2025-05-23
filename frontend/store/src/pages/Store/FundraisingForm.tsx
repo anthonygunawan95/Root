@@ -1,9 +1,10 @@
 import {
   CreateFundraisingCampaignInput,
   CreateFundraisingContributionInput,
-} from "@/queries/generated/graphql";
-import { useStoreState } from "@/state";
-import { useTracking } from "@/state/analytics/useTracking";
+} from '@/queries/generated/graphql'
+import { useStoreState } from '@/state'
+import { useTracking } from '@/state/analytics/useTracking'
+import { getUserEmail } from '@/utils/userEmail'
 import {
   Button,
   Checkbox,
@@ -12,10 +13,10 @@ import {
   formatIDR,
   Input,
   Progress,
-} from "@setia/ui";
-import { XIcon } from "lucide-react";
-import { useRef } from "react";
-import { useEffect, useState } from "react";
+} from '@setia/ui'
+import { XIcon } from 'lucide-react'
+import { useRef } from 'react'
+import { useEffect, useState } from 'react'
 
 export const FundraisingForm = () => {
   const {
@@ -25,7 +26,15 @@ export const FundraisingForm = () => {
     fundraisingContribution,
     setFundraisingContribution,
     setSelectedProduct,
-  } = useStoreState();
+  } = useStoreState()
+
+  // prefill user email
+  useEffect(() => {
+    setFundraisingContribution({
+      ...fundraisingContribution,
+      userEmail: getUserEmail(),
+    })
+  }, [])
 
   // update fundraising campaign id
   useEffect(() => {
@@ -33,42 +42,42 @@ export const FundraisingForm = () => {
       setFundraisingContribution({
         ...fundraisingContribution,
         campaignID: selectedProduct.campaign?.ID,
-      });
+      })
     }
-  }, [selectedProduct]);
+  }, [selectedProduct])
 
   // track product view
-  const { trackProductView } = useTracking();
+  const { trackProductView } = useTracking()
   useEffect(() => {
     const track = async () => {
-      await trackProductView(selectedProduct?.ID);
-    };
+      await trackProductView(selectedProduct?.ID)
+    }
 
-    track();
-  }, [selectedProduct]);
+    track()
+  }, [selectedProduct])
 
   const onSubmit = async () => {
     try {
-      console.log("on submit", selectedProduct, fundraisingContribution);
-      if (selectedProduct && fundraisingContribution.userEmail !== "") {
-        console.log("fundraisingContribution: ", fundraisingContribution);
-        setPaymentPopupOpen(true);
-        setProductType("fundraising");
+      console.log('on submit', selectedProduct, fundraisingContribution)
+      if (selectedProduct && fundraisingContribution.userEmail !== '') {
+        console.log('fundraisingContribution: ', fundraisingContribution)
+        setPaymentPopupOpen(true)
+        setProductType('fundraising')
       }
     } catch (e) {
-      console.log(e);
+      console.log(e)
     }
-  };
+  }
 
-  const formRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLDivElement>(null)
 
-  if (!selectedProduct) return null;
+  if (!selectedProduct) return null
 
   const totalFund =
     selectedProduct.campaign?.contributions?.reduce(
       (acc, val) => acc + val.amount,
       0
-    ) || 0;
+    ) || 0
 
   return (
     <>
@@ -89,10 +98,10 @@ export const FundraisingForm = () => {
                 {selectedProduct.campaign?.title}
               </h3>
               <span className="text-xs text-black-700">
-                Until{" "}
+                Until{' '}
                 {formatDateDDMMYYYY(
                   selectedProduct.campaign?.deadline,
-                  "dd MMM yy"
+                  'dd MMM yy'
                 )}
               </span>
             </div>
@@ -197,7 +206,7 @@ export const FundraisingForm = () => {
             width="full"
             size="xl"
             disabled={
-              fundraisingContribution.userEmail === "" ||
+              fundraisingContribution.userEmail === '' ||
               fundraisingContribution.amount === 0
             }
             onClick={() => onSubmit()}
@@ -208,5 +217,5 @@ export const FundraisingForm = () => {
         </div>
       </div>
     </>
-  );
-};
+  )
+}

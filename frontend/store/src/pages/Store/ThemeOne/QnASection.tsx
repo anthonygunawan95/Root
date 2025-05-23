@@ -1,14 +1,14 @@
-import { Store_Products } from "@/queries/generated/graphql";
-import { useStoreState } from "@/state";
-import { Button } from "@setia/ui";
+import { Store_Products } from '@/queries/generated/graphql'
+import { useStoreState } from '@/state'
+import { Button } from '@setia/ui'
 
 interface Props {
-  avatarURL: string;
-  qa: Store_Products;
+  avatarURL: string
+  qa: Store_Products
 }
 
 const QnASection = ({ qa, avatarURL }: Props) => {
-  const { setSelectedProduct } = useStoreState();
+  const { setSelectedProduct } = useStoreState()
 
   return (
     <>
@@ -28,11 +28,11 @@ const QnASection = ({ qa, avatarURL }: Props) => {
 
       {/** Content */}
       <div className="px-4 mb-6 md:px-6 lg:px-8 md:mb-10">
-        <div className="bg-black-700 rounded-2xl p-6 text-white flex flex-col gap-5">
+        <div className="bg-black rounded-2xl p-6 text-white flex flex-col gap-5">
           <div className="flex items-center gap-4">
             <div className="relative w-12 h-12 overflow-hidden rounded-full">
               <img
-                src={qa.imageURL || avatarURL || "/placeholder.svg"}
+                src={qa.imageURL || avatarURL || '/placeholder.svg'}
                 alt="Profile"
                 className="w-full h-full object-cover"
               />
@@ -40,7 +40,7 @@ const QnASection = ({ qa, avatarURL }: Props) => {
             <h2 className="text-2xl font-semibold">{qa.name}</h2>
           </div>
 
-          <p className="text-white/70 text-md">{qa.description}</p>
+          <p className="text-white/70 text-md">{qa.shortDescription}</p>
 
           <Button
             className="w-full bg-[#a27035] border border-white text-white text-sm h-12 px-7 py-3 rounded-xl"
@@ -51,7 +51,7 @@ const QnASection = ({ qa, avatarURL }: Props) => {
         </div>
       </div>
     </>
-  );
-};
+  )
+}
 
-export default QnASection;
+export default QnASection
