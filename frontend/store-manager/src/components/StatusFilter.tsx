@@ -2,7 +2,7 @@ type Props<T> = {
   statuses: { label: string; value: string }[]
   handleStatusChange: (value: string) => void
   selectedStatus: string
-  data: T[]
+  data?: T[]
   withCount?: boolean
   filterKey?: keyof T
 }
@@ -33,7 +33,9 @@ export default function StatusFilter<T>({
             </span>
             {withCount && (
               <span className="text-slate-400 text-sm font-semibold leading-normal">
-                {`· ${data.filter((item) => item[filterKey] === value).length}`}
+                {`· ${
+                  data?.filter((item) => item[filterKey] === value).length
+                }`}
               </span>
             )}
           </div>

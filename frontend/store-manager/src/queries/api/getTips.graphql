@@ -1,0 +1,14 @@
+fragment Tips on tips_tips {
+  ID
+  amount
+  createdAt
+  isAnonymous
+  message
+  userEmail
+}
+
+query getTips($creatorID: String_comparison_exp!) {
+  tips_tips(where: { creatorID: $creatorID }) {
+    ...Tips
+  }
+}

@@ -20,12 +20,6 @@ export default {
           border: '#3E9A6F',
           DEFAULT: '#0D462C',
         },
-        green: {
-          400: '#3E9A6F',
-          500: '#198754',
-          700: '#115C39',
-          800: '#0D462C',
-        },
         gray: {
           200: '#EAECF0',
           300: '#D0D5DD',

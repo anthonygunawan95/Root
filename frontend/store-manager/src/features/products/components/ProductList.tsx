@@ -60,16 +60,12 @@ export default function ProductList({ products }: Props) {
   return (
     <div className="p-6">
       <div className="text-black flex flex-col gap-8">
-        <div className="self-stretch inline-flex justify-between items-center gap-16">
-          <div className="w-96 inline-flex flex-col justify-start items-start gap-1.5">
-            <div className="justify-start text-zinc-800 text-xl font-semibold leading-9">
-              Hey {firstName},
-            </div>
-            <div className="self-stretch justify-center text-zinc-800 text-4xl font-semibold leading-10">
-              Let's set up something great for your fans
-            </div>
-          </div>
-          <div className="px-4 py-3 bg-gray-200 rounded-3xl inline-flex flex-1 flex-wrap justify-start items-start gap-3 overflow-hidden max-w-xl">
+        <div className="self-stretch inline-flex justify-between items-start gap-16">
+          <PageHeading
+            title={`Hey ${firstName}`}
+            subtitle="Let’s set up something great for your fans"
+          />
+          <div className="min-w-[600px] px-4 py-3 bg-gray-200 rounded-3xl inline-flex flex-1 flex-wrap justify-start items-start gap-3 overflow-hidden">
             {categories.map(({ label, value }) => (
               <div
                 key={value}

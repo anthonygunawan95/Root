@@ -1,5 +1,33 @@
-query GetFundraisings {
-  creatorFundraisingCampaigns {
-    ...FundraisingCampaign
+fragment FundraisingCampaignQuery on fundraising_campaigns {
+  ID
+  amount
+  createdAt
+  deadline
+  description
+  imageURL
+  status
+  productID
+  title
+  contributions {
+    ID
+    amount
+    isAnonymous
+    message
+    userEmail
+    createdAt
+  }
+  contributions_aggregate {
+    aggregate {
+      sum {
+        amount
+      }
+      count
+    }
+  }
+}
+
+query getFundraisings($creatorID: String_comparison_exp!) {
+  fundraising_campaigns(where: { creatorID: $creatorID }) {
+    ...FundraisingCampaignQuery
   }
 }
