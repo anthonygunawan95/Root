@@ -3,6 +3,7 @@ import { Button, classNames } from '@setia/ui'
 import { useRef } from 'react'
 import useProductForm from '../hooks/useProductForm'
 import { X } from 'lucide-react'
+import { withTimestamp } from '@/utils/function'
 
 type Props = {
   form: ReturnType<typeof useProductForm>['form']
@@ -46,7 +47,9 @@ export default function ProductImageFormField({ form }: Props) {
                 <>
                   <img
                     src={
-                      value instanceof File ? URL.createObjectURL(value) : value
+                      value instanceof File
+                        ? URL.createObjectURL(value)
+                        : withTimestamp(value)
                     }
                     alt="Preview"
                     className="object-cover rounded-xl w-full aspect-square"

@@ -269,6 +269,12 @@ func (r *mutationResolver) UpdateStoreProfile(ctx context.Context, input model.U
 		return false, err
 	}
 
+	//update user avatar
+	err = r.profile.UpdateUserAvatar(ctx, u.UserID, input.AvatarURL)
+	if err != nil {
+		return false, err
+	}
+
 	//clean categories
 	err = r.store.CleanStoreCategories(ctx, input.StoreID)
 	if err != nil {
@@ -1334,40 +1340,3 @@ func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
 
 type mutationResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }
-
-// !!! WARNING !!!
-// The code below was going to be deleted when updating resolvers. It has been copied here so you have
-// one last chance to move it out of harms way if you want. There are two reasons this happens:
-//  - When renaming or deleting a resolver the old code will be put in here. You can safely delete
-//    it when you're done.
-//  - You have helper methods in this file. Move them out to keep these resolver files clean.
-/*
-	}
-
-// CreatorFundraisingCampaigns is the resolver for the creatorFundraisingCampaigns field.
-	func (r *queryResolver) CreatorFundraisingCampaigns(ctx context.Context) ( []*model.FundraisingCampaign,  error){
-		panic(fmt.Errorf("not implemented: CreatorFundraisingCampaigns - creatorFundraisingCampaigns"))
-	}
-
-// CampaignCategories is the resolver for the campaignCategories field.
-	func (r *queryResolver) CampaignCategories(ctx context.Context) ( []*model.CampaignCategory,  error){
-		panic(fmt.Errorf("not implemented: CampaignCategories - campaignCategories"))
-	}
-
-// CreatorTips is the resolver for the creatorTips field.
-	func (r *queryResolver) CreatorTips(ctx context.Context) ( []*model.ProductWithTips,  error){
-		panic(fmt.Errorf("not implemented: CreatorTips - creatorTips"))
-	}
-
-// CreatorAnalytics is the resolver for the creatorAnalytics field.
-	func (r *queryResolver) CreatorAnalytics(ctx context.Context) ( *model.CreatorAnalytics,  error){
-		panic(fmt.Errorf("not implemented: CreatorAnalytics - creatorAnalytics"))
-	}
-
-
-
-// Mutation returns MutationResolver implementation.
-	func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
-// Query returns QueryResolver implementation.
-	func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
-*/
