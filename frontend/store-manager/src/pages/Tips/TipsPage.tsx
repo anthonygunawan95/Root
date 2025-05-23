@@ -1,11 +1,11 @@
 import { LoadingSpinner } from '@/components/LoadingSpinner'
-import { useFundraisings } from '@/features/fundraisings/hooks/useFundraisings'
-import { useGetTipsQuery } from '@/queries/generated/graphql'
+import TipsList from '@/features/tips/components/TipsList'
+import { useTips } from '@/features/tips/hooks/useTips'
 
 export const TipsPage = () => {
-  const { tips, tipsLoading, tipsError } = useGetTipsQuery({})
+  const { tips, tipsLoading, tipsError, tipsAggregate } = useTips()
 
-  if (fundraisingLoading) {
+  if (tipsLoading) {
     return (
       <div className="flex flex-col items-center justify-center h-full w-full bg-white">
         <LoadingSpinner className="h-10 w-10" />
@@ -13,13 +13,17 @@ export const TipsPage = () => {
     )
   }
 
-  if (fundraisingError) {
-    return <div className="text-red-500">Error: {fundraisingError.message}</div>
+  if (tipsError) {
+    return <div className="text-red-500">Error: {tipsError.message}</div>
+  }
+
+  if (!tipsAggregate || !tips) {
+    return <div className="text-red-500">Error: No tips found</div>
   }
 
   return (
     <div className="h-full w-full">
-      <FundraisingList fundraisings={fundraisings} />
+      <TipsList tips={tips} tipsAggregate={tipsAggregate} />
     </div>
   )
 }

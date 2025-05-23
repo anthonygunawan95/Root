@@ -17786,12 +17786,14 @@ export type StoreThemesQuery = { __typename?: 'query_root', store_theme: Array<{
 
 export type TipsFragment = { __typename?: 'tips_tips', ID: any, amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string };
 
+export type TipsAggregateFragment = { __typename?: 'tips_tips_aggregate', aggregate?: { __typename?: 'tips_tips_aggregate_fields', count: number, sum?: { __typename?: 'tips_tips_sum_fields', amount?: number | null } | null, avg?: { __typename?: 'tips_tips_avg_fields', amount?: number | null } | null } | null };
+
 export type GetTipsQueryVariables = Exact<{
   creatorID: String_Comparison_Exp;
 }>;
 
 
-export type GetTipsQuery = { __typename?: 'query_root', tips_tips: Array<{ __typename?: 'tips_tips', ID: any, amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> };
+export type GetTipsQuery = { __typename?: 'query_root', tips_tips: Array<{ __typename?: 'tips_tips', ID: any, amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }>, tips_tips_aggregate: { __typename?: 'tips_tips_aggregate', aggregate?: { __typename?: 'tips_tips_aggregate_fields', count: number, sum?: { __typename?: 'tips_tips_sum_fields', amount?: number | null } | null, avg?: { __typename?: 'tips_tips_avg_fields', amount?: number | null } | null } | null } };
 
 export type IsStoreSlugAvailableQueryVariables = Exact<{
   slug: Scalars['String']['input'];
@@ -18081,6 +18083,19 @@ export const TipsFragmentDoc = gql`
   isAnonymous
   message
   userEmail
+}
+    `;
+export const TipsAggregateFragmentDoc = gql`
+    fragment TipsAggregate on tips_tips_aggregate {
+  aggregate {
+    sum {
+      amount
+    }
+    count
+    avg {
+      amount
+    }
+  }
 }
     `;
 export const FundraisingCampaignFragmentDoc = gql`
@@ -18762,8 +18777,12 @@ export const GetTipsDocument = gql`
   tips_tips(where: {creatorID: $creatorID}) {
     ...Tips
   }
+  tips_tips_aggregate(where: {creatorID: $creatorID}) {
+    ...TipsAggregate
+  }
 }
-    ${TipsFragmentDoc}`;
+    ${TipsFragmentDoc}
+${TipsAggregateFragmentDoc}`;
 
 /**
  * __useGetTipsQuery__
