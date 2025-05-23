@@ -8,6 +8,7 @@ import { Button } from '@setia/ui'
 import { PencilIcon, Trash2Icon } from 'lucide-react'
 import DeleteProductDialog from './DeleteProductDialog'
 import { format } from 'date-fns'
+import { withTimestamp } from '@/utils/function'
 
 export const productColumns: ColumnDef<Store_Products>[] = [
   {
@@ -18,7 +19,7 @@ export const productColumns: ColumnDef<Store_Products>[] = [
       return (
         <div className="flex items-center gap-3">
           <img
-            src={imageURL || '/placeholder.svg'}
+            src={withTimestamp(imageURL || '') || '/placeholder.svg'}
             alt={name}
             className="rounded-lg object-cover w-10 h-10"
           />

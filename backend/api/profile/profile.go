@@ -17,6 +17,7 @@ type DB interface {
 	db.TxCreator[DB]
 
 	UpdateServiceFee(ctx context.Context, params db.UpdateServiceFeeParams) error
+	UpdateUserAvatar(ctx context.Context, params db.UpdateUserAvatarParams) error
 }
 
 func (s *Profile) UpdateServiceFee(ctx context.Context, id string, productType string, feeTaker string) error {
@@ -31,6 +32,32 @@ func (s *Profile) UpdateServiceFee(ctx context.Context, id string, productType s
 		FeeTaker:    db.FeeTaker(feeTaker),
 		ID:          dbtype.New(id).UUID(),
 	})
+	if err != nil {
+		*sl = *sl.With("error", err)
+		return err
+	}
+
+	return nil
+}
+
+func (s *Profile) UpdateUserAvatar(ctx context.Context, userID string, avatarURL *string) error {
+
+	sl := s.logger.With("userID", userID, "avatarURL", avatarURL)
+
+	defer sl.Info("update avatar url")
+
+	// update service fee in the database.
+
+	params := db.UpdateUserAvatarParams{
+		UserID: userID,
+	}
+
+	if avatarURL != nil {
+		params.AvatarURL = dbtype.New(*avatarURL).Text()
+	}
+
+	err := s.db.UpdateUserAvatar(ctx, params)
+
 	if err != nil {
 		*sl = *sl.With("error", err)
 		return err

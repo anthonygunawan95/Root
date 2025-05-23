@@ -13566,7 +13566,7 @@ func (ec *executionContext) unmarshalInputUpdateStoreProfileInput(ctx context.Co
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"storeID", "categories", "storeName", "slug", "socials", "serviceFees", "thankyouMessage"}
+	fieldsInOrder := [...]string{"storeID", "categories", "storeName", "slug", "socials", "serviceFees", "thankyouMessage", "avatarURL"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -13622,6 +13622,13 @@ func (ec *executionContext) unmarshalInputUpdateStoreProfileInput(ctx context.Co
 				return it, err
 			}
 			it.ThankyouMessage = data
+		case "avatarURL":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("avatarURL"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.AvatarURL = data
 		}
 	}
 

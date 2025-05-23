@@ -242,6 +242,7 @@ input UpdateStoreProfileInput {
 	socials: [SocialLinkInput]
 	serviceFees: [ServiceFeeInput]
 	thankyouMessage: String
+	avatarURL: String
 }
 
 input CreateCampaignUpdateInput {

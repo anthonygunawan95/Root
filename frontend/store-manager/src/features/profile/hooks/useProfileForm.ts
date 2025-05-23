@@ -12,6 +12,7 @@ import {
 import { getPrefix } from '../functions'
 import { useUploadImage } from '@/features/store/hooks/useUploadImage'
 import { useStoreState } from '@/state/useStoreState'
+import { withTimestamp } from '@/utils/function'
 
 export type UseProfileFormProps = {
   onSuccess?: () => void
@@ -68,7 +69,7 @@ export default function useProfileForm({
           })
           return
         }
-        setAvatar(imageURL + '?t=' + Date.now())
+        data.avatarURL = imageURL
       }
 
       response = await _updateStoreProfile({
@@ -93,6 +94,7 @@ export default function useProfileForm({
               productType: fee.productType as ProductType,
               feeTaker: fee.feeTaker as FeeTaker,
             })),
+            avatarURL: data.avatarURL,
           },
         },
       })
@@ -102,6 +104,7 @@ export default function useProfileForm({
       }
 
       setStoreName(data.storeName)
+      setAvatar(data.avatarURL ? withTimestamp(data.avatarURL) : '')
 
       onSuccess?.()
       return true

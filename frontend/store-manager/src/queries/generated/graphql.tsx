@@ -628,6 +628,7 @@ export type UpdateLinkInput = {
 };
 
 export type UpdateStoreProfileInput = {
+  avatarURL?: InputMaybe<Scalars['String']['input']>;
   categories?: InputMaybe<Array<Scalars['String']['input']>>;
   serviceFees?: InputMaybe<Array<InputMaybe<ServiceFeeInput>>>;
   slug: Scalars['String']['input'];

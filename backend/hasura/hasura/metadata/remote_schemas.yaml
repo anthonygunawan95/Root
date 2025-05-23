@@ -296,6 +296,7 @@
             productID: ID!
           }
           input UpdateStoreProfileInput {
+            avatarURL: String
             categories: [String!]
             serviceFees: [ServiceFeeInput]
             slug: String!

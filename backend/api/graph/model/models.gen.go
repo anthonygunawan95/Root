@@ -256,6 +256,7 @@ type UpdateStoreProfileInput struct {
 	Socials         []*SocialLinkInput `json:"socials,omitempty"`
 	ServiceFees     []*ServiceFeeInput `json:"serviceFees,omitempty"`
 	ThankyouMessage *string            `json:"thankyouMessage,omitempty"`
+	AvatarURL       *string            `json:"avatarURL,omitempty"`
 }
 
 type User struct {
