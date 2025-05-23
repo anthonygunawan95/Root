@@ -3,107 +3,107 @@ import {
   CreateTipInput,
   Product,
   Store_Products,
-} from "@/queries/generated/graphql";
-import { atom, useAtom } from "jotai";
+} from '@/queries/generated/graphql'
+import { atom, useAtom } from 'jotai'
 
 // selected product
-const _selectedProductAtom = atom<Store_Products | null>(null);
+const _selectedProductAtom = atom<Store_Products | null>(null)
 
 // calendar
 const _buyMeetingParamsAtom = atom<{
-  productID: string;
-  date: string;
-  email: string;
+  productID: string
+  date: string
+  email: string
 }>({
-  productID: "",
-  date: "",
-  email: "",
-});
-const _selectedDateAtom = atom<number>(new Date().getDate());
+  productID: '',
+  date: '',
+  email: '',
+})
+const _selectedDateAtom = atom<number>(new Date().getDate())
 const _selectedMonthAtom = atom<string>(
-  new Date().toLocaleString("default", { month: "long" })
-);
+  new Date().toLocaleString('default', { month: 'long' })
+)
 
 // content
 const _buyContentParamsAtom = atom<{
-  productID: string;
-  email: string;
+  productID: string
+  email: string
 }>({
-  productID: "",
-  email: "",
-});
+  productID: '',
+  email: '',
+})
 
 // qna
 const _buyQnAParamsAtom = atom<{
-  productID: string;
-  email: string;
-  question: string;
+  productID: string
+  email: string
+  question: string
 }>({
-  productID: "",
-  email: "",
-  question: "",
-});
+  productID: '',
+  email: '',
+  question: '',
+})
 
 // fundraising
 const _fundraisingContributionAtom = atom<CreateFundraisingContributionInput>({
   amount: 0,
-  campaignID: "",
+  campaignID: '',
   isAnonymous: false,
-  message: "",
-  userEmail: "",
-});
+  message: '',
+  userEmail: '',
+})
 
 // tips
 const _tipsParamsAtom = atom<CreateTipInput>({
   amount: 0,
-  message: "",
-  userEmail: "",
-  productID: "",
+  message: '',
+  userEmail: '',
+  productID: '',
   isAnonymous: false,
-});
+})
 
 // payment
 const _productTypeAtom = atom<
-  "calendar" | "content" | "qa" | "fundraising" | "tips"
->("calendar");
-const _paymentPopupOpenAtom = atom<boolean>(false);
-const _onSuccessPaymentAtom = atom<() => Promise<void> | null>();
+  'calendar' | 'content' | 'qa' | 'fundraising' | 'tips'
+>('calendar')
+const _paymentPopupOpenAtom = atom<boolean>(false)
+const _onSuccessPaymentAtom = atom<() => Promise<void> | null>()
+
+// social links popup
+const _socialLinksPopupOpenAtom = atom<boolean>(false)
 
 export const useStoreState = () => {
   // selected product
-  const [selectedProduct, setSelectedProduct] = useAtom(_selectedProductAtom);
+  const [selectedProduct, setSelectedProduct] = useAtom(_selectedProductAtom)
 
   // calendar
-  const [buyMeetingParams, setBuyMeetingParams] = useAtom(
-    _buyMeetingParamsAtom
-  );
-  const [selectedDate, setSelectedDate] = useAtom(_selectedDateAtom);
-  const [selectedMonth, setSelectedMonth] = useAtom(_selectedMonthAtom);
+  const [buyMeetingParams, setBuyMeetingParams] = useAtom(_buyMeetingParamsAtom)
+  const [selectedDate, setSelectedDate] = useAtom(_selectedDateAtom)
+  const [selectedMonth, setSelectedMonth] = useAtom(_selectedMonthAtom)
 
   // content
-  const [buyContentParams, setBuyContentParams] = useAtom(
-    _buyContentParamsAtom
-  );
+  const [buyContentParams, setBuyContentParams] = useAtom(_buyContentParamsAtom)
 
   // payment
-  const [productType, setProductType] = useAtom(_productTypeAtom);
-  const [paymentPopupOpen, setPaymentPopupOpen] = useAtom(
-    _paymentPopupOpenAtom
-  );
-  const [onSuccessPayment, setOnSuccessPayment] = useAtom(
-    _onSuccessPaymentAtom
-  );
+  const [productType, setProductType] = useAtom(_productTypeAtom)
+  const [paymentPopupOpen, setPaymentPopupOpen] = useAtom(_paymentPopupOpenAtom)
+  const [onSuccessPayment, setOnSuccessPayment] = useAtom(_onSuccessPaymentAtom)
 
   // qna
-  const [buyQnAParams, setBuyQnAParams] = useAtom(_buyQnAParamsAtom);
+  const [buyQnAParams, setBuyQnAParams] = useAtom(_buyQnAParamsAtom)
 
   // fundraising
   const [fundraisingContribution, setFundraisingContribution] = useAtom(
     _fundraisingContributionAtom
-  );
+  )
 
   // tips
-  const [tipsParams, setTipsParams] = useAtom(_tipsParamsAtom);
+  const [tipsParams, setTipsParams] = useAtom(_tipsParamsAtom)
+
+  // social links popup
+  const [socialLinksPopupOpen, setSocialLinksPopupOpen] = useAtom(
+    _socialLinksPopupOpenAtom
+  )
 
   return {
     // selected product
@@ -141,5 +141,9 @@ export const useStoreState = () => {
     // tips
     tipsParams,
     setTipsParams,
-  };
-};
+
+    // social links popup
+    socialLinksPopupOpen,
+    setSocialLinksPopupOpen,
+  }
+}

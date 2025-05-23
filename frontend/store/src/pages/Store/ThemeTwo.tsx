@@ -18,6 +18,7 @@ import EmptyProducts from './EmptyProduct'
 import { smoothScrollToElement } from '@setia/ui'
 import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 import { Tagline } from './ThemeTwo/Tagline'
+import { renderSocialIcons } from './utils'
 
 interface Props {
   store: Store_Stores
@@ -56,21 +57,23 @@ export const ThemeTwo = ({ store }: Props) => {
           <img src="/root-white.svg" alt="root" className="w-20" />
         </div>
         <div className="flex space-x-4">
-          {user?.social_links.map((link) => (
-            <div
-              key={`${link.username}-${link.platform}`}
-              className={link.isActive ? '' : 'hidden'}
-            >
-              <a
-                href={link.url!}
-                target="_blank"
-                rel="noreferrer"
-                className="text-black hover:opacity-60 transition-all"
-              >
-                <SocialIcon platform={link.platform} />
-              </a>
-            </div>
-          ))}
+          {user.social_links.length > 2
+            ? renderSocialIcons(user.social_links)
+            : user?.social_links.map((link) => (
+                <div
+                  key={`${link.username}-${link.platform}`}
+                  className={link.isActive ? '' : 'hidden'}
+                >
+                  <a
+                    href={link.url!}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-black hover:opacity-60 transition-all"
+                  >
+                    <SocialIcon platform={link.platform} />
+                  </a>
+                </div>
+              ))}
         </div>
       </header>
 

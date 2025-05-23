@@ -5,6 +5,7 @@ import * as motion from 'motion/react-client'
 import { Button, smoothScrollToElement } from '@setia/ui'
 import {
   ProductStatus,
+  Profile_Social_Links,
   Store_Products,
   Store_Stores,
 } from '@/queries/generated/graphql'
@@ -22,6 +23,7 @@ import Calendar from './Calendar'
 import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 import { useEffect } from 'react'
 import { Tagline } from './ThemeOne/Tagline'
+import { renderSocialIcons } from './utils'
 
 interface Props {
   store: Store_Stores
@@ -112,17 +114,12 @@ const ThemeOne = ({ store }: Props) => {
     <div className="max-w-md mx-auto bg-white min-h-svh pb-8 sm:max-w-2xl md:max-w-3xl lg:max-w-4xl">
       {/** Hero Section */}
       <div className="flex h-svh flex-col md:h-[500px] lg:h-[600px]  w-full">
-        <div className="px-4 pt-14 md:px-6 lg:px-8 h-full  md:h-96 lg:h-[450px] w-full relative">
+        <div className="px-4 pt-4 pb-10 md:px-6 lg:px-8 h-full  md:h-96 lg:h-[450px] w-full relative">
           {/** Header */}
-          <div className="flex justify-between items-center mb-0 h-10 absolute top-4">
-            <div className="bg-[#282828] text-white px-4 py-1 rounded-t-2xl text-sm md:text-base h-full flex items-center justify-center">
+          <div className="flex justify-between items-center mb-0 h-10  w-full">
+            <div className="bg-[#282828] text-white px-4 py-1 rounded-t-2xl text-sm md:text-base h-full flex items-center justify-center w-full">
               <img src={'/root-text.svg'} />
             </div>
-
-            {/* <Button className="flex items-center bg-white px-3 py-1 text-sm md:px-4 md:py-1.5 md:text-base mb-2">
-            <Bell className="w-4 h-4 mr-1 md:w-5 md:h-5" />
-            Subscribe
-          </Button> */}
           </div>
           <motion.div
             initial={{ opacity: 0 }}
@@ -130,7 +127,7 @@ const ThemeOne = ({ store }: Props) => {
             transition={{ duration: 1 }}
             className="h-full flex w-full"
           >
-            <div className="rounded-2xl rounded-tl-none overflow-hidden bg-[#282828] p-1 w-full">
+            <div className="rounded-2xl rounded-tl-none rounded-tr-none overflow-hidden bg-[#282828] p-1 w-full">
               <div className="relative h-full">
                 <img
                   src={
@@ -141,22 +138,24 @@ const ThemeOne = ({ store }: Props) => {
                   className="object-cover w-full h-full rounded-tl-none rounded-xl"
                 />
 
-                <div className="absolute top-3 left-1 flex space-x-2">
-                  {user?.social_links.map((link) => (
-                    <div
-                      key={`${link.username}-${link.platform}`}
-                      className={link.isActive ? '' : 'hidden'}
-                    >
-                      <a
-                        href={link.url!}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-black hover:opacity-60 transition-all"
-                      >
-                        <SocialIcon platform={link.platform} />
-                      </a>
-                    </div>
-                  ))}
+                <div className="absolute top-3 left-3 flex space-x-2">
+                  {user.social_links.length > 2
+                    ? renderSocialIcons(user.social_links)
+                    : user?.social_links.map((link) => (
+                        <div
+                          key={`${link.username}-${link.platform}`}
+                          className={link.isActive ? '' : 'hidden'}
+                        >
+                          <a
+                            href={link.url!}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-black hover:opacity-60 transition-all"
+                          >
+                            <SocialIcon platform={link.platform} />
+                          </a>
+                        </div>
+                      ))}
                 </div>
 
                 <div className="absolute bottom-0 left-0 w-full p-4 text-white bg-gradient-to-t from-black/70 to-transparent rounded-b-xl">
