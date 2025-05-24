@@ -1,7 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ApolloProvider } from './ApolloProvider'
 import { Layout } from './layout/Layout'
-import StorePage from './pages/Store/StorePage'
 import { ROUTES } from './constants/routes'
 import { Homepage } from './pages/Home/Homepage'
 import { SignInPage } from './pages/Auth/SignInPage'
@@ -22,6 +21,7 @@ import { OnboardingSocialMediaPage } from './pages/Onboarding/OnboardingSocialMe
 import { OnboardingSuccessPage } from './pages/Onboarding/OnboardingSuccess'
 import ProfilePage from './pages/Profile/ProfilePage'
 import FundraisingDetailPage from './pages/Fundraising/FundraisingDetailPage'
+import StorePage from './pages/Store/StorePage'
 export const App = () => {
   return (
     <ApolloProvider>

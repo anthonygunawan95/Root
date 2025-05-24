@@ -8,6 +8,7 @@ _cp-windows:
 	xcopy /E /I ..\db db_temp
 
 _rm-windows:
+	del /F /Q main
 	rmdir /S /Q db_temp
 
 auth:
