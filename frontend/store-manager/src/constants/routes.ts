@@ -17,5 +17,6 @@ export const ROUTES = {
   ONBOARDING_SUCCESS: '/onboarding/success',
   QUESTIONS: '/questions',
   FUNDRAISING: '/fundraising',
+  FUNDRAISING_DETAILS: '/fundraising/:fundraisingId',
   TIPS: '/tips',
 }

@@ -24,6 +24,7 @@ export type Scalars = {
   bigint: { input: any; output: any; }
   date: { input: any; output: any; }
   fee_taker: { input: any; output: any; }
+  fundraising_status: { input: any; output: any; }
   jsonb: { input: any; output: any; }
   numeric: { input: any; output: any; }
   payment_status: { input: any; output: any; }
@@ -182,6 +183,12 @@ export type FundraisingContribution = {
   updatedAt: Scalars['DateTime']['output'];
   userEmail: Scalars['String']['output'];
 };
+
+export enum FundraisingStatus {
+  Failed = 'failed',
+  Live = 'live',
+  Succeed = 'succeed'
+}
 
 /** Boolean expression to compare columns of type "Int". All fields are combined with logical 'AND'. */
 export type Int_Comparison_Exp = {
@@ -5291,6 +5298,7 @@ export type Fundraising_Campaigns = {
   /** An object relationship */
   product: Store_Products;
   productID: Scalars['uuid']['output'];
+  status: Scalars['fundraising_status']['output'];
   title: Scalars['String']['output'];
   updatedAt: Scalars['timestamptz']['output'];
   /** An object relationship */
@@ -5413,6 +5421,7 @@ export type Fundraising_Campaigns_Bool_Exp = {
   imageURL?: InputMaybe<String_Comparison_Exp>;
   product?: InputMaybe<Store_Products_Bool_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
+  status?: InputMaybe<Fundraising_Status_Comparison_Exp>;
   title?: InputMaybe<String_Comparison_Exp>;
   updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   user?: InputMaybe<Oauth_Users_Bool_Exp>;
@@ -5445,6 +5454,7 @@ export type Fundraising_Campaigns_Insert_Input = {
   imageURL?: InputMaybe<Scalars['String']['input']>;
   product?: InputMaybe<Store_Products_Obj_Rel_Insert_Input>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
+  status?: InputMaybe<Scalars['fundraising_status']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   user?: InputMaybe<Oauth_Users_Obj_Rel_Insert_Input>;
@@ -5461,6 +5471,7 @@ export type Fundraising_Campaigns_Max_Fields = {
   description?: Maybe<Scalars['String']['output']>;
   imageURL?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
+  status?: Maybe<Scalars['fundraising_status']['output']>;
   title?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
@@ -5476,6 +5487,7 @@ export type Fundraising_Campaigns_Min_Fields = {
   description?: Maybe<Scalars['String']['output']>;
   imageURL?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
+  status?: Maybe<Scalars['fundraising_status']['output']>;
   title?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
@@ -5517,6 +5529,7 @@ export type Fundraising_Campaigns_Order_By = {
   imageURL?: InputMaybe<Order_By>;
   product?: InputMaybe<Store_Products_Order_By>;
   productID?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
   title?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
   user?: InputMaybe<Oauth_Users_Order_By>;
@@ -5546,6 +5559,8 @@ export enum Fundraising_Campaigns_Select_Column {
   /** column name */
   ProductId = 'productID',
   /** column name */
+  Status = 'status',
+  /** column name */
   Title = 'title',
   /** column name */
   UpdatedAt = 'updatedAt'
@@ -5561,6 +5576,7 @@ export type Fundraising_Campaigns_Set_Input = {
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
+  status?: InputMaybe<Scalars['fundraising_status']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
@@ -5601,6 +5617,7 @@ export type Fundraising_Campaigns_Stream_Cursor_Value_Input = {
   description?: InputMaybe<Scalars['String']['input']>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
+  status?: InputMaybe<Scalars['fundraising_status']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
@@ -5629,6 +5646,8 @@ export enum Fundraising_Campaigns_Update_Column {
   ImageUrl = 'imageURL',
   /** column name */
   ProductId = 'productID',
+  /** column name */
+  Status = 'status',
   /** column name */
   Title = 'title',
   /** column name */
@@ -6055,6 +6074,19 @@ export type Fundraising_Contributions_Variance_Fields = {
 /** order by variance() on columns of table "fundraising.contributions" */
 export type Fundraising_Contributions_Variance_Order_By = {
   amount?: InputMaybe<Order_By>;
+};
+
+/** Boolean expression to compare columns of type "fundraising_status". All fields are combined with logical 'AND'. */
+export type Fundraising_Status_Comparison_Exp = {
+  _eq?: InputMaybe<Scalars['fundraising_status']['input']>;
+  _gt?: InputMaybe<Scalars['fundraising_status']['input']>;
+  _gte?: InputMaybe<Scalars['fundraising_status']['input']>;
+  _in?: InputMaybe<Array<Scalars['fundraising_status']['input']>>;
+  _is_null?: InputMaybe<Scalars['Boolean']['input']>;
+  _lt?: InputMaybe<Scalars['fundraising_status']['input']>;
+  _lte?: InputMaybe<Scalars['fundraising_status']['input']>;
+  _neq?: InputMaybe<Scalars['fundraising_status']['input']>;
+  _nin?: InputMaybe<Array<Scalars['fundraising_status']['input']>>;
 };
 
 export type Jsonb_Cast_Exp = {
@@ -17688,10 +17720,21 @@ export type CategoriesQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type CategoriesQuery = { __typename?: 'query_root', categories: Array<{ __typename?: 'Category', value: string, displayValue: string }> };
 
-export type GetFundraisingsQueryVariables = Exact<{ [key: string]: never; }>;
+export type GetFundraisingDetailQueryVariables = Exact<{
+  ID: Scalars['uuid']['input'];
+}>;
 
 
-export type GetFundraisingsQuery = { __typename?: 'query_root', creatorFundraisingCampaigns: Array<{ __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null }> };
+export type GetFundraisingDetailQuery = { __typename?: 'query_root', fundraising_campaigns_by_pk?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, deadline?: any | null, description: string, imageURL?: string | null, status: any, productID: any, title: string, contributions: Array<{ __typename?: 'fundraising_contributions', ID: any, amount: number, isAnonymous: boolean, message: string, userEmail: string, createdAt: any }>, contributions_aggregate: { __typename?: 'fundraising_contributions_aggregate', aggregate?: { __typename?: 'fundraising_contributions_aggregate_fields', count: number, sum?: { __typename?: 'fundraising_contributions_sum_fields', amount?: number | null } | null } | null } } | null };
+
+export type FundraisingCampaignQueryFragment = { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, deadline?: any | null, description: string, imageURL?: string | null, status: any, productID: any, title: string, contributions: Array<{ __typename?: 'fundraising_contributions', ID: any, amount: number, isAnonymous: boolean, message: string, userEmail: string, createdAt: any }>, contributions_aggregate: { __typename?: 'fundraising_contributions_aggregate', aggregate?: { __typename?: 'fundraising_contributions_aggregate_fields', count: number, sum?: { __typename?: 'fundraising_contributions_sum_fields', amount?: number | null } | null } | null } };
+
+export type GetFundraisingsQueryVariables = Exact<{
+  creatorID: String_Comparison_Exp;
+}>;
+
+
+export type GetFundraisingsQuery = { __typename?: 'query_root', fundraising_campaigns: Array<{ __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, deadline?: any | null, description: string, imageURL?: string | null, status: any, productID: any, title: string, contributions: Array<{ __typename?: 'fundraising_contributions', ID: any, amount: number, isAnonymous: boolean, message: string, userEmail: string, createdAt: any }>, contributions_aggregate: { __typename?: 'fundraising_contributions_aggregate', aggregate?: { __typename?: 'fundraising_contributions_aggregate_fields', count: number, sum?: { __typename?: 'fundraising_contributions_sum_fields', amount?: number | null } | null } | null } }> };
 
 export type PayPerViewContentFragment = { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string };
 
@@ -17740,6 +17783,17 @@ export type StoreThemesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type StoreThemesQuery = { __typename?: 'query_root', store_theme: Array<{ __typename?: 'store_theme', ID: number, createdAt: any, name: string }> };
+
+export type TipsFragment = { __typename?: 'tips_tips', ID: any, amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string };
+
+export type TipsAggregateFragment = { __typename?: 'tips_tips_aggregate', aggregate?: { __typename?: 'tips_tips_aggregate_fields', count: number, sum?: { __typename?: 'tips_tips_sum_fields', amount?: number | null } | null, avg?: { __typename?: 'tips_tips_avg_fields', amount?: number | null } | null } | null };
+
+export type GetTipsQueryVariables = Exact<{
+  creatorID: String_Comparison_Exp;
+}>;
+
+
+export type GetTipsQuery = { __typename?: 'query_root', tips_tips: Array<{ __typename?: 'tips_tips', ID: any, amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }>, tips_tips_aggregate: { __typename?: 'tips_tips_aggregate', aggregate?: { __typename?: 'tips_tips_aggregate_fields', count: number, sum?: { __typename?: 'tips_tips_sum_fields', amount?: number | null } | null, avg?: { __typename?: 'tips_tips_avg_fields', amount?: number | null } | null } | null } };
 
 export type IsStoreSlugAvailableQueryVariables = Exact<{
   slug: Scalars['String']['input'];
@@ -17879,6 +17933,35 @@ export const ProductFragmentDoc = gql`
   status
 }
     `;
+export const FundraisingCampaignQueryFragmentDoc = gql`
+    fragment FundraisingCampaignQuery on fundraising_campaigns {
+  ID
+  amount
+  createdAt
+  deadline
+  description
+  imageURL
+  status
+  productID
+  title
+  contributions {
+    ID
+    amount
+    isAnonymous
+    message
+    userEmail
+    createdAt
+  }
+  contributions_aggregate {
+    aggregate {
+      sum {
+        amount
+      }
+      count
+    }
+  }
+}
+    `;
 export const PayPerViewContentFragmentDoc = gql`
     fragment PayPerViewContent on PayPerViewContent {
   id
@@ -17990,6 +18073,29 @@ export const StoreThemeFragmentDoc = gql`
   ID
   createdAt
   name
+}
+    `;
+export const TipsFragmentDoc = gql`
+    fragment Tips on tips_tips {
+  ID
+  amount
+  createdAt
+  isAnonymous
+  message
+  userEmail
+}
+    `;
+export const TipsAggregateFragmentDoc = gql`
+    fragment TipsAggregate on tips_tips_aggregate {
+  aggregate {
+    sum {
+      amount
+    }
+    count
+    avg {
+      amount
+    }
+  }
 }
     `;
 export const FundraisingCampaignFragmentDoc = gql`
@@ -18352,13 +18458,48 @@ export function useCategoriesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions
 export type CategoriesQueryHookResult = ReturnType<typeof useCategoriesQuery>;
 export type CategoriesLazyQueryHookResult = ReturnType<typeof useCategoriesLazyQuery>;
 export type CategoriesQueryResult = Apollo.QueryResult<CategoriesQuery, CategoriesQueryVariables>;
-export const GetFundraisingsDocument = gql`
-    query GetFundraisings {
-  creatorFundraisingCampaigns {
-    ...FundraisingCampaign
+export const GetFundraisingDetailDocument = gql`
+    query getFundraisingDetail($ID: uuid!) {
+  fundraising_campaigns_by_pk(ID: $ID) {
+    ...FundraisingCampaignQuery
   }
 }
-    ${FundraisingCampaignFragmentDoc}`;
+    ${FundraisingCampaignQueryFragmentDoc}`;
+
+/**
+ * __useGetFundraisingDetailQuery__
+ *
+ * To run a query within a React component, call `useGetFundraisingDetailQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetFundraisingDetailQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetFundraisingDetailQuery({
+ *   variables: {
+ *      ID: // value for 'ID'
+ *   },
+ * });
+ */
+export function useGetFundraisingDetailQuery(baseOptions: Apollo.QueryHookOptions<GetFundraisingDetailQuery, GetFundraisingDetailQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetFundraisingDetailQuery, GetFundraisingDetailQueryVariables>(GetFundraisingDetailDocument, options);
+      }
+export function useGetFundraisingDetailLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetFundraisingDetailQuery, GetFundraisingDetailQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetFundraisingDetailQuery, GetFundraisingDetailQueryVariables>(GetFundraisingDetailDocument, options);
+        }
+export type GetFundraisingDetailQueryHookResult = ReturnType<typeof useGetFundraisingDetailQuery>;
+export type GetFundraisingDetailLazyQueryHookResult = ReturnType<typeof useGetFundraisingDetailLazyQuery>;
+export type GetFundraisingDetailQueryResult = Apollo.QueryResult<GetFundraisingDetailQuery, GetFundraisingDetailQueryVariables>;
+export const GetFundraisingsDocument = gql`
+    query getFundraisings($creatorID: String_comparison_exp!) {
+  fundraising_campaigns(where: {creatorID: $creatorID}) {
+    ...FundraisingCampaignQuery
+  }
+}
+    ${FundraisingCampaignQueryFragmentDoc}`;
 
 /**
  * __useGetFundraisingsQuery__
@@ -18372,10 +18513,11 @@ export const GetFundraisingsDocument = gql`
  * @example
  * const { data, loading, error } = useGetFundraisingsQuery({
  *   variables: {
+ *      creatorID: // value for 'creatorID'
  *   },
  * });
  */
-export function useGetFundraisingsQuery(baseOptions?: Apollo.QueryHookOptions<GetFundraisingsQuery, GetFundraisingsQueryVariables>) {
+export function useGetFundraisingsQuery(baseOptions: Apollo.QueryHookOptions<GetFundraisingsQuery, GetFundraisingsQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
         return Apollo.useQuery<GetFundraisingsQuery, GetFundraisingsQueryVariables>(GetFundraisingsDocument, options);
       }
@@ -18630,6 +18772,45 @@ export function useStoreThemesLazyQuery(baseOptions?: Apollo.LazyQueryHookOption
 export type StoreThemesQueryHookResult = ReturnType<typeof useStoreThemesQuery>;
 export type StoreThemesLazyQueryHookResult = ReturnType<typeof useStoreThemesLazyQuery>;
 export type StoreThemesQueryResult = Apollo.QueryResult<StoreThemesQuery, StoreThemesQueryVariables>;
+export const GetTipsDocument = gql`
+    query getTips($creatorID: String_comparison_exp!) {
+  tips_tips(where: {creatorID: $creatorID}) {
+    ...Tips
+  }
+  tips_tips_aggregate(where: {creatorID: $creatorID}) {
+    ...TipsAggregate
+  }
+}
+    ${TipsFragmentDoc}
+${TipsAggregateFragmentDoc}`;
+
+/**
+ * __useGetTipsQuery__
+ *
+ * To run a query within a React component, call `useGetTipsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetTipsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetTipsQuery({
+ *   variables: {
+ *      creatorID: // value for 'creatorID'
+ *   },
+ * });
+ */
+export function useGetTipsQuery(baseOptions: Apollo.QueryHookOptions<GetTipsQuery, GetTipsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetTipsQuery, GetTipsQueryVariables>(GetTipsDocument, options);
+      }
+export function useGetTipsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetTipsQuery, GetTipsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetTipsQuery, GetTipsQueryVariables>(GetTipsDocument, options);
+        }
+export type GetTipsQueryHookResult = ReturnType<typeof useGetTipsQuery>;
+export type GetTipsLazyQueryHookResult = ReturnType<typeof useGetTipsLazyQuery>;
+export type GetTipsQueryResult = Apollo.QueryResult<GetTipsQuery, GetTipsQueryVariables>;
 export const IsStoreSlugAvailableDocument = gql`
     query IsStoreSlugAvailable($slug: String!, $storeID: String) {
   isStoreSlugAvailable(slug: $slug, storeID: $storeID)

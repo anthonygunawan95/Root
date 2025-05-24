@@ -34,14 +34,10 @@ export default function QuestionList({ questions }: Props) {
   return (
     <div className="p-6">
       <div className="text-black flex flex-col gap-8">
-        <div className="inline-flex flex-col justify-start items-start gap-1.5">
-          <div className="justify-start text-zinc-800 text-xl font-semibold leading-9">
-            Hey {firstName},
-          </div>
-          <div className="self-stretch justify-center text-zinc-800 text-4xl font-semibold leading-10">
-            Let’s turn questions into real connection
-          </div>
-        </div>
+        <PageHeading
+          title={`Hey ${firstName}`}
+          subtitle="Let’s turn questions into real connection"
+        />
 
         <StatusFilter<Question>
           statuses={QUESTION_STATUS_FILTERS}

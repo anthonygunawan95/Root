@@ -30,3 +30,4 @@ select_permissions:
         - campaignID
         - ID
       filter: {}
+      allow_aggregations: true

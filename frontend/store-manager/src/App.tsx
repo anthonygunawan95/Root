@@ -21,6 +21,7 @@ import { OnboardingStorePage } from './pages/Onboarding/OnboardingStore'
 import { OnboardingSocialMediaPage } from './pages/Onboarding/OnboardingSocialMedia'
 import { OnboardingSuccessPage } from './pages/Onboarding/OnboardingSuccess'
 import ProfilePage from './pages/Profile/ProfilePage'
+import FundraisingDetailPage from './pages/Fundraising/FundraisingDetailPage'
 export const App = () => {
   return (
     <ApolloProvider>
@@ -60,6 +61,10 @@ export const App = () => {
             <Route path={ROUTES.ANALYTICS} element={<AnalyticsPage />} />
             <Route path={ROUTES.QUESTIONS} element={<QuestionsPage />} />
             <Route path={ROUTES.FUNDRAISING} element={<FundraisingPage />} />
+            <Route
+              path={ROUTES.FUNDRAISING_DETAILS}
+              element={<FundraisingDetailPage />}
+            />
             <Route path={ROUTES.TIPS} element={<TipsPage />} />
             <Route path={ROUTES.THEMES} element={<ThemesPage />} />
             <Route

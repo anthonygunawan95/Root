@@ -414,3 +414,9 @@ enum FeeTaker {
 	creator
 	supporter
 }
+
+enum FundraisingStatus {
+	live
+	succeed
+	failed
+}

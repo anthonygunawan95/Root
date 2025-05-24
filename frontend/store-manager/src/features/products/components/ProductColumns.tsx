@@ -8,7 +8,7 @@ import { Button } from '@setia/ui'
 import { PencilIcon, Trash2Icon } from 'lucide-react'
 import DeleteProductDialog from './DeleteProductDialog'
 import { format } from 'date-fns'
-import { withTimestamp } from '@/utils/function'
+import { formatThousandSeparator, withTimestamp } from '@/utils/function'
 
 export const productColumns: ColumnDef<Store_Products>[] = [
   {
@@ -38,7 +38,11 @@ export const productColumns: ColumnDef<Store_Products>[] = [
     size: 100,
     header: ({ column }) => <SortableHeader column={column} label="Views" />,
     cell: ({ row }) => (
-      <span>{row.original.product_views_aggregate.aggregate?.count}</span>
+      <span>
+        {formatThousandSeparator(
+          row.original.product_views_aggregate.aggregate?.count || 0
+        )}
+      </span>
     ),
     sortingFn: (rowA, rowB) => {
       const a = rowA.original.product_views_aggregate.aggregate?.count || 0
@@ -53,7 +57,11 @@ export const productColumns: ColumnDef<Store_Products>[] = [
       <SortableHeader column={column} label="Conversion" />
     ),
     cell: ({ row }) => (
-      <span>{row.original.orders_aggregate.aggregate?.count}</span>
+      <span>
+        {formatThousandSeparator(
+          row.original.orders_aggregate.aggregate?.count || 0
+        )}
+      </span>
     ),
     sortingFn: (rowA, rowB) => {
       const a = rowA.original.orders_aggregate.aggregate?.count || 0

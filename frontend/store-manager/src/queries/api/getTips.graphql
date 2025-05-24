@@ -1,0 +1,29 @@
+fragment Tips on tips_tips {
+  ID
+  amount
+  createdAt
+  isAnonymous
+  message
+  userEmail
+}
+
+fragment TipsAggregate on tips_tips_aggregate {
+  aggregate {
+    sum {
+      amount
+    }
+    count
+    avg {
+      amount
+    }
+  }
+}
+
+query getTips($creatorID: String_comparison_exp!) {
+  tips_tips(where: { creatorID: $creatorID }) {
+    ...Tips
+  }
+  tips_tips_aggregate(where: { creatorID: $creatorID }) {
+    ...TipsAggregate
+  }
+}

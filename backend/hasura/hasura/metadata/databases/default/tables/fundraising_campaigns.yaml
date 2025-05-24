@@ -49,13 +49,15 @@ select_permissions:
     permission:
       columns:
         - ID
-        - title
-        - description
-        - productID
-        - creatorID
-        - imageURL
-        - deadline
         - amount
         - createdAt
+        - creatorID
+        - deadline
+        - description
+        - imageURL
+        - productID
+        - status
+        - title
         - updatedAt
       filter: {}
+      allow_aggregations: true

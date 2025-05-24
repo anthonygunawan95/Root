@@ -1,0 +1,5 @@
+query getFundraisingDetail($ID: uuid!) {
+  fundraising_campaigns_by_pk(ID: $ID) {
+    ...FundraisingCampaignQuery
+  }
+}

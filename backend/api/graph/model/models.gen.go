@@ -309,6 +309,49 @@ func (e FeeTaker) MarshalGQL(w io.Writer) {
 	fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
+type FundraisingStatus string
+
+const (
+	FundraisingStatusLive    FundraisingStatus = "live"
+	FundraisingStatusSucceed FundraisingStatus = "succeed"
+	FundraisingStatusFailed  FundraisingStatus = "failed"
+)
+
+var AllFundraisingStatus = []FundraisingStatus{
+	FundraisingStatusLive,
+	FundraisingStatusSucceed,
+	FundraisingStatusFailed,
+}
+
+func (e FundraisingStatus) IsValid() bool {
+	switch e {
+	case FundraisingStatusLive, FundraisingStatusSucceed, FundraisingStatusFailed:
+		return true
+	}
+	return false
+}
+
+func (e FundraisingStatus) String() string {
+	return string(e)
+}
+
+func (e *FundraisingStatus) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = FundraisingStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid FundraisingStatus", str)
+	}
+	return nil
+}
+
+func (e FundraisingStatus) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
 type ProductStatus string
 
 const (
