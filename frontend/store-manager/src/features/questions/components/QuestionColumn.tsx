@@ -6,8 +6,14 @@ import {
   formatDistanceStrict,
   formatDistanceToNowStrict,
 } from 'date-fns'
-import { Eye, EyeIcon, Pin, ReplyIcon, XIcon } from 'lucide-react'
-import { Button } from '@setia/ui'
+import { Eye, EyeIcon, Info, Pin, ReplyIcon, XIcon } from 'lucide-react'
+import {
+  Button,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@setia/ui'
 import RejectQuestionDialog from './RejectQuestionDialog'
 import ReplyQuestionDialog from './ReplyQuestionDialog'
 import HighlightButton from './HighlightButton'
@@ -46,7 +52,32 @@ export const questionColumns: ColumnDef<Question>[] = [
   },
   {
     accessorKey: 'timeRemaining',
-    header: 'Time Remaining',
+    header: ({ column }) => (
+      <div className="flex items-center gap-1">
+        <p className="whitespace-nowrap">Time Remaining</p>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger>
+              <Info className="w-4 h-4 text-gray-500" />
+            </TooltipTrigger>
+            <TooltipContent className="max-w-80 bg-zinc-800 p-3">
+              <div className="self-stretch rounded-lg flex flex-col justify-start items-start">
+                <div className="self-stretch flex flex-col justify-start items-start gap-1">
+                  <div className="self-stretch justify-start text-white text-xs font-semibold leading-tight">
+                    Remaining time for respond
+                  </div>
+                  <div className="self-stretch justify-start text-white text-xs font-normal leading-tight">
+                    If unanswered within 2×24 hours, the request will
+                    automatically expire and the fan’s payment will be
+                    automatically refunded by the system.
+                  </div>
+                </div>
+              </div>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+    ),
     cell: ({ row }) => {
       const createdDate = new Date(row.original.createdAt)
       const expiryDate = new Date(createdDate.getTime() + 48 * 60 * 60 * 1000) // 48 hours after creation

@@ -13,7 +13,7 @@ SELECT * FROM store.stores WHERE "slug" = $1;
 
 -- name: UpdateStore :exec
 UPDATE store.stores
-SET "name" = $2, "description" = $3, "slug" = $4, "isActive" = $5, "thankyouMessage" = $6
+SET "name" = $2, "description" = $3, "slug" = $4, "isActive" = $5, "thankyouMessage" = $6, "tagline" = $7
 WHERE "ID" = $1;
 
 -- name: CreateStore :one
@@ -60,6 +60,35 @@ RETURNING *;
 UPDATE store.products
 SET status = $2, "publishedAt" = $3
 WHERE "ID" = $1;
+
+
+-- name: GetStoreProductTypeExistence :one
+SELECT
+  EXISTS (
+    SELECT 1
+    FROM store.products p
+    JOIN store.stores s ON p."storeID" = s."ID"
+    WHERE p."storeID" = $1
+      AND p."type" = 'qa'
+      AND p."status" = 'active'
+  ) AS "isQnaExist",
+  EXISTS (
+    SELECT 1
+    FROM store.products p
+    JOIN store.stores s ON p."storeID" = s."ID"
+    WHERE p."storeID" = $1
+      AND p."type" = 'calendar'
+      AND p."status" = 'active'
+  ) AS "isCalendarExist",
+  EXISTS (
+    SELECT 1
+    FROM store.products p
+    JOIN store.stores s ON p."storeID" = s."ID"
+    WHERE p."storeID" = $1
+      AND p."type" = 'tips'
+      AND p."status" = 'active'
+  ) AS "isTipsExist";
+
 
 -- name: DeleteProduct :exec
 DELETE FROM store.products WHERE "ID" = $1;

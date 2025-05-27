@@ -27,7 +27,7 @@ export default function StatusSwitch({ productData }: Props) {
     <div className="flex items-center gap-3">
       <Switch
         checked={status === ProductStatus.Active}
-        className="data-[state=checked]:bg-green-400"
+        className="data-[state=checked]:bg-green-700"
         onCheckedChange={togglePublish}
       />
       <span className="text-gray-500">{PRODUCT_STATUS[status]}</span>

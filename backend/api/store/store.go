@@ -34,6 +34,7 @@ type DB interface {
 	CleanStoreCategories(ctx context.Context, storeID dbtype.UUID) error
 	GetCategories(ctx context.Context) ([]db.StoreCategory, error)
 	GetStoreCategories(ctx context.Context, storeID dbtype.UUID) ([]db.StoreStoreCategory, error)
+	GetStoreProductTypeExistence(ctx context.Context, storeID dbtype.UUID) (db.GetStoreProductTypeExistenceRow, error)
 }
 
 // Get store
@@ -85,8 +86,8 @@ func (s *Store) UpdateTheme(ctx context.Context, storeID string, themeID int) er
 }
 
 // Update store
-func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive bool, thankyouMessage *string) error {
-	sl := s.logger.With("slug", slug, "name", name, "description", description, "isActive", isActive, "thankyouMessage", thankyouMessage)
+func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive bool, thankyouMessage *string, tagline *string) error {
+	sl := s.logger.With("slug", slug, "name", name, "description", description, "isActive", isActive, "thankyouMessage", thankyouMessage, "tagline", tagline)
 
 	defer sl.Info("update store")
 
@@ -103,6 +104,10 @@ func (s *Store) UpdateStore(ctx context.Context, storeID string, slug string, na
 
 	if thankyouMessage != nil {
 		params.ThankyouMessage = dbtype.New(*thankyouMessage).Text()
+	}
+
+	if tagline != nil {
+		params.Tagline = dbtype.New(*tagline).Text()
 	}
 
 	err := s.db.UpdateStore(ctx, params)
@@ -193,6 +198,14 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 
 	defer sl.Info("create product")
 
+	// check if product type is unique
+	if db.ProductStatus(productStatus) == db.ProductStatusActive {
+		err := s.ValidateUniqueActiveProductType(ctx, dbtype.New(storeID).UUID(), db.ProductType(productType))
+		if err != nil {
+			return nil, err
+		}
+	}
+
 	// create product in the database.
 	params := db.CreateProductParams{
 		StoreID: dbtype.New(storeID).UUID(),
@@ -242,8 +255,18 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 // Update product
 func (s *Store) UpdateProduct(ctx context.Context, id string, name string, shortDescription string, description string, price float64, metadata []byte, imageURL string, status string, ctaText string, ctaEnabled bool, discount int) (*db.StoreProduct, error) {
 	sl := s.logger.With("product_id", id)
-
 	defer sl.Info("update product")
+
+	product, err := s.db.GetProduct(ctx, dbtype.New(id).UUID())
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch product: %w", err)
+	}
+
+	if db.ProductStatus(status) == db.ProductStatusActive && product.Status != db.ProductStatusActive {
+		if err := s.ValidateUniqueActiveProductType(ctx, product.StoreID, product.Type.ProductType); err != nil {
+			return nil, err
+		}
+	}
 
 	params := db.UpdateProductParams{
 		ID:               dbtype.New(id).UUID(),
@@ -264,20 +287,30 @@ func (s *Store) UpdateProduct(ctx context.Context, id string, name string, short
 		params.PublishedAt = dbtype.New(time.Now()).Timestamptz()
 	}
 
-	product, err := s.db.UpdateProduct(ctx, params)
+	updatedProduct, err := s.db.UpdateProduct(ctx, params)
 	if err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to update product: %v", err))
 		return nil, err
 	}
 
-	return &product, nil
+	return &updatedProduct, nil
 }
 
 // Update product status
 func (s *Store) UpdateProductStatus(ctx context.Context, id string, status string) error {
 	sl := s.logger.With("product_id", id)
-
 	defer sl.Info("update product status")
+
+	product, err := s.db.GetProduct(ctx, dbtype.New(id).UUID())
+	if err != nil {
+		return fmt.Errorf("failed to fetch product: %w", err)
+	}
+
+	if db.ProductStatus(status) == db.ProductStatusActive && product.Status != db.ProductStatusActive {
+		if err := s.ValidateUniqueActiveProductType(ctx, product.StoreID, product.Type.ProductType); err != nil {
+			return err
+		}
+	}
 
 	params := db.UpdateProductStatusParams{
 		ID:     dbtype.New(id).UUID(),
@@ -289,10 +322,34 @@ func (s *Store) UpdateProductStatus(ctx context.Context, id string, status strin
 		params.PublishedAt = dbtype.New(time.Now()).Timestamptz()
 	}
 
-	err := s.db.UpdateProductStatus(ctx, params)
-	if err != nil {
+	if err := s.db.UpdateProductStatus(ctx, params); err != nil {
 		*sl = *sl.With("error", fmt.Sprintf("failed to update product: %v", err))
 		return err
+	}
+
+	return nil
+}
+
+// validate product type and status
+func (s *Store) ValidateUniqueActiveProductType(ctx context.Context, storeID dbtype.UUID, productType db.ProductType) error {
+	exist, err := s.db.GetStoreProductTypeExistence(ctx, storeID)
+	if err != nil {
+		return fmt.Errorf("failed to check existing product types: %w", err)
+	}
+
+	switch productType {
+	case db.ProductTypeQa:
+		if exist.IsQnaExist {
+			return fmt.Errorf("an active QnA product already exists")
+		}
+	case db.ProductTypeCalendar:
+		if exist.IsCalendarExist {
+			return fmt.Errorf("an active Calendar product already exists")
+		}
+	case db.ProductTypeTips:
+		if exist.IsTipsExist {
+			return fmt.Errorf("an active Tips product already exists")
+		}
 	}
 
 	return nil

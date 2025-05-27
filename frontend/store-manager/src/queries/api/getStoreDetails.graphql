@@ -1,6 +1,6 @@
 query storeDetails($creatorID: String_comparison_exp!) {
   store_stores(where: { creatorID: $creatorID }) {
-    products {
+    products(order_by: { createdAt: desc }) {
       ...ProductFields
     }
     ID

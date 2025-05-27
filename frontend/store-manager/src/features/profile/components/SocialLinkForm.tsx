@@ -41,7 +41,7 @@ export default function SocialLinkForm({ form, store }: Props) {
       return {
         ID: match?.ID || '',
         platform,
-        username: match?.username || '',
+        username: getPrefix(platform) + match?.username || '',
         isActive: match?.isActive || false,
       }
     })
@@ -74,7 +74,7 @@ export default function SocialLinkForm({ form, store }: Props) {
                         ? 'border-red-500'
                         : ''
                     )}
-                    prefix={getPrefix(platform)}
+                    placeholder={getPrefix(platform)}
                     inputSize="xl"
                     value={social.username || ''}
                     onChange={(e) =>

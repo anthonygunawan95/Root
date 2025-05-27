@@ -17,14 +17,26 @@ type Props = {
 export default function TipsList({ tips, tipsAggregate }: Props) {
   const { firstName } = useAuthState()
 
-  // get max tips record
+  // get max tips record by accumulating per user
   const maxTip = tips.reduce(
     (max, tip) => {
-      if (tip.amount > max.amount) {
+      // Skip anonymous tips
+      if (tip.isAnonymous) return max
+
+      // Accumulate amount per user
+      const currentAmount = tips.reduce((sum, t) => {
+        if (t.userEmail === tip.userEmail && !t.isAnonymous) {
+          return sum + t.amount
+        }
+        return sum
+      }, 0)
+
+      // Update max if this user's total is higher
+      if (currentAmount > max.amount) {
         return {
-          amount: tip.amount,
+          amount: currentAmount,
           userEmail: tip.userEmail,
-          isAnonymous: tip.isAnonymous,
+          isAnonymous: false,
         }
       }
       return max

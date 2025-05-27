@@ -7,15 +7,22 @@ INSERT INTO fundraising.campaigns (
     "creatorID",
     "amount",
     "deadline",
-    "imageURL"
+    "imageURL",
+    "status"
 )
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 RETURNING *;
 
 -- name: UpdateFundraisingCampaign :one
 UPDATE fundraising.campaigns
-SET "title" = $2, "description" = $3, "amount" = $4, "deadline" = $5, "imageURL" = $6
-WHERE "ID" = $1 AND "creatorID" = $7
+SET "title" = $3, "description" = $4, "amount" = $5, "deadline" = $6, "imageURL" = $7, "status" = $8
+WHERE "ID" = $1 AND "creatorID" = $2
+RETURNING *;
+
+-- name: UpdateFundraisingCampaignStatus :exec
+UPDATE fundraising.campaigns
+SET "status" = $2
+WHERE "ID" = $1
 RETURNING *;
 
 -- name: GetFundraisingCampaign :one
@@ -25,6 +32,11 @@ WHERE "ID" = $1;
 -- name: GetFundraisingCampaigns :many
 SELECT * FROM fundraising.campaigns
 WHERE "creatorID" = $1;
+
+-- name: GetFundraisingCampaignByStatus :many
+SELECT *
+FROM fundraising.campaigns
+WHERE "status" = $1;
 
 -- name: CreateFundraisingContribution :one
 INSERT INTO fundraising.contributions (

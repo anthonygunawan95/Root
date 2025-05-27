@@ -14,6 +14,7 @@ import { ProductType } from '@/queries/generated/graphql'
 import { PRODUCT_TYPES } from '../constants'
 import { ChevronDown, Lock } from 'lucide-react'
 import useProductForm from '../hooks/useProductForm'
+import { useStoreState } from '@/state/useStoreState'
 
 type Props = {
   form: ReturnType<typeof useProductForm>['form']
@@ -22,6 +23,8 @@ type Props = {
 
 export default function ProductTypeField({ form, formType }: Props) {
   const [open, setOpen] = useState(false)
+
+  const { existState } = useStoreState()
 
   const handleTypeChange = (productType: ProductType) => {
     form.setValue('type', productType)
@@ -73,6 +76,7 @@ export default function ProductTypeField({ form, formType }: Props) {
                   <ProductTypeList
                     type={field.value}
                     handleTypeChange={handleTypeChange}
+                    existState={existState}
                   />
                 </PopoverContent>
               </Popover>
@@ -80,6 +84,7 @@ export default function ProductTypeField({ form, formType }: Props) {
               <ProductTypeList
                 type={field.value}
                 handleTypeChange={handleTypeChange}
+                existState={existState}
               />
             )}
           </FormControl>

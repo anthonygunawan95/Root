@@ -13093,7 +13093,7 @@ func (ec *executionContext) unmarshalInputCreateFundraisingCampaignInput(ctx con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"title", "description", "productID", "goalAmount", "imageURL", "deadline"}
+	fieldsInOrder := [...]string{"title", "description", "productID", "goalAmount", "imageURL", "deadline", "status"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -13142,6 +13142,13 @@ func (ec *executionContext) unmarshalInputCreateFundraisingCampaignInput(ctx con
 				return it, err
 			}
 			it.Deadline = data
+		case "status":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("status"))
+			data, err := ec.unmarshalNFundraisingStatus2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingStatus(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Status = data
 		}
 	}
 
@@ -13470,7 +13477,7 @@ func (ec *executionContext) unmarshalInputUpdateFundraisingCampaignInput(ctx con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "title", "description", "goalAmount", "deadline", "imageURL"}
+	fieldsInOrder := [...]string{"id", "title", "description", "goalAmount", "deadline", "imageURL", "status"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -13519,6 +13526,13 @@ func (ec *executionContext) unmarshalInputUpdateFundraisingCampaignInput(ctx con
 				return it, err
 			}
 			it.ImageURL = data
+		case "status":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("status"))
+			data, err := ec.unmarshalOFundraisingStatus2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingStatus(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Status = data
 		}
 	}
 
@@ -13566,7 +13580,7 @@ func (ec *executionContext) unmarshalInputUpdateStoreProfileInput(ctx context.Co
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"storeID", "categories", "storeName", "slug", "socials", "serviceFees", "thankyouMessage", "avatarURL"}
+	fieldsInOrder := [...]string{"storeID", "categories", "storeName", "slug", "tagline", "socials", "serviceFees", "thankyouMessage", "avatarURL"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -13601,6 +13615,13 @@ func (ec *executionContext) unmarshalInputUpdateStoreProfileInput(ctx context.Co
 				return it, err
 			}
 			it.Slug = data
+		case "tagline":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("tagline"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Tagline = data
 		case "socials":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("socials"))
 			data, err := ec.unmarshalOSocialLinkInput2ᚕᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkInput(ctx, v)
@@ -15980,6 +16001,16 @@ func (ec *executionContext) marshalNFundraisingContribution2ᚖgithubᚗcomᚋRo
 	return ec._FundraisingContribution(ctx, sel, v)
 }
 
+func (ec *executionContext) unmarshalNFundraisingStatus2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingStatus(ctx context.Context, v interface{}) (model.FundraisingStatus, error) {
+	var res model.FundraisingStatus
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNFundraisingStatus2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingStatus(ctx context.Context, sel ast.SelectionSet, v model.FundraisingStatus) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalNID2string(ctx context.Context, v interface{}) (string, error) {
 	res, err := graphql.UnmarshalID(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -16768,6 +16799,22 @@ func (ec *executionContext) marshalOFundraisingContribution2ᚕᚖgithubᚗcom�
 	}
 
 	return ret
+}
+
+func (ec *executionContext) unmarshalOFundraisingStatus2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingStatus(ctx context.Context, v interface{}) (*model.FundraisingStatus, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(model.FundraisingStatus)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOFundraisingStatus2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐFundraisingStatus(ctx context.Context, sel ast.SelectionSet, v *model.FundraisingStatus) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
 }
 
 func (ec *executionContext) unmarshalOInt2ᚖint(ctx context.Context, v interface{}) (*int, error) {

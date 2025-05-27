@@ -187,6 +187,20 @@ CREATE TYPE public.fee_taker AS ENUM (
 ALTER TYPE public.fee_taker OWNER TO postgres;
 
 --
+-- Name: fundraising_status; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.fundraising_status AS ENUM (
+    'live',
+    'succeed',
+    'failed',
+    'draft'
+);
+
+
+ALTER TYPE public.fundraising_status OWNER TO postgres;
+
+--
 -- Name: payment_status; Type: TYPE; Schema: public; Owner: postgres
 --
 
@@ -638,7 +652,8 @@ CREATE TABLE fundraising.campaigns (
     deadline timestamp with time zone,
     amount bigint NOT NULL,
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
-    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    status public.fundraising_status DEFAULT 'live'::public.fundraising_status NOT NULL
 );
 
 

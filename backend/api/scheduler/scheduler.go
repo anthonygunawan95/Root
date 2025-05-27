@@ -4,22 +4,25 @@ import (
 	"context"
 	"log"
 
+	"github.com/RootCreatorID/monorepo/backend/api/fundraising"
 	"github.com/RootCreatorID/monorepo/backend/api/qna"
 	"github.com/robfig/cron/v3"
 )
 
 type Jobs struct {
-	Cron *cron.Cron
-	QnA  *qna.QnA
+	Cron        *cron.Cron
+	QnA         *qna.QnA
+	Fundraising *fundraising.Fundraising
 	// Add other services if needed (e.g. analytics, email, etc.)
 }
 
-func New(ctx context.Context, qnaSvc *qna.QnA) *Jobs {
+func New(ctx context.Context, qnaSvc *qna.QnA, fundraisingSvc *fundraising.Fundraising) *Jobs {
 	c := cron.New()
 
 	j := &Jobs{
-		Cron: c,
-		QnA:  qnaSvc,
+		Cron:        c,
+		QnA:         qnaSvc,
+		Fundraising: fundraisingSvc,
 	}
 
 	j.registerJobs(ctx)
@@ -29,17 +32,25 @@ func New(ctx context.Context, qnaSvc *qna.QnA) *Jobs {
 }
 
 func (j *Jobs) registerJobs(ctx context.Context) {
-    // QnA Expiry Job - runs hourly
-    _, err := j.Cron.AddFunc("@hourly", func() {
-        log.Println("[cron] Running QnA expiration job")
-        if err := j.QnA.ExpireOldQuestions(ctx); err != nil {
-            log.Printf("[cron] Error expiring questions: %v", err)
-        }
-    })
+	j.addJob("@hourly", "QnA expiration job", func() error {
+		return j.QnA.ExpireOldQuestions(ctx)
+	})
 
-    if err != nil {
-        log.Fatalf("failed to add QnA expiry cron job: %v", err)
-    }
+	j.addJob("@hourly", "Fundraising status update job", func() error {
+		return j.Fundraising.UpdateCampaignStatuses(ctx)
+	})
+}
 
-    // Add other cron jobs here
+// addJob registers a cron job with logging and error handling
+func (j *Jobs) addJob(schedule string, label string, job func() error) {
+	_, err := j.Cron.AddFunc(schedule, func() {
+		log.Printf("[cron] Running %s", label)
+		if err := job(); err != nil {
+			log.Printf("[cron] Error in %s: %v", label, err)
+		}
+	})
+
+	if err != nil {
+		log.Fatalf("failed to add cron job (%s): %v", label, err)
+	}
 }

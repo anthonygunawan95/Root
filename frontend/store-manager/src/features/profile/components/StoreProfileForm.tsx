@@ -1,8 +1,9 @@
-import { MultiSelectFormField, TextFormField } from '@setia/ui'
+import { Button, MultiSelectFormField, TextFormField, toast } from '@setia/ui'
 import useProfileForm from '../hooks/useProfileForm'
 import { useCategoriesQuery } from '@/queries/generated/graphql'
 import { useEffect, useMemo, useRef } from 'react'
 import { useStore } from '@/features/store/hooks'
+import { Copy } from 'lucide-react'
 
 type Props = {
   form: ReturnType<typeof useProfileForm>['form']
@@ -36,6 +37,15 @@ export default function StoreProfileForm({ form, store }: Props) {
     form.setValue('slug', sanitizedSlug)
   }
 
+  const onCopySlug = () => {
+    navigator.clipboard.writeText(
+      'https://store.rootnow.online/' + form.getValues('slug')
+    )
+    toast({
+      title: 'Store URL copied to clipboard',
+    })
+  }
+
   useEffect(() => {
     if (store && categoriesOptions.length > 0 && !initializedRef.current) {
       const selectedCategories = store.store_categories.map((c) => c.category)
@@ -53,6 +63,7 @@ export default function StoreProfileForm({ form, store }: Props) {
 
       form.setValue('storeName', store.name)
       form.setValue('slug', store.slug)
+      form.setValue('tagline', store.tagline || '')
 
       initializedRef.current = true
     }
@@ -105,16 +116,35 @@ export default function StoreProfileForm({ form, store }: Props) {
             width="full"
           />
 
+          <div className="relative">
+            <TextFormField
+              name="slug"
+              label="Store URL"
+              labelClassName="text-zinc-800 text-base font-semibold leading-relaxed"
+              descriptionClassName="text-zinc-800 text-sm font-normal leading-relaxed"
+              placeholder="your-store-name"
+              width="full"
+              prefix="store.rootnow.online/"
+              prefixClassName="text-zinc-800 text-base leading-relaxed"
+              onChangeFieldValue={onSlugChange}
+            />
+            <Button
+              variant="ghost"
+              type="button"
+              className="absolute border-0 right-0 bg-transparent top-1/2"
+              onClick={onCopySlug}
+            >
+              <Copy className="w-5 h-5 text-primary" />
+            </Button>
+          </div>
+
           <TextFormField
-            name="slug"
-            label="Store URL"
+            name="tagline"
+            label="Give your store a tagline"
             labelClassName="text-zinc-800 text-base font-semibold leading-relaxed"
             descriptionClassName="text-zinc-800 text-sm font-normal leading-relaxed"
-            placeholder="your-store-name"
+            placeholder="Tagline"
             width="full"
-            prefix="store.rootnow.online/"
-            prefixClassName="text-zinc-800 text-base leading-relaxed"
-            onChangeFieldValue={onSlugChange}
           />
         </div>
       </div>

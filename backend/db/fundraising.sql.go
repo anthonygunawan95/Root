@@ -19,10 +19,11 @@ INSERT INTO fundraising.campaigns (
     "creatorID",
     "amount",
     "deadline",
-    "imageURL"
+    "imageURL",
+    "status"
 )
-VALUES ($1, $2, $3, $4, $5, $6, $7)
-RETURNING "ID", title, description, "productID", "creatorID", "imageURL", deadline, amount, "createdAt", "updatedAt"
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+RETURNING "ID", title, description, "productID", "creatorID", "imageURL", deadline, amount, "createdAt", "updatedAt", status
 `
 
 type CreateFundraisingCampaignParams struct {
@@ -33,6 +34,7 @@ type CreateFundraisingCampaignParams struct {
 	Amount      int64
 	Deadline    pgtype.Timestamptz
 	ImageURL    pgtype.Text
+	Status      FundraisingStatus
 }
 
 // fundraising
@@ -45,6 +47,7 @@ func (q *Queries) CreateFundraisingCampaign(ctx context.Context, arg CreateFundr
 		arg.Amount,
 		arg.Deadline,
 		arg.ImageURL,
+		arg.Status,
 	)
 	var i FundraisingCampaign
 	err := row.Scan(
@@ -58,6 +61,7 @@ func (q *Queries) CreateFundraisingCampaign(ctx context.Context, arg CreateFundr
 		&i.Amount,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Status,
 	)
 	return i, err
 }
@@ -105,7 +109,7 @@ func (q *Queries) CreateFundraisingContribution(ctx context.Context, arg CreateF
 }
 
 const getFundraisingCampaign = `-- name: GetFundraisingCampaign :one
-SELECT "ID", title, description, "productID", "creatorID", "imageURL", deadline, amount, "createdAt", "updatedAt" FROM fundraising.campaigns
+SELECT "ID", title, description, "productID", "creatorID", "imageURL", deadline, amount, "createdAt", "updatedAt", status FROM fundraising.campaigns
 WHERE "ID" = $1
 `
 
@@ -123,12 +127,51 @@ func (q *Queries) GetFundraisingCampaign(ctx context.Context, id pgtype.UUID) (F
 		&i.Amount,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Status,
 	)
 	return i, err
 }
 
+const getFundraisingCampaignByStatus = `-- name: GetFundraisingCampaignByStatus :many
+SELECT "ID", title, description, "productID", "creatorID", "imageURL", deadline, amount, "createdAt", "updatedAt", status
+FROM fundraising.campaigns
+WHERE "status" = $1
+`
+
+func (q *Queries) GetFundraisingCampaignByStatus(ctx context.Context, status FundraisingStatus) ([]FundraisingCampaign, error) {
+	rows, err := q.db.Query(ctx, getFundraisingCampaignByStatus, status)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []FundraisingCampaign
+	for rows.Next() {
+		var i FundraisingCampaign
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.Description,
+			&i.ProductID,
+			&i.CreatorID,
+			&i.ImageURL,
+			&i.Deadline,
+			&i.Amount,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.Status,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getFundraisingCampaigns = `-- name: GetFundraisingCampaigns :many
-SELECT "ID", title, description, "productID", "creatorID", "imageURL", deadline, amount, "createdAt", "updatedAt" FROM fundraising.campaigns
+SELECT "ID", title, description, "productID", "creatorID", "imageURL", deadline, amount, "createdAt", "updatedAt", status FROM fundraising.campaigns
 WHERE "creatorID" = $1
 `
 
@@ -152,6 +195,7 @@ func (q *Queries) GetFundraisingCampaigns(ctx context.Context, creatorid string)
 			&i.Amount,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Status,
 		); err != nil {
 			return nil, err
 		}
@@ -199,30 +243,32 @@ func (q *Queries) GetFundraisingContributions(ctx context.Context, campaignid pg
 
 const updateFundraisingCampaign = `-- name: UpdateFundraisingCampaign :one
 UPDATE fundraising.campaigns
-SET "title" = $2, "description" = $3, "amount" = $4, "deadline" = $5, "imageURL" = $6
-WHERE "ID" = $1 AND "creatorID" = $7
-RETURNING "ID", title, description, "productID", "creatorID", "imageURL", deadline, amount, "createdAt", "updatedAt"
+SET "title" = $3, "description" = $4, "amount" = $5, "deadline" = $6, "imageURL" = $7, "status" = $8
+WHERE "ID" = $1 AND "creatorID" = $2
+RETURNING "ID", title, description, "productID", "creatorID", "imageURL", deadline, amount, "createdAt", "updatedAt", status
 `
 
 type UpdateFundraisingCampaignParams struct {
 	ID          pgtype.UUID
+	CreatorID   string
 	Title       string
 	Description string
 	Amount      int64
 	Deadline    pgtype.Timestamptz
 	ImageURL    pgtype.Text
-	CreatorID   string
+	Status      FundraisingStatus
 }
 
 func (q *Queries) UpdateFundraisingCampaign(ctx context.Context, arg UpdateFundraisingCampaignParams) (FundraisingCampaign, error) {
 	row := q.db.QueryRow(ctx, updateFundraisingCampaign,
 		arg.ID,
+		arg.CreatorID,
 		arg.Title,
 		arg.Description,
 		arg.Amount,
 		arg.Deadline,
 		arg.ImageURL,
-		arg.CreatorID,
+		arg.Status,
 	)
 	var i FundraisingCampaign
 	err := row.Scan(
@@ -236,6 +282,24 @@ func (q *Queries) UpdateFundraisingCampaign(ctx context.Context, arg UpdateFundr
 		&i.Amount,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Status,
 	)
 	return i, err
+}
+
+const updateFundraisingCampaignStatus = `-- name: UpdateFundraisingCampaignStatus :exec
+UPDATE fundraising.campaigns
+SET "status" = $2
+WHERE "ID" = $1
+RETURNING "ID", title, description, "productID", "creatorID", "imageURL", deadline, amount, "createdAt", "updatedAt", status
+`
+
+type UpdateFundraisingCampaignStatusParams struct {
+	ID     pgtype.UUID
+	Status FundraisingStatus
+}
+
+func (q *Queries) UpdateFundraisingCampaignStatus(ctx context.Context, arg UpdateFundraisingCampaignStatusParams) error {
+	_, err := q.db.Exec(ctx, updateFundraisingCampaignStatus, arg.ID, arg.Status)
+	return err
 }

@@ -209,7 +209,7 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 	}
 
 	// update store
-	err = r.store.UpdateStore(ctx, storeID, slug, name, description, *isActive, nil)
+	err = r.store.UpdateStore(ctx, storeID, slug, name, description, *isActive, nil, nil)
 	if err != nil {
 		return false, err
 	}
@@ -264,7 +264,7 @@ func (r *mutationResolver) UpdateStoreProfile(ctx context.Context, input model.U
 	}
 
 	// update store
-	err = r.store.UpdateStore(ctx, input.StoreID, input.Slug, input.StoreName, nil, true, input.ThankyouMessage)
+	err = r.store.UpdateStore(ctx, input.StoreID, input.Slug, input.StoreName, nil, true, input.ThankyouMessage, input.Tagline)
 	if err != nil {
 		return false, err
 	}
@@ -664,7 +664,7 @@ func (r *mutationResolver) CreateFundraisingCampaign(ctx context.Context, input 
 		imageURL = *input.ImageURL
 	}
 
-	campaign, err := r.fundraising.CreateFundraisingCampaign(ctx, input.Title, input.Description, int(input.GoalAmount), parsedDate, imageURL, input.ProductID, u.UserID)
+	campaign, err := r.fundraising.CreateFundraisingCampaign(ctx, input.Title, input.Description, int(input.GoalAmount), parsedDate, imageURL, string(input.Status), input.ProductID, u.UserID)
 	if err != nil {
 		return nil, err
 	}
@@ -690,6 +690,7 @@ func (r *mutationResolver) CreateFundraisingCampaign(ctx context.Context, input 
 
 // UpdateFundraisingCampaign is the resolver for the updateFundraisingCampaign field.
 func (r *mutationResolver) UpdateFundraisingCampaign(ctx context.Context, input model.UpdateFundraisingCampaignInput) (*model.FundraisingCampaign, error) {
+
 	// get user from context
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
@@ -712,11 +713,16 @@ func (r *mutationResolver) UpdateFundraisingCampaign(ctx context.Context, input 
 	}
 
 	// update fundraising campaign
-	parsedDate, err := time.Parse(TimeFormat, *input.Deadline)
-	if err != nil {
-		return nil, fmt.Errorf("invalid date format: %v", err)
+	var parsedDate *time.Time
+	if input.Deadline != nil {
+		date, err := time.Parse(TimeFormat, *input.Deadline)
+		if err != nil {
+			return nil, fmt.Errorf("invalid date format: %v", err)
+		}
+		parsedDate = &date
 	}
-	campaign, err := r.fundraising.UpdateFundraisingCampaign(ctx, input.ID, *input.Title, *input.Description, int(*input.GoalAmount), parsedDate, *input.ImageURL, UUIDToString(fundraising.ProductID), u.UserID)
+
+	campaign, err := r.fundraising.UpdateFundraisingCampaign(ctx, input.ID, *input.Title, *input.Description, int(*input.GoalAmount), parsedDate, *input.ImageURL, string(*input.Status), UUIDToString(fundraising.ProductID), u.UserID)
 	if err != nil {
 		return nil, err
 	}

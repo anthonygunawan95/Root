@@ -204,6 +204,7 @@ export const productFormSchema = z
     storeID: z.string(),
     ctaEnabled: z.boolean(),
     shortDescription: z.string(),
+    status: z.string().optional(),
     description: z.string().optional(),
     price: z.any().optional(),
     discount: z.any().optional(),

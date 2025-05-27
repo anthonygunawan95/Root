@@ -58,22 +58,29 @@ export const fundraisingsColumns: ColumnDef<FundraisingCampaignQueryFragment>[] 
       accessorKey: 'progress',
       size: 100,
       header: 'Progress',
-      cell: ({ row }) => (
-        <Badge
-          variant={
-            row.original.status === FundraisingStatus.Live
-              ? 'warning'
-              : row.original.status === FundraisingStatus.Failed
-              ? 'error'
-              : 'success'
-          }
-        >
-          {calculatePercentage(
-            row.original.contributions_aggregate.aggregate?.sum?.amount || 0,
-            row.original.amount
-          ) + '%'}
-        </Badge>
-      ),
+
+      cell: ({ row }) => {
+        if (row.original.status === FundraisingStatus.Draft) {
+          return
+        }
+
+        return (
+          <Badge
+            variant={
+              row.original.status === FundraisingStatus.Live
+                ? 'warning'
+                : row.original.status === FundraisingStatus.Failed
+                ? 'error'
+                : 'success'
+            }
+          >
+            {calculatePercentage(
+              row.original.contributions_aggregate.aggregate?.sum?.amount || 0,
+              row.original.amount
+            ) + '%'}
+          </Badge>
+        )
+      },
     },
     {
       accessorKey: 'amount',

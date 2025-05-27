@@ -185,6 +185,7 @@ export type FundraisingContribution = {
 };
 
 export enum FundraisingStatus {
+  Draft = 'draft',
   Failed = 'failed',
   Live = 'live',
   Succeed = 'succeed'
@@ -642,6 +643,7 @@ export type UpdateStoreProfileInput = {
   socials?: InputMaybe<Array<InputMaybe<SocialLinkInput>>>;
   storeID: Scalars['String']['input'];
   storeName: Scalars['String']['input'];
+  tagline?: InputMaybe<Scalars['String']['input']>;
   thankyouMessage?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -18669,7 +18671,7 @@ export type GetQuestionsQueryResult = Apollo.QueryResult<GetQuestionsQuery, GetQ
 export const StoreDetailsDocument = gql`
     query storeDetails($creatorID: String_comparison_exp!) {
   store_stores(where: {creatorID: $creatorID}) {
-    products {
+    products(order_by: {createdAt: desc}) {
       ...ProductFields
     }
     ID

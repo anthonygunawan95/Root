@@ -3,9 +3,11 @@ import {
   Store_Products,
   useUpdateProductStatusMutation,
 } from '@/queries/generated/graphql'
+import { useStoreState } from '@/state/useStoreState'
 import { useApolloClient } from '@apollo/client'
 import { toast } from '@setia/ui'
 import { Row } from '@tanstack/react-table'
+import { PRODUCT_TYPES } from '../constants'
 
 export const useUpdateStatus = (
   productData: Row<Store_Products>['original']
@@ -13,6 +15,7 @@ export const useUpdateStatus = (
   const [updateProductStatus, { loading }] = useUpdateProductStatusMutation()
   const client = useApolloClient()
   const status = productData.status as ProductStatus
+  const { existState } = useStoreState()
 
   const togglePublish = async () => {
     try {
@@ -20,6 +23,21 @@ export const useUpdateStatus = (
         status === ProductStatus.Active
           ? ProductStatus.Inactive
           : ProductStatus.Active
+
+      if (newStatus === ProductStatus.Active) {
+        const alreadyExists =
+          existState[productData.type as keyof typeof existState]
+        if (alreadyExists) {
+          toast({
+            title: 'Error updating product status',
+            description: `${
+              PRODUCT_TYPES[productData.type as keyof typeof PRODUCT_TYPES]
+                .label
+            } already exists and is active`,
+          })
+          return
+        }
+      }
 
       await updateProductStatus({
         variables: {
