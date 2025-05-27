@@ -1,8 +1,9 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
-import { productFormSchema } from '../constants'
+import { PRODUCT_TYPES, productFormSchema } from '../constants'
 import {
+  FundraisingStatus,
   ProductStatus,
   ProductType,
   Store_Products,
@@ -17,6 +18,8 @@ import { useCreateProduct } from './useCreateProduct'
 import { useUpdateProduct } from './useUpdateProduct'
 import { useDeleteProduct } from './useDeleteProduct'
 import { useProductLink } from './useProductLink'
+import { useStoreState } from '@/state/useStoreState'
+import { P } from '@clerk/clerk-react/dist/useAuth-CRIauDl8'
 
 export type UseProductFormProps = {
   formType: 'create' | 'update'
@@ -55,6 +58,7 @@ export default function useProductForm({
       form.setValue('description', productData.description || '')
       form.setValue('price', productData.price?.toString())
       form.setValue('discount', productData.discount?.toString())
+      form.setValue('status', productData.status)
       form.setValue('ctaText', productData.ctaText || '')
       form.setValue('type', productData.type)
       form.setValue('imageURL', productData.imageURL || '')
@@ -98,6 +102,7 @@ export default function useProductForm({
   const { createFundraisingCampaign, updateFundraisingCampaign } =
     useFundraisingCampaigns()
   const { createProductLink, updateProductLink } = useProductLink()
+  const { existState } = useStoreState()
 
   const handleSaveAndPublish = async (data: Inputs) => {
     return await handleStructuredSubmit(data, ProductStatus.Active)
@@ -128,6 +133,17 @@ export default function useProductForm({
         ctaText: data.ctaText,
         ctaEnabled: true,
         index: 0,
+      }
+
+      if (status === ProductStatus.Active) {
+        const alreadyExists = existState[data.type as keyof typeof existState]
+        if (alreadyExists) {
+          throw new Error(
+            `${
+              PRODUCT_TYPES[data.type as keyof typeof PRODUCT_TYPES].label
+            } already exists and is active`
+          )
+        }
       }
 
       if (formType === 'create') {
@@ -175,6 +191,10 @@ export default function useProductForm({
           imageURL: data.imageURL,
           goalAmount: parseInt(data.amount),
           deadline: data.deadline,
+          status:
+            status === ProductStatus.Active
+              ? FundraisingStatus.Live
+              : FundraisingStatus.Draft,
         }
 
         if (formType === 'create') {

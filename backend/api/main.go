@@ -453,13 +453,10 @@ func main() {
 		w.Write([]byte("ok"))
 	})
 
-
-
 	// cron
-	jobs := scheduler.New(ctx, qa) // qa is your QnA instance
+	jobs := scheduler.New(ctx, qa, f) // qa is your QnA instance
 
 	GracefulShutdown(jobs.Cron)
-
 
 	err = http.ListenAndServe(fmt.Sprintf(":%d", Port), middleware.Handler(mux))
 	if err != nil {

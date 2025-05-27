@@ -23,15 +23,17 @@ type DB interface {
 
 	CreateFundraisingCampaign(ctx context.Context, params db.CreateFundraisingCampaignParams) (db.FundraisingCampaign, error)
 	UpdateFundraisingCampaign(ctx context.Context, params db.UpdateFundraisingCampaignParams) (db.FundraisingCampaign, error)
+	UpdateFundraisingCampaignStatus(ctx context.Context, params db.UpdateFundraisingCampaignStatusParams) error
 	GetFundraisingCampaign(ctx context.Context, id dbtype.UUID) (db.FundraisingCampaign, error)
 	CreateFundraisingContribution(ctx context.Context, params db.CreateFundraisingContributionParams) (db.FundraisingContribution, error)
 	GetFundraisingContributions(ctx context.Context, campaignID dbtype.UUID) ([]db.FundraisingContribution, error)
 	GetFundraisingCampaigns(ctx context.Context, creatorID string) ([]db.FundraisingCampaign, error)
+	GetFundraisingCampaignByStatus(ctx context.Context, status db.FundraisingStatus) ([]db.FundraisingCampaign, error)
 }
 
 // Create fundraising campaign
-func (f *Fundraising) CreateFundraisingCampaign(ctx context.Context, title string, description string, amount int, deadline *time.Time, imageURL string, productID string, creatorID string) (*db.FundraisingCampaign, error) {
-	logger := f.logger.With("title", title, "description", description, "amount", amount, "deadline", deadline, "imageURL", imageURL, "productID", productID, "creatorID", creatorID)
+func (f *Fundraising) CreateFundraisingCampaign(ctx context.Context, title string, description string, amount int, deadline *time.Time, imageURL string, status string, productID string, creatorID string) (*db.FundraisingCampaign, error) {
+	logger := f.logger.With("title", title, "description", description, "amount", amount, "deadline", deadline, "imageURL", imageURL, "status", status, "productID", productID, "creatorID", creatorID)
 
 	defer logger.Info("create fundraising campaign")
 
@@ -42,6 +44,7 @@ func (f *Fundraising) CreateFundraisingCampaign(ctx context.Context, title strin
 		CreatorID:   creatorID,
 		Amount:      int64(amount),
 		ImageURL:    dbtype.New(imageURL).Text(),
+		Status:      db.FundraisingStatus(status),
 	}
 
 	if deadline != nil {
@@ -50,7 +53,6 @@ func (f *Fundraising) CreateFundraisingCampaign(ctx context.Context, title strin
 
 	// create campaign
 	campaign, err := f.db.CreateFundraisingCampaign(ctx, params)
-
 
 	if err != nil {
 		log.Println("\n\nERROR: ", err, "\n\n")
@@ -62,26 +64,51 @@ func (f *Fundraising) CreateFundraisingCampaign(ctx context.Context, title strin
 }
 
 // Update fundraising campaign
-func (f *Fundraising) UpdateFundraisingCampaign(ctx context.Context, id string, title string, description string, amount int, deadline time.Time, imageURL string, productID string, creatorID string) (*db.FundraisingCampaign, error) {
-	logger := f.logger.With("id", id, "title", title, "description", description, "amount", amount, "deadline", deadline, "imageURL", imageURL, "productID", productID, "creatorID", creatorID)
+func (f *Fundraising) UpdateFundraisingCampaign(ctx context.Context, id string, title string, description string, amount int, deadline *time.Time, imageURL string, status string, productID string, creatorID string) (*db.FundraisingCampaign, error) {
+
+	logger := f.logger.With("id", id, "title", title, "description", description, "amount", amount, "deadline", deadline, "imageURL", imageURL, "status", status, "productID", productID, "creatorID", creatorID)
 
 	defer logger.Info("update fundraising campaign")
 
-	// update campaign
-	campaign, err := f.db.UpdateFundraisingCampaign(ctx, db.UpdateFundraisingCampaignParams{
+	params := db.UpdateFundraisingCampaignParams{
 		ID:          dbtype.New(id).UUID(),
 		Title:       title,
 		Description: description,
 		Amount:      int64(amount),
-		Deadline:    dbtype.New(deadline).Timestamptz(),
 		ImageURL:    dbtype.New(imageURL).Text(),
 		CreatorID:   creatorID,
-	})
+		Status:      db.FundraisingStatus(status),
+	}
+
+	if deadline != nil {
+		params.Deadline = dbtype.New(*deadline).Timestamptz()
+	}
+
+	// update campaign
+	campaign, err := f.db.UpdateFundraisingCampaign(ctx, params)
 	if err != nil {
 		return nil, err
 	}
 
 	return &campaign, nil
+}
+
+// Update fundraising campaign status
+func (f *Fundraising) UpdateFundraisingCampaignStatus(ctx context.Context, id string, status string) error {
+	logger := f.logger.With("id", id, "status", status)
+
+	defer logger.Info("update fundraising campaign status")
+
+	// update campaign status
+	err := f.db.UpdateFundraisingCampaignStatus(ctx, db.UpdateFundraisingCampaignStatusParams{
+		ID:     dbtype.New(id).UUID(),
+		Status: db.FundraisingStatus(status),
+	})
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 // Get fundraising campaign
@@ -144,6 +171,47 @@ func (f *Fundraising) GetFundraisingContributions(ctx context.Context, campaignI
 	}
 
 	return contributions, nil
+}
+
+// UpdateCampaignStatuses updates statuses based on deadline and contributions
+func (f *Fundraising) UpdateCampaignStatuses(ctx context.Context) error {
+	campaigns, err := f.db.GetFundraisingCampaignByStatus(ctx, db.FundraisingStatusLive)
+	if err != nil {
+		return err
+	}
+
+	now := time.Now()
+
+	for _, campaign := range campaigns {
+		// Check deadline
+		if campaign.Deadline.Valid && now.After(campaign.Deadline.Time) {
+			contributions, err := f.db.GetFundraisingContributions(ctx, campaign.ID)
+			if err != nil {
+				f.logger.Error("failed to get contributions", "error", err, "campaignID", campaign.ID)
+				continue
+			}
+
+			var total int32
+			for _, c := range contributions {
+				total += c.Amount
+			}
+
+			newStatus := db.FundraisingStatusFailed
+			if int64(total) >= campaign.Amount {
+				newStatus = db.FundraisingStatusSucceed
+			}
+
+			err = f.db.UpdateFundraisingCampaignStatus(ctx, db.UpdateFundraisingCampaignStatusParams{
+				ID:     campaign.ID,
+				Status: newStatus,
+			})
+			if err != nil {
+				f.logger.Error("failed to update status", "error", err, "campaignID", campaign.ID)
+			}
+		}
+	}
+
+	return nil
 }
 
 func New(db DB, sendgrid *mailer.Sendgrid, logger *slog.Logger) *Fundraising {

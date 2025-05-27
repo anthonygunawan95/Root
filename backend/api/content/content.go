@@ -103,11 +103,12 @@ func (c *Content) BuyProduct(ctx context.Context, userEmail string, productID st
 	// send order confirmation email to user
 	downloadURL := strings.Replace(cn.FileURL, " ", "%20", -1)
 	templateData := mailer.TemplateData{
-		"orderID":     fmt.Sprintf("%d", cn.Index),
-		"productName": product.Name,
-		"price":       formatIDR((int(price.Int64))),
-		"creatorName": creator.FullName,
-		"downloadURL": downloadURL,
+		"orderID":         fmt.Sprintf("%d", cn.Index),
+		"productName":     product.Name,
+		"price":           formatIDR((int(price.Int64))),
+		"creatorName":     creator.FullName,
+		"downloadURL":     downloadURL,
+		"thankyouMessage": store.ThankyouMessage.String,
 	}
 	err = c.sendgrid.Send(ctx, userEmail, c.orderTemplateID, templateData)
 	if err != nil {

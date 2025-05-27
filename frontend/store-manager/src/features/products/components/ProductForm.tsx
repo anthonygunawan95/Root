@@ -16,7 +16,7 @@ import {
   TextAreaFormField,
   TextFormField,
 } from '@setia/ui'
-import { ProductType } from '@/queries/generated/graphql'
+import { ProductStatus, ProductType } from '@/queries/generated/graphql'
 import CalendarForm from '@/features/products/components/CalendarForm'
 import ExclusiveContentForm from '@/features/products/components/ExclusiveContentForm'
 import FundraisingForm from '@/features/products/components/FundraisingForm'
@@ -29,6 +29,7 @@ import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import PriceForm from './PriceForm'
 import ProductTypeField from './ProductTypeField'
+import TipsForm from './TipsForm'
 
 type Props = {
   form: ReturnType<typeof useProductForm>['form']
@@ -88,6 +89,10 @@ export default function ProductForm({ form, formType }: Props) {
                     placeholder={
                       selectedProductType.generalInfo.productNamePlaceholder
                     }
+                    disabled={
+                      type === ProductType.Fundraising &&
+                      form.getValues('status') === ProductStatus.Active
+                    }
                     required
                   />
 
@@ -123,12 +128,13 @@ export default function ProductForm({ form, formType }: Props) {
                 </div>
               )}
               {(type === ProductType.Content || type === ProductType.Qa) && (
-                <PriceForm type={type} />
+                <PriceForm form={form} type={type} />
               )}
               {type === ProductType.Link && <LinkForm />}
               {type === ProductType.Fundraising && (
-                <FundraisingForm form={form} />
+                <FundraisingForm form={form} formType={formType} />
               )}
+              {type === ProductType.Tips && <TipsForm />}
               {/* CTA */}
               {type && (
                 <div className="self-stretch p-6 bg-white rounded-3xl outline outline-1 outline-offset-[-1px] outline-gray-200 space-y-4 overflow-hidden">

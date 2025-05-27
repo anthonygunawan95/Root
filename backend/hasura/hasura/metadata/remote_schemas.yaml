@@ -195,6 +195,12 @@
             creator
             supporter
           }
+          enum FundraisingStatus {
+            draft
+            failed
+            live
+            succeed
+          }
           enum ProductStatus {
             active
             deleted
@@ -242,6 +248,7 @@
             goalAmount: Float!
             imageURL: String
             productID: ID!
+            status: FundraisingStatus!
             title: String!
           }
           input CreateFundraisingContributionInput {
@@ -289,6 +296,7 @@
             goalAmount: Float
             id: ID!
             imageURL: String
+            status: FundraisingStatus
             title: String
           }
           input UpdateLinkInput {
@@ -303,6 +311,7 @@
             socials: [SocialLinkInput]
             storeID: String!
             storeName: String!
+            tagline: String
             thankyouMessage: String
           }
     - role: public

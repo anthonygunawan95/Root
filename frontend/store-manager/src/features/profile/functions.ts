@@ -16,3 +16,8 @@ export const getPrefix = (platform: string) => {
       return 'https://'
   }
 }
+
+export const removePrefix = (platform: string, username: string): string => {
+  const prefix = getPrefix(platform)
+  return username.startsWith(prefix) ? username.slice(prefix.length) : username
+}

@@ -66,12 +66,13 @@ type CreateCampaignUpdateInput struct {
 }
 
 type CreateFundraisingCampaignInput struct {
-	Title       string  `json:"title"`
-	Description string  `json:"description"`
-	ProductID   string  `json:"productID"`
-	GoalAmount  float64 `json:"goalAmount"`
-	ImageURL    *string `json:"imageURL,omitempty"`
-	Deadline    *string `json:"deadline,omitempty"`
+	Title       string            `json:"title"`
+	Description string            `json:"description"`
+	ProductID   string            `json:"productID"`
+	GoalAmount  float64           `json:"goalAmount"`
+	ImageURL    *string           `json:"imageURL,omitempty"`
+	Deadline    *string           `json:"deadline,omitempty"`
+	Status      FundraisingStatus `json:"status"`
 }
 
 type CreateFundraisingContributionInput struct {
@@ -235,12 +236,13 @@ type Tip struct {
 }
 
 type UpdateFundraisingCampaignInput struct {
-	ID          string   `json:"id"`
-	Title       *string  `json:"title,omitempty"`
-	Description *string  `json:"description,omitempty"`
-	GoalAmount  *float64 `json:"goalAmount,omitempty"`
-	Deadline    *string  `json:"deadline,omitempty"`
-	ImageURL    *string  `json:"imageURL,omitempty"`
+	ID          string             `json:"id"`
+	Title       *string            `json:"title,omitempty"`
+	Description *string            `json:"description,omitempty"`
+	GoalAmount  *float64           `json:"goalAmount,omitempty"`
+	Deadline    *string            `json:"deadline,omitempty"`
+	ImageURL    *string            `json:"imageURL,omitempty"`
+	Status      *FundraisingStatus `json:"status,omitempty"`
 }
 
 type UpdateLinkInput struct {
@@ -253,6 +255,7 @@ type UpdateStoreProfileInput struct {
 	Categories      []string           `json:"categories,omitempty"`
 	StoreName       string             `json:"storeName"`
 	Slug            string             `json:"slug"`
+	Tagline         *string            `json:"tagline,omitempty"`
 	Socials         []*SocialLinkInput `json:"socials,omitempty"`
 	ServiceFees     []*ServiceFeeInput `json:"serviceFees,omitempty"`
 	ThankyouMessage *string            `json:"thankyouMessage,omitempty"`
@@ -315,17 +318,19 @@ const (
 	FundraisingStatusLive    FundraisingStatus = "live"
 	FundraisingStatusSucceed FundraisingStatus = "succeed"
 	FundraisingStatusFailed  FundraisingStatus = "failed"
+	FundraisingStatusDraft   FundraisingStatus = "draft"
 )
 
 var AllFundraisingStatus = []FundraisingStatus{
 	FundraisingStatusLive,
 	FundraisingStatusSucceed,
 	FundraisingStatusFailed,
+	FundraisingStatusDraft,
 }
 
 func (e FundraisingStatus) IsValid() bool {
 	switch e {
-	case FundraisingStatusLive, FundraisingStatusSucceed, FundraisingStatusFailed:
+	case FundraisingStatusLive, FundraisingStatusSucceed, FundraisingStatusFailed, FundraisingStatusDraft:
 		return true
 	}
 	return false

@@ -9,7 +9,7 @@ import {
   useIsStoreSlugAvailableLazyQuery,
   useUpdateStoreProfileMutation,
 } from '@/queries/generated/graphql'
-import { getPrefix } from '../functions'
+import { getPrefix, removePrefix } from '../functions'
 import { useUploadImage } from '@/features/store/hooks/useUploadImage'
 import { useStoreState } from '@/state/useStoreState'
 import { withTimestamp } from '@/utils/function'
@@ -79,15 +79,21 @@ export default function useProfileForm({
             storeName: data.storeName,
             slug: data.slug,
             thankyouMessage: data.thankyouMessage,
+            tagline: data.tagline,
             categories: data.categories.includes('others')
               ? [data.others as string]
               : data.categories,
             socials: data.socials.map((social) => ({
               id: social.ID || '',
-              username: social.username || '',
+              username:
+                (social.username
+                  ? removePrefix(social.platform, social.username)
+                  : '') || '',
               platform: social.platform,
               isActive: social.isActive || false,
-              url: getPrefix(social.platform) + social.username,
+              url:
+                getPrefix(social.platform) +
+                removePrefix(social.platform, social.username || ''),
             })),
             serviceFees: data.serviceFees.map((fee) => ({
               ID: fee.ID,

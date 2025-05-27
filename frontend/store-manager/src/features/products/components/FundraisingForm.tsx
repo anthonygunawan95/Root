@@ -7,14 +7,18 @@ import {
 } from '@setia/ui'
 import { useState } from 'react'
 import useProductForm from '../hooks/useProductForm'
+import { ProductStatus } from '@/queries/generated/graphql'
 
 type Props = {
   form: ReturnType<typeof useProductForm>['form']
+  formType: 'create' | 'update'
 }
 
-export default function FundraisingForm({ form }: Props) {
+export default function FundraisingForm({ form, formType }: Props) {
   const deadline = form.watch('deadline')
   const [enableDeadline, setEnableDeadline] = useState(!!deadline)
+  const isDisabled =
+    formType === 'update' && form.getValues('status') === ProductStatus.Active
 
   return (
     <div className="space-y-4">
@@ -38,18 +42,20 @@ export default function FundraisingForm({ form }: Props) {
           required
           width="full"
           placeholder="0"
+          disabled={isDisabled}
         />
 
         <div className="relative">
           <DatePickerFormField
             name="deadline"
-            disabled={!enableDeadline}
+            disabled={!enableDeadline || isDisabled}
             label="Deadline (Optional)"
             placeholder="dd/mm/yyyy"
           />
           <Switch
             checked={enableDeadline}
-            className="data-[state=checked]:bg-green-400 scale-75 absolute top-[2px] left-[128px]"
+            disabled={isDisabled}
+            className="data-[state=checked]:bg-green-700 scale-75 absolute top-[2px] left-[128px]"
             onCheckedChange={() => setEnableDeadline(!enableDeadline)}
           />
         </div>

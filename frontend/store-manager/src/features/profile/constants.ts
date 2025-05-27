@@ -8,6 +8,7 @@ export const profileFormSchema = z
     others: z.string().optional(),
     storeName: z.string().min(1, 'Store Name is required'),
     slug: z.string().min(1, 'Store URL is required'),
+    tagline: z.string().optional(),
     socials: z.array(
       z
         .object({

@@ -2,6 +2,7 @@ export const FUNDRAISING_STATUS = {
   live: 'Live',
   succeed: 'Succeed',
   failed: 'Failed',
+  draft: 'Draft',
 }
 
 export const FUNDRAISING_STATUS_FILTERS = [

@@ -53,6 +53,50 @@ func (ns NullFeeTaker) Value() (driver.Value, error) {
 	return string(ns.FeeTaker), nil
 }
 
+type FundraisingStatus string
+
+const (
+	FundraisingStatusLive    FundraisingStatus = "live"
+	FundraisingStatusSucceed FundraisingStatus = "succeed"
+	FundraisingStatusFailed  FundraisingStatus = "failed"
+	FundraisingStatusDraft   FundraisingStatus = "draft"
+)
+
+func (e *FundraisingStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = FundraisingStatus(s)
+	case string:
+		*e = FundraisingStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for FundraisingStatus: %T", src)
+	}
+	return nil
+}
+
+type NullFundraisingStatus struct {
+	FundraisingStatus FundraisingStatus
+	Valid             bool // Valid is true if FundraisingStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullFundraisingStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.FundraisingStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.FundraisingStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullFundraisingStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.FundraisingStatus), nil
+}
+
 type OauthUserrole string
 
 const (
@@ -545,6 +589,7 @@ type FundraisingCampaign struct {
 	Amount      int64
 	CreatedAt   pgtype.Timestamptz
 	UpdatedAt   pgtype.Timestamptz
+	Status      FundraisingStatus
 }
 
 type FundraisingCampaignCategory struct {

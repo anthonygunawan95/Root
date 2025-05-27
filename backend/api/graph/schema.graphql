@@ -239,6 +239,7 @@ input UpdateStoreProfileInput {
 	categories: [String!]
 	storeName: String!
 	slug: String!
+	tagline: String
 	socials: [SocialLinkInput]
 	serviceFees: [ServiceFeeInput]
 	thankyouMessage: String
@@ -258,6 +259,7 @@ input UpdateFundraisingCampaignInput {
 	goalAmount: Float
 	deadline: DateTime
 	imageURL: String
+	status: FundraisingStatus
 }
 
 input CreateFundraisingCampaignInput {
@@ -267,6 +269,7 @@ input CreateFundraisingCampaignInput {
 	goalAmount: Float!
 	imageURL: String
 	deadline: DateTime
+	status: FundraisingStatus!
 }
 
 input CreateFundraisingContributionInput {
@@ -419,4 +422,5 @@ enum FundraisingStatus {
 	live
 	succeed
 	failed
+	draft
 }

@@ -17,6 +17,16 @@ html {
   overflow-y: hidden;
 }
 
+/* Hide scrollbars globally */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
+}
+
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
+
 .pacifico {
   font-family: 'Pacifico', cursive;
 }

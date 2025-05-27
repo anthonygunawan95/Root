@@ -11,13 +11,13 @@ import (
 )
 
 const (
-	SendgridNewQuestionTemplateID     = "d-bcb3a448658c4d82ab83017bfdfc57a5"
-	SendgridNewAnswerTemplateID       = "d-29bc591f3f90447a933b86455fdf42db"
-	SendgridUserNewQuestionTemplateID = "d-6005e84caaa54eb19f2a33f048f2612c"
-	SendgridUserQuestionRejectedTemplateID = "d-481f070b0ac04aea851649e5df622b56"
-	SendgridUserQuestionExpiredTemplateID = "d-66a30816dec34d95b015e5eae49d2b84"
+	SendgridNewQuestionTemplateID            = "d-bcb3a448658c4d82ab83017bfdfc57a5"
+	SendgridNewAnswerTemplateID              = "d-29bc591f3f90447a933b86455fdf42db"
+	SendgridUserNewQuestionTemplateID        = "d-6005e84caaa54eb19f2a33f048f2612c"
+	SendgridUserQuestionRejectedTemplateID   = "d-481f070b0ac04aea851649e5df622b56"
+	SendgridUserQuestionExpiredTemplateID    = "d-66a30816dec34d95b015e5eae49d2b84"
 	SendgridCreatorQuestionExpiredTemplateID = "d-c7710762d0b2479588de04603c5c7973"
-	QuestionLink                      = "https://dashboard.rootnow.online/questions"
+	QuestionLink                             = "https://dashboard.rootnow.online/questions"
 )
 
 type QnA struct {
@@ -116,9 +116,10 @@ func (q *QnA) CreateQuestion(ctx context.Context, userEmail string, productID st
 
 	// send notification email to user
 	err = q.sendgrid.Send(ctx, userEmail, SendgridUserNewQuestionTemplateID, mailer.TemplateData{
-		"question":  questionText,
-		"creator":   creator.FullName,
-		"userEmail": userEmail,
+		"question":        questionText,
+		"creator":         creator.FullName,
+		"userEmail":       userEmail,
+		"thankyouMessage": store.ThankyouMessage.String,
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)
@@ -136,8 +137,8 @@ func (q *QnA) RejectQuestion(ctx context.Context, questionID string, creatorID s
 
 	// update question status to rejected
 	question, err := q.db.RejectQuestion(ctx, db.RejectQuestionParams{
-		ID:           dbtype.New(questionID).UUID(),
-		Status:       string(QuestionStatusRejected),
+		ID:             dbtype.New(questionID).UUID(),
+		Status:         string(QuestionStatusRejected),
 		ReasonRejected: dbtype.New(reasonRejected).Text(),
 	})
 	if err != nil {
@@ -152,12 +153,11 @@ func (q *QnA) RejectQuestion(ctx context.Context, questionID string, creatorID s
 		return nil, err
 	}
 
-
 	// send notification email to user
 	err = q.sendgrid.Send(ctx, question.UserEmail, SendgridUserQuestionRejectedTemplateID, mailer.TemplateData{
-		"question":  question.QuestionText,
-		"creator":   creator.FullName,
-		"userEmail": question.UserEmail,
+		"question":       question.QuestionText,
+		"creator":        creator.FullName,
+		"userEmail":      question.UserEmail,
 		"reasonRejected": reasonRejected,
 	})
 	if err != nil {
@@ -176,8 +176,8 @@ func (q *QnA) UpdateQuestionPublicity(ctx context.Context, questionID string, is
 
 	// update question publicity
 	err := q.db.UpdateQuestionPublicity(ctx, db.UpdateQuestionPublicityParams{
-		ID:           dbtype.New(questionID).UUID(),
-		IsPublic:     isPublic,
+		ID:       dbtype.New(questionID).UUID(),
+		IsPublic: isPublic,
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)
@@ -237,70 +237,69 @@ func (q *QnA) CreateAnswer(ctx context.Context, creatorID string, questionID str
 	return &answer, nil
 }
 
-
 func (q *QnA) ExpireOldQuestions(ctx context.Context) error {
-    q.logger.Info("checking for expired questions")
+	q.logger.Info("checking for expired questions")
 
-    // fetch all PENDING questions
-    questions, err := q.db.GetQuestionsByStatus(ctx, string(QuestionStatusPending))
-    if err != nil {
-        return err
-    }
+	// fetch all PENDING questions
+	questions, err := q.db.GetQuestionsByStatus(ctx, string(QuestionStatusPending))
+	if err != nil {
+		return err
+	}
 
-    // Use UTC to ensure consistent timezone comparison
-    now := time.Now().UTC()
-    for _, question := range questions {
-        if !question.CreatedAt.Valid {
-            q.logger.Warn("invalid timestamp for question", "questionID", question.ID)
-            continue
-        }
-        
-        // PostgreSQL timestamps are in UTC, convert comparison time to UTC as well
-        createdAt := question.CreatedAt.Time.UTC()
-        if now.Sub(createdAt) > 48*time.Hour {
-            _, err := q.db.UpdateQuestionStatus(ctx, db.UpdateQuestionStatusParams{
-                ID:     question.ID,
-                Status: string(QuestionStatusExpired),
-								CreatorID: question.CreatorID,
-            })
-            if err != nil {
-                q.logger.Error("failed to expire question", "questionID", question.ID, "error", err)
-            } else {
-                q.logger.Info("expired question", 
-                    "questionID", question.ID,
-                    "createdAt", createdAt,
-                    "age", now.Sub(createdAt).Hours(),
-                )
+	// Use UTC to ensure consistent timezone comparison
+	now := time.Now().UTC()
+	for _, question := range questions {
+		if !question.CreatedAt.Valid {
+			q.logger.Warn("invalid timestamp for question", "questionID", question.ID)
+			continue
+		}
 
-									// get creator name
-									creator, err := q.db.GetOAuthUser(ctx, question.CreatorID)
-									if err != nil {
-										q.logger.Error("failed to get creator", "creatorID", question.CreatorID, "error", err)
-									}
+		// PostgreSQL timestamps are in UTC, convert comparison time to UTC as well
+		createdAt := question.CreatedAt.Time.UTC()
+		if now.Sub(createdAt) > 48*time.Hour {
+			_, err := q.db.UpdateQuestionStatus(ctx, db.UpdateQuestionStatusParams{
+				ID:        question.ID,
+				Status:    string(QuestionStatusExpired),
+				CreatorID: question.CreatorID,
+			})
+			if err != nil {
+				q.logger.Error("failed to expire question", "questionID", question.ID, "error", err)
+			} else {
+				q.logger.Info("expired question",
+					"questionID", question.ID,
+					"createdAt", createdAt,
+					"age", now.Sub(createdAt).Hours(),
+				)
 
-									// send notification email to user
-									err = q.sendgrid.Send(ctx, question.UserEmail, SendgridUserQuestionExpiredTemplateID, mailer.TemplateData{
-										"question":  question.QuestionText,
-										"creator":   creator.FullName,
-										"userEmail": question.UserEmail,
-									})
-									if err != nil {
-										q.logger.Error("failed to send email", "error", err)
-									}
+				// get creator name
+				creator, err := q.db.GetOAuthUser(ctx, question.CreatorID)
+				if err != nil {
+					q.logger.Error("failed to get creator", "creatorID", question.CreatorID, "error", err)
+				}
 
-									// send notification email to creator
-									err = q.sendgrid.Send(ctx, creator.Email, SendgridCreatorQuestionExpiredTemplateID, mailer.TemplateData{
-										"question":  question.QuestionText,
-										"creator":   creator.FullName,
-										"userEmail": question.UserEmail,
-									})
-									if err != nil {
-										q.logger.Error("failed to send email", "error", err)
-									}
-            }
-        }
-    }
-    return nil
+				// send notification email to user
+				err = q.sendgrid.Send(ctx, question.UserEmail, SendgridUserQuestionExpiredTemplateID, mailer.TemplateData{
+					"question":  question.QuestionText,
+					"creator":   creator.FullName,
+					"userEmail": question.UserEmail,
+				})
+				if err != nil {
+					q.logger.Error("failed to send email", "error", err)
+				}
+
+				// send notification email to creator
+				err = q.sendgrid.Send(ctx, creator.Email, SendgridCreatorQuestionExpiredTemplateID, mailer.TemplateData{
+					"question":  question.QuestionText,
+					"creator":   creator.FullName,
+					"userEmail": question.UserEmail,
+				})
+				if err != nil {
+					q.logger.Error("failed to send email", "error", err)
+				}
+			}
+		}
+	}
+	return nil
 }
 
 func New(db DB, sendgrid *mailer.Sendgrid, logger *slog.Logger) *QnA {

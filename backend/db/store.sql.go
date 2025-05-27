@@ -413,6 +413,47 @@ func (q *Queries) GetStoreCategories(ctx context.Context, storeid pgtype.UUID) (
 	return items, nil
 }
 
+const getStoreProductTypeExistence = `-- name: GetStoreProductTypeExistence :one
+SELECT
+  EXISTS (
+    SELECT 1
+    FROM store.products p
+    JOIN store.stores s ON p."storeID" = s."ID"
+    WHERE p."storeID" = $1
+      AND p."type" = 'qa'
+      AND p."status" = 'active'
+  ) AS "isQnaExist",
+  EXISTS (
+    SELECT 1
+    FROM store.products p
+    JOIN store.stores s ON p."storeID" = s."ID"
+    WHERE p."storeID" = $1
+      AND p."type" = 'calendar'
+      AND p."status" = 'active'
+  ) AS "isCalendarExist",
+  EXISTS (
+    SELECT 1
+    FROM store.products p
+    JOIN store.stores s ON p."storeID" = s."ID"
+    WHERE p."storeID" = $1
+      AND p."type" = 'tips'
+      AND p."status" = 'active'
+  ) AS "isTipsExist"
+`
+
+type GetStoreProductTypeExistenceRow struct {
+	IsQnaExist      bool
+	IsCalendarExist bool
+	IsTipsExist     bool
+}
+
+func (q *Queries) GetStoreProductTypeExistence(ctx context.Context, storeid pgtype.UUID) (GetStoreProductTypeExistenceRow, error) {
+	row := q.db.QueryRow(ctx, getStoreProductTypeExistence, storeid)
+	var i GetStoreProductTypeExistenceRow
+	err := row.Scan(&i.IsQnaExist, &i.IsCalendarExist, &i.IsTipsExist)
+	return i, err
+}
+
 const updateProduct = `-- name: UpdateProduct :one
 UPDATE store.products
 SET name = $2, "shortDescription" = $3, description = $4, price = $5, metadata = $6, "imageURL" = $7, status = $8, "ctaText" = $9, "ctaEnabled" = $10, "publishedAt" = $11, discount = $12
@@ -492,7 +533,7 @@ func (q *Queries) UpdateProductStatus(ctx context.Context, arg UpdateProductStat
 
 const updateStore = `-- name: UpdateStore :exec
 UPDATE store.stores
-SET "name" = $2, "description" = $3, "slug" = $4, "isActive" = $5, "thankyouMessage" = $6
+SET "name" = $2, "description" = $3, "slug" = $4, "isActive" = $5, "thankyouMessage" = $6, "tagline" = $7
 WHERE "ID" = $1
 `
 
@@ -503,6 +544,7 @@ type UpdateStoreParams struct {
 	Slug            string
 	IsActive        bool
 	ThankyouMessage pgtype.Text
+	Tagline         pgtype.Text
 }
 
 func (q *Queries) UpdateStore(ctx context.Context, arg UpdateStoreParams) error {
@@ -513,6 +555,7 @@ func (q *Queries) UpdateStore(ctx context.Context, arg UpdateStoreParams) error 
 		arg.Slug,
 		arg.IsActive,
 		arg.ThankyouMessage,
+		arg.Tagline,
 	)
 	return err
 }
