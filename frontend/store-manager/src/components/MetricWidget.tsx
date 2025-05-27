@@ -28,7 +28,7 @@ export default function MetricWidget({
           {additionalInfo}
         </div>
       </div>
-      <div className="text-right justify-start text-green-700 text-3xl font-bold leading-loose">
+      <div className="text-left justify-start text-green-700 text-3xl font-bold leading-loose truncate w-full">
         {value}
       </div>
     </div>
