@@ -8,6 +8,7 @@ import { useEffect } from 'react'
 import { useTracking } from '@/state/analytics/useTracking'
 import { useParams } from 'react-router-dom'
 import { SocialLinksPopup } from './SocialLinksPopup'
+import { tracker } from '@/utils/tracker'
 
 export const StorePage = () => {
   const { store, storeLoading } = useStore()
@@ -24,6 +25,7 @@ export const StorePage = () => {
     // track store view
     if (slug) {
       track(slug)
+      tracker.track("Page View", { "creator_slug": slug,"theme_id": themeId })
     }
   }, [slug])
 
