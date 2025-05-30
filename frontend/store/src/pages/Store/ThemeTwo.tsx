@@ -15,7 +15,7 @@ import QnASection from './ThemeTwo/QnASection'
 import MeetingSection from './ThemeTwo/MeetingSection'
 import TipSection from './ThemeTwo/TipSection'
 import EmptyProducts from './EmptyProduct'
-import { smoothScrollToElement } from '@setia/ui'
+import { classNames, smoothScrollToElement } from '@setia/ui'
 import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 import { Tagline } from './ThemeTwo/Tagline'
 import { renderSocialIcons } from './utils'
@@ -106,7 +106,10 @@ export const ThemeTwo = ({ store }: Props) => {
           {selectedProduct && <Forms />}
           <section
             id="current-products"
-            className="px-4 py-2 bg-[#282828] text-white rounded-t-3xl z-30 relative"
+            className={classNames(
+              'px-4 py-2 bg-[#282828] text-white rounded-t-3xl z-30 relative',
+              !qa && 'pb-12 rounded-b-3xl'
+            )}
           >
             <div className="p-4">
               <div className="flex flex-col justify-center items-center">
@@ -120,28 +123,36 @@ export const ThemeTwo = ({ store }: Props) => {
             <div className="space-y-4 mt-4 md:space-y-6">
               {filteredProducts.map((product) => (
                 <div
-                  className="flex bg-white p-2 rounded-lg border border-[#444444] overflow-hidden cursor-pointer"
+                  className="flex flex-col bg-white p-2 rounded-lg border border-[#444444] overflow-hidden cursor-pointer w-full"
                   onClick={() => handleClick(product as Store_Products)}
                 >
-                  <img
-                    src={product.imageURL || '/placeholder.svg'}
-                    alt="Weight loss program"
-                    className="w-24 h-24 object-cover rounded-lg"
-                  />
-                  <div className="p-3 flex-1">
-                    <h4 className="font-bold text-base text-black">
-                      {product.name}
-                    </h4>
-                    <p className="text-xs text-black my-1">
-                      {product.shortDescription}
-                    </p>
-                    <div className="flex justify-between items-center mt-1">
-                      <span className="text-xs text-black font-bold">
-                        {product.ctaText || 'Interested? Purchase now!'}
-                      </span>
-                      <button className="bg-[#a27035] text-white rounded-full p-1 md:p-2">
-                        <ChevronRight size={16} />
-                      </button>
+                  <div className="flex">
+                    <img
+                      src={product.imageURL || '/placeholder.svg'}
+                      alt="Weight loss program"
+                      className="w-24 h-24 object-cover rounded-lg mt-0.5"
+                    />
+                    <div className="min-w-0 pl-3">
+                      <h4 className="font-bold text-base text-black truncate w-full">
+                        {product.name} {product.name} {product.name}{' '}
+                        {product.name}
+                      </h4>
+                      <p className="text-xs text-black my-1">
+                        {product.shortDescription}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex">
+                    <div className="w-24 min-w-24" />
+                    <div className="p-3 min-w-0 w-full">
+                      <div className="flex justify-between items-center mt-1">
+                        <span className="text-xs text-black font-bold">
+                          {product.ctaText || 'Interested? Purchase now!'}
+                        </span>
+                        <button className="bg-[#a27035] text-white rounded-full p-1 md:p-2">
+                          <ChevronRight size={16} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>

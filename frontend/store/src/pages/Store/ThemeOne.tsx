@@ -39,24 +39,27 @@ const ProductCard = ({ product }: { product: Store_Products }) => {
 
   return (
     <div
-      className="flex gap-3 bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
+      className="flex flex-col p-2 gap-0 bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
       onClick={handleClick}
     >
-      <div className="w-24 h-full p-2 rounded-md">
+      <div className="flex">
         <img
           src={imageURL || '/placeholder.svg'}
           alt={name}
-          className="!w-24 min-w-24 h-24 aspect-square object-cover rounded-lg"
+          className="!w-24 min-w-24 h-24 aspect-square object-cover rounded-lg mt-0.5"
         />
-      </div>
-      <div className="p-3 md:p-4 flex-1 flex flex-col justify-between">
-        <div className="flex flex-col gap-0">
-          <h3 className="font-bold text-md md:text-lg lg:text-xl">{name}</h3>
+        <div className="min-w-0 pl-3">
+          <h3 className="font-bold text-md md:text-lg lg:text-xl truncate">
+            {name}
+          </h3>
           <p className="text-xs text-[#4b4b4b] mt-1 mb-2 md:text-sm md:mt-2 md:mb-3">
             {shortDescription}
           </p>
         </div>
-        <div className="flex justify-between items-center">
+      </div>
+      <div className="flex">
+        <div className="w-24 min-w-24" />
+        <div className="p-3 pb-2 min-w-0 w-full flex justify-between items-center">
           <div className="text-xs font-bold md:text-sm p-0">{ctaText}</div>
           <div className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-[#282828] text-white flex items-center justify-center text-xs md:text-sm">
             <ArrowRight className="w-4 h-4" />
@@ -204,20 +207,18 @@ const ThemeOne = ({ store }: Props) => {
         </div>
 
         <div className="px-4 mb-8 md:px-6 lg:px-8 md:mb-12">
-          <div className="space-y-3 md:space-y-0 grid md:gap-4 lg:gap-6">
-            {selectedProduct && <Forms />}
-            {filteredProducts.map((product) => (
-              <motion.div
-                key={product.ID}
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1, transition: { duration: 1 } }}
-                viewport={{ amount: 'some' }}
-              >
-                <ProductCard product={product as Store_Products} />
-              </motion.div>
-            ))}
-            {filteredProducts.length === 0 && <EmptyProducts />}
-          </div>
+          {selectedProduct && <Forms />}
+          {filteredProducts.map((product) => (
+            <motion.div
+              key={product.ID}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1, transition: { duration: 1 } }}
+              viewport={{ amount: 'some' }}
+            >
+              <ProductCard product={product as Store_Products} />
+            </motion.div>
+          ))}
+          {filteredProducts.length === 0 && <EmptyProducts />}
         </div>
       </section>
 
