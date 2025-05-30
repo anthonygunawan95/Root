@@ -25,7 +25,7 @@ const QnASection = ({ qa, avatarURL }: Props) => {
         />
         <div>
           <p className="text-base font-bold text-black">{qa?.name}</p>
-          <p className="text-xs text-black">{qa?.description}</p>
+          <p className="text-xs text-black">{qa?.shortDescription}</p>
         </div>
       </div>
 

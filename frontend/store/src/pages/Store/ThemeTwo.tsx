@@ -70,7 +70,7 @@ export const ThemeTwo = ({ store }: Props) => {
                     rel="noreferrer"
                     className="text-black hover:opacity-60 transition-all"
                   >
-                    <SocialIcon platform={link.platform} />
+                    <SocialIcon platform={link.platform} url={link.url} />
                   </a>
                 </div>
               ))}

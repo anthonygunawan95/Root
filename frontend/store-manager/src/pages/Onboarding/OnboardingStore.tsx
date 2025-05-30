@@ -134,18 +134,36 @@ export const OnboardingStorePage = () => {
             <MultiSelect
               options={storeCategoryOptions || []}
               size="xl"
+              optionsDisabled={
+                formData.categories.length >= 3
+                  ? storeCategoryOptions
+                      ?.map((option) => option.value)
+                      .filter(
+                        (value) =>
+                          !formData.categories.includes(value) &&
+                          value !== 'others'
+                      )
+                  : []
+              }
               value={formData.categories}
               className="rounded-xl mt-2 text-base"
               onChange={(value) => {
+                // If others is being selected, reset all categories and only set others
                 if (value.includes('others')) {
                   setFormData({
                     ...formData,
                     categories: ['others'],
                     others: '',
                   })
-                } else {
-                  setFormData({ ...formData, categories: value, others: '' })
+                  return
                 }
+
+                // If trying to select more than 3 categories, keep only the first 3
+                if (value.length > 3) {
+                  value = value.slice(0, 3)
+                }
+
+                setFormData({ ...formData, categories: value, others: '' })
               }}
               placeholder="Select Category"
             />

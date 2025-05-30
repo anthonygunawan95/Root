@@ -1,8 +1,8 @@
-import { DatePicker } from "@/components";
-import { useStoreState } from "@/state";
-import { useTracking } from "@/state/analytics/useTracking";
-import { useBuyContent } from "@/state/store/useBuyContent";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { DatePicker } from '@/components'
+import { useStoreState } from '@/state'
+import { useTracking } from '@/state/analytics/useTracking'
+import { useBuyContent } from '@/state/store/useBuyContent'
+import { XMarkIcon } from '@heroicons/react/24/outline'
 import {
   Button,
   formatCurrency,
@@ -12,28 +12,28 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-} from "@setia/ui";
-import { addHours, format, parseISO } from "date-fns";
-import { XIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+} from '@setia/ui'
+import { addHours, format, parseISO } from 'date-fns'
+import { XIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 interface ContentForm {
-  email: string;
+  email: string
 }
 export const LinkForm = () => {
-  const { selectedProduct, setSelectedProduct } = useStoreState();
+  const { selectedProduct, setSelectedProduct } = useStoreState()
 
   // track product view
-  const { trackProductView, trackProductLinkClick } = useTracking();
+  const { trackProductView, trackProductLinkClick } = useTracking()
   useEffect(() => {
     const track = async () => {
-      await trackProductView(selectedProduct?.ID);
-    };
+      await trackProductView(selectedProduct?.ID)
+    }
 
-    track();
-  }, [selectedProduct]);
+    track()
+  }, [selectedProduct])
 
-  if (!selectedProduct) return null;
+  if (!selectedProduct) return null
 
   return (
     <>
@@ -48,9 +48,9 @@ export const LinkForm = () => {
         <div className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[84px] w-full">
           {/** image  */}
           <img
-            src={selectedProduct.imageURL || "/placeholder.svg"}
+            src={selectedProduct.imageURL || '/placeholder.svg'}
             alt={selectedProduct.name}
-            className="w-full aspect-[1.5] object-cover rounded-t-3xl"
+            className="w-full aspect-[1] object-cover rounded-t-3xl"
           />
 
           {/** header */}
@@ -73,8 +73,8 @@ export const LinkForm = () => {
               size="xl"
               className="!rounded-xl !bg-[#A27035]"
               onClick={() => {
-                trackProductLinkClick(selectedProduct.ID);
-                window.open(selectedProduct.detail?.url, "_blank");
+                trackProductLinkClick(selectedProduct.ID)
+                window.open(selectedProduct.detail?.url, '_blank')
               }}
             >
               <p className="text-base">{selectedProduct?.ctaText}</p>
@@ -83,5 +83,5 @@ export const LinkForm = () => {
         </div>
       </div>
     </>
-  );
-};
+  )
+}

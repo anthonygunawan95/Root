@@ -15,6 +15,7 @@ interface MultiSelectProps extends StyledSelectProps {
   searchEnabled?: boolean
   className?: string
   disabled?: boolean
+  optionsDisabled?: string[]
 }
 
 export const MultiSelect: React.FC<MultiSelectProps> = ({
@@ -29,6 +30,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   selectColor = 'default',
   disabled,
   className,
+  optionsDisabled,
 }) => {
   const [open, setOpen] = React.useState(false)
   const [searchTerm, setSearchTerm] = React.useState('')
@@ -94,7 +96,12 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
             {filteredOptions.map((option) => (
               <div
                 key={option.value}
-                className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
+                className={classNames(
+                  'flex items-center px-4 py-2',
+                  optionsDisabled?.includes(option.value)
+                    ? 'opacity-50'
+                    : 'cursor-pointer hover:bg-gray-100'
+                )}
                 onClick={() => toggleValue(option.value)}
               >
                 <div className="flex items-center">
@@ -104,7 +111,9 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
                         value.includes(option.value)
                           ? 'border-primary bg-primary text-white'
                           : 'border-gray-300'
-                      }`}
+                      } ${
+                      optionsDisabled?.includes(option.value) && 'opacity-50'
+                    }`}
                   >
                     {value.includes(option.value) && (
                       <span className="text-xs">✓</span>

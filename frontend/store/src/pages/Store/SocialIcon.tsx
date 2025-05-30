@@ -10,13 +10,19 @@ import {
 } from '@/components'
 import { useStoreState } from '@/state'
 
-const SocialIcon = ({ platform }: { platform: string }) => {
+const SocialIcon = ({ platform, url }: { platform: string; url?: string }) => {
   const { setSocialLinksPopupOpen } = useStoreState()
 
   return (
     <div
       className="w-7 h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 bg-white/90 rounded-full flex items-center justify-center p-1.5 md:p-2 text-[#282828] hover:bg-white hover:text-[#a27035] transition-colors cursor-pointer"
-      onClick={() => setSocialLinksPopupOpen(true)}
+      onClick={() => {
+        if (platform === 'more') {
+          setSocialLinksPopupOpen(true)
+        } else {
+          window.open(url, '_blank')
+        }
+      }}
     >
       {platform === 'twitter' && <TwitterLogo />}
       {platform === 'instagram' && <InstagramLogo />}

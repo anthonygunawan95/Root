@@ -72,7 +72,6 @@ const Ellipsis = () => {
 }
 
 const analyticsMenus = [{ label: 'Analytics', route: ROUTES.ANALYTICS }]
-const incomeMenus = [{ label: 'Income', route: ROUTES.INCOME }]
 const myStoreMenus = [
   { label: 'Themes', route: ROUTES.THEMES },
   { label: 'Product Listing', route: ROUTES.STORE },
@@ -207,24 +206,18 @@ export const Sidebar = () => {
                 ))}
               </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="fund" className="border-0">
-              <AccordionTrigger className="w-full p-2 flex flex-row items-center justify-between border-0">
-                <div className="flex flex-row items-center gap-3">
-                  <DollarSignIcon className="h-5 w-5" />
-                  <span>Income</span>
-                </div>
-                <ChevronDownIcon className="h-5 w-5 transition-all duration-300" />
-              </AccordionTrigger>
-              <AccordionContent className="flex flex-col gap-1">
-                {incomeMenus.map((menu) => (
-                  <NavItem
-                    key={menu.label}
-                    {...menu}
-                    active={pathname === menu.route}
-                  />
-                ))}
-              </AccordionContent>
-            </AccordionItem>
+
+            <Link
+              to={ROUTES.INCOME}
+              className={`flex items-center gap-3 px-2 py-2 rounded-md ${
+                pathname === ROUTES.INCOME
+                  ? 'bg-white/[0.15]'
+                  : 'hover:bg-white/5'
+              }`}
+            >
+              <DollarSignIcon className="h-5 w-5" />
+              <span>Income</span>
+            </Link>
             <AccordionItem value="analytics" className="border-0">
               <AccordionTrigger className="w-full p-2 flex flex-row items-center justify-between border-0">
                 <div className="flex flex-row items-center gap-3">

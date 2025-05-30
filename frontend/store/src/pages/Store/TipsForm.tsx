@@ -80,12 +80,12 @@ export const TipsForm = () => {
           <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
         </Button>
 
-        <div className="relative overflow-y-auto max-h-[calc(90dvh)] pb-[320px] w-full">
+        <div className="relative overflow-y-auto max-h-[calc(90dvh)] pb-[350px] w-full">
           {/** image  */}
           <img
             src={selectedProduct.imageURL || '/placeholder.svg'}
             alt={selectedProduct.name}
-            className="w-full aspect-[1.5] object-cover rounded-t-3xl"
+            className="w-full aspect-[1] object-cover rounded-t-3xl"
           />
 
           {/** header */}

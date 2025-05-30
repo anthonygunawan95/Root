@@ -204,7 +204,7 @@ export const MeetingForm = () => {
           <img
             src={selectedProduct.imageURL || '/placeholder.svg'}
             alt={selectedProduct.name}
-            className="w-full aspect-[1.5] object-cover rounded-t-3xl"
+            className="w-full aspect-[1] object-cover rounded-t-3xl"
           />
 
           {/** header */}
