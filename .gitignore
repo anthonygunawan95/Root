@@ -6,3 +6,6 @@ node_modules
 root-*.json
 run.sh
 run.bat
+
+# misc os related files
+.DS_Store
