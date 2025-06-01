@@ -12,7 +12,8 @@ export const useTips = () => {
   const handleCreateTip = async (input: CreateTipInput) => {
     try {
       const { data } = await createTip({ variables: { input } })
-      try {
+
+      if (data?.createTip) {
         toast({
           title: 'Tip',
           description: 'Successfully sent your tip!',
@@ -21,10 +22,9 @@ export const useTips = () => {
         // if success, store user email for future use
         storeUserEmail(input.userEmail)
         return true
-      } catch (error) {
-        console.error(error)
-        return false
       }
+
+      return false
     } catch (error) {
       console.error(error)
       return false

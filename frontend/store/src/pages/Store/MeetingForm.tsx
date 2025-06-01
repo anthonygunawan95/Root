@@ -199,7 +199,7 @@ export const MeetingForm = () => {
         >
           <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
         </Button>
-        <div className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[196px] w-full">
+        <div className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[84px] w-full">
           {/** image  */}
           <img
             src={selectedProduct.imageURL || '/placeholder.svg'}
@@ -223,8 +223,8 @@ export const MeetingForm = () => {
               </p>
               <p
                 className={classNames(
-                  'text-black font-bold text-xl flex flex-row items-center gap-2',
-                  showDiscounted && 'text-black text-2xl'
+                  'text-[#A27035] font-bold text-xl flex flex-row items-center gap-2',
+                  showDiscounted && 'text-[#A27035] text-2xl'
                 )}
               >
                 {showFree
@@ -252,7 +252,7 @@ export const MeetingForm = () => {
             </p>
           </div>
 
-          <div className="flex flex-col gap-2 px-4 fixed bg-white bottom-0 py-4 w-full">
+          <div className="flex flex-col gap-2 px-4 bg-white w-full">
             <Select
               size="xl"
               width="full"
@@ -295,6 +295,9 @@ export const MeetingForm = () => {
                 className="rounded-xl !text-base"
               />
             </div>
+          </div>
+
+          <div className="flex flex-col gap-2 px-4 fixed bg-white bottom-0 py-4 w-full">
             <Button
               variant="primary"
               width="full"

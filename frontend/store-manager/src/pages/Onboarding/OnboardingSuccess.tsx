@@ -24,9 +24,9 @@ export const OnboardingSuccessPage = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center fixed inset-0 z-50 bg-primary">
+    <div className="min-h-screen flex flex-col items-center justify-center py-8 overflow-y-auto inset-0 z-50 bg-primary">
       <img src="/root-white.svg" className="w-48 mb-8" />
-      <div className="w-[648px] bg-white rounded-3xl p-8 relative max-h-[500px] overflow-y-auto">
+      <div className="w-[648px] bg-white rounded-3xl p-8 relative">
         <div className="flex flex-col items-center justify-center">
           <h2 className="text-3xl font-bold text-black mb-2 text-center">
             Your store is ready! 🚀{' '}

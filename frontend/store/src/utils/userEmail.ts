@@ -6,3 +6,7 @@ export const storeUserEmail = (email: string) => {
 export const getUserEmail = () => {
   return localStorage.getItem(USER_EMAIL_KEY) || ''
 }
+
+export const isValidEmail = (email: string) => {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}

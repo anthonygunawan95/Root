@@ -2,7 +2,7 @@ import { DatePicker } from '@/components'
 import { useStoreState } from '@/state'
 import { useTracking } from '@/state/analytics/useTracking'
 import { useBuyContent } from '@/state/store/useBuyContent'
-import { getUserEmail } from '@/utils/userEmail'
+import { getUserEmail, isValidEmail } from '@/utils/userEmail'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import {
   Button,
@@ -17,11 +17,16 @@ import {
 } from '@setia/ui'
 import { addHours, format, parseISO } from 'date-fns'
 import { XIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface ContentForm {
   email: string
 }
+
+interface FormErrors {
+  email: string | null
+}
+
 export const ContentForm = () => {
   const {
     selectedProduct,
@@ -35,6 +40,12 @@ export const ContentForm = () => {
   const [formProduct, setFormProduct] = useState<ContentForm>({
     email: getUserEmail(), // prefill user email
   })
+  const [errors, setErrors] = useState<FormErrors>({
+    email: null,
+  })
+
+  // form ref
+  const formRef = useRef<HTMLDivElement>(null)
 
   // track product view
   const { trackProductView } = useTracking()
@@ -48,9 +59,31 @@ export const ContentForm = () => {
 
   const onSubmit = async () => {
     try {
-      console.log('on submit', selectedProduct, formProduct)
-      if (selectedProduct && formProduct.email !== '') {
-        console.log('formProduct: ', formProduct)
+      if (selectedProduct) {
+        // Validate fields
+        const newErrors: FormErrors = {
+          email: formProduct.email === '' ? 'Email is required' : null,
+        }
+
+        // check email format if email is not empty
+        if (formProduct.email && !isValidEmail(formProduct.email)) {
+          newErrors.email = 'Please enter a valid email address'
+        }
+
+        setErrors(newErrors)
+
+        if (newErrors.email) {
+          // Add a small delay to ensure the error message is rendered
+          setTimeout(() => {
+            formRef.current?.scrollTo({
+              top: formRef.current.scrollHeight,
+              behavior: 'smooth',
+            })
+          }, 100)
+          return
+        }
+
+        console.log('on submit', selectedProduct, formProduct)
 
         // if free, just buy it no payment needed
         if (showFree) {
@@ -97,7 +130,10 @@ export const ContentForm = () => {
         >
           <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
         </Button>
-        <div className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[132px] w-full">
+        <div
+          ref={formRef}
+          className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[84px] w-full"
+        >
           {/** image  */}
           <img
             src={selectedProduct.imageURL || '/placeholder.svg'}
@@ -113,7 +149,7 @@ export const ContentForm = () => {
             <div className="flex flex-col items-start">
               <p
                 className={classNames(
-                  'text-6xl text-black font-bold hidden',
+                  'text-6xl text-[#A27035] font-bold hidden',
                   showDiscounted && 'line-through text-black/40 text-base block'
                 )}
               >
@@ -121,8 +157,8 @@ export const ContentForm = () => {
               </p>
               <p
                 className={classNames(
-                  'text-black font-bold text-xl flex flex-row items-center gap-2',
-                  showDiscounted && 'text-black text-2xl'
+                  ' text-[#A27035] font-bold text-2xl flex flex-row items-center gap-2',
+                  showDiscounted && ' text-[#A27035] text-2xl'
                 )}
               >
                 {showFree
@@ -149,33 +185,42 @@ export const ContentForm = () => {
               {selectedProduct.description}
             </p>
           </div>
-          <div className="flex flex-col gap-2 px-4 fixed bg-white bottom-0 py-4 w-full">
+          <div className="flex flex-col gap-2 px-4 bg-white w-full">
             <div className="flex flex-col gap-1">
               <Input
                 type="email"
                 value={formProduct.email}
-                onChange={(e) =>
+                onChange={(e) => {
                   setFormProduct({ ...formProduct, email: e.target.value })
-                }
+                  setErrors((prev) => ({ ...prev, email: null }))
+                }}
                 disabled={buyContentLoading}
                 placeholder="Enter your email"
                 width="full"
                 inputSize="xl"
-                className="rounded-xl !text-base"
+                className={classNames(
+                  'rounded-xl !text-base',
+                  errors.email && '!border-red-500'
+                )}
               />
+              {errors.email && (
+                <p className="text-sm text-red-500">{errors.email}</p>
+              )}
             </div>
-            <Button
-              variant="primary"
-              width="full"
-              size="xl"
-              disabled={buyContentLoading || formProduct.email === ''}
-              loading={buyContentLoading}
-              onClick={() => onSubmit()}
-              className="!rounded-xl !bg-[#A27035]"
-            >
-              <p className="text-base">{selectedProduct?.ctaText}</p>
-            </Button>
           </div>
+        </div>
+        <div className="flex flex-col gap-2 px-4 fixed bg-white bottom-0 py-4 w-full">
+          <Button
+            variant="primary"
+            width="full"
+            size="xl"
+            disabled={buyContentLoading}
+            loading={buyContentLoading}
+            onClick={() => onSubmit()}
+            className="!rounded-xl !bg-[#A27035]"
+          >
+            <p className="text-base">{selectedProduct?.ctaText}</p>
+          </Button>
         </div>
       </div>
     </>

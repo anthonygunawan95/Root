@@ -237,9 +237,9 @@ export const OnboardingSocialMediaPage = () => {
   const buttonDisabled = buttonLoading
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center fixed inset-0 z-50 bg-primary">
+    <div className="min-h-screen flex flex-col items-center justify-center py-8 overflow-y-auto inset-0 z-50 bg-primary">
       <img src="/root-white.svg" className="w-48 mb-8" />
-      <div className="w-[648px] bg-white rounded-3xl p-8 relative max-h-[500px] overflow-y-auto">
+      <div className="w-[648px] bg-white rounded-3xl p-8 relative">
         {/** Step */}
         <div className="bg-[#ECFDF3] rounded-full py-1 px-3 absolute top-6 right-6">
           <p className="text-sm text-[#027A48]">2 of 3</p>
@@ -274,7 +274,7 @@ export const OnboardingSocialMediaPage = () => {
                             ? 'border-red-500'
                             : ''
                         )}
-                        prefix={getPrefix(social.platform)}
+                        placeholder={getPrefix(social.platform)}
                         inputSize="xl"
                         value={social.username}
                         onChange={(e) => {

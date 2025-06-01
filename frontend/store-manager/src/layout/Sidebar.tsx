@@ -112,6 +112,10 @@ export const Sidebar = () => {
 
   const pathname = window.location.pathname
 
+  const isOnboarding = pathname.startsWith('/onboarding')
+
+  if (isOnboarding) return null
+
   return (
     <div className="w-[288px] bg-primary text-white flex flex-col">
       <div className="p-2 py-4 border-b border-[#406744]">

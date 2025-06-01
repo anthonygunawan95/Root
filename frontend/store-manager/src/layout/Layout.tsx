@@ -7,6 +7,7 @@ import { ROUTES } from '@/constants/routes'
 import { useAuthState } from '@/state'
 import Lottie from 'lottie-react'
 import LoadingAnimation from '../../public/loading.json'
+import { classNames } from '@setia/ui'
 
 export const Layout = () => {
   const { getToken } = useAuth()
@@ -61,6 +62,9 @@ export const Layout = () => {
     }
   }, [isSignedIn, isLoaded])
 
+  const pathname = window.location.pathname
+  const isOnboarding = pathname.startsWith('/onboarding')
+
   if (tokenLoading || loading)
     return (
       <div className="fixed inset-0 h-screen w-screen flex items-center justify-center bg-white">
@@ -78,7 +82,9 @@ export const Layout = () => {
   return (
     <div className="flex h-screen bg-primary">
       <Sidebar />
-      <div className="bg-primary w-full p-3">
+      <div
+        className={classNames('bg-primary w-full p-3', isOnboarding && 'p-0')}
+      >
         <div className="bg-white rounded-3xl h-full overflow-auto">
           <Outlet />
         </div>

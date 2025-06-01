@@ -22,7 +22,12 @@ export const OnboardingStorePage = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
-    console.log(name, value)
+
+    if (name === 'name') {
+      const slug = value.toLowerCase().replace(/ /g, '-')
+      setFormData({ ...formData, [name]: value, storeURL: slug })
+      return
+    }
     setFormData({ ...formData, [name]: value })
   }
 
@@ -108,9 +113,9 @@ export const OnboardingStorePage = () => {
     formData.storeURL === ''
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center fixed inset-0 z-50 bg-primary">
+    <div className="min-h-screen overflow-y-auto flex flex-col items-center justify-center inset-0 z-50 bg-primary py-8">
       <img src="/root-white.svg" className="w-48 mb-8" />
-      <div className="w-[648px] max-h-[500px] overflow-y-auto bg-white rounded-3xl p-8 relative">
+      <div className="w-[648px] bg-white rounded-3xl p-8 relative">
         {/** Step */}
         <div className="bg-[#ECFDF3] rounded-full py-1 px-3 absolute top-6 right-6">
           <p className="text-sm text-[#027A48]">1 of 3</p>

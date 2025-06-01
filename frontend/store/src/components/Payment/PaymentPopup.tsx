@@ -1,11 +1,11 @@
-import { ProductType } from "@/queries/generated/graphql";
-import { useBuyMeeting, useStoreState } from "@/state";
-import { useBuyContent } from "@/state/store/useBuyContent";
-import { useBuyQnA } from "@/state/store/useBuyQnA";
-import { useFundraisingContributions } from "@/state/store/useFundraisingContributions";
-import { useTips } from "@/state/store/useTips";
-import { Button, Dialog, DialogContent, DialogTitle } from "@setia/ui";
-import { QrCode } from "lucide-react";
+import { ProductType } from '@/queries/generated/graphql'
+import { useBuyMeeting, useStoreState } from '@/state'
+import { useBuyContent } from '@/state/store/useBuyContent'
+import { useBuyQnA } from '@/state/store/useBuyQnA'
+import { useFundraisingContributions } from '@/state/store/useFundraisingContributions'
+import { useTips } from '@/state/store/useTips'
+import { Button, Dialog, DialogContent, DialogTitle } from '@setia/ui'
+import { QrCode } from 'lucide-react'
 
 export const PaymentPopup = () => {
   const {
@@ -21,48 +21,53 @@ export const PaymentPopup = () => {
     fundraisingContribution,
     setFundraisingContribution,
     tipsParams,
-  } = useStoreState();
-  const { buyMeeting, buyMeetingLoading } = useBuyMeeting();
-  const { buyContent, buyContentLoading } = useBuyContent();
-  const { buyQnA, loading: buyQnALoading } = useBuyQnA();
+  } = useStoreState()
+  const { buyMeeting, buyMeetingLoading } = useBuyMeeting()
+  const { buyContent, buyContentLoading } = useBuyContent()
+  const { buyQnA, loading: buyQnALoading } = useBuyQnA()
   const { createContribution, loading: buyFundraisingLoading } =
-    useFundraisingContributions();
-  const { createTip, loading: buyTipsLoading } = useTips();
+    useFundraisingContributions()
+  const { createTip, loading: buyTipsLoading } = useTips()
   const handleOnSuccessPayment = async () => {
-    var success = false;
-    if (productType === "calendar") {
-      console.log("PaymentPopup handleOnSuccessPayment calendar");
-      success = await buyMeeting(buyMeetingParams);
-    } else if (productType === "content") {
-      success = await buyContent(buyContentParams);
-    } else if (productType === "qa") {
-      console.log("PaymentPopup handleOnSuccessPayment qa");
-      success = await buyQnA(buyQnAParams);
-    } else if (productType === "fundraising") {
-      console.log("PaymentPopup handleOnSuccessPayment fundraising");
+    var success = false
+    if (productType === 'calendar') {
+      console.log('PaymentPopup handleOnSuccessPayment calendar')
+      success = await buyMeeting(buyMeetingParams)
+    } else if (productType === 'content') {
+      success = await buyContent(buyContentParams)
+    } else if (productType === 'qa') {
+      console.log('PaymentPopup handleOnSuccessPayment qa')
+      success = await buyQnA(buyQnAParams)
+    } else if (productType === 'fundraising') {
+      console.log('PaymentPopup handleOnSuccessPayment fundraising')
       success = await createContribution({
         amount: fundraisingContribution.amount,
         campaignID: fundraisingContribution.campaignID,
         isAnonymous: fundraisingContribution.isAnonymous,
         message: fundraisingContribution.message,
         userEmail: fundraisingContribution.userEmail,
-      });
+      })
     } else if (productType === ProductType.Tips) {
-      console.log("PaymentPopup handleOnSuccessPayment tips");
+      console.log('PaymentPopup handleOnSuccessPayment tips')
       success = await createTip({
         ...tipsParams,
-        productID: selectedProduct?.ID || "",
-      });
+        productID: selectedProduct?.ID || '',
+      })
     }
 
     // on success
     if (success) {
-      setPaymentPopupOpen(false);
-      setSelectedProduct(null);
+      setPaymentPopupOpen(false)
+      setSelectedProduct(null)
     }
-  };
-  const buttonLoading = buyMeetingLoading || buyContentLoading || buyQnALoading;
-  const buttonDisabled = buttonLoading;
+  }
+  const buttonLoading =
+    buyMeetingLoading ||
+    buyContentLoading ||
+    buyQnALoading ||
+    buyTipsLoading ||
+    buyFundraisingLoading
+  const buttonDisabled = buttonLoading
 
   return (
     <Dialog open={paymentPopupOpen} onOpenChange={setPaymentPopupOpen}>
@@ -84,5 +89,5 @@ export const PaymentPopup = () => {
         </div>
       </DialogContent>
     </Dialog>
-  );
-};
+  )
+}
