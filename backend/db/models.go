@@ -60,6 +60,7 @@ const (
 	FundraisingStatusSucceed FundraisingStatus = "succeed"
 	FundraisingStatusFailed  FundraisingStatus = "failed"
 	FundraisingStatusDraft   FundraisingStatus = "draft"
+	FundraisingStatusDeleted FundraisingStatus = "deleted"
 )
 
 func (e *FundraisingStatus) Scan(src interface{}) error {

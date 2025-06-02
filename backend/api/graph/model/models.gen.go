@@ -319,6 +319,7 @@ const (
 	FundraisingStatusSucceed FundraisingStatus = "succeed"
 	FundraisingStatusFailed  FundraisingStatus = "failed"
 	FundraisingStatusDraft   FundraisingStatus = "draft"
+	FundraisingStatusDeleted FundraisingStatus = "deleted"
 )
 
 var AllFundraisingStatus = []FundraisingStatus{
@@ -326,11 +327,12 @@ var AllFundraisingStatus = []FundraisingStatus{
 	FundraisingStatusSucceed,
 	FundraisingStatusFailed,
 	FundraisingStatusDraft,
+	FundraisingStatusDeleted,
 }
 
 func (e FundraisingStatus) IsValid() bool {
 	switch e {
-	case FundraisingStatusLive, FundraisingStatusSucceed, FundraisingStatusFailed, FundraisingStatusDraft:
+	case FundraisingStatusLive, FundraisingStatusSucceed, FundraisingStatusFailed, FundraisingStatusDraft, FundraisingStatusDeleted:
 		return true
 	}
 	return false

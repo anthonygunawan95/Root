@@ -101,6 +101,8 @@ export default function ProductForm({ form, formType }: Props) {
                     label={
                       selectedProductType.generalInfo.shortDescriptionLabel
                     }
+                    characterCount
+                    maxLength={140}
                     width="full"
                     placeholder={
                       selectedProductType.generalInfo

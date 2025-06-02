@@ -135,7 +135,7 @@ export default function useProductForm({
         index: 0,
       }
 
-      if (status === ProductStatus.Active) {
+      if (status === ProductStatus.Active && formType === 'create') {
         const alreadyExists = existState[data.type as keyof typeof existState]
         if (alreadyExists) {
           throw new Error(

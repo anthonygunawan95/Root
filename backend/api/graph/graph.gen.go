@@ -117,30 +117,31 @@ type ComplexityRoot struct {
 	}
 
 	Mutation struct {
-		BuyContent                    func(childComplexity int, productID string, email string) int
-		BuyMeeting                    func(childComplexity int, productID string, date string, email string) int
-		BuyQnA                        func(childComplexity int, input model.BuyQnAInput) int
-		CreateAnswer                  func(childComplexity int, input model.CreateAnswerInput) int
-		CreateCalendarAvailability    func(childComplexity int, productID string, rrulePattern string, slotDuration int) int
-		CreateCampaignUpdate          func(childComplexity int, input model.CreateCampaignUpdateInput) int
-		CreateFundraisingCampaign     func(childComplexity int, input model.CreateFundraisingCampaignInput) int
-		CreateFundraisingContribution func(childComplexity int, input model.CreateFundraisingContributionInput) int
-		CreateLink                    func(childComplexity int, input model.CreateLinkInput) int
-		CreateProduct                 func(childComplexity int, name string, storeID string, shortDescription *string, description *string, price *float64, typeArg string, metadata model.JSON, status string, imageURL *graphql.Upload, ctaText *string, ctaEnabled *bool, index *int, discount *int) int
-		CreateStore                   func(childComplexity int, name string, description *string, slug string, categories []string) int
-		CreateTip                     func(childComplexity int, input model.CreateTipInput) int
-		DeleteProduct                 func(childComplexity int, id string) int
-		RejectQuestion                func(childComplexity int, input model.RejectQuestionInput) int
-		UpdateCalendarAvailability    func(childComplexity int, productID string, rrulePattern string, slotDuration int) int
-		UpdateFundraisingCampaign     func(childComplexity int, input model.UpdateFundraisingCampaignInput) int
-		UpdateLink                    func(childComplexity int, input model.UpdateLinkInput) int
-		UpdateProduct                 func(childComplexity int, id string, name *string, shortDescription *string, description *string, price *float64, discount *int, metadata model.JSON, status *string, imageURL *string, ctaText *string, ctaEnabled *bool) int
-		UpdateProductStatus           func(childComplexity int, id string, status string) int
-		UpdateQuestionPublicity       func(childComplexity int, questionID string, isPublic bool) int
-		UpdateStore                   func(childComplexity int, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) int
-		UpdateStoreProfile            func(childComplexity int, input model.UpdateStoreProfileInput) int
-		UpdateTheme                   func(childComplexity int, storeID string, themeID string) int
-		UploadPayPerViewContent       func(childComplexity int, productID string, file graphql.Upload) int
+		BuyContent                      func(childComplexity int, productID string, email string) int
+		BuyMeeting                      func(childComplexity int, productID string, date string, email string) int
+		BuyQnA                          func(childComplexity int, input model.BuyQnAInput) int
+		CreateAnswer                    func(childComplexity int, input model.CreateAnswerInput) int
+		CreateCalendarAvailability      func(childComplexity int, productID string, rrulePattern string, slotDuration int) int
+		CreateCampaignUpdate            func(childComplexity int, input model.CreateCampaignUpdateInput) int
+		CreateFundraisingCampaign       func(childComplexity int, input model.CreateFundraisingCampaignInput) int
+		CreateFundraisingContribution   func(childComplexity int, input model.CreateFundraisingContributionInput) int
+		CreateLink                      func(childComplexity int, input model.CreateLinkInput) int
+		CreateProduct                   func(childComplexity int, name string, storeID string, shortDescription *string, description *string, price *float64, typeArg string, metadata model.JSON, status string, imageURL *graphql.Upload, ctaText *string, ctaEnabled *bool, index *int, discount *int) int
+		CreateStore                     func(childComplexity int, name string, description *string, slug string, categories []string) int
+		CreateTip                       func(childComplexity int, input model.CreateTipInput) int
+		DeleteProduct                   func(childComplexity int, id string) int
+		RejectQuestion                  func(childComplexity int, input model.RejectQuestionInput) int
+		UpdateCalendarAvailability      func(childComplexity int, productID string, rrulePattern string, slotDuration int) int
+		UpdateFundraisingCampaign       func(childComplexity int, input model.UpdateFundraisingCampaignInput) int
+		UpdateFundraisingCampaignStatus func(childComplexity int, campaignID string, status string) int
+		UpdateLink                      func(childComplexity int, input model.UpdateLinkInput) int
+		UpdateProduct                   func(childComplexity int, id string, name *string, shortDescription *string, description *string, price *float64, discount *int, metadata model.JSON, status *string, imageURL *string, ctaText *string, ctaEnabled *bool) int
+		UpdateProductStatus             func(childComplexity int, id string, status string) int
+		UpdateQuestionPublicity         func(childComplexity int, questionID string, isPublic bool) int
+		UpdateStore                     func(childComplexity int, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs) int
+		UpdateStoreProfile              func(childComplexity int, input model.UpdateStoreProfileInput) int
+		UpdateTheme                     func(childComplexity int, storeID string, themeID string) int
+		UploadPayPerViewContent         func(childComplexity int, productID string, file graphql.Upload) int
 	}
 
 	PayPerViewContent struct {
@@ -268,6 +269,7 @@ type MutationResolver interface {
 	UpdateFundraisingCampaign(ctx context.Context, input model.UpdateFundraisingCampaignInput) (*model.FundraisingCampaign, error)
 	CreateFundraisingContribution(ctx context.Context, input model.CreateFundraisingContributionInput) (*model.FundraisingContribution, error)
 	CreateCampaignUpdate(ctx context.Context, input model.CreateCampaignUpdateInput) (*model.CampaignUpdate, error)
+	UpdateFundraisingCampaignStatus(ctx context.Context, campaignID string, status string) (bool, error)
 	CreateTip(ctx context.Context, input model.CreateTipInput) (bool, error)
 	CreateLink(ctx context.Context, input model.CreateLinkInput) (bool, error)
 	UpdateLink(ctx context.Context, input model.UpdateLinkInput) (bool, error)
@@ -816,6 +818,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Mutation.UpdateFundraisingCampaign(childComplexity, args["input"].(model.UpdateFundraisingCampaignInput)), true
+
+	case "Mutation.updateFundraisingCampaignStatus":
+		if e.complexity.Mutation.UpdateFundraisingCampaignStatus == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateFundraisingCampaignStatus_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.UpdateFundraisingCampaignStatus(childComplexity, args["campaignID"].(string), args["status"].(string)), true
 
 	case "Mutation.updateLink":
 		if e.complexity.Mutation.UpdateLink == nil {
@@ -2689,6 +2703,65 @@ func (ec *executionContext) field_Mutation_updateCalendarAvailability_argsSlotDu
 	}
 
 	var zeroVal int
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_updateFundraisingCampaignStatus_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	arg0, err := ec.field_Mutation_updateFundraisingCampaignStatus_argsCampaignID(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["campaignID"] = arg0
+	arg1, err := ec.field_Mutation_updateFundraisingCampaignStatus_argsStatus(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["status"] = arg1
+	return args, nil
+}
+func (ec *executionContext) field_Mutation_updateFundraisingCampaignStatus_argsCampaignID(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (string, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["campaignID"]
+	if !ok {
+		var zeroVal string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("campaignID"))
+	if tmp, ok := rawArgs["campaignID"]; ok {
+		return ec.unmarshalNString2string(ctx, tmp)
+	}
+
+	var zeroVal string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_updateFundraisingCampaignStatus_argsStatus(
+	ctx context.Context,
+	rawArgs map[string]interface{},
+) (string, error) {
+	// We won't call the directive if the argument is null.
+	// Set call_argument_directives_with_null to true to call directives
+	// even if the argument is null.
+	_, ok := rawArgs["status"]
+	if !ok {
+		var zeroVal string
+		return zeroVal, nil
+	}
+
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("status"))
+	if tmp, ok := rawArgs["status"]; ok {
+		return ec.unmarshalNString2string(ctx, tmp)
+	}
+
+	var zeroVal string
 	return zeroVal, nil
 }
 
@@ -7290,6 +7363,61 @@ func (ec *executionContext) fieldContext_Mutation_createCampaignUpdate(ctx conte
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_createCampaignUpdate_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateFundraisingCampaignStatus(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_updateFundraisingCampaignStatus(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().UpdateFundraisingCampaignStatus(rctx, fc.Args["campaignID"].(string), fc.Args["status"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_updateFundraisingCampaignStatus(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateFundraisingCampaignStatus_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -14305,6 +14433,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "createCampaignUpdate":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_createCampaignUpdate(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updateFundraisingCampaignStatus":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateFundraisingCampaignStatus(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++

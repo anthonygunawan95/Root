@@ -25,6 +25,7 @@ export type TextFormFieldProps<
   labelClassName?: string
   descriptionClassName?: string
   description?: string
+  characterCount?: boolean
   hasValueChangedFeedback?: boolean
   onChangeFieldValue?: ChangeEventHandler<HTMLInputElement>
 }
@@ -39,6 +40,7 @@ export function TextFormField<
   labelClassName,
   descriptionClassName,
   required,
+  characterCount,
   disabled,
   hasValueChangedFeedback,
   onChangeFieldValue,
@@ -76,11 +78,16 @@ export function TextFormField<
                 {...field}
               />
             </FormControl>
-            {description && (
-              <FormDescription className={descriptionClassName}>
+            <div className="flex items-start justify-between gap-1">
+              <FormDescription className={classNames(descriptionClassName)}>
                 {description}
               </FormDescription>
-            )}
+              {characterCount && props.maxLength && (
+                <FormDescription className="visible">
+                  {field.value.length}/{props.maxLength}
+                </FormDescription>
+              )}
+            </div>
             <FormMessage />
           </FormItem>
         )

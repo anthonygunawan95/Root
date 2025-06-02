@@ -22,7 +22,7 @@ RETURNING *;
 -- name: UpdateFundraisingCampaignStatus :exec
 UPDATE fundraising.campaigns
 SET "status" = $2
-WHERE "ID" = $1
+WHERE "ID" = $1 AND "creatorID" = $3
 RETURNING *;
 
 -- name: GetFundraisingCampaign :one

@@ -194,7 +194,8 @@ CREATE TYPE public.fundraising_status AS ENUM (
     'live',
     'succeed',
     'failed',
-    'draft'
+    'draft',
+    'deleted'
 );
 
 

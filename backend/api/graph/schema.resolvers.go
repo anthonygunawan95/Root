@@ -624,8 +624,14 @@ func (r *mutationResolver) RejectQuestion(ctx context.Context, input model.Rejec
 
 // UpdateQuestionPublicity is the resolver for the updateQuestionPublicity field.
 func (r *mutationResolver) UpdateQuestionPublicity(ctx context.Context, questionID string, isPublic bool) (bool, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
 	// update question publicity
-	_, err := r.qna.UpdateQuestionPublicity(ctx, questionID, isPublic)
+	_, err = r.qna.UpdateQuestionPublicity(ctx, questionID, u.UserID, isPublic)
 	if err != nil {
 		return false, err
 	}
@@ -690,7 +696,6 @@ func (r *mutationResolver) CreateFundraisingCampaign(ctx context.Context, input 
 
 // UpdateFundraisingCampaign is the resolver for the updateFundraisingCampaign field.
 func (r *mutationResolver) UpdateFundraisingCampaign(ctx context.Context, input model.UpdateFundraisingCampaignInput) (*model.FundraisingCampaign, error) {
-
 	// get user from context
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
@@ -800,6 +805,23 @@ func (r *mutationResolver) CreateFundraisingContribution(ctx context.Context, in
 // CreateCampaignUpdate is the resolver for the createCampaignUpdate field.
 func (r *mutationResolver) CreateCampaignUpdate(ctx context.Context, input model.CreateCampaignUpdateInput) (*model.CampaignUpdate, error) {
 	panic(fmt.Errorf("not implemented: CreateCampaignUpdate - createCampaignUpdate"))
+}
+
+// UpdateFundraisingCampaignStatus is the resolver for the updateFundraisingCampaignStatus field.
+func (r *mutationResolver) UpdateFundraisingCampaignStatus(ctx context.Context, campaignID string, status string) (bool, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// update fundraising status
+	err = r.fundraising.UpdateFundraisingCampaignStatus(ctx, campaignID, u.UserID, status)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
 }
 
 // CreateTip is the resolver for the createTip field.

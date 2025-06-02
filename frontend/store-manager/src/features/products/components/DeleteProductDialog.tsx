@@ -1,36 +1,31 @@
-import { useApolloClient } from '@apollo/client'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-  toast,
-} from '@setia/ui'
 import { useSoftDeleteProduct } from '../hooks/useSoftDeleteProduct'
 import DeleteConfirmationDialog from '@/components/DeleteConfirmationDialog'
 import { useNavigate } from 'react-router-dom'
+import { ProductType, Store_Products } from '@/queries/generated/graphql'
+import { useSoftDeleteFundraising } from '@/features/fundraisings/hooks/useSoftDeleteFundraising'
 
 type Props = {
   triggerComponent: React.ReactNode
-  productID: string
+  product: Store_Products
 }
 
 export default function DeleteProductDialog({
   triggerComponent,
-  productID,
+  product,
 }: Props) {
   const { softDeleteProduct, loading: deleteProductLoading } =
     useSoftDeleteProduct()
+  const { softDeleteFundraising, loading: deleteFundraisingLoading } =
+    useSoftDeleteFundraising()
   const navigate = useNavigate()
 
   const onDeleteProduct = async (productID: string) => {
     try {
       await softDeleteProduct(productID)
+
+      if (product.type === ProductType.Fundraising) {
+        await softDeleteFundraising(product.campaign?.ID || '')
+      }
 
       navigate('/store')
     } catch (error) {
@@ -43,8 +38,8 @@ export default function DeleteProductDialog({
       triggerComponent={triggerComponent}
       title="Delete Product"
       description={`Are you sure want to delete this product? This action cannot be undone.`}
-      loading={deleteProductLoading}
-      onSubmit={() => onDeleteProduct(productID)}
+      loading={deleteProductLoading || deleteFundraisingLoading}
+      onSubmit={() => onDeleteProduct(product.ID)}
     />
   )
 }

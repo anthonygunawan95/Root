@@ -229,7 +229,7 @@ func (q *Queries) GetQuestionsByStatus(ctx context.Context, status string) ([]Qn
 const rejectQuestion = `-- name: RejectQuestion :one
 UPDATE qna.questions
 SET "status" = $2, "updatedAt" = NOW(), "reasonRejected" = $3
-WHERE "ID" = $1
+WHERE "ID" = $1 AND "creatorID" = $4
 RETURNING "ID", "userEmail", "creatorID", "productID", "questionText", status, "isPublic", "createdAt", "updatedAt", "expiresAt", "reasonRejected"
 `
 
@@ -237,10 +237,16 @@ type RejectQuestionParams struct {
 	ID             pgtype.UUID
 	Status         string
 	ReasonRejected pgtype.Text
+	CreatorID      string
 }
 
 func (q *Queries) RejectQuestion(ctx context.Context, arg RejectQuestionParams) (QnaQuestion, error) {
-	row := q.db.QueryRow(ctx, rejectQuestion, arg.ID, arg.Status, arg.ReasonRejected)
+	row := q.db.QueryRow(ctx, rejectQuestion,
+		arg.ID,
+		arg.Status,
+		arg.ReasonRejected,
+		arg.CreatorID,
+	)
 	var i QnaQuestion
 	err := row.Scan(
 		&i.ID,
@@ -261,16 +267,17 @@ func (q *Queries) RejectQuestion(ctx context.Context, arg RejectQuestionParams) 
 const updateQuestionPublicity = `-- name: UpdateQuestionPublicity :exec
 UPDATE qna.questions
 SET "isPublic" = $2, "updatedAt" = NOW()
-WHERE "ID" = $1
+WHERE "ID" = $1 AND "creatorID" = $3
 `
 
 type UpdateQuestionPublicityParams struct {
-	ID       pgtype.UUID
-	IsPublic bool
+	ID        pgtype.UUID
+	IsPublic  bool
+	CreatorID string
 }
 
 func (q *Queries) UpdateQuestionPublicity(ctx context.Context, arg UpdateQuestionPublicityParams) error {
-	_, err := q.db.Exec(ctx, updateQuestionPublicity, arg.ID, arg.IsPublic)
+	_, err := q.db.Exec(ctx, updateQuestionPublicity, arg.ID, arg.IsPublic, arg.CreatorID)
 	return err
 }
 

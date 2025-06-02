@@ -1,0 +1,6 @@
+mutation UpdateFundraisingCampaignStatus(
+  $campaignID: String!
+  $status: String!
+) {
+  updateFundraisingCampaignStatus(campaignID: $campaignID, status: $status)
+}

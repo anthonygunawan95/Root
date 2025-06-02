@@ -49,7 +49,6 @@ fragment ProductFields on store_products {
   }
 }
 
-# todo reusable fragment?
 query getProduct($id: uuid!) {
   store_products(where: { ID: { _eq: $id } }) {
     ...ProductFields
