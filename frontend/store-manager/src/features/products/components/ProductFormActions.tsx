@@ -34,7 +34,7 @@ export default function ProductFormActions({
                 </div>
               </Button>
             }
-            productID={product.ID}
+            product={product}
           />
         )}
 
