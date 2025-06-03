@@ -122,17 +122,17 @@ export const productColumns: ColumnDef<Store_Products>[] = [
     cell: ({ row }) => (
       <div className="flex gap-2 justify-end">
         <Link to={`/products/${row.original.ID}/edit`}>
-          <Button variant="ghost" className="border-0">
-            <PencilIcon className="w-4 h-4" />
+          <Button variant="ghost" className="border-0 text-primary">
+            <PencilIcon className="w-4 h-4 " />
           </Button>
         </Link>
         <DeleteProductDialog
           triggerComponent={
-            <Button variant="ghost" className="border-0">
-              <Trash2Icon className="w-4 h-4" />
+            <Button variant="ghost" className="border-0 text-primary">
+              <Trash2Icon className="w-4 h-4 " />
             </Button>
           }
-          productID={row.original.ID}
+          product={row.original}
         />
       </div>
     ),

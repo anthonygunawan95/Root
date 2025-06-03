@@ -117,6 +117,7 @@ export type CreateFundraisingCampaignInput = {
   goalAmount: Scalars['Float']['input'];
   imageURL?: InputMaybe<Scalars['String']['input']>;
   productID: Scalars['ID']['input'];
+  status: FundraisingStatus;
   title: Scalars['String']['input'];
 };
 
@@ -185,6 +186,7 @@ export type FundraisingContribution = {
 };
 
 export enum FundraisingStatus {
+  Deleted = 'deleted',
   Draft = 'draft',
   Failed = 'failed',
   Live = 'live',
@@ -222,6 +224,7 @@ export type Mutation = {
   rejectQuestion: Question;
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateFundraisingCampaign: FundraisingCampaign;
+  updateFundraisingCampaignStatus: Scalars['Boolean']['output'];
   updateLink: Scalars['Boolean']['output'];
   updateProduct: Product;
   updateProductStatus: Scalars['Boolean']['output'];
@@ -332,6 +335,12 @@ export type MutationUpdateCalendarAvailabilityArgs = {
 
 export type MutationUpdateFundraisingCampaignArgs = {
   input: UpdateFundraisingCampaignInput;
+};
+
+
+export type MutationUpdateFundraisingCampaignStatusArgs = {
+  campaignID: Scalars['String']['input'];
+  status: Scalars['String']['input'];
 };
 
 
@@ -627,6 +636,7 @@ export type UpdateFundraisingCampaignInput = {
   goalAmount?: InputMaybe<Scalars['Float']['input']>;
   id: Scalars['ID']['input'];
   imageURL?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<FundraisingStatus>;
   title?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -6897,6 +6907,7 @@ export type Mutation_Root = {
   rejectQuestion: Question;
   updateCalendarAvailability: Scalars['Boolean']['output'];
   updateFundraisingCampaign: FundraisingCampaign;
+  updateFundraisingCampaignStatus: Scalars['Boolean']['output'];
   updateLink: Scalars['Boolean']['output'];
   updateProduct: Product;
   updateProductStatus: Scalars['Boolean']['output'];
@@ -8212,6 +8223,13 @@ export type Mutation_RootUpdateCalendarAvailabilityArgs = {
 /** mutation root */
 export type Mutation_RootUpdateFundraisingCampaignArgs = {
   input: UpdateFundraisingCampaignInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateFundraisingCampaignStatusArgs = {
+  campaignID: Scalars['String']['input'];
+  status: Scalars['String']['input'];
 };
 
 
@@ -17830,6 +17848,14 @@ export type UpdateFundraisingCampaignMutationVariables = Exact<{
 
 export type UpdateFundraisingCampaignMutation = { __typename?: 'mutation_root', updateFundraisingCampaign: { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null } };
 
+export type UpdateFundraisingCampaignStatusMutationVariables = Exact<{
+  campaignID: Scalars['String']['input'];
+  status: Scalars['String']['input'];
+}>;
+
+
+export type UpdateFundraisingCampaignStatusMutation = { __typename?: 'mutation_root', updateFundraisingCampaignStatus: boolean };
+
 export type UpdateLinkMutationVariables = Exact<{
   input: UpdateLinkInput;
 }>;
@@ -18951,6 +18977,38 @@ export function useUpdateFundraisingCampaignMutation(baseOptions?: Apollo.Mutati
 export type UpdateFundraisingCampaignMutationHookResult = ReturnType<typeof useUpdateFundraisingCampaignMutation>;
 export type UpdateFundraisingCampaignMutationResult = Apollo.MutationResult<UpdateFundraisingCampaignMutation>;
 export type UpdateFundraisingCampaignMutationOptions = Apollo.BaseMutationOptions<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>;
+export const UpdateFundraisingCampaignStatusDocument = gql`
+    mutation UpdateFundraisingCampaignStatus($campaignID: String!, $status: String!) {
+  updateFundraisingCampaignStatus(campaignID: $campaignID, status: $status)
+}
+    `;
+export type UpdateFundraisingCampaignStatusMutationFn = Apollo.MutationFunction<UpdateFundraisingCampaignStatusMutation, UpdateFundraisingCampaignStatusMutationVariables>;
+
+/**
+ * __useUpdateFundraisingCampaignStatusMutation__
+ *
+ * To run a mutation, you first call `useUpdateFundraisingCampaignStatusMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateFundraisingCampaignStatusMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateFundraisingCampaignStatusMutation, { data, loading, error }] = useUpdateFundraisingCampaignStatusMutation({
+ *   variables: {
+ *      campaignID: // value for 'campaignID'
+ *      status: // value for 'status'
+ *   },
+ * });
+ */
+export function useUpdateFundraisingCampaignStatusMutation(baseOptions?: Apollo.MutationHookOptions<UpdateFundraisingCampaignStatusMutation, UpdateFundraisingCampaignStatusMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateFundraisingCampaignStatusMutation, UpdateFundraisingCampaignStatusMutationVariables>(UpdateFundraisingCampaignStatusDocument, options);
+      }
+export type UpdateFundraisingCampaignStatusMutationHookResult = ReturnType<typeof useUpdateFundraisingCampaignStatusMutation>;
+export type UpdateFundraisingCampaignStatusMutationResult = Apollo.MutationResult<UpdateFundraisingCampaignStatusMutation>;
+export type UpdateFundraisingCampaignStatusMutationOptions = Apollo.BaseMutationOptions<UpdateFundraisingCampaignStatusMutation, UpdateFundraisingCampaignStatusMutationVariables>;
 export const UpdateLinkDocument = gql`
     mutation UpdateLink($input: UpdateLinkInput!) {
   updateLink(input: $input)

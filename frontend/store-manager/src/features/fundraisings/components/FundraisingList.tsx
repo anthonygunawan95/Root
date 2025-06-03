@@ -4,7 +4,10 @@ import { DataTable } from '@setia/ui'
 import { useMemo, useState } from 'react'
 import StatusFilter from '@/components/StatusFilter'
 import { FUNDRAISING_STATUS_FILTERS } from '../constants'
-import { FundraisingCampaignQueryFragment } from '@/queries/generated/graphql'
+import {
+  FundraisingCampaignQueryFragment,
+  FundraisingStatus,
+} from '@/queries/generated/graphql'
 import { fundraisingsColumns } from './FundraisingColumns'
 
 type Props = {
@@ -17,6 +20,7 @@ export default function FundraisingList({ fundraisings }: Props) {
 
   const filteredData = useMemo(() => {
     return fundraisings.filter((item) => {
+      if (item.status === FundraisingStatus.Deleted) return false
       if (selectedStatus !== 'all' && item.status !== selectedStatus)
         return false
 

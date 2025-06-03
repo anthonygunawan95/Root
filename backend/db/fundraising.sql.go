@@ -290,16 +290,17 @@ func (q *Queries) UpdateFundraisingCampaign(ctx context.Context, arg UpdateFundr
 const updateFundraisingCampaignStatus = `-- name: UpdateFundraisingCampaignStatus :exec
 UPDATE fundraising.campaigns
 SET "status" = $2
-WHERE "ID" = $1
+WHERE "ID" = $1 AND "creatorID" = $3
 RETURNING "ID", title, description, "productID", "creatorID", "imageURL", deadline, amount, "createdAt", "updatedAt", status
 `
 
 type UpdateFundraisingCampaignStatusParams struct {
-	ID     pgtype.UUID
-	Status FundraisingStatus
+	ID        pgtype.UUID
+	Status    FundraisingStatus
+	CreatorID string
 }
 
 func (q *Queries) UpdateFundraisingCampaignStatus(ctx context.Context, arg UpdateFundraisingCampaignStatusParams) error {
-	_, err := q.db.Exec(ctx, updateFundraisingCampaignStatus, arg.ID, arg.Status)
+	_, err := q.db.Exec(ctx, updateFundraisingCampaignStatus, arg.ID, arg.Status, arg.CreatorID)
 	return err
 }

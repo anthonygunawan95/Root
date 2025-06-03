@@ -125,13 +125,14 @@ export default function StoreProfileForm({ form, store }: Props) {
               placeholder="your-store-name"
               width="full"
               prefix="store.rootnow.online/"
+              className="pr-[45px]"
               prefixClassName="text-zinc-800 text-base leading-relaxed"
               onChangeFieldValue={onSlugChange}
             />
             <Button
               variant="ghost"
               type="button"
-              className="absolute border-0 right-0 bg-transparent top-1/2"
+              className="absolute border-0 right-0 bg-transparent top-[40px]"
               onClick={onCopySlug}
             >
               <Copy className="w-5 h-5 text-primary" />

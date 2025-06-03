@@ -89,6 +89,7 @@
             rejectQuestion(input: RejectQuestionInput!): Question!
             updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
             updateFundraisingCampaign(input: UpdateFundraisingCampaignInput!): FundraisingCampaign!
+            updateFundraisingCampaignStatus(campaignID: String!, status: String!): Boolean!
             updateLink(input: UpdateLinkInput!): Boolean!
             updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, discount: Int, metadata: JSON, status: String, imageURL: String, ctaText: String, ctaEnabled: Boolean): Product!
             updateProductStatus(ID: String!, status: String!): Boolean!
@@ -196,6 +197,7 @@
             supporter
           }
           enum FundraisingStatus {
+            deleted
             draft
             failed
             live

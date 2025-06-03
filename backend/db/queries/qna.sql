@@ -36,7 +36,7 @@ RETURNING *;
 -- name: UpdateQuestionPublicity :exec
 UPDATE qna.questions
 SET "isPublic" = $2, "updatedAt" = NOW()
-WHERE "ID" = $1;
+WHERE "ID" = $1 AND "creatorID" = $3;
 
 -- name: GetQuestion :one
 SELECT * FROM qna.questions
@@ -50,7 +50,7 @@ RETURNING *;
 -- name: RejectQuestion :one
 UPDATE qna.questions
 SET "status" = $2, "updatedAt" = NOW(), "reasonRejected" = $3
-WHERE "ID" = $1
+WHERE "ID" = $1 AND "creatorID" = $4
 RETURNING *;
 
 -- name: CreateAnswer :one

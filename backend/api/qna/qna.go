@@ -140,6 +140,7 @@ func (q *QnA) RejectQuestion(ctx context.Context, questionID string, creatorID s
 		ID:             dbtype.New(questionID).UUID(),
 		Status:         string(QuestionStatusRejected),
 		ReasonRejected: dbtype.New(reasonRejected).Text(),
+		CreatorID:      creatorID,
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)
@@ -169,15 +170,16 @@ func (q *QnA) RejectQuestion(ctx context.Context, questionID string, creatorID s
 }
 
 // Update question public status
-func (q *QnA) UpdateQuestionPublicity(ctx context.Context, questionID string, isPublic bool) (bool, error) {
-	logger := q.logger.With("questionID", questionID, "isPublic", isPublic)
+func (q *QnA) UpdateQuestionPublicity(ctx context.Context, questionID string, creatorID string, isPublic bool) (bool, error) {
+	logger := q.logger.With("questionID", questionID, "isPublic", isPublic, "creatorID", creatorID)
 
 	defer logger.Info("update question publicity")
 
 	// update question publicity
 	err := q.db.UpdateQuestionPublicity(ctx, db.UpdateQuestionPublicityParams{
-		ID:       dbtype.New(questionID).UUID(),
-		IsPublic: isPublic,
+		ID:        dbtype.New(questionID).UUID(),
+		IsPublic:  isPublic,
+		CreatorID: creatorID,
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)

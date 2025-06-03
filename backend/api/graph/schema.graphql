@@ -129,6 +129,10 @@ type Mutation {
 		input: CreateFundraisingContributionInput!
 	): FundraisingContribution!
 	createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
+	updateFundraisingCampaignStatus(
+		campaignID: String!
+		status: String!
+	): Boolean!
 
 	# tips
 	createTip(input: CreateTipInput!): Boolean!
@@ -423,4 +427,5 @@ enum FundraisingStatus {
 	succeed
 	failed
 	draft
+	deleted
 }

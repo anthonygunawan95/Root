@@ -94,15 +94,16 @@ func (f *Fundraising) UpdateFundraisingCampaign(ctx context.Context, id string, 
 }
 
 // Update fundraising campaign status
-func (f *Fundraising) UpdateFundraisingCampaignStatus(ctx context.Context, id string, status string) error {
+func (f *Fundraising) UpdateFundraisingCampaignStatus(ctx context.Context, id string, creatorID string, status string) error {
 	logger := f.logger.With("id", id, "status", status)
 
 	defer logger.Info("update fundraising campaign status")
 
 	// update campaign status
 	err := f.db.UpdateFundraisingCampaignStatus(ctx, db.UpdateFundraisingCampaignStatusParams{
-		ID:     dbtype.New(id).UUID(),
-		Status: db.FundraisingStatus(status),
+		ID:        dbtype.New(id).UUID(),
+		Status:    db.FundraisingStatus(status),
+		CreatorID: creatorID,
 	})
 	if err != nil {
 		return err
