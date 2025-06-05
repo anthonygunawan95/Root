@@ -47,8 +47,8 @@ func (q *Queries) CreateProductView(ctx context.Context, arg CreateProductViewPa
 }
 
 const createStoreView = `-- name: CreateStoreView :exec
-INSERT INTO analytics.store_views ("storeID", "ipAddress", "userAgent", "creatorID", "referrer", "city", "country", "viewedAt", "date", "region", "mixpanelDeviceID", "os", "browser", "screenHeight", "screenWidth", "device", "referringDomain", "url")
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+INSERT INTO analytics.store_views ("storeID", "ipAddress", "userAgent", "creatorID", "referrer", "city", "country", "viewedAt", "date", "region", "mixpanelDeviceID", "os", "browser", "screenHeight", "screenWidth", "device", "referringDomain", "url", "mpInsertID")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
 `
 
 type CreateStoreViewParams struct {
@@ -70,6 +70,7 @@ type CreateStoreViewParams struct {
 	Device           pgtype.Text
 	ReferringDomain  pgtype.Text
 	Url              pgtype.Text
+	MpInsertID       pgtype.Text
 }
 
 // analytics
@@ -93,6 +94,7 @@ func (q *Queries) CreateStoreView(ctx context.Context, arg CreateStoreViewParams
 		arg.Device,
 		arg.ReferringDomain,
 		arg.Url,
+		arg.MpInsertID,
 	)
 	return err
 }
@@ -146,7 +148,7 @@ func (q *Queries) GetProductViews(ctx context.Context, creatorid string) ([]Anal
 }
 
 const getStoreViews = `-- name: GetStoreViews :many
-SELECT "ID", "storeID", "ipAddress", "userAgent", referrer, "viewedAt", "durationSeconds", country, city, date, "creatorID", region, "mixpanelDeviceID", os, device, browser, "screenWidth", "screenHeight", "referringDomain", url FROM analytics.store_views
+SELECT "ID", "storeID", "ipAddress", "userAgent", referrer, "viewedAt", "durationSeconds", country, city, date, "creatorID", region, "mixpanelDeviceID", os, device, browser, "screenWidth", "screenHeight", "referringDomain", url, "mpInsertID" FROM analytics.store_views
 WHERE "creatorID" = $1
 `
 
@@ -180,6 +182,7 @@ func (q *Queries) GetStoreViews(ctx context.Context, creatorid string) ([]Analyt
 			&i.ScreenHeight,
 			&i.ReferringDomain,
 			&i.Url,
+			&i.MpInsertID,
 		); err != nil {
 			return nil, err
 		}

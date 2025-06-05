@@ -144,7 +144,7 @@ func main() {
 	// filter out events based on the timestamp
 	filteredEvents := []mixpanel.MixpanelEvent{}
 	for _, event := range events {
-		if int64(event.Properties.Time) > lastJob.Timestamp.Time.Unix() {
+		if int64(event.Properties.Time/1000) > lastJob.Timestamp.Time.Unix() {
 			filteredEvents = append(filteredEvents, event)
 		}
 	}

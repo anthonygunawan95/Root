@@ -2,6 +2,7 @@ package analytics
 
 import (
 	"context"
+	"log"
 	"log/slog"
 	"time"
 
@@ -40,7 +41,7 @@ func (a *Analytics) GetProductViews(ctx context.Context, creatorID string) ([]db
 }
 
 // Create store view
-func (a *Analytics) CreateStoreView(ctx context.Context, ip string, userAgent string, slug string, referrer string, city string, country string, viewedAt string, date time.Time, region string, mixpanelDeviceID string, os string, browser string, screenHeight int, screenWidth int, device string, creatorID string, referringDomain string, url string) error {
+func (a *Analytics) CreateStoreView(ctx context.Context, ip string, userAgent string, slug string, referrer string, city string, country string, viewedAt string, date time.Time, region string, mixpanelDeviceID string, os string, browser string, screenHeight int, screenWidth int, device string, creatorID string, referringDomain string, url string, mpInsertID string) error {
 	logger := a.logger.With("ip", ip, "userAgent", userAgent, "slug", slug)
 
 	defer logger.Info("create store view")
@@ -84,6 +85,7 @@ func (a *Analytics) CreateStoreView(ctx context.Context, ip string, userAgent st
 		Device:           dbtype.New(device).Text(),
 		ReferringDomain:  dbtype.New(referringDomain).Text(),
 		Url:              dbtype.New(url).Text(),
+		MpInsertID:       dbtype.New(mpInsertID).Text(),
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)
@@ -138,11 +140,18 @@ func (a *Analytics) SaveMixpanelEvents(ctx context.Context, events []mixpanel.Mi
 			return err
 		}
 
-		viewed_at := time.Unix(int64(event.Properties.Time), 0).Format("2006-01-02T15:04:05.000000-07:00")
-		date := time.Unix(int64(event.Properties.Time), 0)
+		log.Println("timestamp: ", event.Properties.Time, event.Properties.Time*1000)
+		// Convert milliseconds to time.Time
+		timestamp := time.UnixMilli(int64(event.Properties.Time))
+		// Convert to PostgreSQL timestamp with time zone format
+		viewed_at := timestamp.Format("2006-01-02 15:04:05.999999999Z07:00")
+		date := timestamp
+
+		log.Println("viewed_at: ", viewed_at)
+		log.Println("date: ", date)
 
 		// create store view
-		err = a.CreateStoreView(ctx, "", "", storeSlug, event.Properties.InitialReferrer, event.Properties.City, event.Properties.MPCountryCode, viewed_at, date, event.Properties.Region, event.Properties.DeviceID, event.Properties.OS, event.Properties.Browser, event.Properties.ScreenHeight, event.Properties.ScreenWidth, event.Properties.Device, store.CreatorID, event.Properties.InitialReferringDomain, event.Properties.CurrentURL)
+		err = a.CreateStoreView(ctx, "", "", storeSlug, event.Properties.InitialReferrer, event.Properties.City, event.Properties.MPCountryCode, viewed_at, date, event.Properties.Region, event.Properties.DeviceID, event.Properties.OS, event.Properties.Browser, event.Properties.ScreenHeight, event.Properties.ScreenWidth, event.Properties.DeviceID, store.CreatorID, event.Properties.InitialReferringDomain, event.Properties.CurrentURL, event.Properties.InsertID)
 		if err != nil {
 			return err
 		}

@@ -60,7 +60,6 @@ const (
 	FundraisingStatusSucceed FundraisingStatus = "succeed"
 	FundraisingStatusFailed  FundraisingStatus = "failed"
 	FundraisingStatusDraft   FundraisingStatus = "draft"
-	FundraisingStatusDeleted FundraisingStatus = "deleted"
 )
 
 func (e *FundraisingStatus) Scan(src interface{}) error {
@@ -482,6 +481,7 @@ type AnalyticsStoreView struct {
 	ScreenHeight     pgtype.Int4
 	ReferringDomain  pgtype.Text
 	Url              pgtype.Text
+	MpInsertID       pgtype.Text
 }
 
 type AnalyticsWeeklyStoreMetric struct {

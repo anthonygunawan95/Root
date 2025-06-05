@@ -194,8 +194,7 @@ CREATE TYPE public.fundraising_status AS ENUM (
     'live',
     'succeed',
     'failed',
-    'draft',
-    'deleted'
+    'draft'
 );
 
 
@@ -461,7 +460,8 @@ CREATE TABLE analytics.store_views (
     "screenWidth" integer,
     "screenHeight" integer,
     "referringDomain" character varying,
-    url character varying
+    url character varying,
+    "mpInsertID" character varying
 );
 
 
