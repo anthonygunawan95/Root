@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 13.20 (Debian 13.20-1.pgdg120+1)
--- Dumped by pg_dump version 13.20 (Debian 13.20-1.pgdg120+1)
+-- Dumped from database version 13.18 (Debian 13.18-1.pgdg120+1)
+-- Dumped by pg_dump version 13.18 (Debian 13.18-1.pgdg120+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -262,19 +262,6 @@ CREATE TYPE public.user_role AS ENUM (
 ALTER TYPE public.user_role OWNER TO postgres;
 
 --
--- Name: product_status; Type: TYPE; Schema: store; Owner: postgres
---
-
-CREATE TYPE store.product_status AS ENUM (
-    'active',
-    'inactive',
-    'draft'
-);
-
-
-ALTER TYPE store.product_status OWNER TO postgres;
-
---
 -- Name: product_type; Type: TYPE; Schema: store; Owner: postgres
 --
 
@@ -361,6 +348,40 @@ CREATE TABLE analytics.daily_store_metrics (
 ALTER TABLE analytics.daily_store_metrics OWNER TO postgres;
 
 --
+-- Name: mixpanel_export_jobs; Type: TABLE; Schema: analytics; Owner: postgres
+--
+
+CREATE TABLE analytics.mixpanel_export_jobs (
+    "ID" integer NOT NULL,
+    "timestamp" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE analytics.mixpanel_export_jobs OWNER TO postgres;
+
+--
+-- Name: mixpanel_exporter_run_ID_seq; Type: SEQUENCE; Schema: analytics; Owner: postgres
+--
+
+CREATE SEQUENCE analytics."mixpanel_exporter_run_ID_seq"
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE analytics."mixpanel_exporter_run_ID_seq" OWNER TO postgres;
+
+--
+-- Name: mixpanel_exporter_run_ID_seq; Type: SEQUENCE OWNED BY; Schema: analytics; Owner: postgres
+--
+
+ALTER SEQUENCE analytics."mixpanel_exporter_run_ID_seq" OWNED BY analytics.mixpanel_export_jobs."ID";
+
+
+--
 -- Name: monthly_store_metrics; Type: TABLE; Schema: analytics; Owner: postgres
 --
 
@@ -431,7 +452,16 @@ CREATE TABLE analytics.store_views (
     country character varying,
     city character varying,
     date date DEFAULT now() NOT NULL,
-    "creatorID" character varying DEFAULT ' '::character varying NOT NULL
+    "creatorID" character varying DEFAULT ' '::character varying NOT NULL,
+    region character varying,
+    "mixpanelDeviceID" character varying,
+    os character varying,
+    device character varying,
+    browser character varying,
+    "screenWidth" integer,
+    "screenHeight" integer,
+    "referringDomain" character varying,
+    url character varying
 );
 
 
@@ -1194,6 +1224,13 @@ CREATE TABLE tips.tips (
 ALTER TABLE tips.tips OWNER TO postgres;
 
 --
+-- Name: mixpanel_export_jobs ID; Type: DEFAULT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.mixpanel_export_jobs ALTER COLUMN "ID" SET DEFAULT nextval('analytics."mixpanel_exporter_run_ID_seq"'::regclass);
+
+
+--
 -- Name: bookings index; Type: DEFAULT; Schema: calendar; Owner: postgres
 --
 
@@ -1228,6 +1265,14 @@ ALTER TABLE ONLY analytics.daily_store_metrics
 
 ALTER TABLE ONLY analytics.daily_store_metrics
     ADD CONSTRAINT daily_store_metrics_pkey PRIMARY KEY ("ID", "creatorID");
+
+
+--
+-- Name: mixpanel_export_jobs mixpanel_exporter_run_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.mixpanel_export_jobs
+    ADD CONSTRAINT mixpanel_exporter_run_pkey PRIMARY KEY ("ID");
 
 
 --

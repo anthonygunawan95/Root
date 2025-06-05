@@ -9,3 +9,5 @@ run.bat
 
 # misc os related files
 .DS_Store
+
+backend/api/db_temp

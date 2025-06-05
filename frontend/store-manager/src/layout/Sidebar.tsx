@@ -222,24 +222,18 @@ export const Sidebar = () => {
               <DollarSignIcon className="h-5 w-5" />
               <span>Income</span>
             </Link>
-            <AccordionItem value="analytics" className="border-0">
-              <AccordionTrigger className="w-full p-2 flex flex-row items-center justify-between border-0">
-                <div className="flex flex-row items-center gap-3">
-                  <ChartBarIcon className="h-5 w-5" />
-                  <span>Analytics</span>
-                </div>
-                <ChevronDownIcon className="h-5 w-5 transition-all duration-300" />
-              </AccordionTrigger>
-              <AccordionContent className="flex flex-col gap-1">
-                {analyticsMenus.map((menu) => (
-                  <NavItem
-                    key={menu.label}
-                    {...menu}
-                    active={pathname === menu.route}
-                  />
-                ))}
-              </AccordionContent>
-            </AccordionItem>
+
+            <Link
+              to={ROUTES.ANALYTICS}
+              className={`flex items-center gap-3 px-2 py-2 rounded-md ${
+                pathname === ROUTES.ANALYTICS
+                  ? 'bg-white/[0.15]'
+                  : 'hover:bg-white/5'
+              }`}
+            >
+              <ChartBarIcon className="h-5 w-5" />
+              <span>Analytics</span>
+            </Link>
           </Accordion>
         </nav>
       </div>

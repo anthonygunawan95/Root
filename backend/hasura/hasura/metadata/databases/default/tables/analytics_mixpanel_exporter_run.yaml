@@ -1,0 +1,3 @@
+table:
+  name: mixpanel_exporter_run
+  schema: analytics

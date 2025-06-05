@@ -380,30 +380,6 @@ func main() {
 	})
 
 	// tracking
-	mux.HandleFunc("/track/store", func(w http.ResponseWriter, r *http.Request) {
-		// get slug from body
-		var body struct {
-			Slug string `json:"slug"`
-		}
-		err := json.NewDecoder(r.Body).Decode(&body)
-		if err != nil {
-			w.WriteHeader(http.StatusBadRequest)
-			w.Write([]byte(err.Error()))
-			return
-		}
-
-		// create analytics entry
-		err = a.CreateStoreView(ctx, getIP(r), getUserAgent(r), body.Slug)
-		if err != nil {
-			w.WriteHeader(http.StatusTooManyRequests)
-			w.Write([]byte(err.Error()))
-			return
-		}
-
-		// return ok
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("ok"))
-	})
 	mux.HandleFunc("/track/product", func(w http.ResponseWriter, r *http.Request) {
 		// get slug from body
 		var body struct {

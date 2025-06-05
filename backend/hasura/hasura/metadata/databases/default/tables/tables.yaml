@@ -1,4 +1,5 @@
 - "!include analytics_daily_store_metrics.yaml"
+- "!include analytics_mixpanel_export_jobs.yaml"
 - "!include analytics_monthly_store_metrics.yaml"
 - "!include analytics_product_views.yaml"
 - "!include analytics_store_metrics.yaml"

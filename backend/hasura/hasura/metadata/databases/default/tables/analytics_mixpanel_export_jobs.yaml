@@ -1,0 +1,3 @@
+table:
+  name: mixpanel_export_jobs
+  schema: analytics

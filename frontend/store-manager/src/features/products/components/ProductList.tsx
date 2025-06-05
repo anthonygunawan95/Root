@@ -62,7 +62,7 @@ export default function ProductList({ products }: Props) {
       <div className="text-black flex flex-col gap-8">
         <div className="self-stretch inline-flex justify-between items-start gap-16">
           <PageHeading
-            title={`Hey ${firstName}`}
+            title={`Hey ${firstName},`}
             subtitle="Let’s set up something great for your fans"
           />
           <div className="min-w-[600px] px-4 py-3 bg-gray-200 rounded-3xl inline-flex flex-1 flex-wrap justify-start items-start gap-3 overflow-hidden">
