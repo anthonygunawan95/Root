@@ -1,0 +1,27 @@
+fragment StoreView on StoreView {
+  ID
+  storeID
+  creatorID
+  referrer
+  viewedAt
+  date
+  durationSeconds
+  country
+  city
+  region
+  os
+  browser
+  device
+  screenHeight
+  screenWidth
+  mixpanelDeviceID
+  referringDomain
+  url
+  mpInsertID
+}
+
+query GetStoreViews($period: Int!) {
+  storeViews(period: $period) {
+    ...StoreView
+  }
+}

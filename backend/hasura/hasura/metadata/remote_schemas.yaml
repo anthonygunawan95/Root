@@ -141,6 +141,7 @@
             products(slug: String!): [Product!]!
             store(slug: String!): Store!
             storeCategories(storeID: String!): [StoreCategory!]!
+            storeViews(period: Int!): [StoreView!]!
             updateProfile(fullName: String!, phoneNumber: String!): Boolean!
             whoami: User!
           }
@@ -172,6 +173,27 @@
             category: String!
             id: ID!
           }
+          type StoreView {
+            ID: String!
+            browser: String
+            city: String
+            country: String
+            creatorID: String!
+            date: DateTime!
+            device: String
+            durationSeconds: Int
+            mixpanelDeviceID: String
+            mpInsertID: String
+            os: String
+            referrer: String
+            referringDomain: String
+            region: String
+            screenHeight: Int
+            screenWidth: Int
+            storeID: String!
+            url: String
+            viewedAt: DateTime!
+          }
           type Tip {
             amount: Int!
             createdAt: DateTime!
@@ -196,6 +218,7 @@
             supporter
           }
           enum FundraisingStatus {
+            deleted
             draft
             failed
             live

@@ -472,6 +472,7 @@ export type Query = {
   products: Array<Product>;
   store: Store;
   storeCategories: Array<StoreCategory>;
+  storeViews: Array<StoreView>;
   updateProfile: Scalars['Boolean']['output'];
   whoami: User;
 };
@@ -511,6 +512,11 @@ export type QueryStoreArgs = {
 
 export type QueryStoreCategoriesArgs = {
   storeID: Scalars['String']['input'];
+};
+
+
+export type QueryStoreViewsArgs = {
+  period: Scalars['Int']['input'];
 };
 
 
@@ -582,6 +588,29 @@ export type StoreCategory = {
   __typename?: 'StoreCategory';
   category: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+};
+
+export type StoreView = {
+  __typename?: 'StoreView';
+  ID: Scalars['String']['output'];
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
+  creatorID: Scalars['String']['output'];
+  date: Scalars['DateTime']['output'];
+  device?: Maybe<Scalars['String']['output']>;
+  durationSeconds?: Maybe<Scalars['Int']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
+  referrer?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  storeID: Scalars['String']['output'];
+  url?: Maybe<Scalars['String']['output']>;
+  viewedAt: Scalars['DateTime']['output'];
 };
 
 /** Boolean expression to compare columns of type "String". All fields are combined with logical 'AND'. */
@@ -969,6 +998,203 @@ export type Analytics_Daily_Store_Metrics_Variance_Fields = {
   orders?: Maybe<Scalars['Float']['output']>;
   revenues?: Maybe<Scalars['Float']['output']>;
   views?: Maybe<Scalars['Float']['output']>;
+};
+
+/** columns and relationships of "analytics.mixpanel_export_jobs" */
+export type Analytics_Mixpanel_Export_Jobs = {
+  __typename?: 'analytics_mixpanel_export_jobs';
+  ID: Scalars['Int']['output'];
+  timestamp: Scalars['timestamptz']['output'];
+};
+
+/** aggregated selection of "analytics.mixpanel_export_jobs" */
+export type Analytics_Mixpanel_Export_Jobs_Aggregate = {
+  __typename?: 'analytics_mixpanel_export_jobs_aggregate';
+  aggregate?: Maybe<Analytics_Mixpanel_Export_Jobs_Aggregate_Fields>;
+  nodes: Array<Analytics_Mixpanel_Export_Jobs>;
+};
+
+/** aggregate fields of "analytics.mixpanel_export_jobs" */
+export type Analytics_Mixpanel_Export_Jobs_Aggregate_Fields = {
+  __typename?: 'analytics_mixpanel_export_jobs_aggregate_fields';
+  avg?: Maybe<Analytics_Mixpanel_Export_Jobs_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Analytics_Mixpanel_Export_Jobs_Max_Fields>;
+  min?: Maybe<Analytics_Mixpanel_Export_Jobs_Min_Fields>;
+  stddev?: Maybe<Analytics_Mixpanel_Export_Jobs_Stddev_Fields>;
+  stddev_pop?: Maybe<Analytics_Mixpanel_Export_Jobs_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Analytics_Mixpanel_Export_Jobs_Stddev_Samp_Fields>;
+  sum?: Maybe<Analytics_Mixpanel_Export_Jobs_Sum_Fields>;
+  var_pop?: Maybe<Analytics_Mixpanel_Export_Jobs_Var_Pop_Fields>;
+  var_samp?: Maybe<Analytics_Mixpanel_Export_Jobs_Var_Samp_Fields>;
+  variance?: Maybe<Analytics_Mixpanel_Export_Jobs_Variance_Fields>;
+};
+
+
+/** aggregate fields of "analytics.mixpanel_export_jobs" */
+export type Analytics_Mixpanel_Export_Jobs_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Analytics_Mixpanel_Export_Jobs_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Analytics_Mixpanel_Export_Jobs_Avg_Fields = {
+  __typename?: 'analytics_mixpanel_export_jobs_avg_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "analytics.mixpanel_export_jobs". All fields are combined with a logical 'AND'. */
+export type Analytics_Mixpanel_Export_Jobs_Bool_Exp = {
+  ID?: InputMaybe<Int_Comparison_Exp>;
+  _and?: InputMaybe<Array<Analytics_Mixpanel_Export_Jobs_Bool_Exp>>;
+  _not?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Bool_Exp>;
+  _or?: InputMaybe<Array<Analytics_Mixpanel_Export_Jobs_Bool_Exp>>;
+  timestamp?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "analytics.mixpanel_export_jobs" */
+export enum Analytics_Mixpanel_Export_Jobs_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  MixpanelExporterRunPkey = 'mixpanel_exporter_run_pkey'
+}
+
+/** input type for incrementing numeric columns in table "analytics.mixpanel_export_jobs" */
+export type Analytics_Mixpanel_Export_Jobs_Inc_Input = {
+  ID?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "analytics.mixpanel_export_jobs" */
+export type Analytics_Mixpanel_Export_Jobs_Insert_Input = {
+  ID?: InputMaybe<Scalars['Int']['input']>;
+  timestamp?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Analytics_Mixpanel_Export_Jobs_Max_Fields = {
+  __typename?: 'analytics_mixpanel_export_jobs_max_fields';
+  ID?: Maybe<Scalars['Int']['output']>;
+  timestamp?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Analytics_Mixpanel_Export_Jobs_Min_Fields = {
+  __typename?: 'analytics_mixpanel_export_jobs_min_fields';
+  ID?: Maybe<Scalars['Int']['output']>;
+  timestamp?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "analytics.mixpanel_export_jobs" */
+export type Analytics_Mixpanel_Export_Jobs_Mutation_Response = {
+  __typename?: 'analytics_mixpanel_export_jobs_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Analytics_Mixpanel_Export_Jobs>;
+};
+
+/** on_conflict condition type for table "analytics.mixpanel_export_jobs" */
+export type Analytics_Mixpanel_Export_Jobs_On_Conflict = {
+  constraint: Analytics_Mixpanel_Export_Jobs_Constraint;
+  update_columns?: Array<Analytics_Mixpanel_Export_Jobs_Update_Column>;
+  where?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "analytics.mixpanel_export_jobs". */
+export type Analytics_Mixpanel_Export_Jobs_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  timestamp?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: analytics.mixpanel_export_jobs */
+export type Analytics_Mixpanel_Export_Jobs_Pk_Columns_Input = {
+  ID: Scalars['Int']['input'];
+};
+
+/** select columns of table "analytics.mixpanel_export_jobs" */
+export enum Analytics_Mixpanel_Export_Jobs_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Timestamp = 'timestamp'
+}
+
+/** input type for updating data in table "analytics.mixpanel_export_jobs" */
+export type Analytics_Mixpanel_Export_Jobs_Set_Input = {
+  ID?: InputMaybe<Scalars['Int']['input']>;
+  timestamp?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Analytics_Mixpanel_Export_Jobs_Stddev_Fields = {
+  __typename?: 'analytics_mixpanel_export_jobs_stddev_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Analytics_Mixpanel_Export_Jobs_Stddev_Pop_Fields = {
+  __typename?: 'analytics_mixpanel_export_jobs_stddev_pop_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Analytics_Mixpanel_Export_Jobs_Stddev_Samp_Fields = {
+  __typename?: 'analytics_mixpanel_export_jobs_stddev_samp_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "analytics_mixpanel_export_jobs" */
+export type Analytics_Mixpanel_Export_Jobs_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Analytics_Mixpanel_Export_Jobs_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Analytics_Mixpanel_Export_Jobs_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['Int']['input']>;
+  timestamp?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Analytics_Mixpanel_Export_Jobs_Sum_Fields = {
+  __typename?: 'analytics_mixpanel_export_jobs_sum_fields';
+  ID?: Maybe<Scalars['Int']['output']>;
+};
+
+/** update columns of table "analytics.mixpanel_export_jobs" */
+export enum Analytics_Mixpanel_Export_Jobs_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Timestamp = 'timestamp'
+}
+
+export type Analytics_Mixpanel_Export_Jobs_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Analytics_Mixpanel_Export_Jobs_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Analytics_Mixpanel_Export_Jobs_Var_Pop_Fields = {
+  __typename?: 'analytics_mixpanel_export_jobs_var_pop_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Analytics_Mixpanel_Export_Jobs_Var_Samp_Fields = {
+  __typename?: 'analytics_mixpanel_export_jobs_var_samp_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Analytics_Mixpanel_Export_Jobs_Variance_Fields = {
+  __typename?: 'analytics_mixpanel_export_jobs_variance_fields';
+  ID?: Maybe<Scalars['Float']['output']>;
 };
 
 /** columns and relationships of "analytics.monthly_store_metrics" */
@@ -2029,14 +2255,24 @@ export type Analytics_Store_Metrics_Variance_Order_By = {
 export type Analytics_Store_Views = {
   __typename?: 'analytics_store_views';
   ID: Scalars['uuid']['output'];
+  browser?: Maybe<Scalars['String']['output']>;
   city?: Maybe<Scalars['String']['output']>;
   country?: Maybe<Scalars['String']['output']>;
   creatorID: Scalars['String']['output'];
   date: Scalars['date']['output'];
+  device?: Maybe<Scalars['String']['output']>;
   durationSeconds?: Maybe<Scalars['Int']['output']>;
   ipAddress: Scalars['String']['output'];
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
   referrer?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
   storeID: Scalars['uuid']['output'];
+  url?: Maybe<Scalars['String']['output']>;
   userAgent: Scalars['String']['output'];
   viewedAt: Scalars['timestamptz']['output'];
 };
@@ -2108,11 +2344,15 @@ export type Analytics_Store_Views_Arr_Rel_Insert_Input = {
 export type Analytics_Store_Views_Avg_Fields = {
   __typename?: 'analytics_store_views_avg_fields';
   durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by avg() on columns of table "analytics.store_views" */
 export type Analytics_Store_Views_Avg_Order_By = {
   durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** Boolean expression to filter rows from the table "analytics.store_views". All fields are combined with a logical 'AND'. */
@@ -2121,14 +2361,24 @@ export type Analytics_Store_Views_Bool_Exp = {
   _and?: InputMaybe<Array<Analytics_Store_Views_Bool_Exp>>;
   _not?: InputMaybe<Analytics_Store_Views_Bool_Exp>;
   _or?: InputMaybe<Array<Analytics_Store_Views_Bool_Exp>>;
+  browser?: InputMaybe<String_Comparison_Exp>;
   city?: InputMaybe<String_Comparison_Exp>;
   country?: InputMaybe<String_Comparison_Exp>;
   creatorID?: InputMaybe<String_Comparison_Exp>;
   date?: InputMaybe<Date_Comparison_Exp>;
+  device?: InputMaybe<String_Comparison_Exp>;
   durationSeconds?: InputMaybe<Int_Comparison_Exp>;
   ipAddress?: InputMaybe<String_Comparison_Exp>;
+  mixpanelDeviceID?: InputMaybe<String_Comparison_Exp>;
+  mpInsertID?: InputMaybe<String_Comparison_Exp>;
+  os?: InputMaybe<String_Comparison_Exp>;
   referrer?: InputMaybe<String_Comparison_Exp>;
+  referringDomain?: InputMaybe<String_Comparison_Exp>;
+  region?: InputMaybe<String_Comparison_Exp>;
+  screenHeight?: InputMaybe<Int_Comparison_Exp>;
+  screenWidth?: InputMaybe<Int_Comparison_Exp>;
   storeID?: InputMaybe<Uuid_Comparison_Exp>;
+  url?: InputMaybe<String_Comparison_Exp>;
   userAgent?: InputMaybe<String_Comparison_Exp>;
   viewedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
 };
@@ -2142,19 +2392,31 @@ export enum Analytics_Store_Views_Constraint {
 /** input type for incrementing numeric columns in table "analytics.store_views" */
 export type Analytics_Store_Views_Inc_Input = {
   durationSeconds?: InputMaybe<Scalars['Int']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** input type for inserting data into table "analytics.store_views" */
 export type Analytics_Store_Views_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
   city?: InputMaybe<Scalars['String']['input']>;
   country?: InputMaybe<Scalars['String']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
   durationSeconds?: InputMaybe<Scalars['Int']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
   referrer?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
   userAgent?: InputMaybe<Scalars['String']['input']>;
   viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
@@ -2163,14 +2425,24 @@ export type Analytics_Store_Views_Insert_Input = {
 export type Analytics_Store_Views_Max_Fields = {
   __typename?: 'analytics_store_views_max_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
   city?: Maybe<Scalars['String']['output']>;
   country?: Maybe<Scalars['String']['output']>;
   creatorID?: Maybe<Scalars['String']['output']>;
   date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
   durationSeconds?: Maybe<Scalars['Int']['output']>;
   ipAddress?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
   referrer?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
   storeID?: Maybe<Scalars['uuid']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
   userAgent?: Maybe<Scalars['String']['output']>;
   viewedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
@@ -2178,14 +2450,24 @@ export type Analytics_Store_Views_Max_Fields = {
 /** order by max() on columns of table "analytics.store_views" */
 export type Analytics_Store_Views_Max_Order_By = {
   ID?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
   city?: InputMaybe<Order_By>;
   country?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
   durationSeconds?: InputMaybe<Order_By>;
   ipAddress?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
   referrer?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
   userAgent?: InputMaybe<Order_By>;
   viewedAt?: InputMaybe<Order_By>;
 };
@@ -2194,14 +2476,24 @@ export type Analytics_Store_Views_Max_Order_By = {
 export type Analytics_Store_Views_Min_Fields = {
   __typename?: 'analytics_store_views_min_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
   city?: Maybe<Scalars['String']['output']>;
   country?: Maybe<Scalars['String']['output']>;
   creatorID?: Maybe<Scalars['String']['output']>;
   date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
   durationSeconds?: Maybe<Scalars['Int']['output']>;
   ipAddress?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
   referrer?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
   storeID?: Maybe<Scalars['uuid']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
   userAgent?: Maybe<Scalars['String']['output']>;
   viewedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
@@ -2209,14 +2501,24 @@ export type Analytics_Store_Views_Min_Fields = {
 /** order by min() on columns of table "analytics.store_views" */
 export type Analytics_Store_Views_Min_Order_By = {
   ID?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
   city?: InputMaybe<Order_By>;
   country?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
   durationSeconds?: InputMaybe<Order_By>;
   ipAddress?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
   referrer?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
   userAgent?: InputMaybe<Order_By>;
   viewedAt?: InputMaybe<Order_By>;
 };
@@ -2240,14 +2542,24 @@ export type Analytics_Store_Views_On_Conflict = {
 /** Ordering options when selecting data from "analytics.store_views". */
 export type Analytics_Store_Views_Order_By = {
   ID?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
   city?: InputMaybe<Order_By>;
   country?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
   durationSeconds?: InputMaybe<Order_By>;
   ipAddress?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
   referrer?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
   storeID?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
   userAgent?: InputMaybe<Order_By>;
   viewedAt?: InputMaybe<Order_By>;
 };
@@ -2262,6 +2574,8 @@ export enum Analytics_Store_Views_Select_Column {
   /** column name */
   Id = 'ID',
   /** column name */
+  Browser = 'browser',
+  /** column name */
   City = 'city',
   /** column name */
   Country = 'country',
@@ -2270,13 +2584,31 @@ export enum Analytics_Store_Views_Select_Column {
   /** column name */
   Date = 'date',
   /** column name */
+  Device = 'device',
+  /** column name */
   DurationSeconds = 'durationSeconds',
   /** column name */
   IpAddress = 'ipAddress',
   /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
+  /** column name */
   Referrer = 'referrer',
   /** column name */
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
   StoreId = 'storeID',
+  /** column name */
+  Url = 'url',
   /** column name */
   UserAgent = 'userAgent',
   /** column name */
@@ -2286,14 +2618,24 @@ export enum Analytics_Store_Views_Select_Column {
 /** input type for updating data in table "analytics.store_views" */
 export type Analytics_Store_Views_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
   city?: InputMaybe<Scalars['String']['input']>;
   country?: InputMaybe<Scalars['String']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
   durationSeconds?: InputMaybe<Scalars['Int']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
   referrer?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
   userAgent?: InputMaybe<Scalars['String']['input']>;
   viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
@@ -2302,33 +2644,45 @@ export type Analytics_Store_Views_Set_Input = {
 export type Analytics_Store_Views_Stddev_Fields = {
   __typename?: 'analytics_store_views_stddev_fields';
   durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by stddev() on columns of table "analytics.store_views" */
 export type Analytics_Store_Views_Stddev_Order_By = {
   durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** aggregate stddev_pop on columns */
 export type Analytics_Store_Views_Stddev_Pop_Fields = {
   __typename?: 'analytics_store_views_stddev_pop_fields';
   durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by stddev_pop() on columns of table "analytics.store_views" */
 export type Analytics_Store_Views_Stddev_Pop_Order_By = {
   durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** aggregate stddev_samp on columns */
 export type Analytics_Store_Views_Stddev_Samp_Fields = {
   __typename?: 'analytics_store_views_stddev_samp_fields';
   durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by stddev_samp() on columns of table "analytics.store_views" */
 export type Analytics_Store_Views_Stddev_Samp_Order_By = {
   durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** Streaming cursor of the table "analytics_store_views" */
@@ -2342,14 +2696,24 @@ export type Analytics_Store_Views_Stream_Cursor_Input = {
 /** Initial value of the column from where the streaming should start */
 export type Analytics_Store_Views_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
   city?: InputMaybe<Scalars['String']['input']>;
   country?: InputMaybe<Scalars['String']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
   durationSeconds?: InputMaybe<Scalars['Int']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
   referrer?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
   storeID?: InputMaybe<Scalars['uuid']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
   userAgent?: InputMaybe<Scalars['String']['input']>;
   viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
@@ -2358,17 +2722,23 @@ export type Analytics_Store_Views_Stream_Cursor_Value_Input = {
 export type Analytics_Store_Views_Sum_Fields = {
   __typename?: 'analytics_store_views_sum_fields';
   durationSeconds?: Maybe<Scalars['Int']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
 };
 
 /** order by sum() on columns of table "analytics.store_views" */
 export type Analytics_Store_Views_Sum_Order_By = {
   durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** update columns of table "analytics.store_views" */
 export enum Analytics_Store_Views_Update_Column {
   /** column name */
   Id = 'ID',
+  /** column name */
+  Browser = 'browser',
   /** column name */
   City = 'city',
   /** column name */
@@ -2378,13 +2748,31 @@ export enum Analytics_Store_Views_Update_Column {
   /** column name */
   Date = 'date',
   /** column name */
+  Device = 'device',
+  /** column name */
   DurationSeconds = 'durationSeconds',
   /** column name */
   IpAddress = 'ipAddress',
   /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
+  /** column name */
   Referrer = 'referrer',
   /** column name */
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
   StoreId = 'storeID',
+  /** column name */
+  Url = 'url',
   /** column name */
   UserAgent = 'userAgent',
   /** column name */
@@ -2404,33 +2792,45 @@ export type Analytics_Store_Views_Updates = {
 export type Analytics_Store_Views_Var_Pop_Fields = {
   __typename?: 'analytics_store_views_var_pop_fields';
   durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by var_pop() on columns of table "analytics.store_views" */
 export type Analytics_Store_Views_Var_Pop_Order_By = {
   durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** aggregate var_samp on columns */
 export type Analytics_Store_Views_Var_Samp_Fields = {
   __typename?: 'analytics_store_views_var_samp_fields';
   durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by var_samp() on columns of table "analytics.store_views" */
 export type Analytics_Store_Views_Var_Samp_Order_By = {
   durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** aggregate variance on columns */
 export type Analytics_Store_Views_Variance_Fields = {
   __typename?: 'analytics_store_views_variance_fields';
   durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
 };
 
 /** order by variance() on columns of table "analytics.store_views" */
 export type Analytics_Store_Views_Variance_Order_By = {
   durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** columns and relationships of "analytics.weekly_store_metrics" */
@@ -6612,6 +7012,10 @@ export type Mutation_Root = {
   delete_analytics_daily_store_metrics?: Maybe<Analytics_Daily_Store_Metrics_Mutation_Response>;
   /** delete single row from the table: "analytics.daily_store_metrics" */
   delete_analytics_daily_store_metrics_by_pk?: Maybe<Analytics_Daily_Store_Metrics>;
+  /** delete data from the table: "analytics.mixpanel_export_jobs" */
+  delete_analytics_mixpanel_export_jobs?: Maybe<Analytics_Mixpanel_Export_Jobs_Mutation_Response>;
+  /** delete single row from the table: "analytics.mixpanel_export_jobs" */
+  delete_analytics_mixpanel_export_jobs_by_pk?: Maybe<Analytics_Mixpanel_Export_Jobs>;
   /** delete data from the table: "analytics.monthly_store_metrics" */
   delete_analytics_monthly_store_metrics?: Maybe<Analytics_Monthly_Store_Metrics_Mutation_Response>;
   /** delete single row from the table: "analytics.monthly_store_metrics" */
@@ -6760,6 +7164,10 @@ export type Mutation_Root = {
   insert_analytics_daily_store_metrics?: Maybe<Analytics_Daily_Store_Metrics_Mutation_Response>;
   /** insert a single row into the table: "analytics.daily_store_metrics" */
   insert_analytics_daily_store_metrics_one?: Maybe<Analytics_Daily_Store_Metrics>;
+  /** insert data into the table: "analytics.mixpanel_export_jobs" */
+  insert_analytics_mixpanel_export_jobs?: Maybe<Analytics_Mixpanel_Export_Jobs_Mutation_Response>;
+  /** insert a single row into the table: "analytics.mixpanel_export_jobs" */
+  insert_analytics_mixpanel_export_jobs_one?: Maybe<Analytics_Mixpanel_Export_Jobs>;
   /** insert data into the table: "analytics.monthly_store_metrics" */
   insert_analytics_monthly_store_metrics?: Maybe<Analytics_Monthly_Store_Metrics_Mutation_Response>;
   /** insert a single row into the table: "analytics.monthly_store_metrics" */
@@ -6921,6 +7329,12 @@ export type Mutation_Root = {
   update_analytics_daily_store_metrics_by_pk?: Maybe<Analytics_Daily_Store_Metrics>;
   /** update multiples rows of table: "analytics.daily_store_metrics" */
   update_analytics_daily_store_metrics_many?: Maybe<Array<Maybe<Analytics_Daily_Store_Metrics_Mutation_Response>>>;
+  /** update data of the table: "analytics.mixpanel_export_jobs" */
+  update_analytics_mixpanel_export_jobs?: Maybe<Analytics_Mixpanel_Export_Jobs_Mutation_Response>;
+  /** update single row of the table: "analytics.mixpanel_export_jobs" */
+  update_analytics_mixpanel_export_jobs_by_pk?: Maybe<Analytics_Mixpanel_Export_Jobs>;
+  /** update multiples rows of table: "analytics.mixpanel_export_jobs" */
+  update_analytics_mixpanel_export_jobs_many?: Maybe<Array<Maybe<Analytics_Mixpanel_Export_Jobs_Mutation_Response>>>;
   /** update data of the table: "analytics.monthly_store_metrics" */
   update_analytics_monthly_store_metrics?: Maybe<Analytics_Monthly_Store_Metrics_Mutation_Response>;
   /** update single row of the table: "analytics.monthly_store_metrics" */
@@ -7249,6 +7663,18 @@ export type Mutation_RootDelete_Analytics_Daily_Store_MetricsArgs = {
 export type Mutation_RootDelete_Analytics_Daily_Store_Metrics_By_PkArgs = {
   ID: Scalars['uuid']['input'];
   creatorID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Analytics_Mixpanel_Export_JobsArgs = {
+  where: Analytics_Mixpanel_Export_Jobs_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Analytics_Mixpanel_Export_Jobs_By_PkArgs = {
+  ID: Scalars['Int']['input'];
 };
 
 
@@ -7699,6 +8125,20 @@ export type Mutation_RootInsert_Analytics_Daily_Store_MetricsArgs = {
 export type Mutation_RootInsert_Analytics_Daily_Store_Metrics_OneArgs = {
   object: Analytics_Daily_Store_Metrics_Insert_Input;
   on_conflict?: InputMaybe<Analytics_Daily_Store_Metrics_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Analytics_Mixpanel_Export_JobsArgs = {
+  objects: Array<Analytics_Mixpanel_Export_Jobs_Insert_Input>;
+  on_conflict?: InputMaybe<Analytics_Mixpanel_Export_Jobs_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Analytics_Mixpanel_Export_Jobs_OneArgs = {
+  object: Analytics_Mixpanel_Export_Jobs_Insert_Input;
+  on_conflict?: InputMaybe<Analytics_Mixpanel_Export_Jobs_On_Conflict>;
 };
 
 
@@ -8313,6 +8753,28 @@ export type Mutation_RootUpdate_Analytics_Daily_Store_Metrics_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Analytics_Daily_Store_Metrics_ManyArgs = {
   updates: Array<Analytics_Daily_Store_Metrics_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Mixpanel_Export_JobsArgs = {
+  _inc?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Inc_Input>;
+  _set?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Set_Input>;
+  where: Analytics_Mixpanel_Export_Jobs_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Mixpanel_Export_Jobs_By_PkArgs = {
+  _inc?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Inc_Input>;
+  _set?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Set_Input>;
+  pk_columns: Analytics_Mixpanel_Export_Jobs_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Mixpanel_Export_Jobs_ManyArgs = {
+  updates: Array<Analytics_Mixpanel_Export_Jobs_Updates>;
 };
 
 
@@ -12057,6 +12519,12 @@ export type Query_Root = {
   analytics_daily_store_metrics_aggregate: Analytics_Daily_Store_Metrics_Aggregate;
   /** fetch data from the table: "analytics.daily_store_metrics" using primary key columns */
   analytics_daily_store_metrics_by_pk?: Maybe<Analytics_Daily_Store_Metrics>;
+  /** fetch data from the table: "analytics.mixpanel_export_jobs" */
+  analytics_mixpanel_export_jobs: Array<Analytics_Mixpanel_Export_Jobs>;
+  /** fetch aggregated fields from the table: "analytics.mixpanel_export_jobs" */
+  analytics_mixpanel_export_jobs_aggregate: Analytics_Mixpanel_Export_Jobs_Aggregate;
+  /** fetch data from the table: "analytics.mixpanel_export_jobs" using primary key columns */
+  analytics_mixpanel_export_jobs_by_pk?: Maybe<Analytics_Mixpanel_Export_Jobs>;
   /** fetch data from the table: "analytics.monthly_store_metrics" */
   analytics_monthly_store_metrics: Array<Analytics_Monthly_Store_Metrics>;
   /** fetch aggregated fields from the table: "analytics.monthly_store_metrics" */
@@ -12251,6 +12719,7 @@ export type Query_Root = {
   requests_responses_by_pk?: Maybe<Requests_Responses>;
   store: Store;
   storeCategories: Array<StoreCategory>;
+  storeViews: Array<StoreView>;
   /** fetch data from the table: "store.categories" */
   store_categories: Array<Store_Categories>;
   /** fetch aggregated fields from the table: "store.categories" */
@@ -12313,6 +12782,29 @@ export type Query_RootAnalytics_Daily_Store_Metrics_AggregateArgs = {
 export type Query_RootAnalytics_Daily_Store_Metrics_By_PkArgs = {
   ID: Scalars['uuid']['input'];
   creatorID: Scalars['String']['input'];
+};
+
+
+export type Query_RootAnalytics_Mixpanel_Export_JobsArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Mixpanel_Export_Jobs_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Mixpanel_Export_Jobs_Order_By>>;
+  where?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Bool_Exp>;
+};
+
+
+export type Query_RootAnalytics_Mixpanel_Export_Jobs_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Mixpanel_Export_Jobs_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Mixpanel_Export_Jobs_Order_By>>;
+  where?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Bool_Exp>;
+};
+
+
+export type Query_RootAnalytics_Mixpanel_Export_Jobs_By_PkArgs = {
+  ID: Scalars['Int']['input'];
 };
 
 
@@ -13043,6 +13535,11 @@ export type Query_RootStoreArgs = {
 
 export type Query_RootStoreCategoriesArgs = {
   storeID: Scalars['String']['input'];
+};
+
+
+export type Query_RootStoreViewsArgs = {
+  period: Scalars['Int']['input'];
 };
 
 
@@ -15778,6 +16275,14 @@ export type Subscription_Root = {
   analytics_daily_store_metrics_by_pk?: Maybe<Analytics_Daily_Store_Metrics>;
   /** fetch data from the table in a streaming manner: "analytics.daily_store_metrics" */
   analytics_daily_store_metrics_stream: Array<Analytics_Daily_Store_Metrics>;
+  /** fetch data from the table: "analytics.mixpanel_export_jobs" */
+  analytics_mixpanel_export_jobs: Array<Analytics_Mixpanel_Export_Jobs>;
+  /** fetch aggregated fields from the table: "analytics.mixpanel_export_jobs" */
+  analytics_mixpanel_export_jobs_aggregate: Analytics_Mixpanel_Export_Jobs_Aggregate;
+  /** fetch data from the table: "analytics.mixpanel_export_jobs" using primary key columns */
+  analytics_mixpanel_export_jobs_by_pk?: Maybe<Analytics_Mixpanel_Export_Jobs>;
+  /** fetch data from the table in a streaming manner: "analytics.mixpanel_export_jobs" */
+  analytics_mixpanel_export_jobs_stream: Array<Analytics_Mixpanel_Export_Jobs>;
   /** fetch data from the table: "analytics.monthly_store_metrics" */
   analytics_monthly_store_metrics: Array<Analytics_Monthly_Store_Metrics>;
   /** fetch aggregated fields from the table: "analytics.monthly_store_metrics" */
@@ -16097,6 +16602,36 @@ export type Subscription_RootAnalytics_Daily_Store_Metrics_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Analytics_Daily_Store_Metrics_Stream_Cursor_Input>>;
   where?: InputMaybe<Analytics_Daily_Store_Metrics_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Mixpanel_Export_JobsArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Mixpanel_Export_Jobs_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Mixpanel_Export_Jobs_Order_By>>;
+  where?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Mixpanel_Export_Jobs_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Mixpanel_Export_Jobs_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Mixpanel_Export_Jobs_Order_By>>;
+  where?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Mixpanel_Export_Jobs_By_PkArgs = {
+  ID: Scalars['Int']['input'];
+};
+
+
+export type Subscription_RootAnalytics_Mixpanel_Export_Jobs_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Analytics_Mixpanel_Export_Jobs_Stream_Cursor_Input>>;
+  where?: InputMaybe<Analytics_Mixpanel_Export_Jobs_Bool_Exp>;
 };
 
 
@@ -17804,6 +18339,15 @@ export type StoreThemesQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type StoreThemesQuery = { __typename?: 'query_root', store_theme: Array<{ __typename?: 'store_theme', ID: number, createdAt: any, name: string }> };
 
+export type StoreViewFragment = { __typename?: 'StoreView', ID: string, storeID: string, creatorID: string, referrer?: string | null, viewedAt: any, date: any, durationSeconds?: number | null, country?: string | null, city?: string | null, region?: string | null, os?: string | null, browser?: string | null, device?: string | null, screenHeight?: number | null, screenWidth?: number | null, mixpanelDeviceID?: string | null, referringDomain?: string | null, url?: string | null, mpInsertID?: string | null };
+
+export type GetStoreViewsQueryVariables = Exact<{
+  period: Scalars['Int']['input'];
+}>;
+
+
+export type GetStoreViewsQuery = { __typename?: 'query_root', storeViews: Array<{ __typename?: 'StoreView', ID: string, storeID: string, creatorID: string, referrer?: string | null, viewedAt: any, date: any, durationSeconds?: number | null, country?: string | null, city?: string | null, region?: string | null, os?: string | null, browser?: string | null, device?: string | null, screenHeight?: number | null, screenWidth?: number | null, mixpanelDeviceID?: string | null, referringDomain?: string | null, url?: string | null, mpInsertID?: string | null }> };
+
 export type TipsFragment = { __typename?: 'tips_tips', ID: any, amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string };
 
 export type TipsAggregateFragment = { __typename?: 'tips_tips_aggregate', aggregate?: { __typename?: 'tips_tips_aggregate_fields', count: number, sum?: { __typename?: 'tips_tips_sum_fields', amount?: number | null } | null, avg?: { __typename?: 'tips_tips_avg_fields', amount?: number | null } | null } | null };
@@ -18101,6 +18645,29 @@ export const StoreThemeFragmentDoc = gql`
   ID
   createdAt
   name
+}
+    `;
+export const StoreViewFragmentDoc = gql`
+    fragment StoreView on StoreView {
+  ID
+  storeID
+  creatorID
+  referrer
+  viewedAt
+  date
+  durationSeconds
+  country
+  city
+  region
+  os
+  browser
+  device
+  screenHeight
+  screenWidth
+  mixpanelDeviceID
+  referringDomain
+  url
+  mpInsertID
 }
     `;
 export const TipsFragmentDoc = gql`
@@ -18800,6 +19367,41 @@ export function useStoreThemesLazyQuery(baseOptions?: Apollo.LazyQueryHookOption
 export type StoreThemesQueryHookResult = ReturnType<typeof useStoreThemesQuery>;
 export type StoreThemesLazyQueryHookResult = ReturnType<typeof useStoreThemesLazyQuery>;
 export type StoreThemesQueryResult = Apollo.QueryResult<StoreThemesQuery, StoreThemesQueryVariables>;
+export const GetStoreViewsDocument = gql`
+    query GetStoreViews($period: Int!) {
+  storeViews(period: $period) {
+    ...StoreView
+  }
+}
+    ${StoreViewFragmentDoc}`;
+
+/**
+ * __useGetStoreViewsQuery__
+ *
+ * To run a query within a React component, call `useGetStoreViewsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetStoreViewsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetStoreViewsQuery({
+ *   variables: {
+ *      period: // value for 'period'
+ *   },
+ * });
+ */
+export function useGetStoreViewsQuery(baseOptions: Apollo.QueryHookOptions<GetStoreViewsQuery, GetStoreViewsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetStoreViewsQuery, GetStoreViewsQueryVariables>(GetStoreViewsDocument, options);
+      }
+export function useGetStoreViewsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetStoreViewsQuery, GetStoreViewsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetStoreViewsQuery, GetStoreViewsQueryVariables>(GetStoreViewsDocument, options);
+        }
+export type GetStoreViewsQueryHookResult = ReturnType<typeof useGetStoreViewsQuery>;
+export type GetStoreViewsLazyQueryHookResult = ReturnType<typeof useGetStoreViewsLazyQuery>;
+export type GetStoreViewsQueryResult = Apollo.QueryResult<GetStoreViewsQuery, GetStoreViewsQueryVariables>;
 export const GetTipsDocument = gql`
     query getTips($creatorID: String_comparison_exp!) {
   tips_tips(where: {creatorID: $creatorID}) {

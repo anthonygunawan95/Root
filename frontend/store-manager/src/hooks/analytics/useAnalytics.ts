@@ -1,24 +1,23 @@
-import { useCreatorAnalyticsLazyQuery } from "@/queries/generated/graphql";
-import { useAuthState } from "@/state";
+import { useGetStoreViewsLazyQuery } from '@/queries/generated/graphql'
+import { useAuthState } from '@/state'
 
 export const useAnalytics = () => {
-  const [_getCreatorAnalytics, { loading, error, data }] =
-    useCreatorAnalyticsLazyQuery();
+  const [_getStoreViews, { loading, error, data }] = useGetStoreViewsLazyQuery()
 
-  const getCreatorAnalytics = async () => {
+  const getStoreViews = async (period: number) => {
     try {
-      const res = await _getCreatorAnalytics();
-      return res.data?.creatorAnalytics;
+      const res = await _getStoreViews({ variables: { period } })
+      return res.data?.storeViews
     } catch (error) {
-      console.error(error);
-      return null;
+      console.error(error)
+      return null
     }
-  };
+  }
 
   return {
-    getCreatorAnalytics,
+    getStoreViews,
     loading,
     data,
     error,
-  };
-};
+  }
+}

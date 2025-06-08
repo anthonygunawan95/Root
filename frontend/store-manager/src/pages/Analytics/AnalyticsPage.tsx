@@ -12,12 +12,12 @@ import { AnalyticsMostViewedProducts } from '@/features/analytics/components/Ana
 import { AnalyticsAudienceLocations } from '@/features/analytics/components/AnalyticsAudienceLocations'
 import { AnalyticsPrimeTime } from '@/features/analytics/components/AnalyticsPrimeTime'
 export const AnalyticsPage = () => {
-  const { getCreatorAnalytics, loading, data, error } = useAnalytics()
+  const { getStoreViews, loading, data, error } = useAnalytics()
   const { isAuthenticated } = useAuthState()
 
   useEffect(() => {
     if (isAuthenticated) {
-      getCreatorAnalytics()
+      getStoreViews(30)
     }
   }, [isAuthenticated])
 
