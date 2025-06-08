@@ -16,6 +16,7 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/api/auth"
 	"github.com/RootCreatorID/monorepo/backend/api/graph/model"
 	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 // CreateStore is the resolver for the createStore field.
@@ -1358,6 +1359,70 @@ func (r *queryResolver) CreatorAnalytics(ctx context.Context) (*model.CreatorAna
 		Revenues:     revenues,
 		Contributors: contributorsArr,
 	}, nil
+}
+
+// StoreAnalytics implements QueryResolver.
+func (r *queryResolver) StoreViews(ctx context.Context, period int) ([]*model.StoreView, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// get store views
+	analytics, err := r.analytics.GetStoreViews(ctx, u.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	// convert analytics to model.StoreAnalytics
+	storeAnalytics := make([]*model.StoreView, 0)
+	for _, v := range analytics {
+		var referrer *string
+		if v.Referrer.Valid {
+			referrer = &v.Referrer.String
+		}
+
+		dtz := pgtype.Timestamptz{
+			Time:  v.Date.Time,
+			Valid: true,
+		}
+
+		sv := model.StoreView{
+			ID:               UUIDToString(v.ID),
+			StoreID:          UUIDToString(v.StoreID),
+			CreatorID:        v.CreatorID,
+			Referrer:         referrer,
+			ViewedAt:         TimestampToString(v.ViewedAt),
+			Date:             TimestampToString(dtz),
+			Country:          &v.Country.String,
+			City:             &v.City.String,
+			Region:           &v.Region.String,
+			Os:               &v.Os.String,
+			Browser:          &v.Browser.String,
+			Device:           &v.Device.String,
+			MixpanelDeviceID: &v.MixpanelDeviceID.String,
+			ReferringDomain:  &v.ReferringDomain.String,
+			URL:              &v.Url.String,
+		}
+
+		if v.ScreenHeight.Valid {
+			d := int(v.ScreenHeight.Int32)
+			sv.ScreenHeight = &d
+		}
+		if v.DurationSeconds.Valid {
+			d := int(v.DurationSeconds.Int32)
+			sv.DurationSeconds = &d
+		}
+		if v.ScreenWidth.Valid {
+			d := int(v.ScreenWidth.Int32)
+			sv.ScreenWidth = &d
+		}
+
+		storeAnalytics = append(storeAnalytics, &sv)
+	}
+
+	return storeAnalytics, nil
 }
 
 // Mutation returns MutationResolver implementation.

@@ -16,16 +16,10 @@ export const StorePage = () => {
 
   // track store view
   const { slug } = useParams()
-  const { trackStoreView } = useTracking()
   useEffect(() => {
-    const track = async (slug: string) => {
-      await trackStoreView(slug)
-    }
-
     // track store view
     if (slug) {
-      track(slug)
-      tracker.track("Page View", { "creator_slug": slug,"theme_id": themeId })
+      tracker.track('Page View', { creator_slug: slug, theme_id: themeId })
     }
   }, [slug])
 

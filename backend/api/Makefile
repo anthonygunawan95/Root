@@ -31,7 +31,7 @@ deploy-staging:
 
 deploy-mixpanel-job:
 	$(MAKE) _cp
-	$(MAKE) -f ../gcp/Makefile _deploy-job NAME=mixpanel-job DOCKERFILE_NAME=cmd/mixpanel/Dockerfile
+	$(MAKE) -f ../gcp/Makefile _deploy NAME=mixpanel-job DOCKERFILE_NAME=cmd/mixpanel/Dockerfile
 	$(MAKE) _rm
 
 .PHONY: _cp _rm auth deploy-production-windows deploy-production deploy-staging

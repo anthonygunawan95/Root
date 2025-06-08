@@ -223,6 +223,28 @@ type StoreCategory struct {
 	Category string `json:"category"`
 }
 
+type StoreView struct {
+	ID               string  `json:"ID"`
+	StoreID          string  `json:"storeID"`
+	CreatorID        string  `json:"creatorID"`
+	Referrer         *string `json:"referrer,omitempty"`
+	ViewedAt         string  `json:"viewedAt"`
+	Date             string  `json:"date"`
+	DurationSeconds  *int    `json:"durationSeconds,omitempty"`
+	Country          *string `json:"country,omitempty"`
+	City             *string `json:"city,omitempty"`
+	Region           *string `json:"region,omitempty"`
+	Os               *string `json:"os,omitempty"`
+	Browser          *string `json:"browser,omitempty"`
+	Device           *string `json:"device,omitempty"`
+	ScreenHeight     *int    `json:"screenHeight,omitempty"`
+	ScreenWidth      *int    `json:"screenWidth,omitempty"`
+	MixpanelDeviceID *string `json:"mixpanelDeviceID,omitempty"`
+	ReferringDomain  *string `json:"referringDomain,omitempty"`
+	URL              *string `json:"url,omitempty"`
+	MpInsertID       *string `json:"mpInsertID,omitempty"`
+}
+
 type Tip struct {
 	ID          string  `json:"id"`
 	UserEmail   string  `json:"userEmail"`

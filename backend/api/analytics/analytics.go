@@ -49,6 +49,7 @@ func (a *Analytics) CreateStoreView(ctx context.Context, ip string, userAgent st
 	// find store id by slug
 	store, err := a.db.GetStoreBySlug(ctx, slug)
 	if err != nil {
+		log.Println("error finding store by slug: ", err, slug)
 		*logger = *logger.With("error", err)
 		return err
 	}
@@ -88,6 +89,7 @@ func (a *Analytics) CreateStoreView(ctx context.Context, ip string, userAgent st
 		MpInsertID:       dbtype.New(mpInsertID).Text(),
 	})
 	if err != nil {
+		log.Println("error creating store view: ", err)
 		*logger = *logger.With("error", err)
 		return err
 	}
@@ -137,23 +139,21 @@ func (a *Analytics) SaveMixpanelEvents(ctx context.Context, events []mixpanel.Mi
 		// find creator id by distinct id
 		store, err := a.db.GetStoreBySlug(ctx, storeSlug)
 		if err != nil {
-			return err
+			log.Println("error finding store by slug: ", err, storeSlug)
+			continue
 		}
 
-		log.Println("timestamp: ", event.Properties.Time, event.Properties.Time*1000)
 		// Convert milliseconds to time.Time
 		timestamp := time.UnixMilli(int64(event.Properties.Time))
 		// Convert to PostgreSQL timestamp with time zone format
 		viewed_at := timestamp.Format("2006-01-02 15:04:05.999999999Z07:00")
 		date := timestamp
 
-		log.Println("viewed_at: ", viewed_at)
-		log.Println("date: ", date)
-
 		// create store view
 		err = a.CreateStoreView(ctx, "", "", storeSlug, event.Properties.InitialReferrer, event.Properties.City, event.Properties.MPCountryCode, viewed_at, date, event.Properties.Region, event.Properties.DeviceID, event.Properties.OS, event.Properties.Browser, event.Properties.ScreenHeight, event.Properties.ScreenWidth, event.Properties.DeviceID, store.CreatorID, event.Properties.InitialReferringDomain, event.Properties.CurrentURL, event.Properties.InsertID)
 		if err != nil {
-			return err
+			log.Println("error creating store view: ", err)
+			continue
 		}
 	}
 
