@@ -67,6 +67,21 @@ func (s *Store) GetStoreByID(ctx context.Context, id string) (*db.StoreStore, er
 	return &store, nil
 }
 
+// Get store by creator ID
+func (s *Store) GetStoreByCreatorID(ctx context.Context, creatorID string) (*db.StoreStore, error) {
+	sl := s.logger.With("creator_id", creatorID)
+
+	defer sl.Info("get store by creator ID")
+
+	// get store from the database.
+	store, err := s.db.GetStoreByCreatorID(ctx, creatorID)
+	if err != nil {
+		*sl = *sl.With("error", fmt.Sprintf("failed to get store: %v", err))
+		return nil, err
+	}
+	return &store, nil
+}
+
 // Update theme
 func (s *Store) UpdateTheme(ctx context.Context, storeID string, themeID int) error {
 	sl := s.logger.With("store_id", storeID, "theme_id", themeID)

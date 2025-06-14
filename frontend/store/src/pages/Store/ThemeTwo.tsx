@@ -120,7 +120,7 @@ export const ThemeTwo = ({ store }: Props) => {
               </div>
             </div>
 
-            <div className="space-y-4 mt-4 md:space-y-6">
+            <div className="space-y-4 mt-4 md:space-y-6 flex flex-col gap-4">
               {filteredProducts.map((product) => (
                 <div
                   className="flex flex-col bg-white p-2 rounded-lg border border-[#444444] overflow-hidden cursor-pointer w-full"

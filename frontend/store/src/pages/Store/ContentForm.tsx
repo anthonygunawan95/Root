@@ -116,7 +116,10 @@ export const ContentForm = () => {
     selectedProduct.discount
 
   const showFree = selectedProduct && selectedProduct.price === 0
-  console.log('free: ', showFree)
+
+  // description
+  const description =
+    selectedProduct?.description || selectedProduct?.shortDescription || ''
 
   if (!selectedProduct) return null
 
@@ -181,9 +184,7 @@ export const ContentForm = () => {
 
           {/** description */}
           <div className="h-full p-4 overflow-auto">
-            <p className="text-sm text-black-700">
-              {selectedProduct.description}
-            </p>
+            <p className="text-sm text-black-700">{description}</p>
           </div>
           <div className="flex flex-col gap-2 px-4 bg-white w-full">
             <div className="flex flex-col gap-1">

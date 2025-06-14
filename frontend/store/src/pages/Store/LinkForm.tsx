@@ -33,6 +33,10 @@ export const LinkForm = () => {
     track()
   }, [selectedProduct])
 
+  // description
+  const description =
+    selectedProduct?.description || selectedProduct?.shortDescription || ''
+
   if (!selectedProduct) return null
 
   return (
@@ -62,9 +66,7 @@ export const LinkForm = () => {
 
           {/** description */}
           <div className="h-full p-4 overflow-auto">
-            <p className="text-sm text-black-700">
-              {selectedProduct.description}
-            </p>
+            <p className="text-sm text-black-700">{description}</p>
           </div>
           <div className="flex flex-col gap-2 px-4 fixed bg-white bottom-0 py-4 w-full">
             <Button

@@ -3,30 +3,35 @@ import { DataTable } from '@setia/ui'
 import { useMemo, useState } from 'react'
 import { useAuthState } from '@/state'
 import StatusFilter from '@/components/StatusFilter'
+import { useAnalyticsState } from '../hooks/useAnalyticsState'
 
 type Props = {}
 
 export default function AnalyticsHeading() {
-  const [selectedTimeframe, setSelectedTimeframe] = useState('7days')
-  const [selectedView, setSelectedView] = useState('overview')
+  const {
+    selectedTimeframe,
+    selectedView,
+    setSelectedTimeframe,
+    setSelectedView,
+  } = useAnalyticsState()
   const { firstName } = useAuthState()
 
   const timeframes = [
     {
       label: 'Last 7 Days',
-      value: '7days',
+      value: '7',
     },
     {
       label: 'Last 2 Weeks',
-      value: '2weeks',
+      value: '14',
     },
     {
       label: 'Last 30 Days',
-      value: '30days',
+      value: '30',
     },
     {
       label: 'Last Month',
-      value: 'lastmonth',
+      value: '31',
     },
   ]
 
@@ -47,24 +52,6 @@ export default function AnalyticsHeading() {
 
   // status
   const [selectedStatus, setSelectedStatus] = useState('7')
-  const statuses = [
-    {
-      label: 'Last 7 Days',
-      value: '7',
-    },
-    {
-      label: 'Last 2 Weeks',
-      value: '14',
-    },
-    {
-      label: 'Last 30 Days',
-      value: '30',
-    },
-    {
-      label: 'Last Month',
-      value: '31',
-    },
-  ]
 
   return (
     <div className="p-6">
@@ -74,7 +61,7 @@ export default function AnalyticsHeading() {
             title={`Hey ${firstName},`}
             subtitle="What tool are you using?"
           />
-          <div className="px-4 py-3 bg-gray-200 rounded-3xl inline-flex items-start gap-3">
+          <div className="px-4 py-3 bg-gray-100 rounded-3xl inline-flex items-start gap-3">
             {views.map(({ label, value }) => (
               <div
                 key={value}
@@ -109,9 +96,9 @@ export default function AnalyticsHeading() {
         </div>
         <div className="flex items-center">
           <StatusFilter
-            statuses={statuses}
-            selectedStatus={selectedStatus}
-            handleStatusChange={setSelectedStatus}
+            statuses={timeframes}
+            selectedStatus={selectedTimeframe}
+            handleStatusChange={setSelectedTimeframe}
             data={[]}
           />
         </div>

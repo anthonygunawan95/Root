@@ -1,6 +1,6 @@
 export const AnalyticsPrimeTime = () => {
   return (
-    <div className="self-stretch p-4 bg-gray-200 rounded-3xl inline-flex flex-col justify-start items-start gap-6 overflow-hidden">
+    <div className="self-stretch p-4 bg-gray-100 rounded-3xl inline-flex flex-col justify-start items-start gap-6 overflow-hidden">
       <div className="self-stretch inline-flex justify-between items-start">
         <div className="justify-start text-zinc-800 text-xl font-bold font-['Inter'] leading-9">
           Prime Time

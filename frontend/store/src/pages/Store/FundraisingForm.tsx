@@ -1,14 +1,9 @@
-import {
-  CreateFundraisingCampaignInput,
-  CreateFundraisingContributionInput,
-} from '@/queries/generated/graphql'
 import { useStoreState } from '@/state'
 import { useTracking } from '@/state/analytics/useTracking'
 import { getUserEmail } from '@/utils/userEmail'
 import {
   Button,
   Checkbox,
-  formatDate,
   formatDateDDMMYYYY,
   formatIDR,
   Input,
@@ -16,7 +11,7 @@ import {
 } from '@setia/ui'
 import { XIcon } from 'lucide-react'
 import { useRef } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 export const FundraisingForm = () => {
   const {
@@ -70,6 +65,10 @@ export const FundraisingForm = () => {
   }
 
   const formRef = useRef<HTMLDivElement>(null)
+
+  // description
+  const description =
+    selectedProduct?.description || selectedProduct?.shortDescription || ''
 
   if (!selectedProduct) return null
 
@@ -128,9 +127,7 @@ export const FundraisingForm = () => {
 
           {/** description */}
           <div className="h-full p-4">
-            <p className="text-sm text-black-700">
-              {selectedProduct.description}
-            </p>
+            <p className="text-sm text-black-700">{description}</p>
           </div>
         </div>
         <div className="flex flex-col gap-2 px-4 fixed bg-white bottom-0 py-4 w-full">

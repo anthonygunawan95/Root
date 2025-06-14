@@ -144,6 +144,7 @@ type Product struct {
 	ID               string        `json:"id"`
 	StoreID          string        `json:"storeID"`
 	Name             string        `json:"name"`
+	ImageURL         *string       `json:"imageURL,omitempty"`
 	Description      *string       `json:"description,omitempty"`
 	ShortDescription *string       `json:"shortDescription,omitempty"`
 	Price            *float64      `json:"price,omitempty"`
@@ -154,6 +155,13 @@ type Product struct {
 	PublishedAt      *string       `json:"publishedAt,omitempty"`
 	CreatedAt        string        `json:"createdAt"`
 	UpdatedAt        string        `json:"updatedAt"`
+}
+
+type ProductView struct {
+	Product *Product `json:"product"`
+	Views   int      `json:"views"`
+	Clicks  int      `json:"clicks"`
+	Revenue int      `json:"revenue"`
 }
 
 type ProductWithTips struct {

@@ -1425,6 +1425,89 @@ func (r *queryResolver) StoreViews(ctx context.Context, period int) ([]*model.St
 	return storeAnalytics, nil
 }
 
+// ProductViews implements QueryResolver.
+func (r *queryResolver) ProductViews(ctx context.Context, period int) ([]*model.ProductView, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// get store
+	store, err := r.store.GetStoreByCreatorID(ctx, u.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	// get products
+	products, err := r.store.GetProducts(ctx, store.Slug)
+	if err != nil {
+		return nil, err
+	}
+
+	// get product views
+	analytics, err := r.analytics.GetProductViews(ctx, u.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	// get all orders
+	orders, err := r.payment.GetPaymentOrders(ctx, u.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	// convert products to model.Product
+	productsModel := make([]*model.Product, 0)
+	for _, v := range products {
+		productsModel = append(productsModel, &model.Product{
+			ID:       UUIDToString(v.ID),
+			Name:     v.Name,
+			ImageURL: &v.ImageURL.String,
+			Type:     model.ProductType(v.Type.ProductType),
+		})
+	}
+
+	// convert orders to map[productID] -> total amount
+	ordersMap := make(map[string]int)
+	clicksMap := make(map[string]int)
+	for _, v := range orders {
+		amt, _ := v.Amount.Int64Value()
+		if _, ok := ordersMap[UUIDToString(v.ProductID)]; !ok {
+			ordersMap[UUIDToString(v.ProductID)] = int(amt.Int64)
+			clicksMap[UUIDToString(v.ProductID)] = 1
+		} else {
+			ordersMap[UUIDToString(v.ProductID)] += int(amt.Int64)
+			clicksMap[UUIDToString(v.ProductID)]++
+		}
+	}
+
+	// convert analytics to map[productID] -> total views
+	viewsMap := make(map[string]int)
+	for _, v := range analytics {
+		if _, ok := viewsMap[UUIDToString(v.ProductID)]; !ok {
+			viewsMap[UUIDToString(v.ProductID)] = 1
+			log.Println(UUIDToString(v.ProductID), "viewsMap[UUIDToString(v.ProductID)]: ", viewsMap[UUIDToString(v.ProductID)])
+		} else {
+			viewsMap[UUIDToString(v.ProductID)]++
+			log.Println("viewsMap[UUIDToString(v.ProductID)]: ", viewsMap[UUIDToString(v.ProductID)])
+		}
+	}
+
+	// convert analytics to model.ProductView
+	productViewsModel := make([]*model.ProductView, 0)
+	for _, v := range productsModel {
+		productViewsModel = append(productViewsModel, &model.ProductView{
+			Product: v,
+			Views:   viewsMap[v.ID],
+			Clicks:  clicksMap[v.ID],
+			Revenue: ordersMap[v.ID],
+		})
+	}
+
+	return productViewsModel, nil
+}
+
 // Mutation returns MutationResolver implementation.
 func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
 

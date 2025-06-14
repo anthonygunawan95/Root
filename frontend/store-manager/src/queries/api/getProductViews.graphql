@@ -1,0 +1,17 @@
+fragment ProductView on ProductView {
+  product {
+    id
+    name
+    imageURL
+    type
+  }
+  views
+  clicks
+  revenue
+}
+
+query GetProductViews($period: Int!) {
+  productViews(period: $period) {
+    ...ProductView
+  }
+}

@@ -30,6 +30,7 @@ type Query {
   # analytics
   creatorAnalytics: CreatorAnalytics!
   storeViews(period: Int!): [StoreView!]!
+  productViews(period: Int!): [ProductView!]!
 }
 
 type CreatorAnalytics {
@@ -38,6 +39,13 @@ type CreatorAnalytics {
   revenues: Int!
   orders: Int!
   contributors: [AnalyticsContributor!]!
+}
+
+type ProductView {
+  product: Product!
+  views: Int!
+  clicks: Int!
+  revenue: Int!
 }
 
 type StoreView {
@@ -404,6 +412,7 @@ type Product {
   id: ID!
   storeID: ID!
   name: String!
+  imageURL: String
   description: String
   shortDescription: String
   price: Float

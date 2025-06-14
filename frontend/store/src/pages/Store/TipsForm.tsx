@@ -97,6 +97,10 @@ export const TipsForm = () => {
     }
   }
 
+  // description
+  const description =
+    selectedProduct?.description || selectedProduct?.shortDescription || ''
+
   if (!selectedProduct) return null
 
   const totalFund =
@@ -136,9 +140,7 @@ export const TipsForm = () => {
 
           {/** description */}
           <div className="h-full p-4">
-            <p className="text-sm text-black-700">
-              {selectedProduct.description}
-            </p>
+            <p className="text-sm text-black-700">{description}</p>
           </div>
           <div className="flex flex-col gap-2 px-4 bg-white bottom-0 py-4 w-full">
             <div className="flex flex-col gap-1">

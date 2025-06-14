@@ -1,6 +1,16 @@
+import { useMemo } from 'react'
+import { useAnalyticsState } from '../hooks/useAnalyticsState'
+import { formatIDR } from '@setia/ui'
+
 export const AnalyticsTotalIncome = () => {
+  const { productViews } = useAnalyticsState()
+
+  const totalIncome = useMemo(() => {
+    return productViews.reduce((acc, curr) => acc + curr.revenue, 0)
+  }, [productViews])
+
   return (
-    <div className="self-stretch p-4 bg-gray-200 rounded-3xl inline-flex flex-col justify-between items-start overflow-hidden">
+    <div className="self-stretch p-4 bg-gray-100 rounded-3xl inline-flex flex-col justify-between items-start overflow-hidden">
       <div className="self-stretch flex flex-col justify-start items-start gap-2">
         <div className="self-stretch justify-start text-zinc-800 text-xl font-bold font-['Inter'] leading-9">
           Total Income
@@ -19,7 +29,7 @@ export const AnalyticsTotalIncome = () => {
           total earnings
         </div>
         <div className="text-right justify-start text-green-700 text-4xl font-bold font-['Inter'] leading-10">
-          3.450.000
+          {formatIDR(totalIncome)}
         </div>
       </div>
     </div>

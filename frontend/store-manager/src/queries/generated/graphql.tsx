@@ -416,6 +416,7 @@ export type Product = {
   description?: Maybe<Scalars['String']['output']>;
   discount?: Maybe<Scalars['Int']['output']>;
   id: Scalars['ID']['output'];
+  imageURL?: Maybe<Scalars['String']['output']>;
   metadata?: Maybe<Scalars['JSON']['output']>;
   name: Scalars['String']['output'];
   price?: Maybe<Scalars['Float']['output']>;
@@ -446,6 +447,14 @@ export enum ProductType {
   Tips = 'tips'
 }
 
+export type ProductView = {
+  __typename?: 'ProductView';
+  clicks: Scalars['Int']['output'];
+  product: Product;
+  revenue: Scalars['Int']['output'];
+  views: Scalars['Int']['output'];
+};
+
 export type ProductWithTips = {
   __typename?: 'ProductWithTips';
   createdAt: Scalars['DateTime']['output'];
@@ -469,6 +478,7 @@ export type Query = {
   payPerViewContent: PayPerViewContent;
   ping: Scalars['String']['output'];
   product: Product;
+  productViews: Array<ProductView>;
   products: Array<Product>;
   store: Store;
   storeCategories: Array<StoreCategory>;
@@ -497,6 +507,11 @@ export type QueryPayPerViewContentArgs = {
 
 export type QueryProductArgs = {
   ID: Scalars['String']['input'];
+};
+
+
+export type QueryProductViewsArgs = {
+  period: Scalars['Int']['input'];
 };
 
 
@@ -12668,6 +12683,7 @@ export type Query_Root = {
   payments_withdrawals_by_pk?: Maybe<Payments_Withdrawals>;
   ping: Scalars['String']['output'];
   product: Product;
+  productViews: Array<ProductView>;
   products: Array<Product>;
   /** fetch data from the table: "profile.service_fees" */
   profile_service_fees: Array<Profile_Service_Fees>;
@@ -13336,6 +13352,11 @@ export type Query_RootPayments_Withdrawals_By_PkArgs = {
 
 export type Query_RootProductArgs = {
   ID: Scalars['String']['input'];
+};
+
+
+export type Query_RootProductViewsArgs = {
+  period: Scalars['Int']['input'];
 };
 
 
@@ -18309,6 +18330,15 @@ export type GetProductQueryVariables = Exact<{
 
 export type GetProductQuery = { __typename?: 'query_root', store_products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }> };
 
+export type ProductViewFragment = { __typename?: 'ProductView', views: number, clicks: number, revenue: number, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } };
+
+export type GetProductViewsQueryVariables = Exact<{
+  period: Scalars['Int']['input'];
+}>;
+
+
+export type GetProductViewsQuery = { __typename?: 'query_root', productViews: Array<{ __typename?: 'ProductView', views: number, clicks: number, revenue: number, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } }> };
+
 export type ProductWithTipsFragment = { __typename?: 'ProductWithTips', id: string, title: string, description: string, createdAt: any, updatedAt: any, tips?: Array<{ __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any }> | null };
 
 export type TipFragment = { __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any };
@@ -18591,6 +18621,19 @@ export const ProductFieldsFragmentDoc = gql`
     id
     url
   }
+}
+    `;
+export const ProductViewFragmentDoc = gql`
+    fragment ProductView on ProductView {
+  product {
+    id
+    name
+    imageURL
+    type
+  }
+  views
+  clicks
+  revenue
 }
     `;
 export const TipFragmentDoc = gql`
@@ -19193,6 +19236,41 @@ export function useGetProductLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions
 export type GetProductQueryHookResult = ReturnType<typeof useGetProductQuery>;
 export type GetProductLazyQueryHookResult = ReturnType<typeof useGetProductLazyQuery>;
 export type GetProductQueryResult = Apollo.QueryResult<GetProductQuery, GetProductQueryVariables>;
+export const GetProductViewsDocument = gql`
+    query GetProductViews($period: Int!) {
+  productViews(period: $period) {
+    ...ProductView
+  }
+}
+    ${ProductViewFragmentDoc}`;
+
+/**
+ * __useGetProductViewsQuery__
+ *
+ * To run a query within a React component, call `useGetProductViewsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetProductViewsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetProductViewsQuery({
+ *   variables: {
+ *      period: // value for 'period'
+ *   },
+ * });
+ */
+export function useGetProductViewsQuery(baseOptions: Apollo.QueryHookOptions<GetProductViewsQuery, GetProductViewsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetProductViewsQuery, GetProductViewsQueryVariables>(GetProductViewsDocument, options);
+      }
+export function useGetProductViewsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetProductViewsQuery, GetProductViewsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetProductViewsQuery, GetProductViewsQueryVariables>(GetProductViewsDocument, options);
+        }
+export type GetProductViewsQueryHookResult = ReturnType<typeof useGetProductViewsQuery>;
+export type GetProductViewsLazyQueryHookResult = ReturnType<typeof useGetProductViewsLazyQuery>;
+export type GetProductViewsQueryResult = Apollo.QueryResult<GetProductViewsQuery, GetProductViewsQueryVariables>;
 export const GetProductWithTipsDocument = gql`
     query GetProductWithTips {
   creatorTips {

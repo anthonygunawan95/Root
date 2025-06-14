@@ -108,6 +108,7 @@
             description: String
             discount: Int
             id: ID!
+            imageURL: String
             metadata: JSON
             name: String!
             price: Float
@@ -117,6 +118,12 @@
             storeID: ID!
             type: ProductType!
             updatedAt: DateTime!
+          }
+          type ProductView {
+            clicks: Int!
+            product: Product!
+            revenue: Int!
+            views: Int!
           }
           type ProductWithTips {
             createdAt: DateTime!
@@ -138,6 +145,7 @@
             payPerViewContent(productID: String!): PayPerViewContent!
             ping: String!
             product(ID: String!): Product!
+            productViews(period: Int!): [ProductView!]!
             products(slug: String!): [Product!]!
             store(slug: String!): Store!
             storeCategories(storeID: String!): [StoreCategory!]!

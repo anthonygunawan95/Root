@@ -206,7 +206,7 @@ const ThemeOne = ({ store }: Props) => {
           </div>
         </div>
 
-        <div className="px-4 mb-8 md:px-6 lg:px-8 md:mb-12">
+        <div className="px-4 mb-8 md:px-6 lg:px-8 md:mb-12 flex flex-col gap-2">
           {selectedProduct && <Forms />}
           {filteredProducts.map((product) => (
             <motion.div

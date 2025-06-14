@@ -9,8 +9,13 @@ body {
   font-family: 'Inter', sans-serif;
   min-width: 1280px;
   background-color: #1b381e;
-  --primary: #1b381e;
+  --primary: #0d462c;
   --background: #f9f9f9;
+  --chart-0: #135d39;
+  --chart-1: #198654;
+  --chart-2: #62ad8d;
+  --chart-3: #acd4c1;
+  --chart-4: #ddf5e2;
 }
 
 html {

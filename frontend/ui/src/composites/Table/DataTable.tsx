@@ -33,10 +33,11 @@ interface Props {
   columns: ColumnDef<any, any>[]
   loading?: boolean
   columnVisibility?: Record<string, boolean>
+  pagination?: boolean
 }
 
 export const DataTable = (props: Props) => {
-  const { data, columns, loading, columnVisibility } = props
+  const { data, columns, loading, columnVisibility, pagination = true } = props
 
   // sort
   const [sorting, setSorting] = useState<SortingState>([])
@@ -191,13 +192,14 @@ export const DataTable = (props: Props) => {
         </TableBody>
       </Table>
 
-      <div
-        className={classNames(
-          'flex items-center justify-between w-full px-6 py-4',
-          data?.length === 0 && 'hidden'
-        )}
-      >
-        {/* <button
+      {pagination && (
+        <div
+          className={classNames(
+            'flex items-center justify-between w-full px-6 py-4',
+            data?.length === 0 && 'hidden'
+          )}
+        >
+          {/* <button
           className={classNames(
             'mr-2 cursor-pointer rounded-full p-2',
             isFirstPage ? 'cursor-default opacity-30' : ''
@@ -207,14 +209,14 @@ export const DataTable = (props: Props) => {
         >
           <ChevronDoubleLeftIcon className="h-4 w-4" />
         </button> */}
-        <Button
-          variant="outline"
-          disabled={isFirstPage}
-          onClick={table.previousPage}
-        >
-          Previous
-        </Button>
-        {/* <div className="flex">
+          <Button
+            variant="outline"
+            disabled={isFirstPage}
+            onClick={table.previousPage}
+          >
+            Previous
+          </Button>
+          {/* <div className="flex">
           {getVisiblePages().map((page, i) => (
             <button
               key={`${page}-${i}`}
@@ -231,20 +233,20 @@ export const DataTable = (props: Props) => {
           ))}
         </div> */}
 
-        <span className="text-sm text-gray-500">
-          {`Page ${
-            table.getState().pagination.pageIndex + 1
-          } of ${table.getPageCount()}`}
-        </span>
+          <span className="text-sm text-gray-500">
+            {`Page ${
+              table.getState().pagination.pageIndex + 1
+            } of ${table.getPageCount()}`}
+          </span>
 
-        <Button
-          variant="outline"
-          disabled={isLastPage}
-          onClick={table.nextPage}
-        >
-          Next
-        </Button>
-        {/* <button
+          <Button
+            variant="outline"
+            disabled={isLastPage}
+            onClick={table.nextPage}
+          >
+            Next
+          </Button>
+          {/* <button
           className={classNames(
             'mr-2 cursor-pointer rounded-full p-2',
             isLastPage ? 'cursor-default opacity-30' : ''
@@ -254,7 +256,8 @@ export const DataTable = (props: Props) => {
         >
           <ChevronDoubleRightIcon className="h-4 w-4" />
         </button> */}
-      </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,326 +1,153 @@
+import React, { useState } from 'react'
+import {
+  ComposableMap,
+  Geographies,
+  Geography,
+  Marker,
+} from 'react-simple-maps'
+import { scaleLinear } from 'd3-scale'
+import indonesiaGeoJson from './id-geo.json' // Download a GeoJSON for Indonesia
+
+const data = [
+  { region: 'Jakarta Raya', value: 1150241 },
+  { region: 'Jawa Barat', value: 800000 },
+  { region: 'Jawa Timur', value: 600000 },
+  { region: 'Sumatera Utara', value: 500000 },
+  { region: 'Sumatera Barat', value: 400000 },
+  { region: 'Sumatera Selatan', value: 300000 },
+  { region: 'Sumatera Tengah', value: 200000 },
+  { region: 'Sumatera Tenggara', value: 100000 },
+  { region: 'Bali', value: 50000 },
+  { region: 'Nusa Tenggara Barat', value: 40000 },
+]
+
+const minValue = Math.min(...data.map((d) => d.value))
+const maxValue = Math.max(...data.map((d) => d.value))
+const colorScale = scaleLinear<string>()
+  .domain([minValue, maxValue])
+  .range(['#ddf5e2', '#135d39']) // light green to dark green
+
 export const AnalyticsAudienceLocations = () => {
+  const [selected, setSelected] = useState<null | {
+    name: string
+    value: number
+  }>(null)
+  const [popupPos, setPopupPos] = useState<{ x: number; y: number }>({
+    x: 0,
+    y: 0,
+  })
+
+  // Helper to normalize region names
+  const normalize = (str: string) =>
+    str.toLowerCase().replace(/\s+/g, '').trim()
+
+  // Create a normalized lookup for region values
+  const regionValue = Object.fromEntries(
+    data.map((d) => [normalize(d.region), d.value])
+  )
+
   return (
-    <div className="self-stretch  p-4 relative bg-gray-200 rounded-3xl inline-flex flex-col justify-start items-center gap-6 overflow-hidden">
-      <div className="self-stretch inline-flex justify-start items-start gap-3">
-        <div className="justify-start text-zinc-800 text-xl font-bold font-['Inter'] leading-9">
-          Audience Locations
-        </div>
+    <div
+      className="rounded-3xl bg-gray-100 p-6"
+      style={{ position: 'relative' }}
+      onClick={() => setSelected(null)}
+    >
+      <h2 className="text-xl font-bold mb-4">Audience Locations</h2>
+      <div style={{ position: 'relative' }}>
+        <ComposableMap
+          projection="geoMercator"
+          projectionConfig={{
+            center: [120, -2],
+            scale: 680,
+          }}
+          width={600}
+          height={300}
+          style={{ width: '100%', height: 'auto', background: 'transparent' }}
+        >
+          <Geographies geography={indonesiaGeoJson}>
+            {({ geographies }) =>
+              geographies.map((geo) => {
+                const regionName = geo.properties.state
+                const normalizedRegion = normalize(regionName)
+                const value = regionValue[normalizedRegion]
+                return (
+                  <Geography
+                    key={geo.rsmKey}
+                    geography={geo}
+                    fill={value ? colorScale(value) : 'transparent'}
+                    stroke="#fff"
+                    strokeWidth={1}
+                    style={{
+                      default: { cursor: value ? 'pointer' : 'default' },
+                      hover: { cursor: value ? 'pointer' : 'default' },
+                      pressed: { cursor: value ? 'pointer' : 'default' },
+                    }}
+                    onClick={(event) => {
+                      event.stopPropagation() // Prevent parent from closing popup
+                      if (!value) {
+                        setSelected(null)
+                        return
+                      }
+                      const e = event as React.MouseEvent<
+                        SVGPathElement,
+                        MouseEvent
+                      >
+                      const rect =
+                        e.currentTarget.ownerSVGElement?.getBoundingClientRect()
+                      if (rect) {
+                        setSelected({ name: regionName, value })
+                        setPopupPos({
+                          x: e.clientX - rect.left,
+                          y: e.clientY - rect.top,
+                        })
+                      }
+                    }}
+                  />
+                )
+              })
+            }
+          </Geographies>
+        </ComposableMap>
+        {selected && (
+          <div
+            style={{
+              position: 'absolute',
+              left: popupPos.x,
+              top: popupPos.y,
+              background: '#135d39',
+              color: '#fff',
+              borderRadius: 8,
+              pointerEvents: 'none',
+              transform: 'translate(-50%, -120%)',
+              whiteSpace: 'nowrap',
+              zIndex: 10,
+              fontWeight: 'bold',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+            }}
+            className="text-xs py-2 px-4"
+          >
+            {selected.name}: {selected.value.toLocaleString()} fans
+          </div>
+        )}
       </div>
-      <div className="w-2 h-1.5 bg-green-400 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-6 h-10 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.69px] h-[0.75px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.59px] h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-[3.24px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2 h-2.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.37px] h-[0.59px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.70px] h-[0.31px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.37px] h-[0.53px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.14px] h-[0.59px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.51px] h-[0.59px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.59px] h-[1.48px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.79px] h-[0.75px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.46px] h-[1.48px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[0.75px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.82px] h-[1.45px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.23px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.18px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.76px] h-[1.37px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.38px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-9 h-11 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-10 h-8 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2.5 h-7 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.64px] h-[0.75px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.52px] h-[1.23px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.26px] h-1.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.82px] h-[0.78px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-6 h-9 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.18px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.20px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.51px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.92px] h-[2.51px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.50px] h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[4.75px] h-2 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1.5 h-3 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.62px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.70px] h-[0.70px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-5 h-5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-6 h-8 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1.5 h-2 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[3.15px] h-[3.41px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.47px] h-[3.43px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.90px] h-1.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.42px] h-[0.56px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.21px] h-[1.56px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.84px] h-[0.70px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.73px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-[3.21px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-[5.14px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.11px] h-[0.14px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.67px] h-[0.56px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.48px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.22px] h-[0.28px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-5 h-3.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.45px] h-[0.81px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.39px] h-[0.67px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[0.42px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.90px] h-[1.56px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.57px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1.5 h-[3.18px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1.5 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[4.83px] h-[3.38px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.70px] h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-9 h-9 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2.5 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-[1.26px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[5.03px] h-[1.65px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.82px] h-[0.39px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.95px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.84px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.42px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.59px] h-[1.45px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.14px] h-[0.31px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.11px] h-[0.17px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.67px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-10 h-9 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.63px] h-[1.40px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-3.5 h-2.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1 h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-[0.50px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-3.5 h-[2.93px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2.5 h-1.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.45px] h-[0.34px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[0.75px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-16 h-20 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.81px] h-[1.73px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-5 h-2.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-[2.99px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-8 h-2 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[3.15px] h-[1.70px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1.5 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2 h-[3.13px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[3.01px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1.5 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.62px] h-[0.61px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.76px] h-[0.64px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[0.36px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-4 h-3.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2 h-2 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-6 h-2.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.23px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.57px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-[4.86px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2.5 h-[1.70px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2.5 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[0.75px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.67px] h-[0.73px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.51px] h-[0.61px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.70px] h-[2.49px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-3.5 h-7 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[4.75px] h-1.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.79px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.67px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.28px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-[2.62px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1.5 h-1.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.67px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.65px] h-[0.59px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.56px] h-[0.73px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.56px] h-[0.73px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.39px] h-[0.31px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.79px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.60px] h-[0.84px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.55px] h-[0.81px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-[0.81px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.52px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.38px] h-[0.64px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.79px] h-[0.64px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[0.84px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.57px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.43px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.57px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.84px] h-[0.56px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.70px] h-[0.56px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.70px] h-[1.48px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[3.01px] h-[3.10px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.53px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2.5 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.32px] h-[1.40px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1 h-[1.56px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.63px] h-[1.54px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.67px] h-[2.46px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1.5 h-2 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1 h-[2.51px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.39px] h-[1.48px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-3 h-2 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-7 h-2.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1 h-[2.65px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.69px] h-[1.26px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.69px] h-[1.23px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.59px] h-[0.61px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.37px] h-[0.70px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.84px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.73px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.31px] h-[0.70px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-[3.35px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[3.35px] h-1.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1 h-2 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1.5 h-2 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.20px] h-[0.22px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.08px] h-[0.08px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.11px] h-[0.11px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.11px] h-[0.11px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.08px] h-[0.08px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.62px] h-[0.42px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.37px] h-[0.45px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.56px] h-[0.22px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.25px] h-[0.17px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.48px] h-[0.47px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-5 h-5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.76px] h-[0.78px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-8 h-8 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[0.64px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.18px] h-[0.73px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.46px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.90px] h-[1.37px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.26px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.52px] h-[1.62px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-[1.31px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-12 h-10 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-5 h-7 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.79px] h-[0.81px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[3.04px] h-2 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[2.54px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.66px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.39px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.79px] h-[1.34px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.59px] h-[1.34px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.73px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1 h-1.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.65px] h-[0.42px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.48px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.35px] h-[0.70px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.65px] h-[0.64px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[0.45px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[0.45px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.59px] h-[0.75px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.48px] h-[0.78px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.70px] h-[0.50px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[3.32px] h-[3.18px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1.5 h-[3.46px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.45px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.79px] h-[0.70px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.67px] h-[0.78px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.71px] h-[1.48px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.51px] h-[0.73px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.39px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.24px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.21px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.20px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.60px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.24px] h-[1.37px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.31px] h-[0.34px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.34px] h-[0.50px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-12 h-12 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.23px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.45px] h-[0.56px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.82px] h-[0.59px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[0.25px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-1 h-[3.10px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.66px] h-[1.23px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-12 h-12 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.95px] h-[3.04px] bg-green-800 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-7 h-4 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.39px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.39px] h-[0.47px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.08px] h-[0.08px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-9 h-5 bg-green-500 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.29px] h-[0.53px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.52px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[3.40px] h-[1.62px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-3.5 h-1 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-px h-[1.20px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.21px] h-[0.47px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.43px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-6 h-4 bg-green-700 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-8 h-5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-6 h-1.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.43px] h-[1.48px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-3.5 h-2.5 bg-green-400 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-7 h-6 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[2.92px] h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-[1.28px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.70px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-4 h-4 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.32px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2 h-1.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.41px] h-[1.34px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-3 h-2 bg-green-700 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-7 h-8 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.76px] h-[0.70px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.18px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[1.60px] h-[1.20px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-2 h-1.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.56px] h-[0.56px] bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-[0.82px] h-px bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="w-0.5 h-0.5 bg-emerald-200 outline outline-1 outline-offset-[-0.50px] outline-gray-100" />
-      <div className="self-stretch inline-flex justify-center items-center gap-8">
-        <div className="flex justify-start items-center gap-1">
-          <div className="w-3 h-3 bg-green-800 rounded-full" />
-          <div className="justify-start text-zinc-800 text-sm font-normal font-['Inter'] leading-snug">
-            Jakarta
-          </div>
-        </div>
-        <div className="flex justify-start items-center gap-1">
-          <div className="w-3 h-3 bg-green-700 rounded-full" />
-          <div className="justify-start text-zinc-800 text-sm font-normal font-['Inter'] leading-snug">
-            Jawa Barat
-          </div>
-        </div>
-        <div className="flex justify-start items-center gap-1">
-          <div className="w-3 h-3 bg-green-500 rounded-full" />
-          <div className="justify-start text-zinc-800 text-sm font-normal font-['Inter'] leading-snug">
-            Jawa Timur
-          </div>
-        </div>
+      <div className="flex gap-8 mt-4 justify-center">
+        <LegendDot color="#1A7F4F" label="Jakarta" />
+        <LegendDot color={colorScale(800000)} label="Jawa Barat" />
+        <LegendDot color={colorScale(600000)} label="Jawa Timur" />
       </div>
-      <div className="w-20 left-[134px] top-[98px] absolute flex flex-col justify-start items-center">
-        <div className="px-3 py-2 bg-green-700 rounded-xl inline-flex justify-center items-center gap-2.5">
-          <div className="text-center justify-start text-gray-200 text-sm font-semibold font-['Inter'] leading-normal">
-            1,150,241 fans
-          </div>
-        </div>
-        <div className="w-12 h-0 origin-top-left rotate-90 outline outline-2 outline-offset-[-1px] outline-green-700" />
-        <div className="w-4 h-4 bg-green-500 rounded-full border-2 border-gray-200" />
-      </div>
+    </div>
+  )
+}
+
+type LegendDotProps = { color: string; label: string }
+function LegendDot({ color, label }: LegendDotProps) {
+  return (
+    <div className="flex items-center gap-2">
+      <span
+        className="inline-block w-3 h-3 rounded-full"
+        style={{ background: color }}
+      />
+      <span className="text-zinc-800 text-sm">{label}</span>
     </div>
   )
 }
