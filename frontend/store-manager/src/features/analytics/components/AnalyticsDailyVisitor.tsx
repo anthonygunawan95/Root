@@ -13,7 +13,7 @@ import {
 import { useMemo } from 'react'
 
 export const AnalyticsDailyVisitor = () => {
-  const { dailyVisitors } = useAnalyticsState()
+  const { dailyVisitors, selectedTimeframe, selectedView } = useAnalyticsState()
   console.log('dailyVisitors:', dailyVisitors)
   const numVisitors = useMemo(() => {
     return dailyVisitors.reduce((acc, curr) => acc + curr.count, 0)
@@ -41,7 +41,12 @@ export const AnalyticsDailyVisitor = () => {
               <div className="w-4 h-2.5 left-[1.04px] top-[5.21px] absolute bg-green-700" />
             </div>
             <div className="justify-start text-zinc-800 text-sm font-bold font-['Inter'] leading-tight">
-              +{formatNumber(numVisitors)} this week
+              +{formatNumber(numVisitors)}{' '}
+              {selectedTimeframe === '7'
+                ? 'this week'
+                : selectedTimeframe === '14'
+                ? 'this 2 weeks'
+                : 'this month'}
             </div>
           </div>
           {/* <div className="text-right justify-start text-zinc-800 text-xs font-normal font-['Inter'] leading-tight">

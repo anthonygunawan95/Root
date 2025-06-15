@@ -1,3 +1,4 @@
+import { StoreView } from '@/queries/generated/graphql'
 import { atom, useAtom } from 'jotai'
 
 // daily visitors
@@ -5,7 +6,7 @@ const dailyVisitorsAtomChartData = atom<any[]>([])
 const selectedTimeframeAtom = atom<string>('7')
 const selectedViewAtom = atom<string>('overview')
 const topTrafficSourcesAtom = atom<any[]>([])
-const storeViewsAtom = atom<any[]>([])
+const storeViewsAtom = atom<StoreView[]>([])
 
 // most viewed products
 const productViewsAtom = atom<any[]>([])

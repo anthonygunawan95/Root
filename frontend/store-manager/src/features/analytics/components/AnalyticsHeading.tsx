@@ -29,10 +29,6 @@ export default function AnalyticsHeading() {
       label: 'Last 30 Days',
       value: '30',
     },
-    {
-      label: 'Last Month',
-      value: '31',
-    },
   ]
 
   const views = [

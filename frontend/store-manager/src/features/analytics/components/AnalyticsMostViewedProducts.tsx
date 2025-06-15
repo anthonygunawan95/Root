@@ -53,7 +53,7 @@ export const AnalyticsMostViewedProducts = () => {
           <SortableHeader column={column} label="Views" />
         ),
         cell: ({ getValue }) => (
-          <span className="font-semibold text-black text-base text-right block">
+          <span className="font-semibold text-black text-base text-center block">
             {getValue<number>()?.toLocaleString() ?? '-'}
           </span>
         ),
@@ -72,7 +72,7 @@ export const AnalyticsMostViewedProducts = () => {
           <SortableHeader column={column} label="Clicked" />
         ),
         cell: ({ getValue }) => (
-          <span className="font-semibold text-black text-base text-right block">
+          <span className="font-semibold text-black text-base text-center block">
             {getValue<number>()?.toLocaleString() ?? '-'}
           </span>
         ),
@@ -91,7 +91,7 @@ export const AnalyticsMostViewedProducts = () => {
           <SortableHeader column={column} label="Revenue" />
         ),
         cell: ({ getValue }) => (
-          <span className="font-semibold text-black text-base text-right block">
+          <span className="font-semibold text-black text-base text-center block">
             {getValue<number>()?.toLocaleString() ?? '-'}
           </span>
         ),
@@ -110,7 +110,7 @@ export const AnalyticsMostViewedProducts = () => {
           <SortableHeader column={column} label="Trend" />
         ),
         cell: ({ getValue }) => (
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-green-100 text-green-700 font-semibold text-xs float-right">
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-green-100 text-green-700 font-semibold text-xs float-center">
             <svg width="16" height="16" fill="none" viewBox="0 0 16 16">
               <path
                 d="M8 12V4M8 4L4 8M8 4l4 4"
@@ -178,8 +178,10 @@ export const AnalyticsMostViewedProducts = () => {
       <DataTable
         data={productViews || []}
         columns={columns}
-        pagination={false}
+        pageSize={5}
         loading={false}
+        tableRowClassName="bg-white last:rounded-b-3xl"
+        paginationClassName="bg-white border-t border-t-gray-200"
       />
     </div>
   )

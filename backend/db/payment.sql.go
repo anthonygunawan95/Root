@@ -58,10 +58,18 @@ func (q *Queries) CreatePaymentOrder(ctx context.Context, arg CreatePaymentOrder
 const getPaymentOrders = `-- name: GetPaymentOrders :many
 SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail" FROM payments.orders
 WHERE "creatorID" = $1
+AND "createdAt" >= $2
+AND "createdAt" <= $3
 `
 
-func (q *Queries) GetPaymentOrders(ctx context.Context, creatorid string) ([]PaymentsOrder, error) {
-	rows, err := q.db.Query(ctx, getPaymentOrders, creatorid)
+type GetPaymentOrdersParams struct {
+	CreatorID   string
+	CreatedAt   pgtype.Timestamptz
+	CreatedAt_2 pgtype.Timestamptz
+}
+
+func (q *Queries) GetPaymentOrders(ctx context.Context, arg GetPaymentOrdersParams) ([]PaymentsOrder, error) {
+	rows, err := q.db.Query(ctx, getPaymentOrders, arg.CreatorID, arg.CreatedAt, arg.CreatedAt_2)
 	if err != nil {
 		return nil, err
 	}

@@ -22,8 +22,8 @@ type DB interface {
 	GetStoreBySlug(ctx context.Context, slug string) (db.StoreStore, error)
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
 	CreateProductView(ctx context.Context, params db.CreateProductViewParams) error
-	GetStoreViews(ctx context.Context, creatorID string) ([]db.AnalyticsStoreView, error)
-	GetProductViews(ctx context.Context, creatorID string) ([]db.AnalyticsProductView, error)
+	GetStoreViews(ctx context.Context, params db.GetStoreViewsParams) ([]db.AnalyticsStoreView, error)
+	GetProductViews(ctx context.Context, params db.GetProductViewsParams) ([]db.AnalyticsProductView, error)
 	GetStoreByID(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
 	GetLastMixpanelExportJob(ctx context.Context) (db.AnalyticsMixpanelExportJob, error)
 	CreateMixpanelExportJob(ctx context.Context, timestamp dbtype.Timestamptz) (db.AnalyticsMixpanelExportJob, error)
@@ -31,13 +31,21 @@ type DB interface {
 }
 
 // Get store views
-func (a *Analytics) GetStoreViews(ctx context.Context, creatorID string) ([]db.AnalyticsStoreView, error) {
-	return a.db.GetStoreViews(ctx, creatorID)
+func (a *Analytics) GetStoreViews(ctx context.Context, creatorID string, startDate time.Time, endDate time.Time) ([]db.AnalyticsStoreView, error) {
+	return a.db.GetStoreViews(ctx, db.GetStoreViewsParams{
+		CreatorID:  creatorID,
+		ViewedAt:   dbtype.New(startDate).Timestamptz(),
+		ViewedAt_2: dbtype.New(endDate).Timestamptz(),
+	})
 }
 
 // Get product views
-func (a *Analytics) GetProductViews(ctx context.Context, creatorID string) ([]db.AnalyticsProductView, error) {
-	return a.db.GetProductViews(ctx, creatorID)
+func (a *Analytics) GetProductViews(ctx context.Context, creatorID string, startDate time.Time, endDate time.Time) ([]db.AnalyticsProductView, error) {
+	return a.db.GetProductViews(ctx, db.GetProductViewsParams{
+		CreatorID:   creatorID,
+		CreatedAt:   dbtype.New(startDate).Timestamptz(),
+		CreatedAt_2: dbtype.New(endDate).Timestamptz(),
+	})
 }
 
 // Create store view

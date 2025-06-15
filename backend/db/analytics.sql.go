@@ -116,10 +116,18 @@ func (q *Queries) GetLastMixpanelExportJob(ctx context.Context) (AnalyticsMixpan
 const getProductViews = `-- name: GetProductViews :many
 SELECT "ID", "productID", "ipAddress", "userAgent", referrer, "createdAt", date, "creatorID" FROM analytics.product_views
 WHERE "creatorID" = $1
+AND "createdAt" >= $2
+AND "createdAt" <= $3
 `
 
-func (q *Queries) GetProductViews(ctx context.Context, creatorid string) ([]AnalyticsProductView, error) {
-	rows, err := q.db.Query(ctx, getProductViews, creatorid)
+type GetProductViewsParams struct {
+	CreatorID   string
+	CreatedAt   pgtype.Timestamptz
+	CreatedAt_2 pgtype.Timestamptz
+}
+
+func (q *Queries) GetProductViews(ctx context.Context, arg GetProductViewsParams) ([]AnalyticsProductView, error) {
+	rows, err := q.db.Query(ctx, getProductViews, arg.CreatorID, arg.CreatedAt, arg.CreatedAt_2)
 	if err != nil {
 		return nil, err
 	}
@@ -149,11 +157,19 @@ func (q *Queries) GetProductViews(ctx context.Context, creatorid string) ([]Anal
 
 const getStoreViews = `-- name: GetStoreViews :many
 SELECT "ID", "storeID", "ipAddress", "userAgent", referrer, "viewedAt", "durationSeconds", country, city, date, "creatorID", region, "mixpanelDeviceID", os, device, browser, "screenWidth", "screenHeight", "referringDomain", url, "mpInsertID" FROM analytics.store_views
-WHERE "creatorID" = $1
+WHERE "creatorID" = $1 
+AND "viewedAt" >= $2 
+AND "viewedAt" <= $3
 `
 
-func (q *Queries) GetStoreViews(ctx context.Context, creatorid string) ([]AnalyticsStoreView, error) {
-	rows, err := q.db.Query(ctx, getStoreViews, creatorid)
+type GetStoreViewsParams struct {
+	CreatorID  string
+	ViewedAt   pgtype.Timestamptz
+	ViewedAt_2 pgtype.Timestamptz
+}
+
+func (q *Queries) GetStoreViews(ctx context.Context, arg GetStoreViewsParams) ([]AnalyticsStoreView, error) {
+	rows, err := q.db.Query(ctx, getStoreViews, arg.CreatorID, arg.ViewedAt, arg.ViewedAt_2)
 	if err != nil {
 		return nil, err
 	}

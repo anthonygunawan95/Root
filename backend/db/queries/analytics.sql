@@ -9,11 +9,15 @@ VALUES ($1, $2, $3, $4);
 
 -- name: GetStoreViews :many
 SELECT * FROM analytics.store_views
-WHERE "creatorID" = $1;
+WHERE "creatorID" = $1 
+AND "viewedAt" >= $2 
+AND "viewedAt" <= $3;
 
 -- name: GetProductViews :many
 SELECT * FROM analytics.product_views
-WHERE "creatorID" = $1;
+WHERE "creatorID" = $1
+AND "createdAt" >= $2
+AND "createdAt" <= $3;
 
 -- name: GetLastMixpanelExportJob :one
 SELECT "ID", "timestamp"

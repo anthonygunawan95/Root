@@ -6,6 +6,7 @@ import {
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
+  PaginationState,
   SortingState,
   useReactTable,
 } from '@tanstack/react-table'
@@ -34,10 +35,22 @@ interface Props {
   loading?: boolean
   columnVisibility?: Record<string, boolean>
   pagination?: boolean
+  pageSize?: number
+  tableRowClassName?: string
+  paginationClassName?: string
 }
 
 export const DataTable = (props: Props) => {
-  const { data, columns, loading, columnVisibility, pagination = true } = props
+  const {
+    data,
+    columns,
+    loading,
+    columnVisibility,
+    pagination = true,
+    pageSize = 10,
+    tableRowClassName,
+    paginationClassName,
+  } = props
 
   // sort
   const [sorting, setSorting] = useState<SortingState>([])
@@ -48,6 +61,12 @@ export const DataTable = (props: Props) => {
   // row selection
   const [rowSelection, setRowSelection] = useState({})
 
+  // pagination
+  const [_pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: pageSize,
+  })
+
   // table instance
   const table = useReactTable<any>({
     data: data || [],
@@ -56,18 +75,17 @@ export const DataTable = (props: Props) => {
     getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
-
     onColumnFiltersChange: setColumnFilters,
     onRowSelectionChange: setRowSelection,
-
+    onPaginationChange: setPagination,
     columnResizeMode: 'onChange',
-
     getFilteredRowModel: getFilteredRowModel(),
     state: {
       sorting,
       columnFilters,
       rowSelection,
       columnVisibility,
+      pagination: _pagination,
     },
   })
 
@@ -150,7 +168,7 @@ export const DataTable = (props: Props) => {
         </TableHeader>
         <TableBody className="relative">
           {loading ? (
-            <TableRow>
+            <TableRow className="">
               <TableCell
                 colSpan={table.getVisibleLeafColumns().length}
                 className="h-12 text-center"
@@ -166,7 +184,10 @@ export const DataTable = (props: Props) => {
               <TableRow
                 key={row.id}
                 data-state={row.getIsSelected() && 'selected'}
-                className={classNames('border-b border-b-gray-200')}
+                className={classNames(
+                  'border-b border-b-gray-200',
+                  tableRowClassName
+                )}
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell
@@ -196,7 +217,8 @@ export const DataTable = (props: Props) => {
         <div
           className={classNames(
             'flex items-center justify-between w-full px-6 py-4',
-            data?.length === 0 && 'hidden'
+            data?.length === 0 && 'hidden',
+            paginationClassName
           )}
         >
           {/* <button

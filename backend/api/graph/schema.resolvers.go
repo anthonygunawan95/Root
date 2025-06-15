@@ -1308,19 +1308,19 @@ func (r *queryResolver) CreatorAnalytics(ctx context.Context) (*model.CreatorAna
 	}
 
 	// get store views
-	storeViews, err := r.analytics.GetStoreViews(ctx, u.UserID)
+	storeViews, err := r.analytics.GetStoreViews(ctx, u.UserID, time.Now().AddDate(0, 0, -30), time.Now())
 	if err != nil {
 		return nil, err
 	}
 
 	// get product views
-	productViews, err := r.analytics.GetProductViews(ctx, u.UserID)
+	productViews, err := r.analytics.GetProductViews(ctx, u.UserID, time.Now().AddDate(0, 0, -30), time.Now())
 	if err != nil {
 		return nil, err
 	}
 
 	// get payment orders
-	paymentOrders, err := r.payment.GetPaymentOrders(ctx, u.UserID)
+	paymentOrders, err := r.payment.GetPaymentOrders(ctx, u.UserID, time.Now().AddDate(0, 0, -30), time.Now())
 	if err != nil {
 		return nil, err
 	}
@@ -1370,7 +1370,7 @@ func (r *queryResolver) StoreViews(ctx context.Context, period int) ([]*model.St
 	}
 
 	// get store views
-	analytics, err := r.analytics.GetStoreViews(ctx, u.UserID)
+	analytics, err := r.analytics.GetStoreViews(ctx, u.UserID, time.Now().AddDate(0, 0, -period), time.Now())
 	if err != nil {
 		return nil, err
 	}
@@ -1446,13 +1446,13 @@ func (r *queryResolver) ProductViews(ctx context.Context, period int) ([]*model.
 	}
 
 	// get product views
-	analytics, err := r.analytics.GetProductViews(ctx, u.UserID)
+	analytics, err := r.analytics.GetProductViews(ctx, u.UserID, time.Now().AddDate(0, 0, -period), time.Now())
 	if err != nil {
 		return nil, err
 	}
 
 	// get all orders
-	orders, err := r.payment.GetPaymentOrders(ctx, u.UserID)
+	orders, err := r.payment.GetPaymentOrders(ctx, u.UserID, time.Now().AddDate(0, 0, -period), time.Now())
 	if err != nil {
 		return nil, err
 	}

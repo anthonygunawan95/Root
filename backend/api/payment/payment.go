@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/RootCreatorID/monorepo/backend/api/mailer"
 	"github.com/RootCreatorID/monorepo/backend/db"
@@ -25,7 +26,7 @@ type DB interface {
 
 	CreatePaymentOrder(ctx context.Context, params db.CreatePaymentOrderParams) (db.PaymentsOrder, error)
 	UpdatePaymentOrderStatus(ctx context.Context, params db.UpdatePaymentOrderStatusParams) error
-	GetPaymentOrders(ctx context.Context, creatorID string) ([]db.PaymentsOrder, error)
+	GetPaymentOrders(ctx context.Context, params db.GetPaymentOrdersParams) ([]db.PaymentsOrder, error)
 }
 
 type ErrorResponse struct {
@@ -75,8 +76,12 @@ func (c *Payment) CreatePaymentOrderEntry(ctx context.Context, productID string,
 	})
 }
 
-func (c *Payment) GetPaymentOrders(ctx context.Context, creatorID string) ([]db.PaymentsOrder, error) {
-	return c.db.GetPaymentOrders(ctx, creatorID)
+func (c *Payment) GetPaymentOrders(ctx context.Context, creatorID string, startDate time.Time, endDate time.Time) ([]db.PaymentsOrder, error) {
+	return c.db.GetPaymentOrders(ctx, db.GetPaymentOrdersParams{
+		CreatorID:   creatorID,
+		CreatedAt:   dbtype.New(startDate).Timestamptz(),
+		CreatedAt_2: dbtype.New(endDate).Timestamptz(),
+	})
 }
 
 // func (c *Payment) CreatePayment(w http.ResponseWriter, r *http.Request) {

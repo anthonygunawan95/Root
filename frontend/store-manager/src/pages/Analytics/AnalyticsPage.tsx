@@ -38,7 +38,7 @@ export const AnalyticsPage = () => {
       getStoreViews(Number(selectedTimeframe))
       getProductViews(Number(selectedTimeframe))
     }
-  }, [isAuthenticated])
+  }, [isAuthenticated, selectedTimeframe])
   const filteredStoreViews = useMemo(
     () => data?.storeViews?.filter((view) => view?.country !== ''),
     [data]
@@ -50,10 +50,13 @@ export const AnalyticsPage = () => {
   }, [filteredStoreViews])
 
   // product views
+  console.log('productViewsData:', productViewsData)
   const sortedProductViews = useMemo(() => {
-    return productViewsData?.productViews?.sort((a, b) => b.views - a.views)
+    return [...(productViewsData?.productViews || [])].sort(
+      (a, b) => b.views - a.views
+    )
   }, [productViewsData])
-  console.log('productViewsData:', sortedProductViews)
+  console.log('sortedProductViews:', sortedProductViews)
   useEffect(() => {
     if (sortedProductViews) {
       setProductViews(sortedProductViews)
@@ -130,7 +133,7 @@ export const AnalyticsPage = () => {
           <AnalyticsTotalIncome />
         </div>
         <AnalyticsMostViewedProducts />
-        <div className="col-span-1">
+        <div className="col-span-2">
           <AnalyticsAudienceLocations />
         </div>
         <AnalyticsPrimeTime />

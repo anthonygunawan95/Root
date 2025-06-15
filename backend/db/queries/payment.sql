@@ -10,4 +10,6 @@ WHERE "ID" = $1;
 
 -- name: GetPaymentOrders :many
 SELECT * FROM payments.orders
-WHERE "creatorID" = $1;
+WHERE "creatorID" = $1
+AND "createdAt" >= $2
+AND "createdAt" <= $3;
