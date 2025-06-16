@@ -1,6 +1,6 @@
 type Props = {
   label: string
-  value: string
+  value: React.ReactNode
   additionalInfo?: React.ReactNode
   withCurrency?: boolean
 }

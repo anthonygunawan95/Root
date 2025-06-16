@@ -64,11 +64,11 @@ export default function ReplyQuestionDialog({
         className="text-black max-w-2xl"
         aria-describedby="description"
       >
-        <div className=" rounded-3xl inline-flex flex-col justify-center items-start gap-6 overflow-hidden">
+        <div className="inline-flex flex-col justify-center items-start gap-6 overflow-hidden">
           <div className="self-stretch flex flex-col justify-start items-center gap-5">
-            <div className="w-12 h-12 relative bg-green-100 rounded-2xl">
+            {/* <div className="w-12 h-12 relative bg-green-100 rounded-2xl">
               <Reply className="w-6 h-6 left-[12px] top-[12px] absolute overflow-hidden text-primary" />
-            </div>
+            </div> */}
             <div className="self-stretch flex flex-col justify-start items-start gap-1">
               <div className="justify-start">
                 <span className="text-gray-500 text-xs font-normal leading-tight">

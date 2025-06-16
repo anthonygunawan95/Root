@@ -71,7 +71,7 @@ export default function ProductTypeField({ form, formType }: Props) {
                 <PopoverContent
                   align="start"
                   sideOffset={5}
-                  className="p-1 w-[var(--radix-popover-trigger-width)] bg-white"
+                  className="p-1 w-[var(--radix-popover-trigger-width)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto bg-white"
                 >
                   <ProductTypeList
                     type={field.value}
