@@ -69,10 +69,7 @@ const Fundraising = ({ fundraising }: Props) => {
           <div className="flex gap-2 justify-center items-center">
             <Button className="flex items-center justify-center rounded-md px-3 py-2 text-sm flex-1 hover:bg-[#f9f9f9] transition-colors">
               More Information
-              <img
-                src={'/arrow-right-circle.svg'}
-                className="w-4 h-4 ml-1 text-black"
-              />
+              <img src={'/arrow-right-circle.svg'} className="w-4 h-4 ml-1" />
             </Button>
 
             <Button className="flex items-center justify-center bg-[#a27035] text-white px-3 py-2 text-sm flex-1 hover:bg-[#b88040] transition-colors !h-10 !rounded-xl overflow-hidden text-ellipsis whitespace-nowrap">

@@ -15,6 +15,7 @@ import EmptyProducts from './EmptyProduct'
 import { Tagline } from './ThemeTwo/Tagline'
 import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 import { smoothScrollToElement } from '@setia/ui'
+import { renderSocialIcons } from './utils'
 
 interface Props {
   store: Store_Stores
@@ -46,21 +47,23 @@ export const ThemeTwo = ({
           <img src="/root-white.svg" alt="root" className="w-20" />
         </div>
         <div className="flex space-x-4">
-          {user?.social_links.map((link) => (
-            <div
-              key={`${link.username}-${link.platform}`}
-              className={link.isActive ? '' : 'hidden'}
-            >
-              <a
-                href={link.url!}
-                target="_blank"
-                rel="noreferrer"
-                className="text-black hover:opacity-60 transition-all"
-              >
-                <SocialIcon platform={link.platform} />
-              </a>
-            </div>
-          ))}
+          {user.social_links.length > 2
+            ? renderSocialIcons(user.social_links)
+            : user?.social_links.map((link) => (
+                <div
+                  key={`${link.username}-${link.platform}`}
+                  className={link.isActive ? '' : 'hidden'}
+                >
+                  <a
+                    href={link.url!}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-black hover:opacity-60 transition-all"
+                  >
+                    <SocialIcon platform={link.platform} url={link.url} />
+                  </a>
+                </div>
+              ))}
         </div>
       </header>
 
@@ -105,26 +108,34 @@ export const ThemeTwo = ({
 
             <div className="space-y-4 mt-4">
               {products.map((product) => (
-                <div className="flex bg-white p-2 rounded-lg border border-[#444444] overflow-hidden cursor-pointer">
-                  <img
-                    src={product.imageURL || '/placeholder.svg'}
-                    alt="Weight loss program"
-                    className="w-24 h-24 object-cover rounded-lg"
-                  />
-                  <div className="p-3 flex-1">
-                    <h4 className="font-bold text-base text-black">
-                      {product.name}
-                    </h4>
-                    <p className="text-xs text-black my-1">
-                      {product.shortDescription}
-                    </p>
-                    <div className="flex justify-between items-center mt-1">
-                      <span className="text-xs text-black font-bold">
-                        {product.ctaText || 'Interested? Purchase now!'}
-                      </span>
-                      <button className="bg-[#a27035] text-white rounded-full p-1">
-                        <ChevronRight size={16} />
-                      </button>
+                <div className="flex flex-col bg-white p-2 rounded-lg border border-[#444444] overflow-hidden cursor-pointer w-full">
+                  <div className="flex">
+                    <img
+                      src={product.imageURL || '/placeholder.svg'}
+                      alt="Weight loss program"
+                      className="w-24 h-24 object-cover rounded-lg mt-0.5"
+                    />
+                    <div className="min-w-0 pl-3">
+                      <h4 className="font-bold text-base text-black truncate w-full">
+                        {product.name} {product.name} {product.name}{' '}
+                        {product.name}
+                      </h4>
+                      <p className="text-xs text-black my-1">
+                        {product.shortDescription}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex">
+                    <div className="w-24 min-w-24" />
+                    <div className="p-3 min-w-0 w-full">
+                      <div className="flex justify-between items-center mt-1">
+                        <span className="text-xs text-black font-bold">
+                          {product.ctaText || 'Interested? Purchase now!'}
+                        </span>
+                        <button className="bg-[#a27035] text-white rounded-full p-1">
+                          <ChevronRight size={16} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
