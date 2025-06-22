@@ -27,6 +27,9 @@ type DB interface {
 	CreatePaymentOrder(ctx context.Context, params db.CreatePaymentOrderParams) (db.PaymentsOrder, error)
 	UpdatePaymentOrderStatus(ctx context.Context, params db.UpdatePaymentOrderStatusParams) error
 	GetPaymentOrders(ctx context.Context, params db.GetPaymentOrdersParams) ([]db.PaymentsOrder, error)
+	GetAllPaymentOrders(ctx context.Context, creatorID string) ([]db.PaymentsOrder, error)
+	GetPaymentWithdrawals(ctx context.Context, params db.GetPaymentWithdrawalsParams) ([]db.PaymentsWithdrawal, error)
+	GetAllPaymentWithdrawals(ctx context.Context, userID dbtype.Text) ([]db.PaymentsWithdrawal, error)
 }
 
 type ErrorResponse struct {
@@ -82,6 +85,22 @@ func (c *Payment) GetPaymentOrders(ctx context.Context, creatorID string, startD
 		CreatedAt:   dbtype.New(startDate).Timestamptz(),
 		CreatedAt_2: dbtype.New(endDate).Timestamptz(),
 	})
+}
+
+func (c *Payment) GetAllPaymentOrders(ctx context.Context, creatorID string) ([]db.PaymentsOrder, error) {
+	return c.db.GetAllPaymentOrders(ctx, creatorID)
+}
+
+func (c *Payment) GetPaymentWithdrawals(ctx context.Context, userID string, startDate time.Time, endDate time.Time) ([]db.PaymentsWithdrawal, error) {
+	return c.db.GetPaymentWithdrawals(ctx, db.GetPaymentWithdrawalsParams{
+		UserID:      dbtype.New(userID).Text(),
+		CreatedAt:   dbtype.New(startDate).Timestamptz(),
+		CreatedAt_2: dbtype.New(endDate).Timestamptz(),
+	})
+}
+
+func (c *Payment) GetAllPaymentWithdrawals(ctx context.Context, userID string) ([]db.PaymentsWithdrawal, error) {
+	return c.db.GetAllPaymentWithdrawals(ctx, dbtype.New(userID).Text())
 }
 
 // func (c *Payment) CreatePayment(w http.ResponseWriter, r *http.Request) {

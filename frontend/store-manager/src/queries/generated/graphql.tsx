@@ -403,6 +403,16 @@ export type MutationUploadPayPerViewContentArgs = {
   productID: Scalars['String']['input'];
 };
 
+export type Order = {
+  __typename?: 'Order';
+  amount: Scalars['Int']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  product: Product;
+  productType: ProductType;
+  userEmail: Scalars['String']['output'];
+};
+
 export type PayPerViewContent = {
   __typename?: 'PayPerViewContent';
   fileURL: Scalars['String']['output'];
@@ -468,6 +478,7 @@ export type ProductWithTips = {
 export type Query = {
   __typename?: 'Query';
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
+  balance: Scalars['Int']['output'];
   campaignCategories: Array<CampaignCategory>;
   categories: Array<Category>;
   creatorAnalytics: CreatorAnalytics;
@@ -475,6 +486,7 @@ export type Query = {
   creatorQuestions: Array<Question>;
   creatorTips: Array<ProductWithTips>;
   isStoreSlugAvailable: Scalars['Boolean']['output'];
+  orders: Array<Order>;
   payPerViewContent: PayPerViewContent;
   ping: Scalars['String']['output'];
   product: Product;
@@ -485,6 +497,7 @@ export type Query = {
   storeViews: Array<StoreView>;
   updateProfile: Scalars['Boolean']['output'];
   whoami: User;
+  withdrawals: Array<Withdrawal>;
 };
 
 
@@ -497,6 +510,11 @@ export type QueryAvailableTimeSlotsArgs = {
 export type QueryIsStoreSlugAvailableArgs = {
   slug: Scalars['String']['input'];
   storeID?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryOrdersArgs = {
+  period: Scalars['Int']['input'];
 };
 
 
@@ -538,6 +556,11 @@ export type QueryStoreViewsArgs = {
 export type QueryUpdateProfileArgs = {
   fullName: Scalars['String']['input'];
   phoneNumber: Scalars['String']['input'];
+};
+
+
+export type QueryWithdrawalsArgs = {
+  period: Scalars['Int']['input'];
 };
 
 export type Question = {
@@ -715,6 +738,15 @@ export enum UserRole {
   Creator = 'creator',
   User = 'user'
 }
+
+export type Withdrawal = {
+  __typename?: 'Withdrawal';
+  amount: Scalars['Int']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  destination: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  status: Scalars['String']['output'];
+};
 
 /** columns and relationships of "analytics.daily_store_metrics" */
 export type Analytics_Daily_Store_Metrics = {
@@ -12571,6 +12603,7 @@ export type Query_Root = {
   /** fetch data from the table: "analytics.weekly_store_metrics" using primary key columns */
   analytics_weekly_store_metrics_by_pk?: Maybe<Analytics_Weekly_Store_Metrics>;
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
+  balance: Scalars['Int']['output'];
   /** fetch data from the table: "calendar.availability" */
   calendar_availability: Array<Calendar_Availability>;
   /** fetch aggregated fields from the table: "calendar.availability" */
@@ -12662,6 +12695,7 @@ export type Query_Root = {
   oauth_users_aggregate: Oauth_Users_Aggregate;
   /** fetch data from the table: "oauth.users" using primary key columns */
   oauth_users_by_pk?: Maybe<Oauth_Users>;
+  orders: Array<Order>;
   payPerViewContent: PayPerViewContent;
   /** fetch data from the table: "payments.orders" */
   payments_orders: Array<Payments_Orders>;
@@ -12774,6 +12808,7 @@ export type Query_Root = {
   tips_tips_by_pk?: Maybe<Tips_Tips>;
   updateProfile: Scalars['Boolean']['output'];
   whoami: User;
+  withdrawals: Array<Withdrawal>;
 };
 
 
@@ -13276,6 +13311,11 @@ export type Query_RootOauth_Users_By_PkArgs = {
 };
 
 
+export type Query_RootOrdersArgs = {
+  period: Scalars['Int']['input'];
+};
+
+
 export type Query_RootPayPerViewContentArgs = {
   productID: Scalars['String']['input'];
 };
@@ -13706,6 +13746,11 @@ export type Query_RootTips_Tips_By_PkArgs = {
 export type Query_RootUpdateProfileArgs = {
   fullName: Scalars['String']['input'];
   phoneNumber: Scalars['String']['input'];
+};
+
+
+export type Query_RootWithdrawalsArgs = {
+  period: Scalars['Int']['input'];
 };
 
 /** columns and relationships of "requests.requests" */
@@ -18291,6 +18336,11 @@ export type DeleteProductMutationVariables = Exact<{
 
 export type DeleteProductMutation = { __typename?: 'mutation_root', deleteProduct: boolean };
 
+export type BalanceQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type BalanceQuery = { __typename?: 'query_root', balance: number };
+
 export type CategoriesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -18320,6 +18370,24 @@ export type PayPerViewContentQueryVariables = Exact<{
 
 
 export type PayPerViewContentQuery = { __typename?: 'query_root', payPerViewContent: { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string } };
+
+export type PaymentOrderFragment = { __typename?: 'Order', id: string, amount: number, createdAt: any, userEmail: string, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } };
+
+export type PaymentOrdersQueryVariables = Exact<{
+  period: Scalars['Int']['input'];
+}>;
+
+
+export type PaymentOrdersQuery = { __typename?: 'query_root', orders: Array<{ __typename?: 'Order', id: string, amount: number, createdAt: any, userEmail: string, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } }> };
+
+export type PaymentWithdrawalFragment = { __typename?: 'Withdrawal', id: string, amount: number, status: string, destination: string, createdAt: any };
+
+export type PaymentWithdrawalsQueryVariables = Exact<{
+  period: Scalars['Int']['input'];
+}>;
+
+
+export type PaymentWithdrawalsQuery = { __typename?: 'query_root', withdrawals: Array<{ __typename?: 'Withdrawal', id: string, amount: number, status: string, destination: string, createdAt: any }> };
 
 export type ProductFieldsFragment = { __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null };
 
@@ -18569,6 +18637,29 @@ export const PayPerViewContentFragmentDoc = gql`
   id
   productID
   fileURL
+}
+    `;
+export const PaymentOrderFragmentDoc = gql`
+    fragment PaymentOrder on Order {
+  id
+  product {
+    id
+    name
+    imageURL
+    type
+  }
+  amount
+  createdAt
+  userEmail
+}
+    `;
+export const PaymentWithdrawalFragmentDoc = gql`
+    fragment PaymentWithdrawal on Withdrawal {
+  id
+  amount
+  status
+  destination
+  createdAt
 }
     `;
 export const ProductFieldsFragmentDoc = gql`
@@ -19061,6 +19152,38 @@ export function useDeleteProductMutation(baseOptions?: Apollo.MutationHookOption
 export type DeleteProductMutationHookResult = ReturnType<typeof useDeleteProductMutation>;
 export type DeleteProductMutationResult = Apollo.MutationResult<DeleteProductMutation>;
 export type DeleteProductMutationOptions = Apollo.BaseMutationOptions<DeleteProductMutation, DeleteProductMutationVariables>;
+export const BalanceDocument = gql`
+    query Balance {
+  balance
+}
+    `;
+
+/**
+ * __useBalanceQuery__
+ *
+ * To run a query within a React component, call `useBalanceQuery` and pass it any options that fit your needs.
+ * When your component renders, `useBalanceQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useBalanceQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useBalanceQuery(baseOptions?: Apollo.QueryHookOptions<BalanceQuery, BalanceQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<BalanceQuery, BalanceQueryVariables>(BalanceDocument, options);
+      }
+export function useBalanceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<BalanceQuery, BalanceQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<BalanceQuery, BalanceQueryVariables>(BalanceDocument, options);
+        }
+export type BalanceQueryHookResult = ReturnType<typeof useBalanceQuery>;
+export type BalanceLazyQueryHookResult = ReturnType<typeof useBalanceLazyQuery>;
+export type BalanceQueryResult = Apollo.QueryResult<BalanceQuery, BalanceQueryVariables>;
 export const CategoriesDocument = gql`
     query categories {
   categories {
@@ -19201,6 +19324,76 @@ export function usePayPerViewContentLazyQuery(baseOptions?: Apollo.LazyQueryHook
 export type PayPerViewContentQueryHookResult = ReturnType<typeof usePayPerViewContentQuery>;
 export type PayPerViewContentLazyQueryHookResult = ReturnType<typeof usePayPerViewContentLazyQuery>;
 export type PayPerViewContentQueryResult = Apollo.QueryResult<PayPerViewContentQuery, PayPerViewContentQueryVariables>;
+export const PaymentOrdersDocument = gql`
+    query PaymentOrders($period: Int!) {
+  orders(period: $period) {
+    ...PaymentOrder
+  }
+}
+    ${PaymentOrderFragmentDoc}`;
+
+/**
+ * __usePaymentOrdersQuery__
+ *
+ * To run a query within a React component, call `usePaymentOrdersQuery` and pass it any options that fit your needs.
+ * When your component renders, `usePaymentOrdersQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = usePaymentOrdersQuery({
+ *   variables: {
+ *      period: // value for 'period'
+ *   },
+ * });
+ */
+export function usePaymentOrdersQuery(baseOptions: Apollo.QueryHookOptions<PaymentOrdersQuery, PaymentOrdersQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<PaymentOrdersQuery, PaymentOrdersQueryVariables>(PaymentOrdersDocument, options);
+      }
+export function usePaymentOrdersLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PaymentOrdersQuery, PaymentOrdersQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<PaymentOrdersQuery, PaymentOrdersQueryVariables>(PaymentOrdersDocument, options);
+        }
+export type PaymentOrdersQueryHookResult = ReturnType<typeof usePaymentOrdersQuery>;
+export type PaymentOrdersLazyQueryHookResult = ReturnType<typeof usePaymentOrdersLazyQuery>;
+export type PaymentOrdersQueryResult = Apollo.QueryResult<PaymentOrdersQuery, PaymentOrdersQueryVariables>;
+export const PaymentWithdrawalsDocument = gql`
+    query PaymentWithdrawals($period: Int!) {
+  withdrawals(period: $period) {
+    ...PaymentWithdrawal
+  }
+}
+    ${PaymentWithdrawalFragmentDoc}`;
+
+/**
+ * __usePaymentWithdrawalsQuery__
+ *
+ * To run a query within a React component, call `usePaymentWithdrawalsQuery` and pass it any options that fit your needs.
+ * When your component renders, `usePaymentWithdrawalsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = usePaymentWithdrawalsQuery({
+ *   variables: {
+ *      period: // value for 'period'
+ *   },
+ * });
+ */
+export function usePaymentWithdrawalsQuery(baseOptions: Apollo.QueryHookOptions<PaymentWithdrawalsQuery, PaymentWithdrawalsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<PaymentWithdrawalsQuery, PaymentWithdrawalsQueryVariables>(PaymentWithdrawalsDocument, options);
+      }
+export function usePaymentWithdrawalsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PaymentWithdrawalsQuery, PaymentWithdrawalsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<PaymentWithdrawalsQuery, PaymentWithdrawalsQueryVariables>(PaymentWithdrawalsDocument, options);
+        }
+export type PaymentWithdrawalsQueryHookResult = ReturnType<typeof usePaymentWithdrawalsQuery>;
+export type PaymentWithdrawalsLazyQueryHookResult = ReturnType<typeof usePaymentWithdrawalsLazyQuery>;
+export type PaymentWithdrawalsQueryResult = Apollo.QueryResult<PaymentWithdrawalsQuery, PaymentWithdrawalsQueryVariables>;
 export const GetProductDocument = gql`
     query getProduct($id: uuid!) {
   store_products(where: {ID: {_eq: $id}}) {

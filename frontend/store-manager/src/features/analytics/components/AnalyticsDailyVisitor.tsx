@@ -14,7 +14,6 @@ import { useMemo } from 'react'
 
 export const AnalyticsDailyVisitor = () => {
   const { dailyVisitors, selectedTimeframe, selectedView } = useAnalyticsState()
-  console.log('dailyVisitors:', dailyVisitors)
   const numVisitors = useMemo(() => {
     return dailyVisitors.reduce((acc, curr) => acc + curr.count, 0)
   }, [dailyVisitors])

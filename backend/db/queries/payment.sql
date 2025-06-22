@@ -13,3 +13,17 @@ SELECT * FROM payments.orders
 WHERE "creatorID" = $1
 AND "createdAt" >= $2
 AND "createdAt" <= $3;
+
+-- name: GetAllPaymentOrders :many
+SELECT * FROM payments.orders
+WHERE "creatorID" = $1;
+
+-- name: GetPaymentWithdrawals :many
+SELECT * FROM payments.withdrawals
+WHERE "userID" = $1
+AND "createdAt" >= $2
+AND "createdAt" <= $3;
+
+-- name: GetAllPaymentWithdrawals :many
+SELECT * FROM payments.withdrawals
+WHERE "userID" = $1;

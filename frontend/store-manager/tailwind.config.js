@@ -17,6 +17,7 @@ export default {
         },
         primary: {
           100: '#e6f5eb',
+          300: '#198754',
           border: '#3E9A6F',
           DEFAULT: '#0D462C',
         },
