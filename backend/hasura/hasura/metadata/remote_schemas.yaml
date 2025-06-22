@@ -143,6 +143,7 @@
           }
           type Query {
             availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
+            balance: Int!
             campaignCategories: [CampaignCategory!]!
             categories: [Category!]!
             creatorAnalytics: CreatorAnalytics!
@@ -234,7 +235,9 @@
           type Withdrawal {
             amount: Int!
             createdAt: DateTime!
+            destination: String!
             id: ID!
+            status: String!
           }
           enum FeeTaker {
             creator

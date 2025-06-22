@@ -166,6 +166,7 @@ export const TotalEarningsBreakdownChart = () => {
         </div>
         {/* Chart */}
         <div className="w-[300px] relative">
+          {/* @ts-ignore */}
           <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
             <ChartTooltip
               cursor={false}
