@@ -3,7 +3,7 @@ import { useEarningsState } from '../hooks/useEarningsState'
 import { Button } from '@setia/ui'
 
 export const WalletBalanceSection = () => {
-  const { balance } = useEarningsState()
+  const { balance, setWithdrawalPopupVisible } = useEarningsState()
 
   return (
     <div className="self-stretch p-4 bg-gray-100 rounded-3xl inline-flex flex-col justify-start items-start gap-6 overflow-hidden col-span-2 min-w-[350px]">
@@ -28,6 +28,7 @@ export const WalletBalanceSection = () => {
         variant="primary"
         size="lg"
         className="w-full rounded-full mt-2 !h-14"
+        onClick={() => setWithdrawalPopupVisible(true)}
       >
         Pay Out
       </Button>

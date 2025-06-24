@@ -2,7 +2,9 @@ import PageHeading from '@/components/PageHeading'
 import { RevenueDailyChart } from '@/features/earnings/components/RevenueDailyChart'
 import { WalletBalanceSection } from '@/features/earnings/components/WalletBalanceSection'
 import { WalletEarningsStatus } from '@/features/earnings/components/WalletEarningsStatus'
+import { WithdrawalPopup } from '@/features/earnings/components/WithdrawalPopup'
 import { WithdrawalsHistory } from '@/features/earnings/components/WithdrawalsHistory'
+import { WithdrawalSuccessPopup } from '@/features/earnings/components/WithdrawalSuccessPopup'
 import { useEarningsState } from '@/features/earnings/hooks/useEarningsState'
 import { usePayments } from '@/features/earnings/hooks/usePayments'
 import { useAuthState } from '@/state'
@@ -38,6 +40,8 @@ export const WalletEarningsPage = () => {
       </div>
       <WalletEarningsStatus />
       <WithdrawalsHistory />
+      <WithdrawalPopup />
+      <WithdrawalSuccessPopup />
     </div>
   )
 }

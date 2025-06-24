@@ -13,17 +13,18 @@ import { useEarningsState } from '@/features/earnings/hooks/useEarningsState'
 export const ProjectEarningsPage = () => {
   const { firstName } = useAuthState()
 
-  const { getPaymentOrders, getPaymentWithdrawals } = usePayments()
-  const { orders, withdrawals, selectedTimeframe } = useEarningsState()
+  const { getPaymentOrders, getPaymentWithdrawals, getBalance } = usePayments()
+  const { orders, withdrawals, selectedTimeframe, balance } = useEarningsState()
 
   useEffect(() => {
     getPaymentOrders(Number(selectedTimeframe))
     getPaymentWithdrawals(Number(selectedTimeframe))
+    getBalance()
   }, [selectedTimeframe])
 
-  const balance = useMemo(() => {
-    return orders.reduce((acc, curr) => acc + curr.amount, 0) || 0
-  }, [orders])
+  // const balance = useMemo(() => {
+  //   return orders.reduce((acc, curr) => acc + curr.amount, 0) || 0
+  // }, [orders])
 
   const supporters = useMemo(() => {
     return orders.length || 0
