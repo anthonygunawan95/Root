@@ -17,8 +17,12 @@ select_permissions:
   - role: user
     permission:
       columns:
-        - slotDuration
-        - rrulePattern
+        - availabilityJson
         - createdAt
+        - endDate
         - productID
+        - rrulePattern
+        - slotDuration
+        - startDate
+        - updated_at
       filter: {}

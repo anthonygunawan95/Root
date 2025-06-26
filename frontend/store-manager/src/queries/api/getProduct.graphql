@@ -25,7 +25,9 @@ fragment ProductFields on store_products {
   availability {
     createdAt
     productID
-    rrulePattern
+    startDate
+    endDate
+    availabilityJson
     slotDuration
   }
   campaign {

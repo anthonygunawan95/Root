@@ -65,7 +65,7 @@ func (c *Calendar) GetAvailableTimeSlots(ctx context.Context, productID string, 
 
 	// from rrule, generate all availabilities
 	// get rrule time slots
-	slots, err := ParseRRuleTimeSlots(availability.RrulePattern)
+	slots, err := ParseRRuleTimeSlots(availability.RrulePattern.String)
 	if err != nil {
 		*logger = *logger.With("error", err)
 		return nil, err
@@ -266,16 +266,18 @@ func (c *Calendar) GetAvailability(ctx context.Context, productID string) (*db.C
 }
 
 // Create availability
-func (c *Calendar) CreateAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) error {
-	logger := c.logger.With("product_id", productID, "rrule_pattern", rrulePattern, "slot_duration", slotDuration)
+func (c *Calendar) CreateAvailability(ctx context.Context, productID string, startDate time.Time, endDate time.Time, availabilityJSON []byte, slotDuration int) error {
+	logger := c.logger.With("product_id", productID, "start_date", startDate, "end_date", endDate, "availability_json", availabilityJSON, "slot_duration", slotDuration)
 
 	defer logger.Info("create calendar availability")
 
 	// create calendar availability
 	_, err := c.db.CreateCalendarAvailability(ctx, db.CreateCalendarAvailabilityParams{
-		ProductID:    dbtype.New(productID).UUID(),
-		RrulePattern: rrulePattern,
-		SlotDuration: int32(slotDuration),
+		ProductID:        dbtype.New(productID).UUID(),
+		StartDate:        dbtype.New(startDate).Timestamptz(),
+		EndDate:          dbtype.New(endDate).Timestamptz(),
+		AvailabilityJson: availabilityJSON,
+		SlotDuration:     int32(slotDuration),
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)
@@ -286,16 +288,18 @@ func (c *Calendar) CreateAvailability(ctx context.Context, productID string, rru
 }
 
 // Update availability
-func (c *Calendar) UpdateAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) error {
-	logger := c.logger.With("product_id", productID, "rrule_pattern", rrulePattern, "slot_duration", slotDuration)
+func (c *Calendar) UpdateAvailability(ctx context.Context, productID string, startDate time.Time, endDate time.Time, availabilityJSON []byte, slotDuration int) error {
+	logger := c.logger.With("product_id", productID, "start_date", startDate, "end_date", endDate, "availability_json", availabilityJSON, "slot_duration", slotDuration)
 
 	defer logger.Info("update calendar availability")
 
 	// update calendar availability
 	_, err := c.db.UpdateCalendarAvailability(ctx, db.UpdateCalendarAvailabilityParams{
-		ProductID:    dbtype.New(productID).UUID(),
-		RrulePattern: rrulePattern,
-		SlotDuration: int32(slotDuration),
+		ProductID:        dbtype.New(productID).UUID(),
+		StartDate:        dbtype.New(startDate).Timestamptz(),
+		EndDate:          dbtype.New(endDate).Timestamptz(),
+		AvailabilityJson: availabilityJSON,
+		SlotDuration:     int32(slotDuration),
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)

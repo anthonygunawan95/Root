@@ -25,8 +25,10 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/api/social_link"
 	"github.com/RootCreatorID/monorepo/backend/api/store"
 	"github.com/RootCreatorID/monorepo/backend/api/tips"
+	"github.com/RootCreatorID/monorepo/backend/db"
 	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 )
 
@@ -46,6 +48,8 @@ type Resolver struct {
 	profile     *profile.Profile
 	logger      *slog.Logger
 	auth        *auth.Auth
+	DB          *db.Queries
+	ConnPool    *pgxpool.Pool
 }
 
 var (
@@ -57,9 +61,9 @@ var SafeErrors = []error{
 	calendar.ErrCalendarIsNotAvailable,
 }
 
-func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, qna *qna.QnA, fundraising *fundraising.Fundraising, tips *tips.Tip, payment *payment.Payment, analytics *analytics.Analytics, link *link.Link, auth *auth.Auth, profile *profile.Profile, logger *slog.Logger) *handler.Server {
+func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, qna *qna.QnA, fundraising *fundraising.Fundraising, tips *tips.Tip, payment *payment.Payment, analytics *analytics.Analytics, link *link.Link, auth *auth.Auth, profile *profile.Profile, logger *slog.Logger, dbQueries *db.Queries, connPool *pgxpool.Pool) *handler.Server {
 	srv := handler.NewDefaultServer(NewExecutableSchema(Config{
-		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, qna: qna, fundraising: fundraising, tips: tips, payment: payment, analytics: analytics, link: link, auth: auth, profile: profile, logger: logger},
+		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, qna: qna, fundraising: fundraising, tips: tips, payment: payment, analytics: analytics, link: link, auth: auth, profile: profile, logger: logger, DB: dbQueries, ConnPool: connPool},
 	}))
 
 	srv.AddTransport(&transport.MultipartForm{

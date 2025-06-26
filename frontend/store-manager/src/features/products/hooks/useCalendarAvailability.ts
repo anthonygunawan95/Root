@@ -6,18 +6,24 @@ export const useCalendarAvailability = () => {
 
   const createCalendarAvailability = async ({
     productID,
-    rrulePattern,
+    startDate,
+    endDate,
+    availabilityJson,
     slotDuration,
   }: {
     productID: string
-    rrulePattern: string
+    startDate: Date
+    endDate: Date
+    availabilityJson: any
     slotDuration: number
   }) => {
     try {
       const { data } = await _createCalendarAvailability({
         variables: {
           productID,
-          rrulePattern,
+          startDate,
+          endDate,
+          availabilityJson,
           slotDuration,
         },
       })

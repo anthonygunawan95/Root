@@ -5,13 +5,13 @@ FROM calendar.availability
 WHERE "productID" = $1;
 
 -- name: CreateCalendarAvailability :one
-INSERT INTO calendar.availability ("productID", "rrulePattern", "slotDuration")
-VALUES ($1, $2, $3)
+INSERT INTO calendar.availability ("productID", "startDate", "endDate", "availabilityJson", "slotDuration")
+VALUES ($1, $2, $3, $4, $5)
 RETURNING *;
 
 -- name: UpdateCalendarAvailability :one
 UPDATE calendar.availability
-SET "rrulePattern" = $2, "slotDuration" = $3
+SET "availabilityJson" = $2, "slotDuration" = $3, "startDate" = $4, "endDate" = $5
 WHERE "productID" = $1
 RETURNING *;
 

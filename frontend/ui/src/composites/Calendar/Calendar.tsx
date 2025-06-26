@@ -36,18 +36,25 @@ function Calendar({
         head_cell: 'text-gray-500 rounded-md w-9 font-semibold text-[0.8rem]',
         row: 'flex w-full mt-2',
         cell: 'h-9 w-9 text-center text-sm p-0 relative focus-within:z-10',
+        day_today: 'border border-primary text-primary font-bold',
+        day_outside: 'text-gray-400 opacity-50',
+        day_disabled: 'text-gray-300 opacity-50 cursor-not-allowed',
+        day_hidden: 'invisible',
         day: cn(
           buttonVariants({ variant: 'ghost' }),
           'h-9 w-9 p-0 font-normal text-black hover:bg-gray-200 aria-selected:opacity-100'
         ),
-        day_today: 'border border-primary text-primary font-bold',
         day_selected:
-          'bg-primary text-white hover:bg-green-700 hover:text-white focus:bg-primary focus:text-white',
-        day_range_end: 'day-range-end',
-        day_range_middle: 'bg-green-400 text-white',
-        day_outside: 'text-gray-400 opacity-50',
-        day_disabled: 'text-gray-300 opacity-50 cursor-not-allowed',
-        day_hidden: 'invisible',
+          props.mode === 'range'
+            ? ''
+            : 'bg-primary text-white hover:bg-primary hover:text-white focus:bg-primary focus:text-white',
+
+        day_range_start:
+          'bg-primary text-white rounded-l-full hover:bg-primary border-0',
+        day_range_end:
+          'bg-primary text-white rounded-r-full hover:bg-primary border-0',
+        day_range_middle:
+          'bg-green-100 text-black hover:bg-green-100 rounded-none',
       }}
       components={{
         IconLeft: ({ className, ...props }) => (

@@ -246,6 +246,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
+	queries := db.New(pool)
+
 	// Initialize router
 	mux := http.NewServeMux()
 
@@ -337,6 +340,8 @@ func main() {
 		auth,
 		profile,
 		sl.WithGroup("graphQL"),
+		queries,
+		pool,
 	)
 
 	http.Handle("/query", srv)

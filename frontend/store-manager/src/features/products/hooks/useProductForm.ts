@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
-import { PRODUCT_TYPES, productFormSchema } from '../constants'
+import { PRODUCT_TYPES, productFormSchema, ProductFormType } from '../constants'
 import {
   FundraisingStatus,
   ProductStatus,
@@ -19,7 +19,6 @@ import { useUpdateProduct } from './useUpdateProduct'
 import { useDeleteProduct } from './useDeleteProduct'
 import { useProductLink } from './useProductLink'
 import { useStoreState } from '@/state/useStoreState'
-import { P } from '@clerk/clerk-react/dist/useAuth-CRIauDl8'
 
 export type UseProductFormProps = {
   formType: 'create' | 'update'
@@ -27,8 +26,6 @@ export type UseProductFormProps = {
   onSuccess?: () => void
   onError?: (error: any) => void
 }
-
-type Inputs = z.infer<typeof productFormSchema>
 
 export default function useProductForm({
   formType,
@@ -38,7 +35,7 @@ export default function useProductForm({
 }: UseProductFormProps) {
   const storeID = localStorage.getItem('storeID')!
 
-  const form = useForm<Inputs>({
+  const form = useForm<ProductFormType>({
     resolver: zodResolver(productFormSchema),
     defaultValues: {
       name: '',
@@ -65,14 +62,18 @@ export default function useProductForm({
       form.setValue('ID', productData.ID)
 
       if (productData.type === ProductType.Calendar) {
-        const { days, duration, from, to } = parseRRulePattern(
-          productData.availability?.rrulePattern || ''
-        )
+        const { availability } = productData
 
-        form.setValue('days', days as string[])
-        form.setValue('duration', duration)
-        form.setValue('from', from)
-        form.setValue('to', to)
+        form.setValue('dateRange', {
+          from: availability?.startDate
+            ? new Date(availability.startDate)
+            : undefined,
+          to: availability?.endDate
+            ? new Date(availability.endDate)
+            : undefined,
+        })
+        form.setValue('duration', availability?.slotDuration?.toString())
+        form.setValue('availability', availability?.availabilityJson)
       }
 
       if (productData.type === ProductType.Fundraising) {
@@ -104,16 +105,16 @@ export default function useProductForm({
   const { createProductLink, updateProductLink } = useProductLink()
   const { existState } = useStoreState()
 
-  const handleSaveAndPublish = async (data: Inputs) => {
+  const handleSaveAndPublish = async (data: ProductFormType) => {
     return await handleStructuredSubmit(data, ProductStatus.Active)
   }
 
-  const handleSaveAsDraft = async (data: Inputs) => {
+  const handleSaveAsDraft = async (data: ProductFormType) => {
     return await handleStructuredSubmit(data, ProductStatus.Draft)
   }
 
   const handleStructuredSubmit = async (
-    data: Inputs,
+    data: ProductFormType,
     status: ProductStatus
   ) => {
     setLoading(true)
@@ -166,21 +167,16 @@ export default function useProductForm({
       }
 
       if (data.type === ProductType.Calendar) {
-        const { rrule, numDuration } = generateRRule(
-          data.days || [],
-          data.duration || '',
-          data.from || '',
-          data.to || ''
-        )
-
         const method =
           formType === 'create'
             ? createCalendarAvailability
             : updateCalendarAvailability
         await method({
           productID: response.id,
-          rrulePattern: rrule,
-          slotDuration: numDuration,
+          startDate: data.dateRange.from,
+          endDate: data.dateRange.to,
+          availabilityJson: data.availability,
+          slotDuration: parseInt(data.duration || '', 10),
         })
       }
 

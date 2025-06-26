@@ -6,7 +6,7 @@ export const selectVariants = {
   default: tw`rounded-md border border-neutral-300`,
 }
 export const selectSizes = {
-  default: tw`h-9 px-3 py-2 text-sm`,
+  default: tw`h-auto px-4 py-3 text-sm`,
   sm: tw`h-8 px-2 py-1 text-xs`,
   lg: tw`h-10 px-3 py-3`,
   xl: tw`h-[52px] px-3 text-base`,

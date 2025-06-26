@@ -21,7 +21,7 @@ import CalendarForm from '@/features/products/components/CalendarForm'
 import ExclusiveContentForm from '@/features/products/components/ExclusiveContentForm'
 import FundraisingForm from '@/features/products/components/FundraisingForm'
 import useProductForm from '../hooks/useProductForm'
-import { PRODUCT_TYPES } from '../constants'
+import { CALENDAR_DURATIONS, PRODUCT_TYPES } from '../constants'
 import ProductImageFormField from './ProductImageFormField'
 import LinkForm from './LinkForm'
 import ProductTypeList from './ProductTypeList'
@@ -127,9 +127,26 @@ export default function ProductForm({ form, formType }: Props) {
                       }
                     />
                   )}
+
+                  {type === ProductType.Calendar && (
+                    <SelectFormField
+                      name="duration"
+                      width="full"
+                      label={'How long is each session?'}
+                      placeholder="Select duration"
+                      items={CALENDAR_DURATIONS}
+                      required
+                    />
+                  )}
                 </div>
               )}
-              {(type === ProductType.Content || type === ProductType.Qa) && (
+
+              {type === ProductType.Calendar && (
+                <CalendarForm form={form} formType={formType} />
+              )}
+              {(type === ProductType.Content ||
+                type === ProductType.Qa ||
+                type === ProductType.Calendar) && (
                 <PriceForm form={form} type={type} />
               )}
               {type === ProductType.Link && <LinkForm />}

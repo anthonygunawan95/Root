@@ -290,6 +290,25 @@ CREATE TYPE store.product_type AS ENUM (
 ALTER TYPE store.product_type OWNER TO postgres;
 
 --
+-- Name: set_current_timestamp_updated_at(); Type: FUNCTION; Schema: calendar; Owner: postgres
+--
+
+CREATE FUNCTION calendar.set_current_timestamp_updated_at() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+  _new record;
+BEGIN
+  _new := NEW;
+  _new."updated_at" = NOW();
+  RETURN _new;
+END;
+$$;
+
+
+ALTER FUNCTION calendar.set_current_timestamp_updated_at() OWNER TO postgres;
+
+--
 -- Name: gen_hasura_uuid(); Type: FUNCTION; Schema: hdb_catalog; Owner: postgres
 --
 
@@ -506,9 +525,13 @@ ALTER TABLE analytics.weekly_store_metrics OWNER TO postgres;
 
 CREATE TABLE calendar.availability (
     "productID" uuid NOT NULL,
-    "rrulePattern" text NOT NULL,
+    "rrulePattern" text,
     "slotDuration" integer NOT NULL,
-    "createdAt" timestamp with time zone DEFAULT now() NOT NULL
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "startDate" timestamp with time zone DEFAULT now() NOT NULL,
+    "endDate" timestamp with time zone DEFAULT now() NOT NULL,
+    "availabilityJson" jsonb DEFAULT jsonb_build_object() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now()
 );
 
 
@@ -1782,6 +1805,20 @@ CREATE INDEX category_index ON store.store_categories USING btree (category);
 --
 
 CREATE INDEX "storeID_index" ON store.store_categories USING btree ("storeID");
+
+
+--
+-- Name: availability set_calendar_availability_updated_at; Type: TRIGGER; Schema: calendar; Owner: postgres
+--
+
+CREATE TRIGGER set_calendar_availability_updated_at BEFORE UPDATE ON calendar.availability FOR EACH ROW EXECUTE FUNCTION calendar.set_current_timestamp_updated_at();
+
+
+--
+-- Name: TRIGGER set_calendar_availability_updated_at ON availability; Type: COMMENT; Schema: calendar; Owner: postgres
+--
+
+COMMENT ON TRIGGER set_calendar_availability_updated_at ON calendar.availability IS 'trigger to set value of column "updated_at" to current timestamp on row update';
 
 
 --

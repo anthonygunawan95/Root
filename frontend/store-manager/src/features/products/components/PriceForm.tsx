@@ -44,7 +44,7 @@ export default function PriceForm({ type, form }: Props) {
         </div>
       </div>
 
-      <div className="flex items-end gap-4">
+      <div className="flex items-center gap-4 relative">
         <CurrencyFormField
           name="price"
           label="Price (IDR)"
@@ -54,7 +54,7 @@ export default function PriceForm({ type, form }: Props) {
           disabled={isFree}
         />
 
-        <div className="flex items-center gap-2 pb-3">
+        <div className="flex items-center gap-2 absolute top-[45px] left-[250px]">
           <Checkbox
             checked={isFree}
             onCheckedChange={(checked) =>

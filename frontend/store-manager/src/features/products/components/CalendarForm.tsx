@@ -1,11 +1,21 @@
 import { useEffect, useState } from 'react'
 import {
-  MultiSelectFormField,
+  Button,
+  DateRange,
+  DateRangeFormField,
+  FormControl,
+  Select,
+  SelectContent,
   SelectFormField,
-  SelectFormFieldProps,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@setia/ui'
-import { UseFormReturn } from 'react-hook-form'
 import useProductForm from '../hooks/useProductForm'
+import { Info, Plus, Trash, Trash2 } from 'lucide-react'
+import { addMonths } from 'date-fns'
+import { useFieldArray } from 'react-hook-form'
+import { ProductFormType } from '../constants'
 
 const DAYS = [
   { label: 'Monday', value: 'MO' },
@@ -17,95 +27,177 @@ const DAYS = [
   { label: 'Sunday', value: 'SU' },
 ]
 
-const DURATIONS = [
-  { label: '15 minutes', value: '15m' },
-  { label: '30 minutes', value: '30m' },
-  { label: '1 hour', value: '1h' },
-]
+const getTimeOptions = (duration: string | undefined) => {
+  const interval = parseInt(duration || '60', 10)
+  const slots: string[] = []
 
-const TIME_OPTIONS_15M = Array.from({ length: 24 * 4 }, (_, i) => {
-  const hour = Math.floor(i / 4)
-  const minute = (i % 4) * 15
-  return `${hour}:${minute.toString().padStart(2, '0')}`
-})
+  for (let minutes = 0; minutes < 24 * 60; minutes += interval) {
+    const h = Math.floor(minutes / 60)
+    const m = minutes % 60
+    slots.push(
+      `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`
+    )
+  }
 
-const TIME_OPTIONS_30M = Array.from({ length: 24 * 2 }, (_, i) => {
-  const hour = Math.floor(i / 2)
-  const minute = (i % 2) * 30
-  return `${hour}:${minute.toString().padStart(2, '0')}`
-})
-
-const TIME_OPTIONS_1H = Array.from({ length: 24 }, (_, i) => `${i}:00`)
+  return slots
+}
 
 type CalendarFormProps = {
   form: ReturnType<typeof useProductForm>['form']
   formType: 'create' | 'update'
 }
 
-const getTimeOptions = (duration: string) => {
-  switch (duration) {
-    case '15m':
-      return TIME_OPTIONS_15M
-    case '30m':
-      return TIME_OPTIONS_30M
-    case '1h':
-    default:
-      return TIME_OPTIONS_1H
-  }
-}
-
 export default function CalendarForm({ form, formType }: CalendarFormProps) {
-  const [duration, setDuration] = useState('1h')
+  const [isDurationAvailable, setIsDurationAvailable] = useState(false)
 
-  const fromOptions = getTimeOptions(duration)
-  const toOptions = getTimeOptions(duration)
+  const duration = form.watch('duration')
+  const dateRange = form.watch('dateRange')
+  const availability = form.watch('availability')
+
+  console.log('dateRange: ', dateRange)
+  console.log('availability: ', availability)
+
+  console.log('errors', form.formState.errors)
+
+  const timeOptions = getTimeOptions(duration)
+  const timeItems = timeOptions.map((t) => ({ label: t, value: t }))
+
+  const fieldArrays = DAYS.reduce((acc, day) => {
+    acc[day.value] = useFieldArray({
+      control: form.control,
+      name: `availability.${day.value}` as const,
+    })
+    return acc
+  }, {} as Record<string, ReturnType<typeof useFieldArray<ProductFormType>>>)
 
   useEffect(() => {
-    if (formType === 'update') return
-    form.setValue('days', ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'])
-    form.setValue('duration', '1h')
-    form.setValue('from', '8:00')
-    form.setValue('to', '17:00')
-  }, [])
+    setIsDurationAvailable(!!duration)
+  }, [duration])
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-bold">Your Availability</h2>
-
-      <MultiSelectFormField
-        name="days"
-        label="Day of the week"
-        placeholder="Select days of the week"
-        width="full"
-        required
-        items={DAYS}
-      />
-
-      <SelectFormField
-        name="duration"
-        label="Duration"
-        items={DURATIONS}
-        required
-        width="full"
-        onChangeFieldValue={(duration) => setDuration(duration)}
-      />
-
-      <div className="grid grid-cols-2 gap-3">
-        <SelectFormField
-          name="from"
-          label="From"
-          items={fromOptions.map((t) => ({ label: t, value: t }))}
-          required
-          width="full"
+    <div
+      className={`${
+        !isDurationAvailable && 'opacity-50 pointer-events-none'
+      } self-stretch p-6 bg-white rounded-3xl outline outline-1 outline-offset-[-1px] outline-gray-200 inline-flex flex-col justify-start items-start gap-4 overflow-hidden`}
+    >
+      <div className="self-stretch justify-start text-zinc-800 text-xl font-bold leading-9">
+        Session Availability
+      </div>
+      <div className="self-stretch flex flex-col justify-start items-start">
+        <div className="w-[524px] justify-start text-zinc-800 text-base font-semibold leading-relaxed">
+          Available Dates
+        </div>
+        <div className="self-stretch justify-start text-zinc-800 text-base font-normal leading-relaxed">
+          Choose the start and end dates for when this calendar is open for
+          bookings. You can update this anytime.
+        </div>
+      </div>
+      <div className="self-stretch flex flex-col justify-start items-start gap-2">
+        <DateRangeFormField
+          name="dateRange"
+          label="Select availability"
+          calendarProps={{
+            disabled: {
+              before: new Date(),
+              after: new Date(new Date().setMonth(new Date().getMonth() + 6)),
+            },
+          }}
         />
-
-        <SelectFormField
-          name="to"
-          label="To"
-          items={toOptions.map((t) => ({ label: t, value: t }))}
-          required
-          width="full"
-        />
+        <div className="self-stretch inline-flex justify-start items-center gap-2">
+          <Info className="w-4 h-4 text-zinc-800" />
+          <div className="flex-1 justify-start text-zinc-800 text-base font-normal leading-relaxed">
+            Bookings can only be made up to 6 months ahead.
+          </div>
+        </div>
+      </div>
+      <div className="self-stretch flex flex-col justify-start items-start gap-1">
+        <div className="justify-start text-zinc-800 text-base font-semibold leading-relaxed">
+          Set your weekly hours
+        </div>
+        <div className="self-stretch justify-start text-zinc-800 text-base font-normal leading-relaxed">
+          Only show the times you’re really available — your calendar, your
+          pace.
+        </div>
+        {form.formState.errors?.availability && (
+          <div className="text-red-500 text-sm font-medium">
+            At least one availability slot is required
+          </div>
+        )}
+      </div>
+      <div className="space-y-4 mt-4">
+        {DAYS.map((day) => {
+          const arrayHelpers = fieldArrays[day.value]
+          return (
+            <div key={day.value} className="flex flex-col gap-2">
+              <div className="inline-flex items-start gap-4">
+                <div className="w-28 text-base font-bold text-zinc-800">
+                  {day.label}
+                </div>
+                <div className="flex flex-col gap-2">
+                  {arrayHelpers.fields.length === 0 ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-[220px] h-10 px-4 bg-gray-100 rounded-xl flex items-center justify-center">
+                        <span className="text-slate-400 text-sm font-semibold">
+                          Unavailable
+                        </span>
+                      </div>
+                      <Trash2 className="w-5 h-5 invisible" />
+                    </div>
+                  ) : (
+                    arrayHelpers.fields.map((_, index) => {
+                      const slotError =
+                        form.formState.errors?.availability?.[day.value]?.[
+                          index
+                        ]?.message
+                      return (
+                        <div key={index} className="flex flex-col gap-1">
+                          <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2">
+                              <SelectFormField
+                                name={`availability.${day.value}.${index}.from`}
+                                placeholder="From"
+                                items={timeItems}
+                                className="w-24"
+                              />
+                              <div className="w-3 h-0.5 bg-gray-500" />
+                              <SelectFormField
+                                name={`availability.${day.value}.${index}.to`}
+                                placeholder="To"
+                                items={timeItems}
+                                className="w-24"
+                              />
+                            </div>
+                            <Trash2
+                              className="text-gray-500 w-5 h-5 cursor-pointer hover:opacity-80"
+                              onClick={() => arrayHelpers.remove(index)}
+                            />
+                          </div>
+                          {slotError && (
+                            <div className="text-sm text-red-500 font-medium pl-1">
+                              {slotError}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  onClick={() =>
+                    arrayHelpers.append({
+                      from: timeOptions[0],
+                      to: timeOptions[timeOptions.length - 1],
+                    })
+                  }
+                  className="p-1 rounded-full w-5 h-5 mt-3 ml-4 flex justify-center items-center gap-2 overflow-hidden bg-green-700"
+                >
+                  <Plus className="text-white w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          )
+        })}
       </div>
     </div>
   )

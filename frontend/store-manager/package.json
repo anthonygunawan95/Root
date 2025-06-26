@@ -5,6 +5,11 @@
   "dependencies": {
     "@apollo/client": "^3.8.0",
     "@clerk/clerk-react": "^5.24.0",
+    "@fullcalendar/core": "^6.1.17",
+    "@fullcalendar/daygrid": "^6.1.17",
+    "@fullcalendar/interaction": "^6.1.17",
+    "@fullcalendar/react": "^6.1.17",
+    "@fullcalendar/timegrid": "^6.1.17",
     "@graphql-codegen/cli": "^5.0.0",
     "@heroicons/react": "^2.1.5",
     "@hookform/resolvers": "^5.0.1",

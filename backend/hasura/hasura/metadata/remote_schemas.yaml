@@ -78,7 +78,7 @@
           }
           type Mutation {
             createAnswer(input: CreateAnswerInput!): Answer!
-            createCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
+            createCalendarAvailability(productID: String!, startDate: DateTime!, endDate: DateTime!, availabilityJson: JSON!, slotDuration: Int!): Boolean!
             createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
             createFundraisingCampaign(input: CreateFundraisingCampaignInput!): FundraisingCampaign!
             createLink(input: CreateLinkInput!): Boolean!
@@ -87,7 +87,7 @@
             createTip(input: CreateTipInput!): Boolean!
             deleteProduct(ID: String!): Boolean!
             rejectQuestion(input: RejectQuestionInput!): Question!
-            updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
+            updateCalendarAvailability(productID: String!, startDate: DateTime!, endDate: DateTime!, availabilityJson: JSON!, slotDuration: Int!): Boolean!
             updateFundraisingCampaign(input: UpdateFundraisingCampaignInput!): FundraisingCampaign!
             updateLink(input: UpdateLinkInput!): Boolean!
             updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, discount: Int, metadata: JSON, status: String, imageURL: String, ctaText: String, ctaEnabled: Boolean): Product!
@@ -373,7 +373,6 @@
             createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float, type: String!, metadata: JSON, status: String!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int, discount: Int): Product!
             createTip(input: CreateTipInput!): Boolean!
             deleteProduct(ID: String!): Boolean!
-            updateCalendarAvailability(productID: String!, rrulePattern: String!, slotDuration: Int!): Boolean!
             uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
           type PayPerViewContent {

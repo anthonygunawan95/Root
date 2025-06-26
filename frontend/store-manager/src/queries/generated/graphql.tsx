@@ -260,9 +260,11 @@ export type MutationCreateAnswerArgs = {
 
 
 export type MutationCreateCalendarAvailabilityArgs = {
+  availabilityJson: Scalars['JSON']['input'];
+  endDate: Scalars['DateTime']['input'];
   productID: Scalars['String']['input'];
-  rrulePattern: Scalars['String']['input'];
   slotDuration: Scalars['Int']['input'];
+  startDate: Scalars['DateTime']['input'];
 };
 
 
@@ -327,9 +329,11 @@ export type MutationRejectQuestionArgs = {
 
 
 export type MutationUpdateCalendarAvailabilityArgs = {
+  availabilityJson: Scalars['JSON']['input'];
+  endDate: Scalars['DateTime']['input'];
   productID: Scalars['String']['input'];
-  rrulePattern: Scalars['String']['input'];
   slotDuration: Scalars['Int']['input'];
+  startDate: Scalars['DateTime']['input'];
 };
 
 
@@ -3184,12 +3188,22 @@ export type Bigint_Comparison_Exp = {
 /** columns and relationships of "calendar.availability" */
 export type Calendar_Availability = {
   __typename?: 'calendar_availability';
+  availabilityJson: Scalars['jsonb']['output'];
   createdAt: Scalars['timestamptz']['output'];
+  endDate: Scalars['timestamptz']['output'];
   /** An object relationship */
   product: Store_Products;
   productID: Scalars['uuid']['output'];
-  rrulePattern: Scalars['String']['output'];
+  rrulePattern?: Maybe<Scalars['String']['output']>;
   slotDuration: Scalars['Int']['output'];
+  startDate: Scalars['timestamptz']['output'];
+  updated_at?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+
+/** columns and relationships of "calendar.availability" */
+export type Calendar_AvailabilityAvailabilityJsonArgs = {
+  path?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** aggregated selection of "calendar.availability" */
@@ -3222,6 +3236,11 @@ export type Calendar_Availability_Aggregate_FieldsCountArgs = {
   distinct?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type Calendar_Availability_Append_Input = {
+  availabilityJson?: InputMaybe<Scalars['jsonb']['input']>;
+};
+
 /** aggregate avg on columns */
 export type Calendar_Availability_Avg_Fields = {
   __typename?: 'calendar_availability_avg_fields';
@@ -3233,11 +3252,15 @@ export type Calendar_Availability_Bool_Exp = {
   _and?: InputMaybe<Array<Calendar_Availability_Bool_Exp>>;
   _not?: InputMaybe<Calendar_Availability_Bool_Exp>;
   _or?: InputMaybe<Array<Calendar_Availability_Bool_Exp>>;
+  availabilityJson?: InputMaybe<Jsonb_Comparison_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  endDate?: InputMaybe<Timestamptz_Comparison_Exp>;
   product?: InputMaybe<Store_Products_Bool_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
   rrulePattern?: InputMaybe<String_Comparison_Exp>;
   slotDuration?: InputMaybe<Int_Comparison_Exp>;
+  startDate?: InputMaybe<Timestamptz_Comparison_Exp>;
+  updated_at?: InputMaybe<Timestamptz_Comparison_Exp>;
 };
 
 /** unique or primary key constraints on table "calendar.availability" */
@@ -3246,6 +3269,21 @@ export enum Calendar_Availability_Constraint {
   AvailabilityPkey = 'availability_pkey'
 }
 
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type Calendar_Availability_Delete_At_Path_Input = {
+  availabilityJson?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type Calendar_Availability_Delete_Elem_Input = {
+  availabilityJson?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type Calendar_Availability_Delete_Key_Input = {
+  availabilityJson?: InputMaybe<Scalars['String']['input']>;
+};
+
 /** input type for incrementing numeric columns in table "calendar.availability" */
 export type Calendar_Availability_Inc_Input = {
   slotDuration?: InputMaybe<Scalars['Int']['input']>;
@@ -3253,29 +3291,39 @@ export type Calendar_Availability_Inc_Input = {
 
 /** input type for inserting data into table "calendar.availability" */
 export type Calendar_Availability_Insert_Input = {
+  availabilityJson?: InputMaybe<Scalars['jsonb']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  endDate?: InputMaybe<Scalars['timestamptz']['input']>;
   product?: InputMaybe<Store_Products_Obj_Rel_Insert_Input>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   rrulePattern?: InputMaybe<Scalars['String']['input']>;
   slotDuration?: InputMaybe<Scalars['Int']['input']>;
+  startDate?: InputMaybe<Scalars['timestamptz']['input']>;
+  updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
 };
 
 /** aggregate max on columns */
 export type Calendar_Availability_Max_Fields = {
   __typename?: 'calendar_availability_max_fields';
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  endDate?: Maybe<Scalars['timestamptz']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   rrulePattern?: Maybe<Scalars['String']['output']>;
   slotDuration?: Maybe<Scalars['Int']['output']>;
+  startDate?: Maybe<Scalars['timestamptz']['output']>;
+  updated_at?: Maybe<Scalars['timestamptz']['output']>;
 };
 
 /** aggregate min on columns */
 export type Calendar_Availability_Min_Fields = {
   __typename?: 'calendar_availability_min_fields';
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  endDate?: Maybe<Scalars['timestamptz']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   rrulePattern?: Maybe<Scalars['String']['output']>;
   slotDuration?: Maybe<Scalars['Int']['output']>;
+  startDate?: Maybe<Scalars['timestamptz']['output']>;
+  updated_at?: Maybe<Scalars['timestamptz']['output']>;
 };
 
 /** response of any mutation on the table "calendar.availability" */
@@ -3303,11 +3351,15 @@ export type Calendar_Availability_On_Conflict = {
 
 /** Ordering options when selecting data from "calendar.availability". */
 export type Calendar_Availability_Order_By = {
+  availabilityJson?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
+  endDate?: InputMaybe<Order_By>;
   product?: InputMaybe<Store_Products_Order_By>;
   productID?: InputMaybe<Order_By>;
   rrulePattern?: InputMaybe<Order_By>;
   slotDuration?: InputMaybe<Order_By>;
+  startDate?: InputMaybe<Order_By>;
+  updated_at?: InputMaybe<Order_By>;
 };
 
 /** primary key columns input for table: calendar.availability */
@@ -3315,24 +3367,41 @@ export type Calendar_Availability_Pk_Columns_Input = {
   productID: Scalars['uuid']['input'];
 };
 
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type Calendar_Availability_Prepend_Input = {
+  availabilityJson?: InputMaybe<Scalars['jsonb']['input']>;
+};
+
 /** select columns of table "calendar.availability" */
 export enum Calendar_Availability_Select_Column {
   /** column name */
+  AvailabilityJson = 'availabilityJson',
+  /** column name */
   CreatedAt = 'createdAt',
+  /** column name */
+  EndDate = 'endDate',
   /** column name */
   ProductId = 'productID',
   /** column name */
   RrulePattern = 'rrulePattern',
   /** column name */
-  SlotDuration = 'slotDuration'
+  SlotDuration = 'slotDuration',
+  /** column name */
+  StartDate = 'startDate',
+  /** column name */
+  UpdatedAt = 'updated_at'
 }
 
 /** input type for updating data in table "calendar.availability" */
 export type Calendar_Availability_Set_Input = {
+  availabilityJson?: InputMaybe<Scalars['jsonb']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  endDate?: InputMaybe<Scalars['timestamptz']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   rrulePattern?: InputMaybe<Scalars['String']['input']>;
   slotDuration?: InputMaybe<Scalars['Int']['input']>;
+  startDate?: InputMaybe<Scalars['timestamptz']['input']>;
+  updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
 };
 
 /** aggregate stddev on columns */
@@ -3363,10 +3432,14 @@ export type Calendar_Availability_Stream_Cursor_Input = {
 
 /** Initial value of the column from where the streaming should start */
 export type Calendar_Availability_Stream_Cursor_Value_Input = {
+  availabilityJson?: InputMaybe<Scalars['jsonb']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  endDate?: InputMaybe<Scalars['timestamptz']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   rrulePattern?: InputMaybe<Scalars['String']['input']>;
   slotDuration?: InputMaybe<Scalars['Int']['input']>;
+  startDate?: InputMaybe<Scalars['timestamptz']['input']>;
+  updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
 };
 
 /** aggregate sum on columns */
@@ -3378,18 +3451,36 @@ export type Calendar_Availability_Sum_Fields = {
 /** update columns of table "calendar.availability" */
 export enum Calendar_Availability_Update_Column {
   /** column name */
+  AvailabilityJson = 'availabilityJson',
+  /** column name */
   CreatedAt = 'createdAt',
+  /** column name */
+  EndDate = 'endDate',
   /** column name */
   ProductId = 'productID',
   /** column name */
   RrulePattern = 'rrulePattern',
   /** column name */
-  SlotDuration = 'slotDuration'
+  SlotDuration = 'slotDuration',
+  /** column name */
+  StartDate = 'startDate',
+  /** column name */
+  UpdatedAt = 'updated_at'
 }
 
 export type Calendar_Availability_Updates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  _append?: InputMaybe<Calendar_Availability_Append_Input>;
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  _delete_at_path?: InputMaybe<Calendar_Availability_Delete_At_Path_Input>;
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  _delete_elem?: InputMaybe<Calendar_Availability_Delete_Elem_Input>;
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  _delete_key?: InputMaybe<Calendar_Availability_Delete_Key_Input>;
   /** increments the numeric columns with given value of the filtered values */
   _inc?: InputMaybe<Calendar_Availability_Inc_Input>;
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  _prepend?: InputMaybe<Calendar_Availability_Prepend_Input>;
   /** sets the columns of the filtered rows to the given values */
   _set?: InputMaybe<Calendar_Availability_Set_Input>;
   /** filter the rows which have to be updated */
@@ -7599,9 +7690,11 @@ export type Mutation_RootCreateAnswerArgs = {
 
 /** mutation root */
 export type Mutation_RootCreateCalendarAvailabilityArgs = {
+  availabilityJson: Scalars['JSON']['input'];
+  endDate: Scalars['DateTime']['input'];
   productID: Scalars['String']['input'];
-  rrulePattern: Scalars['String']['input'];
   slotDuration: Scalars['Int']['input'];
+  startDate: Scalars['DateTime']['input'];
 };
 
 
@@ -8669,9 +8762,11 @@ export type Mutation_RootRejectQuestionArgs = {
 
 /** mutation root */
 export type Mutation_RootUpdateCalendarAvailabilityArgs = {
+  availabilityJson: Scalars['JSON']['input'];
+  endDate: Scalars['DateTime']['input'];
   productID: Scalars['String']['input'];
-  rrulePattern: Scalars['String']['input'];
   slotDuration: Scalars['Int']['input'];
+  startDate: Scalars['DateTime']['input'];
 };
 
 
@@ -8913,7 +9008,12 @@ export type Mutation_RootUpdate_Analytics_Weekly_Store_Metrics_ManyArgs = {
 
 /** mutation root */
 export type Mutation_RootUpdate_Calendar_AvailabilityArgs = {
+  _append?: InputMaybe<Calendar_Availability_Append_Input>;
+  _delete_at_path?: InputMaybe<Calendar_Availability_Delete_At_Path_Input>;
+  _delete_elem?: InputMaybe<Calendar_Availability_Delete_Elem_Input>;
+  _delete_key?: InputMaybe<Calendar_Availability_Delete_Key_Input>;
   _inc?: InputMaybe<Calendar_Availability_Inc_Input>;
+  _prepend?: InputMaybe<Calendar_Availability_Prepend_Input>;
   _set?: InputMaybe<Calendar_Availability_Set_Input>;
   where: Calendar_Availability_Bool_Exp;
 };
@@ -8921,7 +9021,12 @@ export type Mutation_RootUpdate_Calendar_AvailabilityArgs = {
 
 /** mutation root */
 export type Mutation_RootUpdate_Calendar_Availability_By_PkArgs = {
+  _append?: InputMaybe<Calendar_Availability_Append_Input>;
+  _delete_at_path?: InputMaybe<Calendar_Availability_Delete_At_Path_Input>;
+  _delete_elem?: InputMaybe<Calendar_Availability_Delete_Elem_Input>;
+  _delete_key?: InputMaybe<Calendar_Availability_Delete_Key_Input>;
   _inc?: InputMaybe<Calendar_Availability_Inc_Input>;
+  _prepend?: InputMaybe<Calendar_Availability_Prepend_Input>;
   _set?: InputMaybe<Calendar_Availability_Set_Input>;
   pk_columns: Calendar_Availability_Pk_Columns_Input;
 };
@@ -18232,7 +18337,9 @@ export type CreateAnswerMutation = { __typename?: 'mutation_root', createAnswer:
 
 export type CreateCalendarAvailabilityMutationVariables = Exact<{
   productID: Scalars['String']['input'];
-  rrulePattern: Scalars['String']['input'];
+  startDate: Scalars['DateTime']['input'];
+  endDate: Scalars['DateTime']['input'];
+  availabilityJson: Scalars['JSON']['input'];
   slotDuration: Scalars['Int']['input'];
 }>;
 
@@ -18321,14 +18428,14 @@ export type PayPerViewContentQueryVariables = Exact<{
 
 export type PayPerViewContentQuery = { __typename?: 'query_root', payPerViewContent: { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string } };
 
-export type ProductFieldsFragment = { __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null };
+export type ProductFieldsFragment = { __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null };
 
 export type GetProductQueryVariables = Exact<{
   id: Scalars['uuid']['input'];
 }>;
 
 
-export type GetProductQuery = { __typename?: 'query_root', store_products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }> };
+export type GetProductQuery = { __typename?: 'query_root', store_products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }> };
 
 export type ProductViewFragment = { __typename?: 'ProductView', views: number, clicks: number, revenue: number, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } };
 
@@ -18360,7 +18467,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, thankyouMessage?: string | null, tagline?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, rrulePattern: string, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }>, store_categories: Array<{ __typename?: 'store_store_categories', category: string }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }>, service_fees: Array<{ __typename?: 'profile_service_fees', ID: any, productType: any, feeTaker: any }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, thankyouMessage?: string | null, tagline?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }>, store_categories: Array<{ __typename?: 'store_store_categories', category: string }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }>, service_fees: Array<{ __typename?: 'profile_service_fees', ID: any, productType: any, feeTaker: any }> } }> };
 
 export type StoreThemeFragment = { __typename?: 'store_theme', ID: number, createdAt: any, name: string };
 
@@ -18406,7 +18513,9 @@ export type RejectQuestionMutation = { __typename?: 'mutation_root', rejectQuest
 
 export type UpdateCalendarAvailabilityMutationVariables = Exact<{
   productID: Scalars['String']['input'];
-  rrulePattern: Scalars['String']['input'];
+  startDate: Scalars['DateTime']['input'];
+  endDate: Scalars['DateTime']['input'];
+  availabilityJson: Scalars['JSON']['input'];
   slotDuration: Scalars['Int']['input'];
 }>;
 
@@ -18599,7 +18708,9 @@ export const ProductFieldsFragmentDoc = gql`
   availability {
     createdAt
     productID
-    rrulePattern
+    startDate
+    endDate
+    availabilityJson
     slotDuration
   }
   campaign {
@@ -18832,10 +18943,12 @@ export type CreateAnswerMutationHookResult = ReturnType<typeof useCreateAnswerMu
 export type CreateAnswerMutationResult = Apollo.MutationResult<CreateAnswerMutation>;
 export type CreateAnswerMutationOptions = Apollo.BaseMutationOptions<CreateAnswerMutation, CreateAnswerMutationVariables>;
 export const CreateCalendarAvailabilityDocument = gql`
-    mutation CreateCalendarAvailability($productID: String!, $rrulePattern: String!, $slotDuration: Int!) {
+    mutation CreateCalendarAvailability($productID: String!, $startDate: DateTime!, $endDate: DateTime!, $availabilityJson: JSON!, $slotDuration: Int!) {
   createCalendarAvailability(
     productID: $productID
-    rrulePattern: $rrulePattern
+    startDate: $startDate
+    endDate: $endDate
+    availabilityJson: $availabilityJson
     slotDuration: $slotDuration
   )
 }
@@ -18856,7 +18969,9 @@ export type CreateCalendarAvailabilityMutationFn = Apollo.MutationFunction<Creat
  * const [createCalendarAvailabilityMutation, { data, loading, error }] = useCreateCalendarAvailabilityMutation({
  *   variables: {
  *      productID: // value for 'productID'
- *      rrulePattern: // value for 'rrulePattern'
+ *      startDate: // value for 'startDate'
+ *      endDate: // value for 'endDate'
+ *      availabilityJson: // value for 'availabilityJson'
  *      slotDuration: // value for 'slotDuration'
  *   },
  * });
@@ -19588,10 +19703,12 @@ export type RejectQuestionMutationHookResult = ReturnType<typeof useRejectQuesti
 export type RejectQuestionMutationResult = Apollo.MutationResult<RejectQuestionMutation>;
 export type RejectQuestionMutationOptions = Apollo.BaseMutationOptions<RejectQuestionMutation, RejectQuestionMutationVariables>;
 export const UpdateCalendarAvailabilityDocument = gql`
-    mutation UpdateCalendarAvailability($productID: String!, $rrulePattern: String!, $slotDuration: Int!) {
+    mutation UpdateCalendarAvailability($productID: String!, $startDate: DateTime!, $endDate: DateTime!, $availabilityJson: JSON!, $slotDuration: Int!) {
   updateCalendarAvailability(
     productID: $productID
-    rrulePattern: $rrulePattern
+    startDate: $startDate
+    endDate: $endDate
+    availabilityJson: $availabilityJson
     slotDuration: $slotDuration
   )
 }
@@ -19612,7 +19729,9 @@ export type UpdateCalendarAvailabilityMutationFn = Apollo.MutationFunction<Updat
  * const [updateCalendarAvailabilityMutation, { data, loading, error }] = useUpdateCalendarAvailabilityMutation({
  *   variables: {
  *      productID: // value for 'productID'
- *      rrulePattern: // value for 'rrulePattern'
+ *      startDate: // value for 'startDate'
+ *      endDate: // value for 'endDate'
+ *      availabilityJson: // value for 'availabilityJson'
  *      slotDuration: // value for 'slotDuration'
  *   },
  * });

@@ -400,7 +400,7 @@ func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, dat
 }
 
 // UpdateCalendarAvailability is the resolver for the updateCalendarAvailability field.
-func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) (bool, error) {
+func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, productID string, startDate string, endDate string, availabilityJSON model.JSON, slotDuration int) (bool, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return false, err
@@ -426,8 +426,26 @@ func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, produ
 		return false, fmt.Errorf("product is not a calendar")
 	}
 
+	// convert JSON to string
+	availabilityBytes, err := json.Marshal(availabilityJSON)
+	if err != nil {
+		return false, err
+	}
+
+	// parse date string to time.Time
+	parsedStartDate, err := time.Parse(time.RFC3339, startDate)
+	if err != nil {
+		return false, fmt.Errorf("invalid date format: %v", err)
+	}
+
+	// parse date string to time.Time
+	parsedEndDate, err := time.Parse(time.RFC3339, endDate)
+	if err != nil {
+		return false, fmt.Errorf("invalid date format: %v", err)
+	}
+
 	// update availability
-	err = r.calendar.UpdateAvailability(ctx, productID, rrulePattern, slotDuration)
+	err = r.calendar.UpdateAvailability(ctx, productID, parsedStartDate, parsedEndDate, availabilityBytes, slotDuration)
 	if err != nil {
 		return false, err
 	}
@@ -436,7 +454,7 @@ func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, produ
 }
 
 // CreateCalendarAvailability is the resolver for the createCalendarAvailability field.
-func (r *mutationResolver) CreateCalendarAvailability(ctx context.Context, productID string, rrulePattern string, slotDuration int) (bool, error) {
+func (r *mutationResolver) CreateCalendarAvailability(ctx context.Context, productID string, startDate string, endDate string, availabilityJSON model.JSON, slotDuration int) (bool, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return false, err
@@ -457,8 +475,26 @@ func (r *mutationResolver) CreateCalendarAvailability(ctx context.Context, produ
 		return false, fmt.Errorf("user is not the owner")
 	}
 
+	// convert JSON to string
+	availabilityBytes, err := json.Marshal(availabilityJSON)
+	if err != nil {
+		return false, err
+	}
+
+	// parse date string to time.Time
+	parsedStartDate, err := time.Parse(time.RFC3339, startDate)
+	if err != nil {
+		return false, fmt.Errorf("invalid date format: %v", err)
+	}
+
+	// parse date string to time.Time
+	parsedEndDate, err := time.Parse(time.RFC3339, endDate)
+	if err != nil {
+		return false, fmt.Errorf("invalid date format: %v", err)
+	}
+
 	// create calendar availability
-	err = r.calendar.CreateAvailability(ctx, productID, rrulePattern, slotDuration)
+	err = r.calendar.CreateAvailability(ctx, productID, parsedStartDate, parsedEndDate, availabilityBytes, slotDuration)
 	if err != nil {
 		return false, err
 	}

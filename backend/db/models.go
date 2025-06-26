@@ -541,10 +541,14 @@ type AnalyticsWeeklyStoreMetric struct {
 }
 
 type CalendarAvailability struct {
-	ProductID    pgtype.UUID
-	RrulePattern string
-	SlotDuration int32
-	CreatedAt    pgtype.Timestamptz
+	ProductID        pgtype.UUID
+	RrulePattern     pgtype.Text
+	SlotDuration     int32
+	CreatedAt        pgtype.Timestamptz
+	StartDate        pgtype.Timestamptz
+	EndDate          pgtype.Timestamptz
+	AvailabilityJson []byte
+	UpdatedAt        pgtype.Timestamptz
 }
 
 type CalendarBooking struct {

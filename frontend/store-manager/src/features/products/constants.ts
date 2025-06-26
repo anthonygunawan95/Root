@@ -36,17 +36,16 @@ export const PRODUCT_TYPES = {
     label: 'Calendar Booking',
     description: 'Let fans schedule mentorship sessions and chats with you.',
     generalInfo: {
-      title: 'Set up your Q&A',
+      title: 'Let your fans book time with you',
       description:
-        'Your audience is curious, now’s your chance to give them answers that matter (and get rewarded for it).',
-      productNameLabel: 'What’s this Q&A called?',
-      productNamePlaceholder: 'Example: Ask Me Anything',
-      shortDescriptionLabel: 'How would you explain it in one line?',
+        'Offer live sessions, mentoring, or creative check-ins. Set the time, format, and vibe. We’ll handle the scheduling.',
+      productNameLabel: 'Session Title',
+      productNamePlaceholder: 'Example: Creative Jam with Me',
+      shortDescriptionLabel: 'Short Description',
       shortDescriptionPlaceholder:
-        'I’ll reply with thoughtful based on my experience as a creator',
-      descriptionLabel: 'Want to guide your audience a bit more? (Optional)',
-      descriptionPlaceholder:
-        'You can ask about brand deals, pricing content, managing creative burnout, or building your audience. I’ll reply with detailed answers or tips you can apply',
+        'What’s this session for? Let fans know what to expect.',
+      descriptionLabel: '',
+      descriptionPlaceholder: '',
     },
     price: {
       title: 'How much is this worth to your audience?',
@@ -58,7 +57,7 @@ export const PRODUCT_TYPES = {
       description:
         'This is the button they’ll tap, keep it short, clear, and action-focused.',
       ctaTextLabel: 'Button Name',
-      ctaTextPlaceholder: 'Example: Ask Me Anything',
+      ctaTextPlaceholder: 'Example: Book a Session',
     },
   },
   qa: {
@@ -182,6 +181,21 @@ export const PRODUCT_TYPES = {
   // request: 'Request',
 }
 
+export const CALENDAR_DURATIONS = [
+  { value: '15', label: '15 minutes' },
+  { value: '30', label: '30 minutes' },
+  { value: '45', label: '45 minutes' },
+  { value: '60', label: '1 hour' },
+  { value: '75', label: '1 hour 15 minutes' },
+  { value: '90', label: '1 hour 30 minutes' },
+  { value: '105', label: '1 hour 45 minutes' },
+  { value: '120', label: '2 hours' },
+  { value: '135', label: '2 hours 15 minutes' },
+  { value: '150', label: '2 hours 30 minutes' },
+  { value: '165', label: '2 hours 45 minutes' },
+  { value: '180', label: '3 hours' },
+]
+
 export const PRODUCT_STATUS = {
   active: 'Active',
   inactive: 'Inactive',
@@ -212,14 +226,30 @@ export const productFormSchema = z
     type: z.enum(Object.keys(PRODUCT_TYPES) as [string, ...string[]]),
 
     // optional inputs
-    days: z.array(z.string()).optional(),
+
+    //calendar
+    dateRange: z.any().optional(),
     duration: z.string().optional(),
-    from: z.string().optional(),
-    to: z.string().optional(),
+    availability: z
+      .record(
+        z.array(
+          z.object({
+            from: z.string().min(1, 'From is required'),
+            to: z.string().min(1, 'To is required'),
+          })
+        )
+      )
+      .optional(),
+
+    //fundraising
     campaignId: z.string().optional(),
     amount: z.any(),
     deadline: z.any().optional(),
+
+    //link
     url: z.string().url('Must be a valid URL').optional(),
+
+    //content
     file: z
       .any()
       .refine((file) => typeof file === 'string' || file instanceof File, {
@@ -281,7 +311,11 @@ export const productFormSchema = z
       })
     }
 
-    if (data.type === ProductType.Content || data.type === ProductType.Qa) {
+    if (
+      data.type === ProductType.Content ||
+      data.type === ProductType.Qa ||
+      data.type === ProductType.Calendar
+    ) {
       const parsedPrice = Number(data.price)
       if (isNaN(parsedPrice)) {
         ctx.addIssue({
@@ -325,13 +359,14 @@ export const productFormSchema = z
 
     // calendar
     if (data.type === ProductType.Calendar) {
-      if (!data.days?.length) {
+      if (!data.dateRange?.from || !data.dateRange?.to) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: 'Days are required',
-          path: ['days'],
+          message: 'Availability date range is required',
+          path: ['dateRange'],
         })
       }
+
       if (!data.duration) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -339,36 +374,100 @@ export const productFormSchema = z
           path: ['duration'],
         })
       }
-      if (!data.from) {
+
+      const availability = (data as any).availability as Record<
+        string,
+        { from: string; to: string }[]
+      >
+
+      const hasAtLeastOneSlot = Object.values(availability).some(
+        (slots) =>
+          Array.isArray(slots) && slots.some((slot) => slot?.from && slot?.to)
+      )
+
+      console.log('hasAtLeastOneSlot: ', hasAtLeastOneSlot, availability)
+
+      if (!hasAtLeastOneSlot) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: 'From is required',
-          path: ['from'],
-        })
-      }
-      if (!data.to) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'To is required',
-          path: ['to'],
+          message: 'At least one availability slot is required',
+          path: ['availability'],
         })
       }
 
-      if (data.from && data.to) {
-        const fromNum = parseInt(data.from.replace(':', ''))
-        const toNum = parseInt(data.to.replace(':', ''))
+      const parseTime = (t: string) => {
+        const [h, m] = t.split(':').map(Number)
+        return h * 60 + m
+      }
 
-        if (fromNum >= toNum) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'Start time must be earlier than end time',
-            path: ['from'],
-          })
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'End time must be later than start time',
-            path: ['to'],
-          })
+      for (const [day, slots] of Object.entries(availability || {})) {
+        const seen: string[] = []
+
+        for (let i = 0; i < slots.length; i++) {
+          const slot = slots[i]
+          const from = parseTime(slot.from)
+          const to = parseTime(slot.to)
+
+          if (!slot.from || !slot.to) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'Both start and end times are required',
+              path: ['availability', day, i],
+            })
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'Both start and end times are required',
+              path: ['availability', day, i],
+            })
+            continue
+          }
+
+          if (from >= to) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'Start time must be earlier than end time',
+              path: ['availability', day, i],
+            })
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'End time must be later than start time',
+              path: ['availability', day, i],
+            })
+          }
+
+          // Check for overlaps
+          for (let j = 0; j < slots.length; j++) {
+            if (i === j) continue
+            const other = slots[j]
+            const oFrom = parseTime(other.from)
+            const oTo = parseTime(other.to)
+
+            const overlap = Math.max(from, oFrom) < Math.min(to, oTo)
+            if (overlap) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: 'Time slots cannot overlap',
+                path: ['availability', day, i],
+              })
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: 'Time slots cannot overlap',
+                path: ['availability', day, i],
+              })
+              break
+            }
+          }
+
+          // Check for exact duplicates
+          const slotKey = `${slot.from}-${slot.to}`
+          if (seen.includes(slotKey)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: 'Duplicate time slot',
+              path: ['availability', day, i],
+            })
+          }
+          seen.push(slotKey)
         }
       }
     }
@@ -420,3 +519,5 @@ export const productFormSchema = z
       })
     }
   })
+
+export type ProductFormType = z.infer<typeof productFormSchema>

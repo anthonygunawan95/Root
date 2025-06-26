@@ -1,11 +1,15 @@
 mutation UpdateCalendarAvailability(
   $productID: String!
-  $rrulePattern: String!
+  $startDate: DateTime!
+  $endDate: DateTime!
+  $availabilityJson: JSON!
   $slotDuration: Int!
 ) {
   updateCalendarAvailability(
     productID: $productID
-    rrulePattern: $rrulePattern
+    startDate: $startDate
+    endDate: $endDate
+    availabilityJson: $availabilityJson
     slotDuration: $slotDuration
   )
 }

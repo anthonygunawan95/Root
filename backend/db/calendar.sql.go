@@ -12,25 +12,37 @@ import (
 )
 
 const createCalendarAvailability = `-- name: CreateCalendarAvailability :one
-INSERT INTO calendar.availability ("productID", "rrulePattern", "slotDuration")
-VALUES ($1, $2, $3)
-RETURNING "productID", "rrulePattern", "slotDuration", "createdAt"
+INSERT INTO calendar.availability ("productID", "startDate", "endDate", "availabilityJson", "slotDuration")
+VALUES ($1, $2, $3, $4, $5)
+RETURNING "productID", "rrulePattern", "slotDuration", "createdAt", "startDate", "endDate", "availabilityJson", updated_at
 `
 
 type CreateCalendarAvailabilityParams struct {
-	ProductID    pgtype.UUID
-	RrulePattern string
-	SlotDuration int32
+	ProductID        pgtype.UUID
+	StartDate        pgtype.Timestamptz
+	EndDate          pgtype.Timestamptz
+	AvailabilityJson []byte
+	SlotDuration     int32
 }
 
 func (q *Queries) CreateCalendarAvailability(ctx context.Context, arg CreateCalendarAvailabilityParams) (CalendarAvailability, error) {
-	row := q.db.QueryRow(ctx, createCalendarAvailability, arg.ProductID, arg.RrulePattern, arg.SlotDuration)
+	row := q.db.QueryRow(ctx, createCalendarAvailability,
+		arg.ProductID,
+		arg.StartDate,
+		arg.EndDate,
+		arg.AvailabilityJson,
+		arg.SlotDuration,
+	)
 	var i CalendarAvailability
 	err := row.Scan(
 		&i.ProductID,
 		&i.RrulePattern,
 		&i.SlotDuration,
 		&i.CreatedAt,
+		&i.StartDate,
+		&i.EndDate,
+		&i.AvailabilityJson,
+		&i.UpdatedAt,
 	)
 	return i, err
 }
@@ -78,7 +90,7 @@ func (q *Queries) CreateCalendarBooking(ctx context.Context, arg CreateCalendarB
 }
 
 const getCalendarAvailability = `-- name: GetCalendarAvailability :one
-SELECT "productID", "rrulePattern", "slotDuration", "createdAt"
+SELECT "productID", "rrulePattern", "slotDuration", "createdAt", "startDate", "endDate", "availabilityJson", updated_at
 FROM calendar.availability
 WHERE "productID" = $1
 `
@@ -92,6 +104,10 @@ func (q *Queries) GetCalendarAvailability(ctx context.Context, productid pgtype.
 		&i.RrulePattern,
 		&i.SlotDuration,
 		&i.CreatedAt,
+		&i.StartDate,
+		&i.EndDate,
+		&i.AvailabilityJson,
+		&i.UpdatedAt,
 	)
 	return i, err
 }
@@ -177,25 +193,37 @@ func (q *Queries) GetCalendarBookingsByDate(ctx context.Context, arg GetCalendar
 
 const updateCalendarAvailability = `-- name: UpdateCalendarAvailability :one
 UPDATE calendar.availability
-SET "rrulePattern" = $2, "slotDuration" = $3
+SET "availabilityJson" = $2, "slotDuration" = $3, "startDate" = $4, "endDate" = $5
 WHERE "productID" = $1
-RETURNING "productID", "rrulePattern", "slotDuration", "createdAt"
+RETURNING "productID", "rrulePattern", "slotDuration", "createdAt", "startDate", "endDate", "availabilityJson", updated_at
 `
 
 type UpdateCalendarAvailabilityParams struct {
-	ProductID    pgtype.UUID
-	RrulePattern string
-	SlotDuration int32
+	ProductID        pgtype.UUID
+	AvailabilityJson []byte
+	SlotDuration     int32
+	StartDate        pgtype.Timestamptz
+	EndDate          pgtype.Timestamptz
 }
 
 func (q *Queries) UpdateCalendarAvailability(ctx context.Context, arg UpdateCalendarAvailabilityParams) (CalendarAvailability, error) {
-	row := q.db.QueryRow(ctx, updateCalendarAvailability, arg.ProductID, arg.RrulePattern, arg.SlotDuration)
+	row := q.db.QueryRow(ctx, updateCalendarAvailability,
+		arg.ProductID,
+		arg.AvailabilityJson,
+		arg.SlotDuration,
+		arg.StartDate,
+		arg.EndDate,
+	)
 	var i CalendarAvailability
 	err := row.Scan(
 		&i.ProductID,
 		&i.RrulePattern,
 		&i.SlotDuration,
 		&i.CreatedAt,
+		&i.StartDate,
+		&i.EndDate,
+		&i.AvailabilityJson,
+		&i.UpdatedAt,
 	)
 	return i, err
 }
