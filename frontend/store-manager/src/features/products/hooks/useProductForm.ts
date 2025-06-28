@@ -45,6 +45,7 @@ export default function useProductForm({
       price: undefined,
       ctaText: '',
       type: undefined,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     },
   })
 
@@ -74,6 +75,7 @@ export default function useProductForm({
         })
         form.setValue('duration', availability?.slotDuration?.toString())
         form.setValue('availability', availability?.availabilityJson)
+        form.setValue('timezone', availability?.timezone || '')
       }
 
       if (productData.type === ProductType.Fundraising) {
@@ -177,6 +179,8 @@ export default function useProductForm({
           endDate: data.dateRange.to,
           availabilityJson: data.availability,
           slotDuration: parseInt(data.duration || '', 10),
+          timezone:
+            data.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
         })
       }
 

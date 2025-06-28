@@ -29,6 +29,7 @@ fragment ProductFields on store_products {
     endDate
     availabilityJson
     slotDuration
+    timezone
   }
   campaign {
     ID

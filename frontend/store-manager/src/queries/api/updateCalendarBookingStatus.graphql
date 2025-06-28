@@ -1,0 +1,11 @@
+mutation UpdateCalendarBookingStatus(
+  $bookingID: String!
+  $status: String!
+  $reasonRejected: String
+) {
+  updateCalendarBookingStatus(
+    bookingID: $bookingID
+    status: $status
+    reasonRejected: $reasonRejected
+  )
+}

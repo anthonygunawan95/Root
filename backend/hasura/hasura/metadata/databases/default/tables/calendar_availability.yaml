@@ -24,5 +24,6 @@ select_permissions:
         - rrulePattern
         - slotDuration
         - startDate
+        - timezone
         - updated_at
       filter: {}

@@ -10,12 +10,14 @@ export const useCalendarAvailability = () => {
     endDate,
     availabilityJson,
     slotDuration,
+    timezone,
   }: {
     productID: string
     startDate: Date
     endDate: Date
     availabilityJson: any
     slotDuration: number
+    timezone: string
   }) => {
     try {
       const { data } = await _createCalendarAvailability({
@@ -25,6 +27,7 @@ export const useCalendarAvailability = () => {
           endDate,
           availabilityJson,
           slotDuration,
+          timezone,
         },
       })
       return data?.createCalendarAvailability

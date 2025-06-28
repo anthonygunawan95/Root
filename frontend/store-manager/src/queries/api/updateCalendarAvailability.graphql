@@ -4,6 +4,7 @@ mutation UpdateCalendarAvailability(
   $endDate: DateTime!
   $availabilityJson: JSON!
   $slotDuration: Int!
+  $timezone: String!
 ) {
   updateCalendarAvailability(
     productID: $productID
@@ -11,5 +12,6 @@ mutation UpdateCalendarAvailability(
     endDate: $endDate
     availabilityJson: $availabilityJson
     slotDuration: $slotDuration
+    timezone: $timezone
   )
 }

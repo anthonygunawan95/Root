@@ -4,6 +4,7 @@ mutation CreateCalendarAvailability(
   $endDate: DateTime!
   $availabilityJson: JSON!
   $slotDuration: Int!
+  $timezone: String!
 ) {
   createCalendarAvailability(
     productID: $productID
@@ -11,5 +12,6 @@ mutation CreateCalendarAvailability(
     endDate: $endDate
     availabilityJson: $availabilityJson
     slotDuration: $slotDuration
+    timezone: $timezone
   )
 }

@@ -12,9 +12,9 @@ import (
 )
 
 const createCalendarAvailability = `-- name: CreateCalendarAvailability :one
-INSERT INTO calendar.availability ("productID", "startDate", "endDate", "availabilityJson", "slotDuration")
-VALUES ($1, $2, $3, $4, $5)
-RETURNING "productID", "rrulePattern", "slotDuration", "createdAt", "startDate", "endDate", "availabilityJson", updated_at
+INSERT INTO calendar.availability ("productID", "startDate", "endDate", "availabilityJson", "slotDuration", "timezone")
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING "productID", "rrulePattern", "slotDuration", "createdAt", "startDate", "endDate", "availabilityJson", updated_at, timezone
 `
 
 type CreateCalendarAvailabilityParams struct {
@@ -23,6 +23,7 @@ type CreateCalendarAvailabilityParams struct {
 	EndDate          pgtype.Timestamptz
 	AvailabilityJson []byte
 	SlotDuration     int32
+	Timezone         pgtype.Text
 }
 
 func (q *Queries) CreateCalendarAvailability(ctx context.Context, arg CreateCalendarAvailabilityParams) (CalendarAvailability, error) {
@@ -32,6 +33,7 @@ func (q *Queries) CreateCalendarAvailability(ctx context.Context, arg CreateCale
 		arg.EndDate,
 		arg.AvailabilityJson,
 		arg.SlotDuration,
+		arg.Timezone,
 	)
 	var i CalendarAvailability
 	err := row.Scan(
@@ -43,6 +45,7 @@ func (q *Queries) CreateCalendarAvailability(ctx context.Context, arg CreateCale
 		&i.EndDate,
 		&i.AvailabilityJson,
 		&i.UpdatedAt,
+		&i.Timezone,
 	)
 	return i, err
 }
@@ -50,12 +53,12 @@ func (q *Queries) CreateCalendarAvailability(ctx context.Context, arg CreateCale
 const createCalendarBooking = `-- name: CreateCalendarBooking :one
 INSERT INTO calendar.bookings ("productID", "userID", "start", "end", "status", "googleMeetURL", "userEmail")
 VALUES ($1, $2, $3, $4, $5, $6, $7)
-RETURNING "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index
+RETURNING "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected"
 `
 
 type CreateCalendarBookingParams struct {
 	ProductID     pgtype.UUID
-	UserID        pgtype.UUID
+	UserID        pgtype.Text
 	Start         pgtype.Timestamptz
 	End           pgtype.Timestamptz
 	Status        string
@@ -85,12 +88,13 @@ func (q *Queries) CreateCalendarBooking(ctx context.Context, arg CreateCalendarB
 		&i.GoogleMeetURL,
 		&i.UserEmail,
 		&i.Index,
+		&i.ReasonRejected,
 	)
 	return i, err
 }
 
 const getCalendarAvailability = `-- name: GetCalendarAvailability :one
-SELECT "productID", "rrulePattern", "slotDuration", "createdAt", "startDate", "endDate", "availabilityJson", updated_at
+SELECT "productID", "rrulePattern", "slotDuration", "createdAt", "startDate", "endDate", "availabilityJson", updated_at, timezone
 FROM calendar.availability
 WHERE "productID" = $1
 `
@@ -108,12 +112,13 @@ func (q *Queries) GetCalendarAvailability(ctx context.Context, productid pgtype.
 		&i.EndDate,
 		&i.AvailabilityJson,
 		&i.UpdatedAt,
+		&i.Timezone,
 	)
 	return i, err
 }
 
 const getCalendarBookings = `-- name: GetCalendarBookings :many
-SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index
+SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected"
 FROM calendar.bookings
 WHERE "productID" = $1
 `
@@ -138,6 +143,7 @@ func (q *Queries) GetCalendarBookings(ctx context.Context, productid pgtype.UUID
 			&i.GoogleMeetURL,
 			&i.UserEmail,
 			&i.Index,
+			&i.ReasonRejected,
 		); err != nil {
 			return nil, err
 		}
@@ -150,7 +156,7 @@ func (q *Queries) GetCalendarBookings(ctx context.Context, productid pgtype.UUID
 }
 
 const getCalendarBookingsByDate = `-- name: GetCalendarBookingsByDate :many
-SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index
+SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected"
 FROM calendar.bookings
 WHERE "productID" = $1 AND $2::date >= "start"::date AND $2::date <= "end"::date
 `
@@ -180,6 +186,7 @@ func (q *Queries) GetCalendarBookingsByDate(ctx context.Context, arg GetCalendar
 			&i.GoogleMeetURL,
 			&i.UserEmail,
 			&i.Index,
+			&i.ReasonRejected,
 		); err != nil {
 			return nil, err
 		}
@@ -193,9 +200,9 @@ func (q *Queries) GetCalendarBookingsByDate(ctx context.Context, arg GetCalendar
 
 const updateCalendarAvailability = `-- name: UpdateCalendarAvailability :one
 UPDATE calendar.availability
-SET "availabilityJson" = $2, "slotDuration" = $3, "startDate" = $4, "endDate" = $5
+SET "availabilityJson" = $2, "slotDuration" = $3, "startDate" = $4, "endDate" = $5, "timezone" = $6
 WHERE "productID" = $1
-RETURNING "productID", "rrulePattern", "slotDuration", "createdAt", "startDate", "endDate", "availabilityJson", updated_at
+RETURNING "productID", "rrulePattern", "slotDuration", "createdAt", "startDate", "endDate", "availabilityJson", updated_at, timezone
 `
 
 type UpdateCalendarAvailabilityParams struct {
@@ -204,6 +211,7 @@ type UpdateCalendarAvailabilityParams struct {
 	SlotDuration     int32
 	StartDate        pgtype.Timestamptz
 	EndDate          pgtype.Timestamptz
+	Timezone         pgtype.Text
 }
 
 func (q *Queries) UpdateCalendarAvailability(ctx context.Context, arg UpdateCalendarAvailabilityParams) (CalendarAvailability, error) {
@@ -213,6 +221,7 @@ func (q *Queries) UpdateCalendarAvailability(ctx context.Context, arg UpdateCale
 		arg.SlotDuration,
 		arg.StartDate,
 		arg.EndDate,
+		arg.Timezone,
 	)
 	var i CalendarAvailability
 	err := row.Scan(
@@ -224,6 +233,31 @@ func (q *Queries) UpdateCalendarAvailability(ctx context.Context, arg UpdateCale
 		&i.EndDate,
 		&i.AvailabilityJson,
 		&i.UpdatedAt,
+		&i.Timezone,
 	)
 	return i, err
+}
+
+const updateCalendarBookingStatus = `-- name: UpdateCalendarBookingStatus :exec
+UPDATE calendar.bookings
+SET "status" = $2, "reasonRejected" = $4
+WHERE "ID" = $1 AND "userID" = $3
+RETURNING "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected"
+`
+
+type UpdateCalendarBookingStatusParams struct {
+	ID             pgtype.UUID
+	Status         string
+	UserID         pgtype.Text
+	ReasonRejected pgtype.Text
+}
+
+func (q *Queries) UpdateCalendarBookingStatus(ctx context.Context, arg UpdateCalendarBookingStatusParams) error {
+	_, err := q.db.Exec(ctx, updateCalendarBookingStatus,
+		arg.ID,
+		arg.Status,
+		arg.UserID,
+		arg.ReasonRejected,
+	)
+	return err
 }

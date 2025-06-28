@@ -16,6 +16,7 @@ import { Info, Plus, Trash, Trash2 } from 'lucide-react'
 import { addMonths } from 'date-fns'
 import { useFieldArray } from 'react-hook-form'
 import { ProductFormType } from '../constants'
+import { getTimezonesList } from '@/features/calendars/functions'
 
 const DAYS = [
   { label: 'Monday', value: 'MO' },
@@ -27,18 +28,15 @@ const DAYS = [
   { label: 'Sunday', value: 'SU' },
 ]
 
-const getTimeOptions = (duration: string | undefined) => {
-  const interval = parseInt(duration || '60', 10)
+const getTimeOptions = () => {
   const slots: string[] = []
-
-  for (let minutes = 0; minutes < 24 * 60; minutes += interval) {
+  for (let minutes = 0; minutes < 24 * 60; minutes += 15) {
     const h = Math.floor(minutes / 60)
     const m = minutes % 60
     slots.push(
       `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`
     )
   }
-
   return slots
 }
 
@@ -51,15 +49,8 @@ export default function CalendarForm({ form, formType }: CalendarFormProps) {
   const [isDurationAvailable, setIsDurationAvailable] = useState(false)
 
   const duration = form.watch('duration')
-  const dateRange = form.watch('dateRange')
-  const availability = form.watch('availability')
 
-  console.log('dateRange: ', dateRange)
-  console.log('availability: ', availability)
-
-  console.log('errors', form.formState.errors)
-
-  const timeOptions = getTimeOptions(duration)
+  const timeOptions = getTimeOptions()
   const timeItems = timeOptions.map((t) => ({ label: t, value: t }))
 
   const fieldArrays = DAYS.reduce((acc, day) => {
@@ -92,7 +83,7 @@ export default function CalendarForm({ form, formType }: CalendarFormProps) {
           bookings. You can update this anytime.
         </div>
       </div>
-      <div className="self-stretch flex flex-col justify-start items-start gap-2">
+      <div className="space-y-2 w-full">
         <DateRangeFormField
           name="dateRange"
           label="Select availability"
@@ -102,6 +93,14 @@ export default function CalendarForm({ form, formType }: CalendarFormProps) {
               after: new Date(new Date().setMonth(new Date().getMonth() + 6)),
             },
           }}
+        />
+        <SelectFormField
+          name="timezone"
+          label="Timezone"
+          width="full"
+          className="w-full flex-1"
+          placeholder="Select timezone"
+          items={getTimezonesList()}
         />
         <div className="self-stretch inline-flex justify-start items-center gap-2">
           <Info className="w-4 h-4 text-zinc-800" />
@@ -118,6 +117,7 @@ export default function CalendarForm({ form, formType }: CalendarFormProps) {
           Only show the times you’re really available — your calendar, your
           pace.
         </div>
+
         {form.formState.errors?.availability && (
           <div className="text-red-500 text-sm font-medium">
             At least one availability slot is required
@@ -186,8 +186,8 @@ export default function CalendarForm({ form, formType }: CalendarFormProps) {
                   type="button"
                   onClick={() =>
                     arrayHelpers.append({
-                      from: timeOptions[0],
-                      to: timeOptions[timeOptions.length - 1],
+                      from: '09:00',
+                      to: '17:00',
                     })
                   }
                   className="p-1 rounded-full w-5 h-5 mt-3 ml-4 flex justify-center items-center gap-2 overflow-hidden bg-green-700"

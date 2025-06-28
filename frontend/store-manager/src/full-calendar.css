@@ -1,0 +1,99 @@
+:root {
+  --fc-small-font-size: 0.875rem;
+  --fc-page-bg-color: #f9fafb;
+  --fc-neutral-bg-color: #f2f4f7;
+  --fc-neutral-text-color: #667085;
+  --fc-border-color: #e4e7ec;
+  --fc-button-text-color: #282828;
+  --fc-button-bg-color: #fff;
+  --fc-button-border-color: #fff;
+  --fc-button-hover-bg-color: #fff;
+  --fc-button-hover-border-color: #fff;
+  --fc-button-active-bg-color: #fff;
+  --fc-button-active-border-color: #fff;
+  --fc-event-bg-color: transparent;
+  --fc-event-border-color: transparent;
+  --fc-event-text-color: #027a48;
+  --fc-event-selected-overlay-color: rgba(0, 0, 0, 0.08);
+  --fc-today-bg-color: rgba(187, 247, 208, 0.2)
+  --fc-now-indicator-color: #ef4444;
+}
+
+
+.fc-theme-standard {
+  border-radius: 24px;
+  padding: 16px;
+  background-color: #eaecf0;
+}
+
+.fc .fc-toolbar-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-right: 16px;
+}
+
+.fc .fc-toolbar-chunk div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fc .fc-button {
+  text-transform: capitalize;
+  padding: 10px;
+  border-radius: 12px !important;
+  border: 0;
+  font-size: 14px;
+  text-transform: capitalize;
+  margin-right: 8px;
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+  color: #fff;
+  background-color: #157147
+}
+
+.fc .fc-prev-button:hover,
+.fc .fc-next-button:hover,
+.fc .fc-today-button:hover {
+  opacity: 0.8;
+}
+
+.fc .fc-button:disabled,
+.fc .fc-button.fc-button-disabled {
+  opacity: 0.5;
+  background-color: #f3f4f6;
+  color: #a1a1aa;
+  cursor: not-allowed;
+  border: 0;
+}
+
+.fc .fc-view-harness {
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+.fc .fc-col-header-cell-cushion {
+  width: 100%
+}
+
+.fc .fc-timegrid-slot-minor {
+  border: 0
+}
+
+.fc .fc-timegrid-slot-minor.fc-timegrid-slot-label, .fc-timegrid-axis {
+  background-color: #F9F9F9;
+}
+
+.fc .fc-scrollgrid-section.fc-scrollgrid-section-body:not(.fc-scrollgrid-section-liquid) {
+  display: none;
+}
+
+.fc td.fc-timegrid-divider {
+  height: 8px;
+  background-color: #F9F9F9;
+}
+
+.fc .fc-timegrid-slot.fc-timegrid-slot-label.fc-scrollgrid-shrink {
+  border: 0;
+}

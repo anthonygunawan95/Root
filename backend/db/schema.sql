@@ -531,7 +531,8 @@ CREATE TABLE calendar.availability (
     "startDate" timestamp with time zone DEFAULT now() NOT NULL,
     "endDate" timestamp with time zone DEFAULT now() NOT NULL,
     "availabilityJson" jsonb DEFAULT jsonb_build_object() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now()
+    updated_at timestamp with time zone DEFAULT now(),
+    timezone text DEFAULT 'Asia/Jakarta'::text
 );
 
 
@@ -544,14 +545,15 @@ ALTER TABLE calendar.availability OWNER TO postgres;
 CREATE TABLE calendar.bookings (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
     "productID" uuid NOT NULL,
-    "userID" uuid,
+    "userID" text,
     start timestamp with time zone NOT NULL,
     "end" timestamp with time zone NOT NULL,
     status character varying NOT NULL,
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
     "googleMeetURL" text,
     "userEmail" character varying NOT NULL,
-    index integer NOT NULL
+    index integer NOT NULL,
+    "reasonRejected" text
 );
 
 
@@ -1925,6 +1927,14 @@ ALTER TABLE ONLY calendar.availability
 
 ALTER TABLE ONLY calendar.bookings
     ADD CONSTRAINT "bookings_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: bookings bookings_userID_fkey; Type: FK CONSTRAINT; Schema: calendar; Owner: postgres
+--
+
+ALTER TABLE ONLY calendar.bookings
+    ADD CONSTRAINT "bookings_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

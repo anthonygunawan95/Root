@@ -230,6 +230,7 @@ export const productFormSchema = z
     //calendar
     dateRange: z.any().optional(),
     duration: z.string().optional(),
+    timezone: z.string().optional(),
     availability: z
       .record(
         z.array(

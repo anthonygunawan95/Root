@@ -46,6 +46,7 @@ type DB interface {
 	CreateCalendarAvailability(ctx context.Context, params db.CreateCalendarAvailabilityParams) (db.CalendarAvailability, error)
 	GetCalendarBookings(ctx context.Context, productID dbtype.UUID) ([]db.CalendarBooking, error)
 	CreateCalendarBooking(ctx context.Context, params db.CreateCalendarBookingParams) (db.CalendarBooking, error)
+	UpdateCalendarBookingStatus(ctx context.Context, params db.UpdateCalendarBookingStatusParams) error
 	GetOAuthUser(ctx context.Context, id string) (db.OauthUser, error)
 	GetCalendarBookingsByDate(ctx context.Context, params db.GetCalendarBookingsByDateParams) ([]db.CalendarBooking, error)
 }
@@ -156,9 +157,10 @@ func (c *Calendar) Book(ctx context.Context, userEmail string, productID string,
 	// Store in DB
 	b, err := c.db.CreateCalendarBooking(ctx, db.CreateCalendarBookingParams{
 		ProductID:     dbtype.New(productID).UUID(),
+		UserID:        dbtype.New(creatorID).Text(),
 		Start:         dbtype.New(start).Timestamptz(),
 		End:           dbtype.New(end).Timestamptz(),
-		Status:        string(BookingStatusConfirmed),
+		Status:        string(BookingStatusPending),
 		GoogleMeetURL: dbtype.New(meetLink).Text(),
 		UserEmail:     userEmail,
 	})
@@ -249,6 +251,31 @@ func (c *Calendar) CheckAvailability(ctx context.Context, productID string, date
 	return true, nil
 }
 
+// Update calendar booking status
+func (c *Calendar) UpdateCalendarBookingStatus(ctx context.Context, id string, creatorID string, status string, reasonRejected *string) error {
+	logger := c.logger.With("id", id, "status", status, "creatorID", creatorID)
+
+	defer logger.Info("update calendar booking status")
+
+	params := db.UpdateCalendarBookingStatusParams{
+		ID:     dbtype.New(id).UUID(),
+		Status: string(status),
+		UserID: dbtype.New(creatorID).Text(),
+	}
+
+	if reasonRejected != nil {
+		params.ReasonRejected = dbtype.New(*reasonRejected).Text()
+	}
+
+	// update campaign status
+	err := c.db.UpdateCalendarBookingStatus(ctx, params)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
 // Get availability
 func (c *Calendar) GetAvailability(ctx context.Context, productID string) (*db.CalendarAvailability, error) {
 	logger := c.logger.With("productID", productID)
@@ -266,8 +293,8 @@ func (c *Calendar) GetAvailability(ctx context.Context, productID string) (*db.C
 }
 
 // Create availability
-func (c *Calendar) CreateAvailability(ctx context.Context, productID string, startDate time.Time, endDate time.Time, availabilityJSON []byte, slotDuration int) error {
-	logger := c.logger.With("product_id", productID, "start_date", startDate, "end_date", endDate, "availability_json", availabilityJSON, "slot_duration", slotDuration)
+func (c *Calendar) CreateAvailability(ctx context.Context, productID string, startDate time.Time, endDate time.Time, availabilityJSON []byte, slotDuration int, timezone string) error {
+	logger := c.logger.With("product_id", productID, "start_date", startDate, "end_date", endDate, "availability_json", availabilityJSON, "slot_duration", slotDuration, "timezone", timezone)
 
 	defer logger.Info("create calendar availability")
 
@@ -278,6 +305,7 @@ func (c *Calendar) CreateAvailability(ctx context.Context, productID string, sta
 		EndDate:          dbtype.New(endDate).Timestamptz(),
 		AvailabilityJson: availabilityJSON,
 		SlotDuration:     int32(slotDuration),
+		Timezone:         dbtype.New(timezone).Text(),
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)
@@ -288,8 +316,8 @@ func (c *Calendar) CreateAvailability(ctx context.Context, productID string, sta
 }
 
 // Update availability
-func (c *Calendar) UpdateAvailability(ctx context.Context, productID string, startDate time.Time, endDate time.Time, availabilityJSON []byte, slotDuration int) error {
-	logger := c.logger.With("product_id", productID, "start_date", startDate, "end_date", endDate, "availability_json", availabilityJSON, "slot_duration", slotDuration)
+func (c *Calendar) UpdateAvailability(ctx context.Context, productID string, startDate time.Time, endDate time.Time, availabilityJSON []byte, slotDuration int, timezone string) error {
+	logger := c.logger.With("product_id", productID, "start_date", startDate, "end_date", endDate, "availability_json", availabilityJSON, "slot_duration", slotDuration, "timezone", timezone)
 
 	defer logger.Info("update calendar availability")
 
@@ -300,6 +328,7 @@ func (c *Calendar) UpdateAvailability(ctx context.Context, productID string, sta
 		EndDate:          dbtype.New(endDate).Timestamptz(),
 		AvailabilityJson: availabilityJSON,
 		SlotDuration:     int32(slotDuration),
+		Timezone:         dbtype.New(timezone).Text(),
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)

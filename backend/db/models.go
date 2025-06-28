@@ -549,19 +549,21 @@ type CalendarAvailability struct {
 	EndDate          pgtype.Timestamptz
 	AvailabilityJson []byte
 	UpdatedAt        pgtype.Timestamptz
+	Timezone         pgtype.Text
 }
 
 type CalendarBooking struct {
-	ID            pgtype.UUID
-	ProductID     pgtype.UUID
-	UserID        pgtype.UUID
-	Start         pgtype.Timestamptz
-	End           pgtype.Timestamptz
-	Status        string
-	CreatedAt     pgtype.Timestamptz
-	GoogleMeetURL pgtype.Text
-	UserEmail     string
-	Index         int32
+	ID             pgtype.UUID
+	ProductID      pgtype.UUID
+	UserID         pgtype.Text
+	Start          pgtype.Timestamptz
+	End            pgtype.Timestamptz
+	Status         string
+	CreatedAt      pgtype.Timestamptz
+	GoogleMeetURL  pgtype.Text
+	UserEmail      string
+	Index          int32
+	ReasonRejected pgtype.Text
 }
 
 type CalendarException struct {
