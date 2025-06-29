@@ -126,11 +126,14 @@ export const AnalyticsPage = () => {
         <AnalyticsDailyVisitor />
         <AnalyticsTopTrafficSources />
         <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2">
+          {/* <div className="col-span-2">
             <AnalyticsClickToBuyPerformance />
+          </div> */}
+          <div className="flex flex-col gap-4 h-full">
+            <AnalyticsDroppedAtCheckout />
+            <AnalyticsTotalIncome />
           </div>
-          <AnalyticsDroppedAtCheckout />
-          <AnalyticsTotalIncome />
+          <AnalyticsClickToBuyPerformance />
         </div>
         <AnalyticsMostViewedProducts />
         <div className="col-span-2">

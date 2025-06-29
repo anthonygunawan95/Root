@@ -72,7 +72,10 @@ export const ThemeTwo = ({
           <section className="relative h-full">
             <div className="mx-auto max-w-md mb-6 h-full">
               <img
-                src={user?.user_profiles[0]?.avatarURL || '/placeholder.svg'}
+                src={
+                  user?.user_profiles[0]?.avatarURL + '?t=' + Date.now() ||
+                  '/placeholder.svg'
+                }
                 alt={user?.fullName}
                 className="w-full h-[620px] object-cover"
               />

@@ -78,6 +78,9 @@ const ThemeOne = ({ store }: Props) => {
       product.status === ProductStatus.Active &&
       !['fundraising', 'tips', 'calendar', 'qa'].includes(product.type)
   )
+  const sortedFilteredProducts = filteredProducts.sort((a, b) => {
+    return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+  })
   const user = store?.user || null
 
   const fundraising = store?.products?.find(
@@ -208,7 +211,7 @@ const ThemeOne = ({ store }: Props) => {
 
         <div className="px-4 mb-8 md:px-6 lg:px-8 md:mb-12 flex flex-col gap-2">
           {selectedProduct && <Forms />}
-          {filteredProducts.map((product) => (
+          {sortedFilteredProducts.map((product) => (
             <motion.div
               key={product.ID}
               initial={{ opacity: 0 }}

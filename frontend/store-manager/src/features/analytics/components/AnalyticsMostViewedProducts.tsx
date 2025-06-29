@@ -156,7 +156,7 @@ export const AnalyticsMostViewedProducts = () => {
   }, [allColumns, selectedTab])
 
   return (
-    <div className="rounded-3xl bg-gray-100 p-6 w-full max-w-xl">
+    <div className="rounded-3xl bg-gray-100 p-6 w-full">
       <div className="flex items-center gap-4 mb-4">
         <h2 className="text-xl font-bold flex-1">Most Products</h2>
         <div className="flex gap-2 bg-gray-200 rounded-2xl p-1">

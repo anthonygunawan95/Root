@@ -33,6 +33,9 @@ export const ThemeTwo = ({ store }: Props) => {
       product.status === ProductStatus.Active &&
       !['fundraising', 'tips', 'calendar', 'qa'].includes(product.type)
   )
+  const sortedFilteredProducts = filteredProducts.sort((a, b) => {
+    return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+  })
 
   const qa = store?.products?.find(
     (val) => val.type === 'qa' && val.status === ProductStatus.Active
@@ -121,7 +124,7 @@ export const ThemeTwo = ({ store }: Props) => {
             </div>
 
             <div className="space-y-4 mt-4 md:space-y-6 flex flex-col gap-4">
-              {filteredProducts.map((product) => (
+              {sortedFilteredProducts.map((product) => (
                 <div
                   className="flex flex-col bg-white p-2 rounded-lg border border-[#444444] overflow-hidden cursor-pointer w-full"
                   onClick={() => handleClick(product as Store_Products)}

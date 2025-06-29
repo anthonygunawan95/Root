@@ -97,8 +97,9 @@ const ThemeOne = ({
               <div className="relative h-full">
                 <img
                   src={
-                    store.user.user_profiles[0]?.avatarURL ||
-                    '/placeholder.svg?height=400&width=400'
+                    store.user.user_profiles[0]?.avatarURL +
+                      '?t=' +
+                      Date.now() || '/placeholder.svg?height=400&width=400'
                   }
                   alt={user?.fullName}
                   className="object-cover w-full h-full rounded-tl-none rounded-xl"

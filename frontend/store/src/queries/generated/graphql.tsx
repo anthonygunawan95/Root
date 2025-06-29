@@ -417,6 +417,16 @@ export type MutationUploadPayPerViewContentArgs = {
   productID: Scalars['String']['input'];
 };
 
+export type Order = {
+  __typename?: 'Order';
+  amount: Scalars['Int']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  product: Product;
+  productType: ProductType;
+  userEmail: Scalars['String']['output'];
+};
+
 export type PayPerViewContent = {
   __typename?: 'PayPerViewContent';
   fileURL: Scalars['String']['output'];
@@ -482,6 +492,7 @@ export type ProductWithTips = {
 export type Query = {
   __typename?: 'Query';
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
+  balance: Scalars['Int']['output'];
   campaignCategories: Array<CampaignCategory>;
   categories: Array<Category>;
   creatorAnalytics: CreatorAnalytics;
@@ -489,6 +500,7 @@ export type Query = {
   creatorQuestions: Array<Question>;
   creatorTips: Array<ProductWithTips>;
   isStoreSlugAvailable: Scalars['Boolean']['output'];
+  orders: Array<Order>;
   payPerViewContent: PayPerViewContent;
   ping: Scalars['String']['output'];
   product: Product;
@@ -499,6 +511,7 @@ export type Query = {
   storeViews: Array<StoreView>;
   updateProfile: Scalars['Boolean']['output'];
   whoami: User;
+  withdrawals: Array<Withdrawal>;
 };
 
 
@@ -511,6 +524,11 @@ export type QueryAvailableTimeSlotsArgs = {
 export type QueryIsStoreSlugAvailableArgs = {
   slug: Scalars['String']['input'];
   storeID?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryOrdersArgs = {
+  period: Scalars['Int']['input'];
 };
 
 
@@ -552,6 +570,11 @@ export type QueryStoreViewsArgs = {
 export type QueryUpdateProfileArgs = {
   fullName: Scalars['String']['input'];
   phoneNumber: Scalars['String']['input'];
+};
+
+
+export type QueryWithdrawalsArgs = {
+  period: Scalars['Int']['input'];
 };
 
 export type Question = {
@@ -729,6 +752,15 @@ export enum UserRole {
   Creator = 'creator',
   User = 'user'
 }
+
+export type Withdrawal = {
+  __typename?: 'Withdrawal';
+  amount: Scalars['Int']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  destination: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  status: Scalars['String']['output'];
+};
 
 /** columns and relationships of "analytics.daily_store_metrics" */
 export type Analytics_Daily_Store_Metrics = {
@@ -12723,6 +12755,7 @@ export type Query_Root = {
   /** fetch data from the table: "analytics.weekly_store_metrics" using primary key columns */
   analytics_weekly_store_metrics_by_pk?: Maybe<Analytics_Weekly_Store_Metrics>;
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
+  balance: Scalars['Int']['output'];
   /** fetch data from the table: "calendar.availability" */
   calendar_availability: Array<Calendar_Availability>;
   /** fetch aggregated fields from the table: "calendar.availability" */
@@ -12814,6 +12847,7 @@ export type Query_Root = {
   oauth_users_aggregate: Oauth_Users_Aggregate;
   /** fetch data from the table: "oauth.users" using primary key columns */
   oauth_users_by_pk?: Maybe<Oauth_Users>;
+  orders: Array<Order>;
   payPerViewContent: PayPerViewContent;
   /** fetch data from the table: "payments.orders" */
   payments_orders: Array<Payments_Orders>;
@@ -12926,6 +12960,7 @@ export type Query_Root = {
   tips_tips_by_pk?: Maybe<Tips_Tips>;
   updateProfile: Scalars['Boolean']['output'];
   whoami: User;
+  withdrawals: Array<Withdrawal>;
 };
 
 
@@ -13428,6 +13463,11 @@ export type Query_RootOauth_Users_By_PkArgs = {
 };
 
 
+export type Query_RootOrdersArgs = {
+  period: Scalars['Int']['input'];
+};
+
+
 export type Query_RootPayPerViewContentArgs = {
   productID: Scalars['String']['input'];
 };
@@ -13858,6 +13898,11 @@ export type Query_RootTips_Tips_By_PkArgs = {
 export type Query_RootUpdateProfileArgs = {
   fullName: Scalars['String']['input'];
   phoneNumber: Scalars['String']['input'];
+};
+
+
+export type Query_RootWithdrawalsArgs = {
+  period: Scalars['Int']['input'];
 };
 
 /** columns and relationships of "requests.requests" */
@@ -18439,7 +18484,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, themeID: number, isActive: boolean, description?: string | null, tagline?: string | null, products: Array<{ __typename?: 'store_products', shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, ctaText?: string | null, ctaEnabled: boolean, index: number, type?: any | null, ID: any, discount?: any | null, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, timezone?: string | null, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any, contributions: Array<{ __typename?: 'fundraising_contributions', amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> } | null, detail?: { __typename?: 'link_details', url: string } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, themeID: number, isActive: boolean, description?: string | null, tagline?: string | null, products: Array<{ __typename?: 'store_products', shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, ctaText?: string | null, ctaEnabled: boolean, index: number, type?: any | null, ID: any, discount?: any | null, updatedAt?: any | null, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, timezone?: string | null, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any, contributions: Array<{ __typename?: 'fundraising_contributions', amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> } | null, detail?: { __typename?: 'link_details', url: string } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }> } }> };
 
 export const FundraisingContributionFragmentDoc = gql`
     fragment FundraisingContribution on FundraisingContribution {
@@ -18786,6 +18831,7 @@ export const StoreDetailsDocument = gql`
       detail {
         url
       }
+      updatedAt
     }
     name
     themeID

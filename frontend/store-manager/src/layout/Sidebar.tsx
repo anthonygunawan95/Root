@@ -123,11 +123,11 @@ export const Sidebar = () => {
   return (
     <div className="w-[288px] bg-primary text-white flex flex-col">
       <div className="p-2 py-4 border-b border-[#406744]">
-        <div className="flex items-center gap-3 bg-white/10 p-2 rounded-md cursor-pointer">
+        <div className="flex items-center gap-3 bg-white/10 p-2 rounded-md">
           <div className="bg-black rounded-md w-10 h-10 flex items-center justify-center">
             {avatar ? (
               <img
-                src={avatar}
+                src={avatar + '?t=' + Date.now()}
                 alt="Profile"
                 className="w-full h-full object-cover rounded-md"
               />
@@ -137,7 +137,25 @@ export const Sidebar = () => {
           </div>
           <div>
             <h2 className="font-medium">{storeName || 'No store yet'}</h2>
-            <p className="text-xs opacity-70">Free Plan</p>
+            {/* <p className="text-xs opacity-70">Free Plan</p> */}
+            <div
+              className="flex flex-row items-center gap-1 cursor-pointer group"
+              onClick={() => {
+                window.open(
+                  `https://store.rootnow.online/${store?.slug}`,
+                  '_blank'
+                )
+              }}
+            >
+              <p className="text-xs text-[#87C1A6] opacity-70 group-hover:underline underline-offset-2">
+                Preview
+              </p>
+              <img
+                src="/preview.svg"
+                alt="Preview"
+                className="w-3 h-3 !text-white fill-white"
+              />
+            </div>
           </div>
           {/* <button className="ml-auto text-white">
             <ChevronDown size={20} />

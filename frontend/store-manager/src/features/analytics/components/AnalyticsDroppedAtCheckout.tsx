@@ -1,6 +1,6 @@
 export const AnalyticsDroppedAtCheckout = () => {
   return (
-    <div className="self-stretch p-4 bg-gray-100 rounded-3xl inline-flex flex-col justify-between items-start overflow-hidden">
+    <div className="self-stretch h-full p-4 bg-gray-100 rounded-3xl inline-flex flex-col justify-between items-start overflow-hidden">
       <div className="self-stretch justify-start text-zinc-800 text-xl font-bold font-['Inter'] leading-9">
         Dropped at Checkout
       </div>

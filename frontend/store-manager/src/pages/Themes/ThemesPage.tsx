@@ -251,8 +251,8 @@ const ThemeItem = ({
         )}
       >
         <img
-          src={url}
-          className="group-hover:-translate-y-[25%] transition-all duration-1000 ease-in-out"
+          src={`/themes/${theme.ID}-thumbnail.png`}
+          className="group-hover:-translate-y-[12.5%] transition-all duration-1000 ease-in-out"
         />
       </div>
 

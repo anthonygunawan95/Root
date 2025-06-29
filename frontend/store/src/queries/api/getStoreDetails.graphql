@@ -44,6 +44,7 @@ query storeDetails($slug: String_comparison_exp!) {
       detail {
         url
       }
+      updatedAt
     }
     name
     themeID

@@ -10,7 +10,7 @@ export const AnalyticsTotalIncome = () => {
   }, [productViews])
 
   return (
-    <div className="self-stretch p-4 bg-gray-100 rounded-3xl inline-flex flex-col justify-between items-start overflow-hidden">
+    <div className="h-full self-stretch p-4 bg-gray-100 rounded-3xl inline-flex flex-col justify-between items-start overflow-hidden">
       <div className="self-stretch flex flex-col justify-start items-start gap-2">
         <div className="self-stretch justify-start text-zinc-800 text-xl font-bold font-['Inter'] leading-9">
           Total Income
