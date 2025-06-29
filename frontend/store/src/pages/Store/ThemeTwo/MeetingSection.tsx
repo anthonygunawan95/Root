@@ -1,4 +1,3 @@
-import { useEffect, useMemo, useState } from 'react'
 import { format, parseISO, isAfter } from 'date-fns'
 import {
   Select,
@@ -10,7 +9,8 @@ import {
 } from '@setia/ui'
 import { fromZonedTime } from 'date-fns-tz'
 import { Store_Products } from '@/queries/generated/graphql'
-import { useStoreState, useAvailableTimeSlots } from '@/state'
+import { useAvailableTimeSlots, useStoreState } from '@/state'
+import { useEffect, useMemo, useState } from 'react'
 
 interface Props {
   calendar: Store_Products

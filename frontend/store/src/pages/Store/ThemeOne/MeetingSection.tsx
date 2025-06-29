@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { format, isAfter, parseISO, startOfDay } from 'date-fns'
 import {
   Button,
+  convertMonthToNumber,
+  generateTimeSlotMap,
+  parseRRule,
   Select,
   SelectContent,
   SelectGroup,
@@ -10,8 +12,10 @@ import {
   SelectValue,
 } from '@setia/ui'
 import { useParams } from 'react-router-dom'
-import { useStoreState } from '@/state'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Store_Products } from '@/queries/generated/graphql'
+import { AvailableDate, useStoreState } from '@/state'
+import { format, isAfter, parseISO, startOfDay } from 'date-fns'
 import { fromZonedTime } from 'date-fns-tz'
 
 interface Props {
@@ -28,9 +32,9 @@ const MeetingSection = ({ calendar }: Props) => {
     setSelectedDate,
     selectedMonth,
     setSelectedMonth,
+    setAvailableDates,
   } = useStoreState()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
-
   const availableDates = useMemo(() => {
     const availability: Record<string, { from: string; to: string }[]> =
       calendar.availability?.availabilityJson ?? {}
@@ -38,7 +42,7 @@ const MeetingSection = ({ calendar }: Props) => {
     const end = parseISO(calendar.availability?.endDate ?? '')
     const timezone = calendar.availability?.timezone ?? 'UTC'
 
-    const dateMap: Record<string, { month: string; dates: number[] }> = {}
+    const dateMap: AvailableDate = {}
 
     const now = startOfDay(fromZonedTime(new Date(), timezone))
 
@@ -47,27 +51,24 @@ const MeetingSection = ({ calendar }: Props) => {
       !isAfter(d, end);
       d.setDate(d.getDate() + 1)
     ) {
-      // Convert loop date `d` to local time in the given timezone
       const localDate = fromZonedTime(
         `${format(d, 'yyyy-MM-dd')}T00:00`,
         timezone
       )
       const dayStart = startOfDay(localDate)
 
-      // Skip if the day is in the past
       if (isAfter(now, dayStart)) continue
 
-      const weekday = dayMap[dayStart.getDay()] // local day of week
+      const weekday = dayMap[dayStart.getDay()]
       const monthName = format(dayStart, 'MMMM')
       const dayNum = dayStart.getDate()
 
-      if (!availability[weekday] || availability[weekday].length === 0) continue
+      const dayAvailability = availability[weekday]
+      if (!dayAvailability || dayAvailability.length === 0) continue
 
-      if (!dateMap[monthName]) {
-        dateMap[monthName] = { month: monthName, dates: [] }
-      }
+      const validTimeSlots: string[] = []
 
-      const hasValidSlot = availability[weekday].some(({ from, to }) => {
+      for (const { from, to } of dayAvailability) {
         const fromDate = fromZonedTime(
           `${format(dayStart, 'yyyy-MM-dd')}T${from}`,
           timezone
@@ -76,11 +77,35 @@ const MeetingSection = ({ calendar }: Props) => {
           `${format(dayStart, 'yyyy-MM-dd')}T${to}`,
           timezone
         )
-        return fromDate < toDate
-      })
 
-      if (hasValidSlot) {
-        dateMap[monthName].dates.push(dayNum)
+        if (fromDate < toDate) {
+          const interval = 30
+          const temp = new Date(fromDate)
+
+          while (temp < toDate) {
+            validTimeSlots.push(format(temp, 'HH:mm'))
+            temp.setMinutes(temp.getMinutes() + interval)
+          }
+        }
+      }
+
+      if (validTimeSlots.length > 0) {
+        if (!dateMap[monthName]) {
+          dateMap[monthName] = {
+            dates: [],
+            timeSlots: [],
+          }
+        }
+
+        // Add unique date
+        if (!dateMap[monthName].dates.includes(dayNum)) {
+          dateMap[monthName].dates.push(dayNum)
+        }
+
+        // Merge time slots uniquely
+        dateMap[monthName].timeSlots = Array.from(
+          new Set([...dateMap[monthName].timeSlots, ...validTimeSlots])
+        )
       }
     }
 
@@ -88,16 +113,22 @@ const MeetingSection = ({ calendar }: Props) => {
   }, [calendar.availability])
 
   useEffect(() => {
-    if (Object.keys(availableDates).length > 0) {
-      setSelectedMonth(Object.keys(availableDates)[0])
-      const firstDate = availableDates[Object.keys(availableDates)[0]].dates[0]
+    const months = Object.keys(availableDates)
+    if (months.length > 0) {
+      const firstMonth = months[0]
+      setSelectedMonth(firstMonth)
+
+      const firstDate = availableDates[firstMonth]?.dates?.[0]
       if (firstDate) setSelectedDate(firstDate)
     }
+
+    setAvailableDates(availableDates)
   }, [availableDates])
 
-  const selectedMonthDates = useMemo(() => {
-    return availableDates[selectedMonth]
-  }, [availableDates, selectedMonth])
+  const selectedMonthDates = useMemo(
+    () => availableDates[selectedMonth],
+    [availableDates, selectedMonth]
+  )
 
   return (
     <>
@@ -127,40 +158,41 @@ const MeetingSection = ({ calendar }: Props) => {
         </Select>
       </div>
 
-      <div className="relative px-4 mb-6 md:px-6 lg:px-8 md:mb-10">
+      <div className="relative md:mb-10">
         <div className="relative">
           <div
             ref={scrollContainerRef}
-            className="flex overflow-x-auto gap-4 pb-3 scrollbar-hide scroll-smooth"
+            className="flex overflow-x-auto gap-4 pb-3 scrollbar-hide scroll-smooth px-4"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {selectedMonthDates?.dates.map((date, index) => {
-              const fullDate = new Date(
-                new Date().getFullYear(),
-                new Date(`${selectedMonth} 1`).getMonth(),
-                date
-              )
-
-              const isSelected = selectedDate === date
-
-              return (
-                <div
-                  key={index}
-                  className={`flex-shrink-0 flex flex-col gap-1 w-[calc(20%-3px)] !min-w-[80px]
-              rounded-lg p-2 text-center cursor-pointer border border-[#eaecf0]
-              ${isSelected ? 'bg-[#a27035] text-white' : 'bg-white'}`}
-                  onClick={() => {
-                    setSelectedDate(date)
-                    setSelectedMonth(selectedMonth)
-                    setSelectedProduct(calendar)
-                  }}
-                >
-                  <div className="text-base font-medium">
-                    {format(fullDate, 'eee')}
-                  </div>
-                  <div className="text-4xl font-bold">{date}</div>
+            {selectedMonthDates?.dates?.map((date: number, index: number) => (
+              <div
+                key={index}
+                className={`flex-shrink-0 flex flex-col gap-1 w-[calc(20%-3px)] !min-w-[80px]
+                  rounded-lg p-2 text-center cursor-pointer border border-[#eaecf0]
+                  ${
+                    selectedDate === date
+                      ? 'bg-[#a27035] text-white'
+                      : 'bg-white'
+                  }`}
+                onClick={() => {
+                  setSelectedDate(date)
+                  setSelectedProduct(calendar)
+                }}
+              >
+                <div className="text-base font-medium">
+                  {format(
+                    new Date(
+                      new Date().getFullYear(),
+                      convertMonthToNumber(selectedMonth),
+                      date
+                    ),
+                    'eee'
+                  )}
                 </div>
-              )
-            })}
+                <div className="text-4xl font-bold">{date}</div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

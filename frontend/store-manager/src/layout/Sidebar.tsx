@@ -80,6 +80,10 @@ const myStoreMenus = [
   { label: 'Tips', route: ROUTES.TIPS },
   { label: 'QnA', route: ROUTES.QUESTIONS },
 ]
+const earningsMenus = [
+  { label: 'My Project', route: ROUTES.EARNINGS },
+  { label: 'Wallet', route: ROUTES.EARNINGS_WALLET },
+]
 const NavItem = ({
   label,
   route,
@@ -211,17 +215,27 @@ export const Sidebar = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <Link
-              to={ROUTES.INCOME}
-              className={`flex items-center gap-3 px-2 py-2 rounded-md ${
-                pathname === ROUTES.INCOME
-                  ? 'bg-white/[0.15]'
-                  : 'hover:bg-white/5'
-              }`}
-            >
-              <DollarSignIcon className="h-5 w-5" />
-              <span>Income</span>
-            </Link>
+            {/** Earnings accordion */}
+            <Accordion type="multiple" className="border-0">
+              <AccordionItem value="store" className="border-0">
+                <AccordionTrigger className="w-full p-2 flex flex-row items-center justify-between border-0">
+                  <div className="flex flex-row items-center gap-3">
+                    <img src="/fund.svg" alt="Earnings" className="h-5 w-5" />
+                    <span>Earnings</span>
+                  </div>
+                  <ChevronDownIcon className="h-5 w-5 transition-all duration-300" />
+                </AccordionTrigger>
+                <AccordionContent className="flex flex-col gap-1">
+                  {earningsMenus.map((menu) => (
+                    <NavItem
+                      key={menu.label}
+                      {...menu}
+                      active={pathname === menu.route}
+                    />
+                  ))}
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
 
             <Link
               to={ROUTES.ANALYTICS}

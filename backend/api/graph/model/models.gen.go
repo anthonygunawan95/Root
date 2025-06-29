@@ -134,6 +134,15 @@ type FundraisingContribution struct {
 type Mutation struct {
 }
 
+type Order struct {
+	ID          string      `json:"id"`
+	Product     *Product    `json:"product"`
+	Amount      int         `json:"amount"`
+	CreatedAt   string      `json:"createdAt"`
+	UserEmail   string      `json:"userEmail"`
+	ProductType ProductType `json:"productType"`
+}
+
 type PayPerViewContent struct {
 	ID        string `json:"id"`
 	ProductID string `json:"productID"`
@@ -299,6 +308,14 @@ type User struct {
 	Role        string  `json:"role"`
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
 	Onboarded   *bool   `json:"onboarded,omitempty"`
+}
+
+type Withdrawal struct {
+	ID          string `json:"id"`
+	Amount      int    `json:"amount"`
+	Status      string `json:"status"`
+	Destination string `json:"destination"`
+	CreatedAt   string `json:"createdAt"`
 }
 
 type FeeTaker string

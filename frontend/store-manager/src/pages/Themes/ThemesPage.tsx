@@ -3,6 +3,7 @@ import { useStoreThemes } from '@/hooks'
 import { useWhoami } from '@/hooks/auth/useWhoami'
 import {
   Oauth_Users,
+  ProductStatus,
   Store_Products,
   Store_Stores,
   StoreThemeFragment,
@@ -66,28 +67,41 @@ export const ThemesPage = () => {
 
   // fundraising
   const fundraising = useMemo(
-    () => store?.products?.find((val) => val.type === 'fundraising'),
+    () =>
+      store?.products?.find(
+        (val) =>
+          val.type === 'fundraising' && val.status === ProductStatus.Active
+      ),
     [store?.products]
   )
   const displayFundraising = fundraising || template_fundraising
 
   // tips
   const tip = useMemo(
-    () => store?.products?.find((val) => val.type === 'tips'),
+    () =>
+      store?.products?.find(
+        (val) => val.type === 'tips' && val.status === ProductStatus.Active
+      ),
     [store?.products]
   )
   const displayTip = tip || template_tips
 
   // qna
   const qa = useMemo(
-    () => store?.products?.find((val) => val.type === 'qa'),
+    () =>
+      store?.products?.find(
+        (val) => val.type === 'qa' && val.status === ProductStatus.Active
+      ),
     [store?.products]
   )
   const displayQa = qa || template_qa
 
   // calendar
   const calendar = useMemo(
-    () => store?.products?.find((val) => val.type === 'calendar'),
+    () =>
+      store?.products?.find(
+        (val) => val.type === 'calendar' && val.status === ProductStatus.Active
+      ),
     [store?.products]
   )
   const displayCalendar = calendar || template_calendar

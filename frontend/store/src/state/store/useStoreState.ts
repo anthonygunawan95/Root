@@ -23,6 +23,13 @@ const _selectedDateAtom = atom<number>(new Date().getDate())
 const _selectedMonthAtom = atom<string>(
   new Date().toLocaleString('default', { month: 'long' })
 )
+export interface AvailableDate {
+  [key: string]: {
+    dates: number[]
+    timeSlots: string[]
+  }
+}
+const _availableDatesAtom = atom<AvailableDate>({})
 
 // content
 const _buyContentParamsAtom = atom<{
@@ -80,6 +87,7 @@ export const useStoreState = () => {
   const [buyMeetingParams, setBuyMeetingParams] = useAtom(_buyMeetingParamsAtom)
   const [selectedDate, setSelectedDate] = useAtom(_selectedDateAtom)
   const [selectedMonth, setSelectedMonth] = useAtom(_selectedMonthAtom)
+  const [availableDates, setAvailableDates] = useAtom(_availableDatesAtom)
 
   // content
   const [buyContentParams, setBuyContentParams] = useAtom(_buyContentParamsAtom)
@@ -117,6 +125,8 @@ export const useStoreState = () => {
     setSelectedDate,
     selectedMonth,
     setSelectedMonth,
+    availableDates,
+    setAvailableDates,
 
     // content
     buyContentParams,

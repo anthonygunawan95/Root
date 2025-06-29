@@ -73,6 +73,9 @@ export const AnalyticsTopTrafficSources = () => {
     return generateChartDataAndConfig(topTrafficSources)
   }, [topTrafficSources])
 
+  console.log('chartData', chartData)
+  console.log('chartConfig', chartConfig)
+
   // Calculate total visitors for percentage calculation
   const totalVisitors = chartData.reduce((sum, d) => sum + d.visitors, 0)
 

@@ -137,11 +137,11 @@ const MeetingSection = ({ calendar }: Props) => {
         </Select>
       </div>
 
-      <div className="relative px-4 mb-6">
+      <div className="relative mb-6">
         <div className="relative">
           <div
             ref={scrollContainerRef}
-            className="flex overflow-x-auto gap-4 pb-3 scrollbar-hide scroll-smooth"
+            className="flex overflow-x-auto gap-4 pb-3 scrollbar-hide scroll-smooth px-4"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {selectedMonthDates.dates.map((date: any, index: any) => (

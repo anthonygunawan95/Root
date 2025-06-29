@@ -1,0 +1,18 @@
+fragment PaymentOrder on Order {
+  id
+  product {
+    id
+    name
+    imageURL
+    type
+  }
+  amount
+  createdAt
+  userEmail
+}
+
+query PaymentOrders($period: Int!) {
+  orders(period: $period) {
+    ...PaymentOrder
+  }
+}

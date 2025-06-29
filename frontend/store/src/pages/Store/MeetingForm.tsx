@@ -13,8 +13,10 @@ import {
   parseRRule,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from '@setia/ui'
 import { addHours, addMilliseconds, format, parseISO } from 'date-fns'
 import {
@@ -24,7 +26,7 @@ import {
   getTimezoneOffset,
 } from 'date-fns-tz'
 import { XIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 interface MeetingForm {
   date: Date | null
@@ -42,7 +44,16 @@ export const MeetingForm = () => {
     setProductType,
     selectedDate,
     selectedMonth,
+    availableDates,
+    setSelectedMonth,
+    setSelectedDate,
   } = useStoreState()
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const hoursScrollContainerRef = useRef<HTMLDivElement>(null)
+  const selectedMonthDates = useMemo(
+    () => availableDates[selectedMonth],
+    [availableDates, selectedMonth]
+  )
 
   // track product view
   const { trackProductView } = useTracking()
@@ -71,6 +82,7 @@ export const MeetingForm = () => {
   const [timeSlotOptions, setTimeSlotOptions] = useState<
     { label: string; value: string }[]
   >([])
+  console.log('availableDates: ', availableDates)
 
   // need to also get creator's booked time slots and disable them
   const { getAvailableTimeSlots, availableTimeSlotsLoading } =
@@ -125,7 +137,15 @@ export const MeetingForm = () => {
         }
       })
 
-      setSelectedTimeSlot(options[0])
+      if (timeSlots.length === 0) {
+        setSelectedTimeSlot({
+          label: 'No time slots available',
+          value: '',
+        })
+        setTimeSlotOptions([])
+        return
+      }
+
       setTimeSlotOptions(options)
     } catch (e) {
       console.error(e)
@@ -199,6 +219,8 @@ export const MeetingForm = () => {
   const description =
     selectedProduct?.description || selectedProduct?.shortDescription || ''
 
+  console.log('timeslot options: ', timeSlotOptions)
+
   if (!selectedProduct) return null
 
   return (
@@ -212,13 +234,6 @@ export const MeetingForm = () => {
           <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
         </Button>
         <div className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[84px] w-full">
-          {/** image  */}
-          <img
-            src={selectedProduct.imageURL || '/placeholder.svg'}
-            alt={selectedProduct.name}
-            className="w-full aspect-[1] object-cover rounded-t-3xl"
-          />
-
           {/** header */}
           <div className="p-4 pb-0 flex flex-col gap-1">
             <p className="text-base text-black-700 font-bold">
@@ -227,7 +242,7 @@ export const MeetingForm = () => {
             <div className="flex flex-col items-start">
               <p
                 className={classNames(
-                  'text-xl text-black font-bold hidden',
+                  'text-6xl text-[#A27035] font-bold hidden',
                   showDiscounted && 'line-through text-black/40 text-base block'
                 )}
               >
@@ -235,7 +250,7 @@ export const MeetingForm = () => {
               </p>
               <p
                 className={classNames(
-                  'text-[#A27035] font-bold text-xl flex flex-row items-center gap-2',
+                  ' text-[#A27035] font-bold text-2xl flex flex-row items-center gap-2',
                   showDiscounted && 'text-[#A27035] text-2xl'
                 )}
               >
@@ -262,35 +277,93 @@ export const MeetingForm = () => {
             <p className="text-sm text-black-700">{description}</p>
           </div>
 
-          <div className="flex flex-col gap-2 px-4 bg-white w-full">
-            <Select
-              size="xl"
-              width="full"
-              value={selectedTimeSlot.value}
-              onValueChange={(value) => {
-                const timeSlot = timeSlotOptions.find(
-                  (time) => time.value === value
-                )
-                if (!timeSlot) return
-                setSelectedTimeSlot(timeSlot)
-              }}
-              disabled={
-                buyMeetingLoading ||
-                timeSlotOptions.length === 0 ||
-                availableTimeSlotsLoading
-              }
-            >
-              <SelectTrigger className="!rounded-xl">
-                {availableTimeSlotsLoading
-                  ? 'Loading...'
-                  : selectedTimeSlot.label}
+          <div className="px-4">
+            <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+              <SelectTrigger className="w-full rounded-full h-12 px-4">
+                <SelectValue placeholder="Select month" />
               </SelectTrigger>
               <SelectContent>
-                {timeSlotOptions.map((time) => (
-                  <SelectItem value={time.value}>{time.label}</SelectItem>
-                ))}
+                <SelectGroup>
+                  {Object.keys(availableDates).map((month) => (
+                    <SelectItem key={month} value={month}>
+                      {month}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
+          </div>
+          <div className="relative py-4 pb-0">
+            <div className="relative">
+              <div
+                ref={scrollContainerRef}
+                className="px-4 flex overflow-x-auto gap-4 pb-3 scrollbar-hide scroll-smooth"
+                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+              >
+                {selectedMonthDates.dates.map((date: any, index: any) => (
+                  <div
+                    key={index}
+                    className={`
+                  flex-shrink-0 flex flex-col gap-1 w-[calc(20%-3px)] !min-w-[80px]
+                  rounded-lg p-2 text-center cursor-pointer border border-[#eaecf0]
+                  ${
+                    selectedDate === date
+                      ? 'bg-[#a27035] text-white'
+                      : 'bg-white'
+                  }
+                  ${date.status === 'Sold' ? 'opacity-70' : ''}
+                `}
+                    onClick={() => {
+                      setSelectedDate(date)
+                      setSelectedTimeSlot({
+                        label: '',
+                        value: '',
+                      })
+                    }}
+                  >
+                    <div className="text-base font-medium">
+                      {format(
+                        new Date(
+                          new Date().getFullYear(),
+                          convertMonthToNumber(selectedMonth),
+                          date
+                        ),
+                        'eee'
+                      )}
+                    </div>
+                    <div className="text-4xl font-bold">{date}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="relative">
+            <div className="relative">
+              <div
+                ref={hoursScrollContainerRef}
+                className="flex overflow-x-auto gap-2 pb-3 scrollbar-hide scroll-smooth px-4"
+                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+              >
+                {timeSlotOptions.map((timeSlot: any, index: any) => (
+                  <Button
+                    key={index}
+                    className={classNames(
+                      'text-base font-medium border rounded-lg py-2 px-4 border-neutral-300',
+                      selectedTimeSlot.value === timeSlot.value
+                        ? 'bg-[#a27035] text-white'
+                        : 'bg-white text-black'
+                    )}
+                    onClick={() => {
+                      setSelectedTimeSlot(timeSlot)
+                    }}
+                  >
+                    {timeSlot.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-col gap-2 px-4 bg-white w-full">
             <div className="flex flex-col gap-1">
               <Input
                 type="email"
@@ -312,7 +385,11 @@ export const MeetingForm = () => {
               variant="primary"
               width="full"
               size="xl"
-              disabled={buyMeetingLoading || formProduct.email === ''}
+              disabled={
+                buyMeetingLoading ||
+                formProduct.email === '' ||
+                selectedTimeSlot.value === ''
+              }
               loading={buyMeetingLoading}
               onClick={() => onSubmit()}
               className="!rounded-xl !bg-[#A27035]"

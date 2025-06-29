@@ -902,12 +902,7 @@ func (r *mutationResolver) CreateTip(ctx context.Context, input model.CreateTipI
 	}
 
 	// add to payment.orders
-	priceInt, err := product.Price.Int64Value()
-	if err != nil {
-		log.Println("error getting price")
-		return false, err
-	}
-	_, err = r.payment.CreatePaymentOrderEntry(ctx, input.ProductID, int(priceInt.Int64), "xendit", "pending", []byte{}, "calendar", store.CreatorID, input.UserEmail)
+	_, err = r.payment.CreatePaymentOrderEntry(ctx, input.ProductID, int(input.Amount), "xendit", "pending", []byte{}, "calendar", store.CreatorID, input.UserEmail)
 	if err != nil {
 		log.Println("error creating payment order entry")
 		return false, err
@@ -1559,6 +1554,138 @@ func (r *queryResolver) ProductViews(ctx context.Context, period int) ([]*model.
 	}
 
 	return productViewsModel, nil
+}
+
+// Orders implements QueryResolver.
+func (r *queryResolver) Orders(ctx context.Context, period int) ([]*model.Order, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// get store
+	store, err := r.store.GetStoreByCreatorID(ctx, u.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	// get products
+	products, err := r.store.GetProducts(ctx, store.Slug)
+	if err != nil {
+		return nil, err
+	}
+
+	// convert products to map[productID] -> product
+	productsMap := make(map[string]*model.Product)
+	for _, v := range products {
+		productsMap[UUIDToString(v.ID)] = &model.Product{
+			ID:       UUIDToString(v.ID),
+			Name:     v.Name,
+			ImageURL: &v.ImageURL.String,
+			Type:     model.ProductType(v.Type.ProductType),
+		}
+	}
+
+	// get orders
+	orders, err := r.payment.GetPaymentOrders(ctx, u.UserID, time.Now().AddDate(0, 0, -period), time.Now())
+	if err != nil {
+		return nil, err
+	}
+
+	// convert orders to model.Order
+	ordersModel := make([]*model.Order, 0)
+	for _, v := range orders {
+		amt, err := v.Amount.Int64Value()
+		if err != nil {
+			return nil, err
+		}
+
+		ordersModel = append(ordersModel, &model.Order{
+			ID: UUIDToString(v.ID),
+			Product: &model.Product{
+				ID:       UUIDToString(v.ProductID),
+				Name:     productsMap[UUIDToString(v.ProductID)].Name,
+				ImageURL: productsMap[UUIDToString(v.ProductID)].ImageURL,
+				Type:     productsMap[UUIDToString(v.ProductID)].Type,
+			},
+			Amount:      int(amt.Int64),
+			CreatedAt:   TimestampToString(v.CreatedAt),
+			UserEmail:   v.UserEmail,
+			ProductType: model.ProductType(productsMap[UUIDToString(v.ProductID)].Type),
+		})
+	}
+
+	return ordersModel, nil
+}
+
+// Withdrawals implements QueryResolver.
+func (r *queryResolver) Withdrawals(ctx context.Context, period int) ([]*model.Withdrawal, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// get withdrawals
+	withdrawals, err := r.payment.GetPaymentWithdrawals(ctx, u.UserID, time.Now().AddDate(0, 0, -period), time.Now())
+	if err != nil {
+		return nil, err
+	}
+
+	// convert withdrawals to model.Withdrawal
+	withdrawalsModel := make([]*model.Withdrawal, 0)
+	for _, v := range withdrawals {
+		amt, err := v.Amount.Int64Value()
+		if err != nil {
+			return nil, err
+		}
+
+		withdrawalsModel = append(withdrawalsModel, &model.Withdrawal{
+			ID:          UUIDToString(v.ID),
+			Amount:      int(amt.Int64),
+			Status:      v.Status, //model.WithdrawalStatus(v.Status),
+			Destination: "BCA",    //string(v.BankAccount),
+			CreatedAt:   TimestampToString(v.CreatedAt),
+		})
+	}
+
+	return withdrawalsModel, nil
+}
+
+// Balance implements QueryResolver.
+func (r *queryResolver) Balance(ctx context.Context) (int, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return 0, err
+	}
+
+	// get all orders
+	orders, err := r.payment.GetAllPaymentOrders(ctx, u.UserID)
+	if err != nil {
+		return 0, err
+	}
+
+	// get all withdrawals
+	withdrawals, err := r.payment.GetAllPaymentWithdrawals(ctx, u.UserID)
+	if err != nil {
+		return 0, err
+	}
+
+	// get balance
+	balance := 0
+	for _, v := range orders {
+		amt, _ := v.Amount.Int64Value()
+		balance += int(amt.Int64)
+	}
+
+	for _, v := range withdrawals {
+		amt, _ := v.Amount.Int64Value()
+		balance -= int(amt.Int64)
+	}
+
+	return balance, nil
 }
 
 // Mutation returns MutationResolver implementation.

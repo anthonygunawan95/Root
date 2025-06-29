@@ -18,6 +18,7 @@ import EmptyProducts from './EmptyProduct'
 import SocialIcon from './SocialIcon'
 import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 import { Tagline } from './ThemeOne/Tagline'
+import { renderSocialIcons } from './utils'
 
 interface Props {
   store: Store_Stores
@@ -33,22 +34,27 @@ const ProductCard = ({ product }: { product: Store_Products }) => {
   const { imageURL, name, shortDescription, ctaText } = product
 
   return (
-    <div className="flex gap-3 bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer">
-      <div className="w-24 h-full p-3 rounded-md">
+    <div className="flex flex-col p-2 gap-0 bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer">
+      <div className="flex">
         <img
           src={imageURL || '/placeholder.svg'}
           alt={name}
-          className="min-w-24 h-24 aspect-square object-cover rounded-lg"
+          className="!w-24 min-w-24 h-24 aspect-square object-cover rounded-lg mt-0.5"
         />
-      </div>
-      <div className="p-3 flex-1 flex flex-col justify-between">
-        <div className="flex flex-col gap-0">
-          <h3 className="font-bold text-md">{name}</h3>
-          <p className="text-xs text-[#4b4b4b] mt-1 mb-2">{shortDescription}</p>
+        <div className="min-w-0 pl-3">
+          <h3 className="font-bold text-md md:text-lg lg:text-xl truncate">
+            {name}
+          </h3>
+          <p className="text-xs text-[#4b4b4b] mt-1 mb-2 md:text-sm md:mt-2 md:mb-3">
+            {shortDescription}
+          </p>
         </div>
-        <div className="flex justify-between items-center">
-          <div className="text-xs font-bold p-0">{ctaText}</div>
-          <div className="w-5 h-5 rounded-full bg-[#282828] text-white flex items-center justify-center text-xs">
+      </div>
+      <div className="flex">
+        <div className="w-24 min-w-24" />
+        <div className="p-3 pb-2 min-w-0 w-full flex justify-between items-center">
+          <div className="text-xs font-bold md:text-sm p-0">{ctaText}</div>
+          <div className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-[#282828] text-white flex items-center justify-center text-xs md:text-sm">
             <ArrowRight className="w-4 h-4" />
           </div>
         </div>
@@ -66,7 +72,6 @@ const ThemeOne = ({
   products,
   user,
 }: Props) => {
-  console.log('store.userprofile', store)
   if (!store) {
     return <div>Store not found</div>
   }
@@ -78,7 +83,7 @@ const ThemeOne = ({
         <div className="px-4 pt-14 h-full  w-full relative">
           {/** Header */}
           <div className="flex justify-between items-center mb-0 h-10 absolute top-4">
-            <div className="bg-[#282828] text-white px-4 py-1 rounded-t-2xl text-sm text-base h-full flex items-center justify-center">
+            <div className="bg-[#282828] text-white px-4 py-1 rounded-t-2xl text-sm h-full flex items-center justify-center">
               <img src={'/root-text.svg'} />
             </div>
           </div>
@@ -99,22 +104,27 @@ const ThemeOne = ({
                   className="object-cover w-full h-full rounded-tl-none rounded-xl"
                 />
 
-                <div className="absolute top-3 left-1 flex space-x-2">
-                  {user?.social_links.map((link) => (
-                    <div
-                      key={`${link.username}-${link.platform}`}
-                      className={link.isActive ? '' : 'hidden'}
-                    >
-                      <a
-                        href={link.url!}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-black hover:opacity-60 transition-all"
-                      >
-                        <SocialIcon platform={link.platform} />
-                      </a>
-                    </div>
-                  ))}
+                <div className="absolute top-3 left-3 flex space-x-2">
+                  {user.social_links.length > 2
+                    ? renderSocialIcons(user.social_links)
+                    : user?.social_links.map((link) => (
+                        <div
+                          key={`${link.username}-${link.platform}`}
+                          className={link.isActive ? '' : 'hidden'}
+                        >
+                          <a
+                            href={link.url!}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-black hover:opacity-60 transition-all"
+                          >
+                            <SocialIcon
+                              platform={link.platform}
+                              url={link.url}
+                            />
+                          </a>
+                        </div>
+                      ))}
                 </div>
 
                 <div className="absolute bottom-0 left-0 w-full p-4 text-white bg-gradient-to-t from-black/70 to-transparent rounded-b-xl">
@@ -133,7 +143,7 @@ const ThemeOne = ({
           <p className="font-bold text-lg">Check out</p>
           <p className="text-lg">my digital products</p>
           <ChevronDoubleDownIcon
-            className="mx-auto mt-2 w-5 h-5 text-[#9d9fa1] w-6 h-6 animate-bounce duration-1000"
+            className="mx-auto mt-2 w-5 h-5 text-[#9d9fa1] animate-bounce duration-1000"
             onClick={() => smoothScrollToElement('current-products')}
           />
         </div>
