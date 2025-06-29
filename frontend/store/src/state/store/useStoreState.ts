@@ -23,7 +23,7 @@ const _selectedDateAtom = atom<number>(new Date().getDate())
 const _selectedMonthAtom = atom<string>(
   new Date().toLocaleString('default', { month: 'long' })
 )
-interface AvailableDate {
+export interface AvailableDate {
   [key: string]: {
     dates: number[]
     timeSlots: string[]

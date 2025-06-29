@@ -156,6 +156,7 @@ type Mutation {
 		endDate: DateTime!
 		availabilityJson: JSON!
 		slotDuration: Int!
+		timezone: String!
 	): Boolean!
 	createCalendarAvailability(
 		productID: String!
@@ -163,6 +164,12 @@ type Mutation {
 		endDate: DateTime!
 		availabilityJson: JSON!
 		slotDuration: Int!
+		timezone: String!
+	): Boolean!
+	updateCalendarBookingStatus(
+		bookingID: String!
+		status: String!
+		reasonRejected: String
 	): Boolean!
 
 	# content

@@ -40,7 +40,7 @@ import { useStoreState } from '@/state/useStoreState'
 const menus = [
   { icon: 'dashboard', label: 'Dashboard', route: ROUTES.HOME },
   { icon: 'store', label: 'My Store', route: ROUTES.STORE },
-  { icon: 'calendar', label: 'Calendar', route: ROUTES.APPOINTMENTS },
+  { icon: 'calendar', label: 'Calendar', route: ROUTES.CALENDAR_BOOKING },
   { icon: 'fundraising', label: 'Fundraising', route: ROUTES.FUNDRAISING },
   { icon: 'tips', label: 'Tips', route: ROUTES.TIPS },
   { icon: 'income', label: 'Income', route: ROUTES.INCOME },
@@ -75,7 +75,7 @@ const analyticsMenus = [{ label: 'Analytics', route: ROUTES.ANALYTICS }]
 const myStoreMenus = [
   { label: 'Themes', route: ROUTES.THEMES },
   { label: 'Product Listing', route: ROUTES.STORE },
-  { label: 'Calendar Booking', route: ROUTES.APPOINTMENTS },
+  { label: 'Calendar Booking', route: ROUTES.CALENDAR_BOOKING },
   { label: 'Fundraising', route: ROUTES.FUNDRAISING },
   { label: 'Tips', route: ROUTES.TIPS },
   { label: 'QnA', route: ROUTES.QUESTIONS },

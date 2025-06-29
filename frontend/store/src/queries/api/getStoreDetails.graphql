@@ -16,7 +16,10 @@ query storeDetails($slug: String_comparison_exp!) {
       availability {
         createdAt
         productID
-        rrulePattern
+        startDate
+        endDate
+        availabilityJson
+        timezone
         slotDuration
       }
       campaign {

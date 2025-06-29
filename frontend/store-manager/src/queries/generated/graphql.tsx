@@ -223,6 +223,7 @@ export type Mutation = {
   deleteProduct: Scalars['Boolean']['output'];
   rejectQuestion: Question;
   updateCalendarAvailability: Scalars['Boolean']['output'];
+  updateCalendarBookingStatus: Scalars['Boolean']['output'];
   updateFundraisingCampaign: FundraisingCampaign;
   updateFundraisingCampaignStatus: Scalars['Boolean']['output'];
   updateLink: Scalars['Boolean']['output'];
@@ -265,6 +266,7 @@ export type MutationCreateCalendarAvailabilityArgs = {
   productID: Scalars['String']['input'];
   slotDuration: Scalars['Int']['input'];
   startDate: Scalars['DateTime']['input'];
+  timezone: Scalars['String']['input'];
 };
 
 
@@ -334,6 +336,14 @@ export type MutationUpdateCalendarAvailabilityArgs = {
   productID: Scalars['String']['input'];
   slotDuration: Scalars['Int']['input'];
   startDate: Scalars['DateTime']['input'];
+  timezone: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateCalendarBookingStatusArgs = {
+  bookingID: Scalars['String']['input'];
+  reasonRejected?: InputMaybe<Scalars['String']['input']>;
+  status: Scalars['String']['input'];
 };
 
 
@@ -7478,6 +7488,7 @@ export type Mutation_Root = {
   insert_tips_tips_one?: Maybe<Tips_Tips>;
   rejectQuestion: Question;
   updateCalendarAvailability: Scalars['Boolean']['output'];
+  updateCalendarBookingStatus: Scalars['Boolean']['output'];
   updateFundraisingCampaign: FundraisingCampaign;
   updateFundraisingCampaignStatus: Scalars['Boolean']['output'];
   updateLink: Scalars['Boolean']['output'];
@@ -7753,6 +7764,7 @@ export type Mutation_RootCreateCalendarAvailabilityArgs = {
   productID: Scalars['String']['input'];
   slotDuration: Scalars['Int']['input'];
   startDate: Scalars['DateTime']['input'];
+  timezone: Scalars['String']['input'];
 };
 
 
@@ -8825,6 +8837,15 @@ export type Mutation_RootUpdateCalendarAvailabilityArgs = {
   productID: Scalars['String']['input'];
   slotDuration: Scalars['Int']['input'];
   startDate: Scalars['DateTime']['input'];
+  timezone: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateCalendarBookingStatusArgs = {
+  bookingID: Scalars['String']['input'];
+  reasonRejected?: InputMaybe<Scalars['String']['input']>;
+  status: Scalars['String']['input'];
 };
 
 
@@ -18412,6 +18433,7 @@ export type CreateCalendarAvailabilityMutationVariables = Exact<{
   endDate: Scalars['DateTime']['input'];
   availabilityJson: Scalars['JSON']['input'];
   slotDuration: Scalars['Int']['input'];
+  timezone: Scalars['String']['input'];
 }>;
 
 
@@ -18474,6 +18496,15 @@ export type BalanceQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type BalanceQuery = { __typename?: 'query_root', balance: number };
 
+export type CalendarBookingFragment = { __typename?: 'calendar_bookings', ID: any, userID?: string | null, start: any, end: any, status: string, createdAt: any, reasonRejected?: string | null, googleMeetURL?: string | null, userEmail: string, product: { __typename?: 'store_products', ID: any, name: string } };
+
+export type GetCalendarBookingsQueryVariables = Exact<{
+  userID: String_Comparison_Exp;
+}>;
+
+
+export type GetCalendarBookingsQuery = { __typename?: 'query_root', calendar_bookings: Array<{ __typename?: 'calendar_bookings', ID: any, userID?: string | null, start: any, end: any, status: string, createdAt: any, reasonRejected?: string | null, googleMeetURL?: string | null, userEmail: string, product: { __typename?: 'store_products', ID: any, name: string } }> };
+
 export type CategoriesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -18522,14 +18553,14 @@ export type PaymentWithdrawalsQueryVariables = Exact<{
 
 export type PaymentWithdrawalsQuery = { __typename?: 'query_root', withdrawals: Array<{ __typename?: 'Withdrawal', id: string, amount: number, status: string, destination: string, createdAt: any }> };
 
-export type ProductFieldsFragment = { __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null };
+export type ProductFieldsFragment = { __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number, timezone?: string | null } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null };
 
 export type GetProductQueryVariables = Exact<{
   id: Scalars['uuid']['input'];
 }>;
 
 
-export type GetProductQuery = { __typename?: 'query_root', store_products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }> };
+export type GetProductQuery = { __typename?: 'query_root', store_products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number, timezone?: string | null } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }> };
 
 export type ProductViewFragment = { __typename?: 'ProductView', views: number, clicks: number, revenue: number, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } };
 
@@ -18561,7 +18592,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, thankyouMessage?: string | null, tagline?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }>, store_categories: Array<{ __typename?: 'store_store_categories', category: string }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }>, service_fees: Array<{ __typename?: 'profile_service_fees', ID: any, productType: any, feeTaker: any }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, thankyouMessage?: string | null, tagline?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number, timezone?: string | null } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }>, store_categories: Array<{ __typename?: 'store_store_categories', category: string }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }>, service_fees: Array<{ __typename?: 'profile_service_fees', ID: any, productType: any, feeTaker: any }> } }> };
 
 export type StoreThemeFragment = { __typename?: 'store_theme', ID: number, createdAt: any, name: string };
 
@@ -18611,10 +18642,20 @@ export type UpdateCalendarAvailabilityMutationVariables = Exact<{
   endDate: Scalars['DateTime']['input'];
   availabilityJson: Scalars['JSON']['input'];
   slotDuration: Scalars['Int']['input'];
+  timezone: Scalars['String']['input'];
 }>;
 
 
 export type UpdateCalendarAvailabilityMutation = { __typename?: 'mutation_root', updateCalendarAvailability: boolean };
+
+export type UpdateCalendarBookingStatusMutationVariables = Exact<{
+  bookingID: Scalars['String']['input'];
+  status: Scalars['String']['input'];
+  reasonRejected?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type UpdateCalendarBookingStatusMutation = { __typename?: 'mutation_root', updateCalendarBookingStatus: boolean };
 
 export type FundraisingCampaignFragment = { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null };
 
@@ -18738,6 +18779,23 @@ export const ProductFragmentDoc = gql`
   status
 }
     `;
+export const CalendarBookingFragmentDoc = gql`
+    fragment CalendarBooking on calendar_bookings {
+  ID
+  product {
+    ID
+    name
+  }
+  userID
+  start
+  end
+  status
+  createdAt
+  reasonRejected
+  googleMeetURL
+  userEmail
+}
+    `;
 export const FundraisingCampaignQueryFragmentDoc = gql`
     fragment FundraisingCampaignQuery on fundraising_campaigns {
   ID
@@ -18829,6 +18887,7 @@ export const ProductFieldsFragmentDoc = gql`
     endDate
     availabilityJson
     slotDuration
+    timezone
   }
   campaign {
     ID
@@ -19060,13 +19119,14 @@ export type CreateAnswerMutationHookResult = ReturnType<typeof useCreateAnswerMu
 export type CreateAnswerMutationResult = Apollo.MutationResult<CreateAnswerMutation>;
 export type CreateAnswerMutationOptions = Apollo.BaseMutationOptions<CreateAnswerMutation, CreateAnswerMutationVariables>;
 export const CreateCalendarAvailabilityDocument = gql`
-    mutation CreateCalendarAvailability($productID: String!, $startDate: DateTime!, $endDate: DateTime!, $availabilityJson: JSON!, $slotDuration: Int!) {
+    mutation CreateCalendarAvailability($productID: String!, $startDate: DateTime!, $endDate: DateTime!, $availabilityJson: JSON!, $slotDuration: Int!, $timezone: String!) {
   createCalendarAvailability(
     productID: $productID
     startDate: $startDate
     endDate: $endDate
     availabilityJson: $availabilityJson
     slotDuration: $slotDuration
+    timezone: $timezone
   )
 }
     `;
@@ -19090,6 +19150,7 @@ export type CreateCalendarAvailabilityMutationFn = Apollo.MutationFunction<Creat
  *      endDate: // value for 'endDate'
  *      availabilityJson: // value for 'availabilityJson'
  *      slotDuration: // value for 'slotDuration'
+ *      timezone: // value for 'timezone'
  *   },
  * });
  */
@@ -19325,6 +19386,41 @@ export function useBalanceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<Ba
 export type BalanceQueryHookResult = ReturnType<typeof useBalanceQuery>;
 export type BalanceLazyQueryHookResult = ReturnType<typeof useBalanceLazyQuery>;
 export type BalanceQueryResult = Apollo.QueryResult<BalanceQuery, BalanceQueryVariables>;
+export const GetCalendarBookingsDocument = gql`
+    query getCalendarBookings($userID: String_comparison_exp!) {
+  calendar_bookings(where: {userID: $userID}) {
+    ...CalendarBooking
+  }
+}
+    ${CalendarBookingFragmentDoc}`;
+
+/**
+ * __useGetCalendarBookingsQuery__
+ *
+ * To run a query within a React component, call `useGetCalendarBookingsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetCalendarBookingsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetCalendarBookingsQuery({
+ *   variables: {
+ *      userID: // value for 'userID'
+ *   },
+ * });
+ */
+export function useGetCalendarBookingsQuery(baseOptions: Apollo.QueryHookOptions<GetCalendarBookingsQuery, GetCalendarBookingsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetCalendarBookingsQuery, GetCalendarBookingsQueryVariables>(GetCalendarBookingsDocument, options);
+      }
+export function useGetCalendarBookingsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetCalendarBookingsQuery, GetCalendarBookingsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetCalendarBookingsQuery, GetCalendarBookingsQueryVariables>(GetCalendarBookingsDocument, options);
+        }
+export type GetCalendarBookingsQueryHookResult = ReturnType<typeof useGetCalendarBookingsQuery>;
+export type GetCalendarBookingsLazyQueryHookResult = ReturnType<typeof useGetCalendarBookingsLazyQuery>;
+export type GetCalendarBookingsQueryResult = Apollo.QueryResult<GetCalendarBookingsQuery, GetCalendarBookingsQueryVariables>;
 export const CategoriesDocument = gql`
     query categories {
   categories {
@@ -19922,13 +20018,14 @@ export type RejectQuestionMutationHookResult = ReturnType<typeof useRejectQuesti
 export type RejectQuestionMutationResult = Apollo.MutationResult<RejectQuestionMutation>;
 export type RejectQuestionMutationOptions = Apollo.BaseMutationOptions<RejectQuestionMutation, RejectQuestionMutationVariables>;
 export const UpdateCalendarAvailabilityDocument = gql`
-    mutation UpdateCalendarAvailability($productID: String!, $startDate: DateTime!, $endDate: DateTime!, $availabilityJson: JSON!, $slotDuration: Int!) {
+    mutation UpdateCalendarAvailability($productID: String!, $startDate: DateTime!, $endDate: DateTime!, $availabilityJson: JSON!, $slotDuration: Int!, $timezone: String!) {
   updateCalendarAvailability(
     productID: $productID
     startDate: $startDate
     endDate: $endDate
     availabilityJson: $availabilityJson
     slotDuration: $slotDuration
+    timezone: $timezone
   )
 }
     `;
@@ -19952,6 +20049,7 @@ export type UpdateCalendarAvailabilityMutationFn = Apollo.MutationFunction<Updat
  *      endDate: // value for 'endDate'
  *      availabilityJson: // value for 'availabilityJson'
  *      slotDuration: // value for 'slotDuration'
+ *      timezone: // value for 'timezone'
  *   },
  * });
  */
@@ -19962,6 +20060,43 @@ export function useUpdateCalendarAvailabilityMutation(baseOptions?: Apollo.Mutat
 export type UpdateCalendarAvailabilityMutationHookResult = ReturnType<typeof useUpdateCalendarAvailabilityMutation>;
 export type UpdateCalendarAvailabilityMutationResult = Apollo.MutationResult<UpdateCalendarAvailabilityMutation>;
 export type UpdateCalendarAvailabilityMutationOptions = Apollo.BaseMutationOptions<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>;
+export const UpdateCalendarBookingStatusDocument = gql`
+    mutation UpdateCalendarBookingStatus($bookingID: String!, $status: String!, $reasonRejected: String) {
+  updateCalendarBookingStatus(
+    bookingID: $bookingID
+    status: $status
+    reasonRejected: $reasonRejected
+  )
+}
+    `;
+export type UpdateCalendarBookingStatusMutationFn = Apollo.MutationFunction<UpdateCalendarBookingStatusMutation, UpdateCalendarBookingStatusMutationVariables>;
+
+/**
+ * __useUpdateCalendarBookingStatusMutation__
+ *
+ * To run a mutation, you first call `useUpdateCalendarBookingStatusMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateCalendarBookingStatusMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateCalendarBookingStatusMutation, { data, loading, error }] = useUpdateCalendarBookingStatusMutation({
+ *   variables: {
+ *      bookingID: // value for 'bookingID'
+ *      status: // value for 'status'
+ *      reasonRejected: // value for 'reasonRejected'
+ *   },
+ * });
+ */
+export function useUpdateCalendarBookingStatusMutation(baseOptions?: Apollo.MutationHookOptions<UpdateCalendarBookingStatusMutation, UpdateCalendarBookingStatusMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateCalendarBookingStatusMutation, UpdateCalendarBookingStatusMutationVariables>(UpdateCalendarBookingStatusDocument, options);
+      }
+export type UpdateCalendarBookingStatusMutationHookResult = ReturnType<typeof useUpdateCalendarBookingStatusMutation>;
+export type UpdateCalendarBookingStatusMutationResult = Apollo.MutationResult<UpdateCalendarBookingStatusMutation>;
+export type UpdateCalendarBookingStatusMutationOptions = Apollo.BaseMutationOptions<UpdateCalendarBookingStatusMutation, UpdateCalendarBookingStatusMutationVariables>;
 export const UpdateFundraisingCampaignDocument = gql`
     mutation UpdateFundraisingCampaign($input: UpdateFundraisingCampaignInput!) {
   updateFundraisingCampaign(input: $input) {

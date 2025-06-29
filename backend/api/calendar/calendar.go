@@ -2,6 +2,7 @@ package calendar
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -46,6 +47,7 @@ type DB interface {
 	CreateCalendarAvailability(ctx context.Context, params db.CreateCalendarAvailabilityParams) (db.CalendarAvailability, error)
 	GetCalendarBookings(ctx context.Context, productID dbtype.UUID) ([]db.CalendarBooking, error)
 	CreateCalendarBooking(ctx context.Context, params db.CreateCalendarBookingParams) (db.CalendarBooking, error)
+	UpdateCalendarBookingStatus(ctx context.Context, params db.UpdateCalendarBookingStatusParams) error
 	GetOAuthUser(ctx context.Context, id string) (db.OauthUser, error)
 	GetCalendarBookingsByDate(ctx context.Context, params db.GetCalendarBookingsByDateParams) ([]db.CalendarBooking, error)
 }
@@ -53,25 +55,59 @@ type DB interface {
 // Get available time slots for particular day
 func (c *Calendar) GetAvailableTimeSlots(ctx context.Context, productID string, date time.Time) ([]string, error) {
 	logger := c.logger.With("product_id", productID, "date", date)
-
 	defer logger.Info("get available time slots")
 
-	// get rrule
+	// 1. Fetch calendar config
 	availability, err := c.db.GetCalendarAvailability(ctx, dbtype.New(productID).UUID())
 	if err != nil {
 		*logger = *logger.With("error", err)
 		return nil, err
 	}
 
-	// from rrule, generate all availabilities
-	// get rrule time slots
-	slots, err := ParseRRuleTimeSlots(availability.RrulePattern.String)
-	if err != nil {
+	startDate := availability.StartDate.Time
+	endDate := availability.EndDate.Time
+	timezone := availability.Timezone.String
+	availabilityJSON := availability.AvailabilityJson
+	slotDuration := time.Duration(availability.SlotDuration) * time.Minute
+	if slotDuration == 0 {
+		slotDuration = 30 * time.Minute
+	}
+
+	// 2. Validate date range
+	if date.Before(startDate) || date.After(endDate) {
+		return []string{}, nil
+	}
+
+	// 3. Parse JSON availability
+	var availabilityMap map[string][]struct {
+		From string `json:"from"`
+		To   string `json:"to"`
+	}
+	if err := json.Unmarshal([]byte(availabilityJSON), &availabilityMap); err != nil {
 		*logger = *logger.With("error", err)
 		return nil, err
 	}
 
-	// Get bookings
+	// 4. Timezone handling
+	loc, err := time.LoadLocation(timezone)
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return nil, err
+	}
+	localDate := date.In(loc)
+	weekday := localDate.Weekday().String()[:2]
+	if weekday == "Su" {
+		weekday = "SU"
+	} else {
+		weekday = strings.ToUpper(weekday)
+	}
+
+	timeRanges, ok := availabilityMap[weekday]
+	if !ok || len(timeRanges) == 0 {
+		return []string{}, nil
+	}
+
+	// 5. Fetch bookings for that day
 	bookings, err := c.db.GetCalendarBookingsByDate(ctx, db.GetCalendarBookingsByDateParams{
 		ProductID: dbtype.New(productID).UUID(),
 		Column2:   pgtype.Date{Time: date, Valid: true},
@@ -81,17 +117,47 @@ func (c *Calendar) GetAvailableTimeSlots(ctx context.Context, productID string, 
 		return nil, err
 	}
 
-	// Create map of bookings for O(1) lookup
-	bookingsMap := make(map[string]bool)
-	for _, booking := range bookings {
-		bookingsMap[booking.Start.Time.UTC().Format(time.RFC3339)[11:19]] = true
+	// 6. Convert bookings to local time
+	bookedRanges := []struct {
+		Start time.Time
+		End   time.Time
+	}{}
+	for _, b := range bookings {
+		bookedRanges = append(bookedRanges, struct {
+			Start time.Time
+			End   time.Time
+		}{
+			Start: b.Start.Time.In(loc),
+			End:   b.End.Time.In(loc),
+		})
 	}
 
-	// generate available slots
-	availableSlots := []string{}
-	for _, slot := range slots {
-		if !bookingsMap[slot] {
-			availableSlots = append(availableSlots, slot)
+	// 7. Generate available 30-minute slots
+	var availableSlots []string
+	for _, tr := range timeRanges {
+		fromParsed, err1 := time.ParseInLocation("15:04", tr.From, loc)
+		toParsed, err2 := time.ParseInLocation("15:04", tr.To, loc)
+		if err1 != nil || err2 != nil || !toParsed.After(fromParsed) {
+			continue
+		}
+
+		start := time.Date(localDate.Year(), localDate.Month(), localDate.Day(), fromParsed.Hour(), fromParsed.Minute(), 0, 0, loc)
+		end := time.Date(localDate.Year(), localDate.Month(), localDate.Day(), toParsed.Hour(), toParsed.Minute(), 0, 0, loc)
+
+		for slotStart := start; slotStart.Add(slotDuration).Equal(end) || slotStart.Add(slotDuration).Before(end); slotStart = slotStart.Add(30 * time.Minute) {
+			slotEnd := slotStart.Add(slotDuration)
+
+			conflict := false
+			for _, br := range bookedRanges {
+				if slotEnd.After(br.Start) && slotStart.Before(br.End) {
+					conflict = true
+					break
+				}
+			}
+
+			if !conflict {
+				availableSlots = append(availableSlots, slotStart.Format("15:04"))
+			}
 		}
 	}
 
@@ -156,9 +222,10 @@ func (c *Calendar) Book(ctx context.Context, userEmail string, productID string,
 	// Store in DB
 	b, err := c.db.CreateCalendarBooking(ctx, db.CreateCalendarBookingParams{
 		ProductID:     dbtype.New(productID).UUID(),
+		UserID:        dbtype.New(creatorID).Text(),
 		Start:         dbtype.New(start).Timestamptz(),
 		End:           dbtype.New(end).Timestamptz(),
-		Status:        string(BookingStatusConfirmed),
+		Status:        string(BookingStatusPending),
 		GoogleMeetURL: dbtype.New(meetLink).Text(),
 		UserEmail:     userEmail,
 	})
@@ -249,6 +316,31 @@ func (c *Calendar) CheckAvailability(ctx context.Context, productID string, date
 	return true, nil
 }
 
+// Update calendar booking status
+func (c *Calendar) UpdateCalendarBookingStatus(ctx context.Context, id string, creatorID string, status string, reasonRejected *string) error {
+	logger := c.logger.With("id", id, "status", status, "creatorID", creatorID)
+
+	defer logger.Info("update calendar booking status")
+
+	params := db.UpdateCalendarBookingStatusParams{
+		ID:     dbtype.New(id).UUID(),
+		Status: string(status),
+		UserID: dbtype.New(creatorID).Text(),
+	}
+
+	if reasonRejected != nil {
+		params.ReasonRejected = dbtype.New(*reasonRejected).Text()
+	}
+
+	// update campaign status
+	err := c.db.UpdateCalendarBookingStatus(ctx, params)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
 // Get availability
 func (c *Calendar) GetAvailability(ctx context.Context, productID string) (*db.CalendarAvailability, error) {
 	logger := c.logger.With("productID", productID)
@@ -266,8 +358,8 @@ func (c *Calendar) GetAvailability(ctx context.Context, productID string) (*db.C
 }
 
 // Create availability
-func (c *Calendar) CreateAvailability(ctx context.Context, productID string, startDate time.Time, endDate time.Time, availabilityJSON []byte, slotDuration int) error {
-	logger := c.logger.With("product_id", productID, "start_date", startDate, "end_date", endDate, "availability_json", availabilityJSON, "slot_duration", slotDuration)
+func (c *Calendar) CreateAvailability(ctx context.Context, productID string, startDate time.Time, endDate time.Time, availabilityJSON []byte, slotDuration int, timezone string) error {
+	logger := c.logger.With("product_id", productID, "start_date", startDate, "end_date", endDate, "availability_json", availabilityJSON, "slot_duration", slotDuration, "timezone", timezone)
 
 	defer logger.Info("create calendar availability")
 
@@ -278,6 +370,7 @@ func (c *Calendar) CreateAvailability(ctx context.Context, productID string, sta
 		EndDate:          dbtype.New(endDate).Timestamptz(),
 		AvailabilityJson: availabilityJSON,
 		SlotDuration:     int32(slotDuration),
+		Timezone:         dbtype.New(timezone).Text(),
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)
@@ -288,8 +381,8 @@ func (c *Calendar) CreateAvailability(ctx context.Context, productID string, sta
 }
 
 // Update availability
-func (c *Calendar) UpdateAvailability(ctx context.Context, productID string, startDate time.Time, endDate time.Time, availabilityJSON []byte, slotDuration int) error {
-	logger := c.logger.With("product_id", productID, "start_date", startDate, "end_date", endDate, "availability_json", availabilityJSON, "slot_duration", slotDuration)
+func (c *Calendar) UpdateAvailability(ctx context.Context, productID string, startDate time.Time, endDate time.Time, availabilityJSON []byte, slotDuration int, timezone string) error {
+	logger := c.logger.With("product_id", productID, "start_date", startDate, "end_date", endDate, "availability_json", availabilityJSON, "slot_duration", slotDuration, "timezone", timezone)
 
 	defer logger.Info("update calendar availability")
 
@@ -300,6 +393,7 @@ func (c *Calendar) UpdateAvailability(ctx context.Context, productID string, sta
 		EndDate:          dbtype.New(endDate).Timestamptz(),
 		AvailabilityJson: availabilityJSON,
 		SlotDuration:     int32(slotDuration),
+		Timezone:         dbtype.New(timezone).Text(),
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)

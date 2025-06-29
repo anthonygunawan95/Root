@@ -5,7 +5,7 @@ export const ROUTES = {
   ADD_PRODUCT: '/products/add',
   EDIT_PRODUCT: '/products/:productId/edit',
   THEMES: '/themes',
-  APPOINTMENTS: '/appointments',
+  CALENDAR_BOOKING: '/calendar-booking',
   INCOME: '/income',
   ANALYTICS: '/analytics',
   SIGN_IN: '/login',

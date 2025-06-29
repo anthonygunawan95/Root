@@ -1,0 +1,21 @@
+fragment CalendarBooking on calendar_bookings {
+  ID
+  product {
+    ID
+    name
+  }
+  userID
+  start
+  end
+  status
+  createdAt
+  reasonRejected
+  googleMeetURL
+  userEmail
+}
+
+query getCalendarBookings($userID: String_comparison_exp!) {
+  calendar_bookings(where: { userID: $userID }) {
+    ...CalendarBooking
+  }
+}

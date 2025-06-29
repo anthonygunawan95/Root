@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-
+import { useEffect, useMemo, useRef } from 'react'
 import {
   Button,
   convertMonthToNumber,
@@ -15,12 +14,15 @@ import {
 import { useParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Store_Products } from '@/queries/generated/graphql'
-import { useStoreState } from '@/state'
-import { format } from 'date-fns'
+import { AvailableDate, useStoreState } from '@/state'
+import { format, isAfter, parseISO, startOfDay } from 'date-fns'
+import { fromZonedTime } from 'date-fns-tz'
 
 interface Props {
   calendar: Store_Products
 }
+
+const dayMap = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
 
 const MeetingSection = ({ calendar }: Props) => {
   const { slug } = useParams()
@@ -33,57 +35,96 @@ const MeetingSection = ({ calendar }: Props) => {
     setAvailableDates,
   } = useStoreState()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
-
-  // display available dates
   const availableDates = useMemo(() => {
-    const currentDate = new Date()
-    const currentYear = currentDate.getFullYear()
-    const currentMonth = currentDate.getMonth()
+    const availability: Record<string, { from: string; to: string }[]> =
+      calendar.availability?.availabilityJson ?? {}
+    const start = parseISO(calendar.availability?.startDate ?? '')
+    const end = parseISO(calendar.availability?.endDate ?? '')
+    const timezone = calendar.availability?.timezone ?? 'UTC'
 
-    // Generate time slots for the current year
-    const allTimeSlots = generateTimeSlotMap(
-      parseRRule(calendar.availability?.rrulePattern || ''),
-      currentYear
-    )
+    const dateMap: AvailableDate = {}
 
-    // Filter to only include current month and next 3 months
-    const filteredTimeSlots: Record<string, any> = {}
+    const now = startOfDay(fromZonedTime(new Date(), timezone))
 
-    // Get all month names
-    const monthNames = Object.keys(allTimeSlots)
+    for (
+      let d = new Date(start);
+      !isAfter(d, end);
+      d.setDate(d.getDate() + 1)
+    ) {
+      const localDate = fromZonedTime(
+        `${format(d, 'yyyy-MM-dd')}T00:00`,
+        timezone
+      )
+      const dayStart = startOfDay(localDate)
 
-    // Filter months to include only current and next 3 months
-    for (let i = currentMonth; i < currentMonth + 3 && i < 12; i++) {
-      const monthName = monthNames[i]
-      if (monthName && allTimeSlots[monthName]) {
-        // For current month, filter out past dates
-        if (i === currentMonth) {
-          const currentDay = currentDate.getDate()
-          filteredTimeSlots[monthName] = {
-            ...allTimeSlots[monthName],
-            dates: allTimeSlots[monthName].dates.filter(
-              (date) => date >= currentDay
-            ),
+      if (isAfter(now, dayStart)) continue
+
+      const weekday = dayMap[dayStart.getDay()]
+      const monthName = format(dayStart, 'MMMM')
+      const dayNum = dayStart.getDate()
+
+      const dayAvailability = availability[weekday]
+      if (!dayAvailability || dayAvailability.length === 0) continue
+
+      const validTimeSlots: string[] = []
+
+      for (const { from, to } of dayAvailability) {
+        const fromDate = fromZonedTime(
+          `${format(dayStart, 'yyyy-MM-dd')}T${from}`,
+          timezone
+        )
+        const toDate = fromZonedTime(
+          `${format(dayStart, 'yyyy-MM-dd')}T${to}`,
+          timezone
+        )
+
+        if (fromDate < toDate) {
+          const interval = 30
+          const temp = new Date(fromDate)
+
+          while (temp < toDate) {
+            validTimeSlots.push(format(temp, 'HH:mm'))
+            temp.setMinutes(temp.getMinutes() + interval)
           }
-        } else {
-          filteredTimeSlots[monthName] = allTimeSlots[monthName]
         }
       }
-    }
 
-    return filteredTimeSlots
-  }, [calendar.availability])
-  useEffect(() => {
-    if (Object.keys(availableDates).length > 0) {
-      setSelectedMonth(Object.keys(availableDates)[0])
+      if (validTimeSlots.length > 0) {
+        if (!dateMap[monthName]) {
+          dateMap[monthName] = {
+            dates: [],
+            timeSlots: [],
+          }
+        }
 
-      if (availableDates[Object.keys(availableDates)[0]].dates.length > 0) {
-        setSelectedDate(availableDates[Object.keys(availableDates)[0]].dates[0])
+        // Add unique date
+        if (!dateMap[monthName].dates.includes(dayNum)) {
+          dateMap[monthName].dates.push(dayNum)
+        }
+
+        // Merge time slots uniquely
+        dateMap[monthName].timeSlots = Array.from(
+          new Set([...dateMap[monthName].timeSlots, ...validTimeSlots])
+        )
       }
     }
+
+    return dateMap
+  }, [calendar.availability])
+
+  useEffect(() => {
+    const months = Object.keys(availableDates)
+    if (months.length > 0) {
+      const firstMonth = months[0]
+      setSelectedMonth(firstMonth)
+
+      const firstDate = availableDates[firstMonth]?.dates?.[0]
+      if (firstDate) setSelectedDate(firstDate)
+    }
+
     setAvailableDates(availableDates)
   }, [availableDates])
-  console.log('availableDates: ', availableDates)
+
   const selectedMonthDates = useMemo(
     () => availableDates[selectedMonth],
     [availableDates, selectedMonth]
@@ -124,19 +165,16 @@ const MeetingSection = ({ calendar }: Props) => {
             className="flex overflow-x-auto gap-4 pb-3 scrollbar-hide scroll-smooth px-4"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {selectedMonthDates.dates.map((date: any, index: any) => (
+            {selectedMonthDates?.dates?.map((date: number, index: number) => (
               <div
                 key={index}
-                className={`
-                  flex-shrink-0 flex flex-col gap-1 w-[calc(20%-3px)] !min-w-[80px]
+                className={`flex-shrink-0 flex flex-col gap-1 w-[calc(20%-3px)] !min-w-[80px]
                   rounded-lg p-2 text-center cursor-pointer border border-[#eaecf0]
                   ${
                     selectedDate === date
                       ? 'bg-[#a27035] text-white'
                       : 'bg-white'
-                  }
-                  ${date.status === 'Sold' ? 'opacity-70' : ''}
-                `}
+                  }`}
                 onClick={() => {
                   setSelectedDate(date)
                   setSelectedProduct(calendar)

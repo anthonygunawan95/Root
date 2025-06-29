@@ -22,6 +22,7 @@ import { OnboardingSuccessPage } from './pages/Onboarding/OnboardingSuccess'
 import ProfilePage from './pages/Profile/ProfilePage'
 import FundraisingDetailPage from './pages/Fundraising/FundraisingDetailPage'
 import StorePage from './pages/Store/StorePage'
+import CalendarBookingPage from './pages/CalendarBooking/CalendarBookingPage'
 import { ProjectEarningsPage } from './pages/Earnings/ProjectEarningsPage'
 import { WalletEarningsPage } from './pages/Earnings/WalletEarningsPage'
 export const App = () => {
@@ -56,8 +57,8 @@ export const App = () => {
             <Route path={ROUTES.EDIT_PRODUCT} element={<EditProductPage />} />
             <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
             <Route
-              path={ROUTES.APPOINTMENTS}
-              element={<div>APPOINTMENTS</div>}
+              path={ROUTES.CALENDAR_BOOKING}
+              element={<CalendarBookingPage />}
             />
             <Route path={ROUTES.EARNINGS} element={<ProjectEarningsPage />} />
             <Route

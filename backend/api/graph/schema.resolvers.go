@@ -400,7 +400,7 @@ func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, dat
 }
 
 // UpdateCalendarAvailability is the resolver for the updateCalendarAvailability field.
-func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, productID string, startDate string, endDate string, availabilityJSON model.JSON, slotDuration int) (bool, error) {
+func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, productID string, startDate string, endDate string, availabilityJSON model.JSON, slotDuration int, timezone string) (bool, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return false, err
@@ -445,7 +445,7 @@ func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, produ
 	}
 
 	// update availability
-	err = r.calendar.UpdateAvailability(ctx, productID, parsedStartDate, parsedEndDate, availabilityBytes, slotDuration)
+	err = r.calendar.UpdateAvailability(ctx, productID, parsedStartDate, parsedEndDate, availabilityBytes, slotDuration, timezone)
 	if err != nil {
 		return false, err
 	}
@@ -454,7 +454,7 @@ func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, produ
 }
 
 // CreateCalendarAvailability is the resolver for the createCalendarAvailability field.
-func (r *mutationResolver) CreateCalendarAvailability(ctx context.Context, productID string, startDate string, endDate string, availabilityJSON model.JSON, slotDuration int) (bool, error) {
+func (r *mutationResolver) CreateCalendarAvailability(ctx context.Context, productID string, startDate string, endDate string, availabilityJSON model.JSON, slotDuration int, timezone string) (bool, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return false, err
@@ -494,7 +494,24 @@ func (r *mutationResolver) CreateCalendarAvailability(ctx context.Context, produ
 	}
 
 	// create calendar availability
-	err = r.calendar.CreateAvailability(ctx, productID, parsedStartDate, parsedEndDate, availabilityBytes, slotDuration)
+	err = r.calendar.CreateAvailability(ctx, productID, parsedStartDate, parsedEndDate, availabilityBytes, slotDuration, timezone)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
+}
+
+// UpdateCalendarBookingStatus is the resolver for the updateCalendarBookingStatus field.
+func (r *mutationResolver) UpdateCalendarBookingStatus(ctx context.Context, bookingID string, status string, reasonRejected *string) (bool, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// update calendar booking status
+	err = r.calendar.UpdateCalendarBookingStatus(ctx, bookingID, u.UserID, status, reasonRejected)
 	if err != nil {
 		return false, err
 	}
