@@ -1,6 +1,6 @@
 import { ProductType } from '@/queries/generated/graphql'
 
-import { MeetingForm } from './MeetingForm'
+import { MeetingForm } from './ThemeOne/MeetingForm'
 import { ContentForm } from './ContentForm'
 import { QnAForm } from './QnAForm'
 import { useStore, useStoreState } from '@/state'
