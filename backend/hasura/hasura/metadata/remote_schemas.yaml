@@ -98,6 +98,14 @@
             updateTheme(storeID: String!, themeID: String!): Boolean!
             uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
+          type Order {
+            amount: Int!
+            createdAt: DateTime!
+            id: ID!
+            product: Product!
+            productType: ProductType!
+            userEmail: String!
+          }
           type PayPerViewContent {
             fileURL: String!
             id: ID!
@@ -135,6 +143,7 @@
           }
           type Query {
             availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
+            balance: Int!
             campaignCategories: [CampaignCategory!]!
             categories: [Category!]!
             creatorAnalytics: CreatorAnalytics!
@@ -142,6 +151,7 @@
             creatorQuestions: [Question!]!
             creatorTips: [ProductWithTips!]!
             isStoreSlugAvailable(slug: String!, storeID: String): Boolean!
+            orders(period: Int!): [Order!]!
             payPerViewContent(productID: String!): PayPerViewContent!
             ping: String!
             product(ID: String!): Product!
@@ -152,6 +162,7 @@
             storeViews(period: Int!): [StoreView!]!
             updateProfile(fullName: String!, phoneNumber: String!): Boolean!
             whoami: User!
+            withdrawals(period: Int!): [Withdrawal!]!
           }
           type Question {
             answer: Answer
@@ -220,6 +231,13 @@
             onboarded: Boolean
             phoneNumber: String
             role: String!
+          }
+          type Withdrawal {
+            amount: Int!
+            createdAt: DateTime!
+            destination: String!
+            id: ID!
+            status: String!
           }
           enum FeeTaker {
             creator

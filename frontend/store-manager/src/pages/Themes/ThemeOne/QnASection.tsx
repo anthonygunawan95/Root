@@ -24,8 +24,9 @@ const QnASection = ({ qa, avatarURL }: Props) => {
       </div>
 
       {/** Content */}
+
       <div className="px-4 mb-6">
-        <div className="bg-black-700 rounded-2xl p-6 text-white flex flex-col gap-5">
+        <div className="bg-black rounded-2xl p-6 text-white flex flex-col gap-5">
           <div className="flex items-center gap-4">
             <div className="relative w-12 h-12 overflow-hidden rounded-full">
               <img
@@ -37,7 +38,7 @@ const QnASection = ({ qa, avatarURL }: Props) => {
             <h2 className="text-2xl font-semibold">{qa.name}</h2>
           </div>
 
-          <p className="text-white/70 text-md">{qa.description}</p>
+          <p className="text-white/70 text-md">{qa.shortDescription}</p>
 
           <Button className="w-full bg-[#a27035] border border-white text-white text-sm h-12 px-7 py-3 rounded-xl">
             <p className="font-semibold">{qa.ctaText}</p>

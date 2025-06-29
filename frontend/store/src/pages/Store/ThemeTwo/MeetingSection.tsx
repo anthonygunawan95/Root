@@ -1,13 +1,76 @@
 import { Store_Products } from '@/queries/generated/graphql'
 import { useStoreState } from '@/state'
-import { Button } from '@setia/ui'
+import { Button, generateTimeSlotMap, parseRRule } from '@setia/ui'
+import { useEffect, useMemo } from 'react'
 
 interface Props {
   calendar: Store_Products
 }
 
 const MeetingSection = ({ calendar }: Props) => {
-  const { setSelectedProduct } = useStoreState()
+  const {
+    setSelectedProduct,
+    selectedDate,
+    setSelectedDate,
+    selectedMonth,
+    setSelectedMonth,
+    setAvailableDates,
+  } = useStoreState()
+
+  // display available dates
+  const availableDates = useMemo(() => {
+    const currentDate = new Date()
+    const currentYear = currentDate.getFullYear()
+    const currentMonth = currentDate.getMonth()
+
+    // Generate time slots for the current year
+    const allTimeSlots = generateTimeSlotMap(
+      parseRRule(calendar.availability?.rrulePattern || ''),
+      currentYear
+    )
+
+    // Filter to only include current month and next 3 months
+    const filteredTimeSlots: Record<string, any> = {}
+
+    // Get all month names
+    const monthNames = Object.keys(allTimeSlots)
+
+    // Filter months to include only current and next 3 months
+    for (let i = currentMonth; i < currentMonth + 3 && i < 12; i++) {
+      const monthName = monthNames[i]
+      if (monthName && allTimeSlots[monthName]) {
+        // For current month, filter out past dates
+        if (i === currentMonth) {
+          const currentDay = currentDate.getDate()
+          filteredTimeSlots[monthName] = {
+            ...allTimeSlots[monthName],
+            dates: allTimeSlots[monthName].dates.filter(
+              (date) => date >= currentDay
+            ),
+          }
+        } else {
+          filteredTimeSlots[monthName] = allTimeSlots[monthName]
+        }
+      }
+    }
+
+    return filteredTimeSlots
+  }, [calendar.availability])
+  useEffect(() => {
+    if (Object.keys(availableDates).length > 0) {
+      setSelectedMonth(Object.keys(availableDates)[0])
+
+      if (availableDates[Object.keys(availableDates)[0]].dates.length > 0) {
+        setSelectedDate(availableDates[Object.keys(availableDates)[0]].dates[0])
+      }
+    }
+    setAvailableDates(availableDates)
+  }, [availableDates])
+  console.log('availableDates: ', availableDates)
+  const selectedMonthDates = useMemo(
+    () => availableDates[selectedMonth],
+    [availableDates, selectedMonth]
+  )
 
   return (
     <section className="px-4 pt-6 pb-10 bg-[#282828] text-white rounded-b-3xl mb-4">

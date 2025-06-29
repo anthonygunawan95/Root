@@ -1,0 +1,13 @@
+fragment PaymentWithdrawal on Withdrawal {
+  id
+  amount
+  status
+  destination
+  createdAt
+}
+
+query PaymentWithdrawals($period: Int!) {
+  withdrawals(period: $period) {
+    ...PaymentWithdrawal
+  }
+}
