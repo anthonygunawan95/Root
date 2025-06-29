@@ -21,11 +21,11 @@ importers:
         specifier: workspace:*
         version: link:../ui
       date-fns:
-        specifier: ^2.30.0
-        version: 2.30.0
+        specifier: ^3.6.0
+        version: 3.6.0
       date-fns-tz:
         specifier: ^3.2.0
-        version: 3.2.0(date-fns@2.30.0)
+        version: 3.2.0(date-fns@3.6.0)
       graphql:
         specifier: ^16.8.0
         version: 16.10.0
@@ -5227,12 +5227,12 @@ packages:
     resolution: {integrity: sha512-y2krtASINtPFS1rSDjacrFgn1dcUuoREVabwlOGOe4SdxenREqwjwjElAdwvbGM7kgZz9a3KVicWR7vcz8rnzA==}
     dev: false
 
-  /date-fns-tz@3.2.0(date-fns@2.30.0):
+  /date-fns-tz@3.2.0(date-fns@3.6.0):
     resolution: {integrity: sha512-sg8HqoTEulcbbbVXeg84u5UnlsQa8GS5QXMqjjYIhS4abEVVKIUwe0/l/UhrZdKaL/W5eWZNlbTeEIiOXTcsBQ==}
     peerDependencies:
       date-fns: ^3.0.0 || ^4.0.0
     dependencies:
-      date-fns: 2.30.0
+      date-fns: 3.6.0
     dev: false
 
   /date-fns@2.30.0:
@@ -5240,6 +5240,10 @@ packages:
     engines: {node: '>=0.11'}
     dependencies:
       '@babel/runtime': 7.27.0
+    dev: false
+
+  /date-fns@3.6.0:
+    resolution: {integrity: sha512-fRHTG8g/Gif+kSh50gaGEdToemgfj74aRX3swtiouboip5JDLAyDE9F11nHMIcvOaXeOC6D7SpNhi7uFyB7Uww==}
     dev: false
 
   /date-fns@4.1.0:

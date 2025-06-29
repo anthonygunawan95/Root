@@ -16,7 +16,13 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@setia/ui'
-import { addHours, format, parseISO } from 'date-fns'
+import { addHours, addMilliseconds, format, parseISO } from 'date-fns'
+import {
+  fromZonedTime,
+  toZonedTime,
+  formatInTimeZone,
+  getTimezoneOffset,
+} from 'date-fns-tz'
 import { XIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -84,43 +90,47 @@ export const MeetingForm = () => {
     productID: string,
     date: string
   ) => {
-    console.log('productID: ', productID, 'date: ', date)
     try {
-      const timeSlots = await getAvailableTimeSlots({
-        productID: productID,
-        date: date,
+      const timeSlots = await getAvailableTimeSlots({ productID, date })
+
+      const creatorTz = selectedProduct?.availability?.timezone ?? 'UTC'
+      const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone
+
+      const baseDate = new Date(date) // This should be a date in creator's timezone
+
+      const creatorOffset = getTimezoneOffset(creatorTz, baseDate)
+      const userOffset = getTimezoneOffset(userTz, baseDate)
+      const offsetDiff = userOffset - creatorOffset // in ms
+
+      const options = timeSlots.map((slot) => {
+        const [h, m] = slot.split(':').map(Number)
+
+        // Correct Date construction
+        const dateInCreatorTz = new Date(
+          baseDate.getFullYear(),
+          baseDate.getMonth(), // JS months are 0-based
+          baseDate.getDate(),
+          h,
+          m,
+          0,
+          0
+        )
+
+        // Manually shift to user timezone
+        const localDate = addMilliseconds(dateInCreatorTz, offsetDiff)
+
+        return {
+          label: formatInTimeZone(localDate, userTz, 'HH:mm'),
+          value: formatInTimeZone(localDate, userTz, 'HH:mm'),
+        }
       })
 
-      if (timeSlots.length === 0) {
-        setSelectedTimeSlot({
-          label: 'No time slots available',
-          value: '',
-        })
-        setTimeSlotOptions([])
-        return
-      }
-
-      // generate options
-      const timeSlotOptions: { label: string; value: string }[] = []
-      for (let i = 0; i < timeSlots.length; i++) {
-        const byHour = timeSlots[i].split(':')[0]
-        const byMinute = timeSlots[i].split(':')[1]
-        const isAm = byHour < 12
-        const hour = byHour <= 12 ? byHour : byHour - 12
-        const minute = byMinute
-        const timeSlot = {
-          label: `${hour}:${minute} ${isAm ? 'AM' : 'PM'}`,
-          value: `${hour}:${minute}`,
-        }
-        timeSlotOptions.push(timeSlot)
-      }
-      setSelectedTimeSlot(timeSlotOptions[0])
-      setTimeSlotOptions(timeSlotOptions)
+      setSelectedTimeSlot(options[0])
+      setTimeSlotOptions(options)
     } catch (e) {
-      console.log(e)
+      console.error(e)
     }
   }
-
   const onSubmit = async () => {
     try {
       if (selectedProduct) {
@@ -169,16 +179,14 @@ export const MeetingForm = () => {
     }
   }
 
-  const formatDateForBackend = (date: Date, timeSlot: string) => {
-    console.log('date: ', date, 'timeslot: ', timeSlot)
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, '0')
-    const day = String(date.getDate()).padStart(2, '0')
+  const formatDateForBackend = (localDate: Date, timeSlot: string) => {
+    const [hour, minute] = timeSlot.split(':').map(Number)
+    const baseDate = new Date(localDate)
+    baseDate.setHours(hour, minute, 0, 0)
 
-    return `${year}-${month}-${day}T${timeSlot}:00`
+    // Return as UTC string (what backend expects)
+    return baseDate.toISOString().split('.')[0]
   }
-
-  console.log('selected product: ', selectedProduct)
 
   const showDiscounted =
     selectedProduct &&

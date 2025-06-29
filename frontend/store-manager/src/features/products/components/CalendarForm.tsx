@@ -13,7 +13,7 @@ import {
 } from '@setia/ui'
 import useProductForm from '../hooks/useProductForm'
 import { Info, Plus, Trash, Trash2 } from 'lucide-react'
-import { addMonths } from 'date-fns'
+import { addDays, addMonths } from 'date-fns'
 import { useFieldArray } from 'react-hook-form'
 import { ProductFormType } from '../constants'
 import { getTimezonesList } from '@/features/calendars/functions'
@@ -89,7 +89,7 @@ export default function CalendarForm({ form, formType }: CalendarFormProps) {
           label="Select availability"
           calendarProps={{
             disabled: {
-              before: new Date(),
+              before: addDays(new Date(), 2),
               after: new Date(new Date().setMonth(new Date().getMonth() + 6)),
             },
           }}
