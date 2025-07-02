@@ -19,6 +19,8 @@ import {
 import { XIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { useEffect, useState } from 'react'
+import { tracker } from '@/utils/tracker'
+import { useParams } from 'react-router-dom'
 
 interface FormErrors {
   email: string | null
@@ -26,6 +28,7 @@ interface FormErrors {
 }
 
 export const TipsForm = () => {
+  const { slug } = useParams()
   const {
     selectedProduct,
     setProductType,
@@ -43,15 +46,7 @@ export const TipsForm = () => {
     })
   }, [])
 
-  // track product view
-  const { trackProductView } = useTracking()
-  useEffect(() => {
-    const track = async () => {
-      await trackProductView(selectedProduct?.ID)
-    }
 
-    track()
-  }, [selectedProduct])
 
   const [errors, setErrors] = useState<FormErrors>({
     email: null,
@@ -86,8 +81,17 @@ export const TipsForm = () => {
     }
 
     try {
-      console.log('on submit', selectedProduct, tipsParams)
       if (selectedProduct && tipsParams.userEmail !== '') {
+        // Track button click
+        tracker.track('Product Purchase', {
+          product_id: selectedProduct.ID,
+          product_name: selectedProduct.name,
+          product_type: selectedProduct.type,
+          creator_slug: slug || '',
+          is_free: false
+        })
+        
+        console.log('on submit', selectedProduct, tipsParams)
         console.log('tipsParams: ', tipsParams)
         setPaymentPopupOpen(true)
         setProductType('tips')
