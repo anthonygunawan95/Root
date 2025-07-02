@@ -1,4 +1,11 @@
-import { format, parseISO, isAfter } from 'date-fns'
+import {
+  format,
+  parseISO,
+  isAfter,
+  isBefore,
+  startOfDay,
+  parse,
+} from 'date-fns'
 import {
   Select,
   SelectTrigger,
@@ -7,22 +14,36 @@ import {
   SelectItem,
   Button,
 } from '@setia/ui'
-import { fromZonedTime } from 'date-fns-tz'
 import { Store_Products } from '@/queries/generated/graphql'
 import { useAvailableTimeSlots, useStoreState } from '@/state'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 
 interface Props {
   calendar: Store_Products
 }
 
 const MeetingSection = ({ calendar }: Props) => {
-  const { setSelectedProduct } = useStoreState()
-  const { getAvailableTimeSlots } = useAvailableTimeSlots()
+  const {
+    selectedProduct,
+    setSelectedProduct,
+    selectedDate,
+    setSelectedDate,
+    selectedMonth,
+    setSelectedMonth,
+    selectedYear,
+    setSelectedYear,
+    selectedTimeSlot,
+    setSelectedTimeSlot,
+    timeSlotOptions,
+    setTimeSlotOptions,
+  } = useStoreState()
+
+  const { getSelectedDayAvailableTimeSlots } = useAvailableTimeSlots()
 
   const timezone = calendar.availability?.timezone ?? 'UTC'
   const start = parseISO(calendar.availability?.startDate ?? '')
   const end = parseISO(calendar.availability?.endDate ?? '')
+  const today = startOfDay(new Date())
 
   const allDates = useMemo(() => {
     const result: Date[] = []
@@ -31,57 +52,78 @@ const MeetingSection = ({ calendar }: Props) => {
       !isAfter(d, end);
       d.setDate(d.getDate() + 1)
     ) {
-      result.push(new Date(d))
+      const date = new Date(d)
+      if (!isBefore(startOfDay(date), today)) {
+        result.push(date)
+      }
     }
     return result
   }, [start, end])
 
   const availableYears = [...new Set(allDates.map((d) => d.getFullYear()))]
-  const [selectedYear, setSelectedYear] = useState(availableYears[0])
 
   const availableMonths = useMemo(() => {
     return [
       ...new Set(
         allDates
-          .filter((d) => d.getFullYear() === selectedYear)
-          .map((d) => format(d, 'MMM'))
+          .filter((d) => d.getFullYear() === Number(selectedYear))
+          .map((d) => format(d, 'LLLL')) // full month name
       ),
     ]
   }, [selectedYear, allDates])
-  const [selectedMonth, setSelectedMonth] = useState(availableMonths[0])
 
   const availableDays = useMemo(() => {
     return allDates
       .filter(
         (d) =>
-          d.getFullYear() === selectedYear && format(d, 'MMM') === selectedMonth
+          d.getFullYear() === Number(selectedYear) &&
+          format(d, 'LLLL') === selectedMonth
       )
       .map((d) => d.getDate())
   }, [selectedYear, selectedMonth, allDates])
-  const [selectedDay, setSelectedDay] = useState(availableDays[0])
 
-  const [timeSlotOptions, setTimeSlotOptions] = useState<string[]>([])
-  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('')
-
-  const selectedDate = useMemo(() => {
-    return new Date(`${selectedYear}-${selectedMonth}-01`)
-  }, [selectedYear, selectedMonth])
-
+  // Initialize default date, month, year when allDates is ready
   useEffect(() => {
-    if (selectedYear && selectedMonth && selectedDay) {
-      const monthIndex = new Date(`${selectedMonth} 1`).getMonth()
-      const date = new Date(selectedYear, monthIndex, selectedDay)
-      const isoDate = format(date, 'yyyy-MM-dd') + 'T00:00:00'
+    if (
+      allDates.length > 0 &&
+      !selectedYear &&
+      !selectedMonth &&
+      !selectedDate
+    ) {
+      const initialDate = allDates[0]
+      const initialYear = initialDate.getFullYear()
+      const initialMonth = format(initialDate, 'LLLL')
+      const initialDay = initialDate.getDate()
 
-      getAvailableTimeSlots({
-        productID: calendar.ID,
-        date: isoDate,
-      }).then((slots) => {
-        setTimeSlotOptions(slots)
-        setSelectedTimeSlot(slots[0] ?? '')
-      })
+      setSelectedYear(initialYear.toString())
+      setSelectedMonth(initialMonth)
+      setSelectedDate(initialDay)
     }
-  }, [selectedYear, selectedMonth, selectedDay])
+  }, [allDates, selectedYear, selectedMonth, selectedDate])
+
+  // Ensure selectedDate stays in sync with availableDays
+  useEffect(() => {
+    if (availableDays.length === 0) {
+      setSelectedDate(0)
+      return
+    }
+
+    if (!availableDays.includes(selectedDate)) {
+      setSelectedDate(availableDays[0])
+    }
+  }, [availableDays, selectedDate])
+
+  // Fetch time slots when selection changes
+  useEffect(() => {
+    if (selectedYear && selectedMonth && selectedDate) {
+      const monthIndex = new Date(`${selectedMonth} 1`).getMonth()
+      const date = new Date(Number(selectedYear), monthIndex, selectedDate)
+      const isoDate = format(date, 'yyyy-MM-dd') + 'T00:00:00'
+      const duration = calendar?.availability?.slotDuration ?? 30
+
+      getSelectedDayAvailableTimeSlots(calendar.ID, isoDate, timezone, duration)
+    }
+  }, [selectedYear, selectedMonth, selectedDate])
 
   return (
     <section className="px-4 pt-6 pb-10 bg-[#282828] text-white rounded-b-3xl mb-4">
@@ -94,10 +136,10 @@ const MeetingSection = ({ calendar }: Props) => {
 
       <div className="flex gap-2 mb-4">
         <Select
-          value={String(selectedDay)}
-          onValueChange={(v) => setSelectedDay(Number(v))}
+          value={String(selectedDate)}
+          onValueChange={(v) => setSelectedDate(Number(v))}
         >
-          <SelectTrigger className="flex-1 bg-white text-[#282828] rounded-lg px-4 h-12">
+          <SelectTrigger className="flex-1 bg-white text-[#282828] rounded-lg px-4 h-12 font-bold text-2xl">
             <SelectValue placeholder="Day" />
           </SelectTrigger>
           <SelectContent>
@@ -110,8 +152,16 @@ const MeetingSection = ({ calendar }: Props) => {
         </Select>
 
         <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-          <SelectTrigger className="flex-1 bg-white text-[#282828] rounded-lg px-4 h-12">
-            <SelectValue placeholder="Month" />
+          <SelectTrigger className="flex-1 bg-white text-[#282828] rounded-lg px-4 h-12 font-bold text-2xl">
+            <SelectValue
+              placeholder="Month"
+              // display short form of selected full month
+              defaultValue=""
+            >
+              {selectedMonth
+                ? format(parse(selectedMonth, 'LLLL', new Date()), 'MMM')
+                : 'Month'}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {availableMonths.map((m) => (
@@ -124,9 +174,9 @@ const MeetingSection = ({ calendar }: Props) => {
 
         <Select
           value={String(selectedYear)}
-          onValueChange={(v) => setSelectedYear(Number(v))}
+          onValueChange={(v) => setSelectedYear(v)}
         >
-          <SelectTrigger className="flex-1 bg-white text-[#282828] rounded-lg px-4 h-12">
+          <SelectTrigger className="flex-1 bg-white text-[#282828] rounded-lg px-4 h-12 font-bold text-2xl">
             <SelectValue placeholder="Year" />
           </SelectTrigger>
           <SelectContent>
@@ -140,13 +190,13 @@ const MeetingSection = ({ calendar }: Props) => {
       </div>
 
       <Select value={selectedTimeSlot} onValueChange={setSelectedTimeSlot}>
-        <SelectTrigger className="w-full bg-white text-[#282828] rounded-lg px-4 h-12 mb-4">
+        <SelectTrigger className="w-full bg-white text-[#282828] rounded-lg px-4 h-12 mb-4 font-bold text-2xl">
           <SelectValue placeholder="Select Time Slot" />
         </SelectTrigger>
         <SelectContent>
           {timeSlotOptions.map((slot) => (
-            <SelectItem key={slot} value={slot}>
-              {slot}
+            <SelectItem key={slot.value} value={slot.value}>
+              {slot.label}
             </SelectItem>
           ))}
         </SelectContent>
