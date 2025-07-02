@@ -18,6 +18,8 @@ import {
 import { addHours, format, parseISO } from 'date-fns'
 import { XIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { tracker } from '@/utils/tracker'
+import { useParams } from 'react-router-dom'
 
 interface ContentForm {
   email: string
@@ -28,6 +30,7 @@ interface FormErrors {
 }
 
 export const ContentForm = () => {
+  const { slug } = useParams()
   const {
     selectedProduct,
     setSelectedProduct,
@@ -47,19 +50,18 @@ export const ContentForm = () => {
   // form ref
   const formRef = useRef<HTMLDivElement>(null)
 
-  // track product view
-  const { trackProductView } = useTracking()
-  useEffect(() => {
-    const track = async () => {
-      await trackProductView(selectedProduct?.ID)
-    }
-
-    track()
-  }, [selectedProduct])
-
   const onSubmit = async () => {
     try {
       if (selectedProduct) {
+        // Track button click
+        tracker.track('Product Purchase', {
+          product_id: selectedProduct.ID,
+          product_name: selectedProduct.name,
+          product_type: selectedProduct.type,
+          creator_slug: slug || '',
+          is_free: selectedProduct.price === 0
+        })
+
         // Validate fields
         const newErrors: FormErrors = {
           email: formProduct.email === '' ? 'Email is required' : null,
@@ -86,7 +88,7 @@ export const ContentForm = () => {
         console.log('on submit', selectedProduct, formProduct)
 
         // if free, just buy it no payment needed
-        if (showFree) {
+        if (selectedProduct.price === 0) {
           const success = await buyContent({
             productID: selectedProduct.ID,
             email: formProduct.email,

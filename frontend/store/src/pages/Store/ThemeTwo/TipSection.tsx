@@ -11,7 +11,9 @@ import {
   Input,
   toast,
 } from '@setia/ui'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { tracker } from '@/utils/tracker'
+import { useParams } from 'react-router-dom'
 
 interface Props {
   fullName: string
@@ -21,11 +23,38 @@ interface Props {
 const nominals = [25_000, 50_000, 100_000, 250_000, 500_000]
 
 const TipSection = ({ fullName, tip }: Props) => {
+  const { slug } = useParams()
   const [amount, setAmount] = useState(0)
   const [message, setMessage] = useState('')
   const { createTip, loading } = useTips()
-
   const { setSelectedProduct, setTipsParams } = useStoreState()
+  const sectionRef = useRef<HTMLElement>(null)
+
+  // Track Tip section view when it appears on screen
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            tracker.track('Product View', {
+              product_id: tip.ID,
+              product_name: tip.name,
+              product_type: tip.type,
+              creator_slug: slug || ''
+            })
+            observer.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.5 }
+    )
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current)
+    }
+
+    return () => observer.disconnect()
+  }, [tip.ID, tip.name, tip.type, slug])
 
   const selectAmount = (data: number) => {
     if (data === amount) {
@@ -60,7 +89,7 @@ const TipSection = ({ fullName, tip }: Props) => {
   }
 
   return (
-    <section className="px-4 py-6 md:p-8 lg:p-12">
+    <section ref={sectionRef} className="px-4 py-6 md:p-8 lg:p-12">
       <h3 className="text-xl font-bold italic text-center md:text-2xl">
         Start{' '}
         <span className="text-black text-2xl pacifico font-black">root</span>{' '}
@@ -106,6 +135,13 @@ const TipSection = ({ fullName, tip }: Props) => {
         disabled={loading}
         size="xl"
         onClick={() => {
+          // Track Tip button click
+          tracker.track('Product Click', {
+            product_id: tip.ID,
+            product_name: tip.name,
+            product_type: tip.type,
+            creator_slug: slug || ''
+          })
           setSelectedProduct(tip)
           setTipsParams({
             amount: amount,

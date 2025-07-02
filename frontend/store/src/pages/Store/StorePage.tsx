@@ -5,7 +5,6 @@ import LoadingStore from './LoadingStore'
 import ThemeOne from './ThemeOne'
 import { ThemeTwo } from './ThemeTwo'
 import { useEffect } from 'react'
-import { useTracking } from '@/state/analytics/useTracking'
 import { useParams } from 'react-router-dom'
 import { SocialLinksPopup } from './SocialLinksPopup'
 import { tracker } from '@/utils/tracker'
@@ -17,11 +16,11 @@ export const StorePage = () => {
   // track store view
   const { slug } = useParams()
   useEffect(() => {
-    // track store view
-    if (slug) {
+    // track store view only when both slug and themeId are available
+    if (slug && themeId && !storeLoading) {
       tracker.track('Page View', { creator_slug: slug, theme_id: themeId })
     }
-  }, [slug])
+  }, [slug, themeId, storeLoading])
 
   const renderStore = () => {
     if (themeId == 1) {

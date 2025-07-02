@@ -6,6 +6,8 @@ import { XMarkIcon } from '@heroicons/react/24/outline'
 import { Button, classNames, formatCurrency, formatIDR, Input } from '@setia/ui'
 import { XIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { tracker } from '@/utils/tracker'
+import { useParams } from 'react-router-dom'
 
 interface QnAForm {
   email: string
@@ -18,6 +20,7 @@ interface FormErrors {
 }
 
 export const QnAForm = () => {
+  const { slug } = useParams()
   const {
     selectedProduct,
     setSelectedProduct,
@@ -38,15 +41,7 @@ export const QnAForm = () => {
   // form ref
   const formRef = useRef<HTMLDivElement>(null)
 
-  // track product view
-  const { trackProductView } = useTracking()
-  useEffect(() => {
-    const track = async () => {
-      await trackProductView(selectedProduct?.ID)
-    }
 
-    track()
-  }, [selectedProduct])
 
   const onSubmit = async () => {
     try {
@@ -74,6 +69,15 @@ export const QnAForm = () => {
           }, 100)
           return
         }
+
+        // Track button click only after validation passes
+        tracker.track('Product Purchase', {
+          product_id: selectedProduct.ID,
+          product_name: selectedProduct.name,
+          product_type: selectedProduct.type,
+          creator_slug: slug || '',
+          is_free: selectedProduct.price === 0
+        })
 
         // if free, just buy it no payment needed
         if (showFree) {

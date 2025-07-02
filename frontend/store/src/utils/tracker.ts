@@ -12,6 +12,9 @@ import mixpanel, { Config } from "mixpanel-browser";
 export type AnalyticsEvent =
   | "Page View"
   | "Button Click"
+  | "Product View"
+  | "Product Click"
+  | "Product Purchase"
   // Add more as needed
   ;
 

@@ -32,8 +32,11 @@ import {
 } from 'date-fns-tz'
 import { XIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { tracker } from '@/utils/tracker'
+import { useParams } from 'react-router-dom'
 
 export const MeetingForm = () => {
+  const { slug } = useParams()
   const {
     selectedProduct,
     setSelectedProduct,
@@ -58,15 +61,7 @@ export const MeetingForm = () => {
     [availableDates, selectedMonth]
   )
 
-  // track product view
-  const { trackProductView } = useTracking()
-  useEffect(() => {
-    const track = async () => {
-      await trackProductView(selectedProduct?.ID)
-    }
 
-    track()
-  }, [selectedProduct])
 
   const { buyMeeting, buyMeetingLoading, formatDateForBackend } =
     useBuyMeeting()
@@ -271,7 +266,19 @@ export const MeetingForm = () => {
                 selectedTimeSlot === ''
               }
               loading={buyMeetingLoading}
-              onClick={() => buyMeeting(formProduct, showFree)}
+              onClick={() => {
+                // Track button click
+                if (selectedProduct) {
+                  tracker.track('Product Purchase', {
+                    product_id: selectedProduct.ID,
+                    product_name: selectedProduct.name,
+                    product_type: selectedProduct.type,
+                    creator_slug: slug || '',
+                    is_free: showFree
+                  })
+                }
+                buyMeeting(formProduct, showFree)
+              }}
               className="!rounded-xl !bg-[#A27035]"
             >
               <p className="text-base">{selectedProduct?.ctaText}</p>

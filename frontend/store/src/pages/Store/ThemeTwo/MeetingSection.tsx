@@ -16,13 +16,16 @@ import {
 } from '@setia/ui'
 import { Store_Products } from '@/queries/generated/graphql'
 import { useAvailableTimeSlots, useStoreState } from '@/state'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+import { tracker } from '@/utils/tracker'
+import { useParams } from 'react-router-dom'
 
 interface Props {
   calendar: Store_Products
 }
 
 const MeetingSection = ({ calendar }: Props) => {
+  const { slug } = useParams()
   const {
     selectedProduct,
     setSelectedProduct,
@@ -37,6 +40,33 @@ const MeetingSection = ({ calendar }: Props) => {
     timeSlotOptions,
     setTimeSlotOptions,
   } = useStoreState()
+  const sectionRef = useRef<HTMLElement>(null)
+
+  // Track Meeting section view when it appears on screen
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            tracker.track('Product View', {
+              product_id: calendar.ID,
+              product_name: calendar.name,
+              product_type: calendar.type,
+              creator_slug: slug || ''
+            })
+            observer.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.5 }
+    )
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current)
+    }
+
+    return () => observer.disconnect()
+  }, [calendar.ID, calendar.name, calendar.type, slug])
 
   const { getSelectedDayAvailableTimeSlots } = useAvailableTimeSlots()
 
@@ -126,7 +156,7 @@ const MeetingSection = ({ calendar }: Props) => {
   }, [selectedYear, selectedMonth, selectedDate])
 
   return (
-    <section className="px-4 pt-6 pb-10 bg-[#282828] text-white rounded-b-3xl mb-4">
+    <section ref={sectionRef} className="px-4 pt-6 pb-10 bg-[#282828] text-white rounded-b-3xl mb-4">
       <h3 className="font-semibold text-center text-xl mb-2">
         Book a meeting now!
       </h3>
@@ -205,7 +235,16 @@ const MeetingSection = ({ calendar }: Props) => {
       <Button
         className="w-full mt-3 rounded-xl bg-[#a27035] text-white text-sm p-4"
         size="xl"
-        onClick={() => setSelectedProduct(calendar)}
+        onClick={() => {
+          // Track Book button click
+          tracker.track('Product Click', {
+            product_id: calendar.ID,
+            product_name: calendar.name,
+            product_type: calendar.type,
+            creator_slug: slug || '',
+          })
+          setSelectedProduct(calendar)
+        }}
         disabled={!selectedTimeSlot}
       >
         {calendar?.ctaText ?? 'Book Now'}

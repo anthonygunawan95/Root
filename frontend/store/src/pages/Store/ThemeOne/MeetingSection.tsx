@@ -17,6 +17,7 @@ import { Store_Products } from '@/queries/generated/graphql'
 import { AvailableDate, useStoreState } from '@/state'
 import { format, isAfter, parseISO, startOfDay } from 'date-fns'
 import { fromZonedTime } from 'date-fns-tz'
+import { tracker } from '@/utils/tracker'
 
 interface Props {
   calendar: Store_Products
@@ -35,6 +36,33 @@ const MeetingSection = ({ calendar }: Props) => {
     setAvailableDates,
   } = useStoreState()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const sectionRef = useRef<HTMLDivElement>(null)
+
+  // Track Meeting section view when it appears on screen
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            tracker.track('Product View', {
+              product_id: calendar.ID,
+              product_name: calendar.name,
+              product_type: calendar.type,
+              creator_slug: slug || ''
+            })
+            observer.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.5 }
+    )
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current)
+    }
+
+    return () => observer.disconnect()
+  }, [calendar.ID, calendar.name, calendar.type, slug])
   const availableDates = useMemo(() => {
     const availability: Record<string, { from: string; to: string }[]> =
       calendar.availability?.availabilityJson ?? {}
@@ -131,7 +159,7 @@ const MeetingSection = ({ calendar }: Props) => {
   )
 
   return (
-    <>
+    <div ref={sectionRef}>
       <div className="px-4 mb-2 md:px-6 lg:px-8 md:mb-4">
         <div className="bg-[#282828] text-white text-sm text-center py-1 md:py-1.5 rounded-full">
           Schedule a meeting with @{slug}
@@ -176,6 +204,13 @@ const MeetingSection = ({ calendar }: Props) => {
                       : 'bg-white'
                   }`}
                 onClick={() => {
+                  // Track date selection click
+                  tracker.track('Product Click', {
+                    product_id: calendar.ID,
+                    product_name: calendar.name,
+                    product_type: calendar.type,
+                    creator_slug: slug || '',
+                  })
                   setSelectedDate(date)
                   setSelectedProduct(calendar)
                 }}
@@ -196,7 +231,7 @@ const MeetingSection = ({ calendar }: Props) => {
           </div>
         </div>
       </div>
-    </>
+    </div>
   )
 }
 
