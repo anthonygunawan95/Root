@@ -1,11 +1,32 @@
 import { useBuyMeetingMutation } from '@/queries/generated/graphql'
 import { storeUserEmail } from '@/utils/userEmail'
-import { useToast } from '@setia/ui'
+import { convertMonthToNumber, useToast } from '@setia/ui'
+import { useStoreState } from './useStoreState'
+import { parse } from 'date-fns'
+
+export interface MeetingFormInterface {
+  date: Date | null
+  formattedDate: string
+  timeslot: string
+  email: string
+}
 export const useBuyMeeting = () => {
   const [_buyMeeting, { data, loading, error }] = useBuyMeetingMutation()
 
   // toast
   const { toast } = useToast()
+
+  const {
+    selectedProduct,
+    selectedTimeSlot,
+    selectedMonth,
+    selectedDate,
+    selectedYear,
+    setSelectedProduct,
+    setBuyMeetingParams,
+    setPaymentPopupOpen,
+    setProductType,
+  } = useStoreState()
 
   const buyMeeting = async ({
     productID,
@@ -16,7 +37,6 @@ export const useBuyMeeting = () => {
     date: string
     email: string
   }) => {
-    console.log('buyMeeting: ', productID, date)
     try {
       const resp = await _buyMeeting({
         variables: {
@@ -48,8 +68,72 @@ export const useBuyMeeting = () => {
     return false
   }
 
+  const formatDateForBackend = (localDate: Date, timeSlot: string) => {
+    const [hour, minute] = timeSlot.split(':').map(Number)
+    const baseDate = new Date(localDate)
+    baseDate.setHours(hour, minute, 0, 0)
+
+    console.log('baseDate: asd', baseDate, hour, minute, timeSlot)
+
+    // Return as UTC string (what backend expects)
+    return baseDate.toISOString().split('.')[0]
+  }
+
+  const submitBuyMeeting = async (
+    formProduct: MeetingFormInterface,
+    showFree: boolean
+  ) => {
+    if (!selectedProduct || !selectedTimeSlot) return
+
+    console.log(
+      'formProduct: ',
+      formProduct,
+      selectedDate,
+      selectedMonth,
+      selectedYear,
+      selectedTimeSlot
+    )
+
+    // Create a base date by parsing something like "Apr 10 2025"
+    const baseDate = parse(
+      `${selectedDate} ${selectedMonth} ${selectedYear}`,
+      'd LLLL yyyy',
+      new Date()
+    )
+
+    console.log('baseDate: ', baseDate)
+
+    formProduct.date = baseDate
+    formProduct.timeslot = selectedTimeSlot
+    formProduct.formattedDate = formatDateForBackend(baseDate, selectedTimeSlot)
+
+    console.log('formProduct: ', formProduct)
+
+    if (showFree) {
+      const success = await buyMeeting({
+        productID: selectedProduct.ID,
+        date: formProduct.formattedDate,
+        email: formProduct.email,
+      })
+
+      if (success) {
+        setSelectedProduct(null)
+      }
+      return
+    }
+
+    setPaymentPopupOpen(true)
+    setProductType('calendar')
+    setBuyMeetingParams({
+      productID: selectedProduct.ID,
+      date: formProduct.formattedDate,
+      email: formProduct.email,
+    })
+  }
+
   return {
-    buyMeeting: buyMeeting,
+    formatDateForBackend,
+    buyMeeting: submitBuyMeeting,
     buyMeetingData: data,
     buyMeetingLoading: loading,
     buyMeetingError: error,

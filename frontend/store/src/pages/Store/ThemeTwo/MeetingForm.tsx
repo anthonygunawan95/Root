@@ -1,11 +1,91 @@
-import { useStoreState } from '@/state'
-import { Button } from '@setia/ui'
+import { MeetingFormInterface, useBuyMeeting, useStoreState } from '@/state'
+import { getUserEmail } from '@/utils/userEmail'
+import {
+  Button,
+  classNames,
+  convertMonthToNumber,
+  formatIDR,
+  Input,
+} from '@setia/ui'
+import { addMinutes, parse } from 'date-fns'
+import { formatInTimeZone } from 'date-fns-tz'
 import { XIcon } from 'lucide-react'
+import { useMemo, useState } from 'react'
 
 export default function MeetingForm() {
-  const { setSelectedProduct, selectedProduct } = useStoreState()
+  const {
+    setSelectedProduct,
+    selectedProduct,
+    selectedTimeSlot,
+    selectedDate,
+    selectedMonth,
+    selectedYear,
+    setPaymentPopupOpen,
+    setProductType,
+    setBuyMeetingParams,
+  } = useStoreState()
 
-  console.log('selectedProduct: ', selectedProduct)
+  if (!selectedProduct) return null
+
+  const showDiscounted =
+    selectedProduct &&
+    selectedProduct.discount !== 0 &&
+    selectedProduct.discount
+
+  const showFree = selectedProduct && selectedProduct.price === 0
+
+  // description
+  const description =
+    selectedProduct.description || selectedProduct.shortDescription || ''
+
+  const formattedSelectedTimeRange = useMemo(() => {
+    if (
+      !selectedYear ||
+      !selectedMonth ||
+      !selectedDate ||
+      !selectedTimeSlot ||
+      !selectedProduct?.availability?.slotDuration
+    ) {
+      return ''
+    }
+
+    try {
+      const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone
+      const monthIndex = new Date(`${selectedMonth} 1`).getMonth()
+
+      const startTime = parse(
+        `${selectedYear}-${monthIndex + 1}-${selectedDate} ${selectedTimeSlot}`,
+        'yyyy-M-d HH:mm',
+        new Date()
+      )
+      const endTime = addMinutes(
+        startTime,
+        selectedProduct.availability.slotDuration
+      )
+
+      return `${formatInTimeZone(
+        startTime,
+        userTz,
+        'd MMMM yyyy, hh.mm a'
+      )} - ${formatInTimeZone(endTime, userTz, 'hh.mm a')}`
+    } catch {
+      return ''
+    }
+  }, [
+    selectedYear,
+    selectedMonth,
+    selectedDate,
+    selectedTimeSlot,
+    selectedProduct,
+  ])
+
+  const { buyMeeting, buyMeetingLoading } = useBuyMeeting()
+  const [formProduct, setFormProduct] = useState<MeetingFormInterface>({
+    date: null,
+    timeslot: '',
+    formattedDate: '',
+    email: getUserEmail(), // prefill user email
+  })
 
   return (
     <div className="bg-white rounded-t-3xl z-10 absolute max-h-[90dvh] w-screen bottom-0">
@@ -21,21 +101,50 @@ export default function MeetingForm() {
           <div className="self-stretch flex flex-col justify-start items-start gap-1">
             <div className="self-stretch flex flex-col justify-start items-start gap-1">
               <div className="self-stretch justify-center text-white text-base font-bold leading-normal">
-                {selectedProduct?.name}
+                {selectedProduct.name}
               </div>
-              <div className="self-stretch justify-center text-white text-xl font-bold leading-9">
-                {selectedProduct?.price}
+              <div className="flex flex-col items-start">
+                <p
+                  className={classNames(
+                    'text-6xl text-[#A27035] font-bold hidden',
+                    showDiscounted &&
+                      'line-through text-black/40 text-base block'
+                  )}
+                >
+                  {formatIDR(selectedProduct.price)}
+                </p>
+                <p
+                  className={classNames(
+                    ' text-[#A27035] font-bold text-2xl flex flex-row items-center gap-2',
+                    showDiscounted && 'text-[#A27035] text-2xl'
+                  )}
+                >
+                  {showFree
+                    ? 'Free'
+                    : formatIDR(
+                        ((100 - selectedProduct.discount) / 100) *
+                          selectedProduct.price
+                      )}
+                  <span
+                    className={classNames(
+                      'text-sm bg-red-100 p-1 rounded-lg text-red-500 hidden',
+                      showDiscounted && 'block'
+                    )}
+                  >
+                    -{selectedProduct.discount}%
+                  </span>
+                </p>
               </div>
             </div>
             <div className="self-stretch justify-center text-stone-50 text-xs font-normal leading-none">
-              {selectedProduct?.description}
+              {description}
             </div>
           </div>
         </div>
         <div className="self-stretch px-6 flex flex-col justify-start items-start gap-1">
           <div className="self-stretch flex flex-col justify-start items-start gap-1">
             <div className="self-stretch justify-center text-stone-50 text-base font-bold leading-normal">
-              10 April 2025, 10.30 PM - 11.00 PM
+              {formattedSelectedTimeRange}
             </div>
           </div>
         </div>
@@ -44,21 +153,36 @@ export default function MeetingForm() {
             <div className="self-stretch justify-start text-stone-300 text-sm font-semibold leading-snug">
               Email
             </div>
-            <div className="self-stretch px-4 py-3 bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-gray-300 inline-flex justify-start items-center gap-2 overflow-hidden">
-              <div className="flex-1 flex justify-start items-center gap-2">
-                <div className="flex-1 justify-start text-zinc-800 text-sm font-normal leading-snug">
-                  budirahman@email.com
-                </div>
-              </div>
-            </div>
+            <Input
+              type="email"
+              value={formProduct.email}
+              onChange={(e) =>
+                setFormProduct({ ...formProduct, email: e.target.value })
+              }
+              disabled={buyMeetingLoading}
+              placeholder="Enter your email"
+              width="full"
+              inputSize="xl"
+              className="rounded-xl !text-base"
+            />
           </div>
         </div>
         <div className="px-6 w-full pb-5 flex flex-col justify-center items-start gap-6 overflow-hidden">
-          <div className="self-stretch h-12 px-7 py-3 bg-yellow-700 rounded-xl inline-flex justify-center items-center gap-2">
-            <div className="text-center justify-start text-white text-base font-semibold leading-7">
-              Book Now
-            </div>
-          </div>
+          <Button
+            variant="primary"
+            width="full"
+            size="xl"
+            disabled={
+              buyMeetingLoading ||
+              formProduct.email === '' ||
+              selectedTimeSlot === ''
+            }
+            loading={buyMeetingLoading}
+            onClick={() => buyMeeting(formProduct, showFree)}
+            className="!rounded-xl !bg-[#A27035]"
+          >
+            <p className="text-base">{selectedProduct?.ctaText}</p>
+          </Button>
         </div>
       </div>
     </div>

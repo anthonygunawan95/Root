@@ -1,5 +1,10 @@
 import { DatePicker } from '@/components'
-import { useAvailableTimeSlots, useBuyMeeting, useStoreState } from '@/state'
+import {
+  MeetingFormInterface,
+  useAvailableTimeSlots,
+  useBuyMeeting,
+  useStoreState,
+} from '@/state'
 import { useTracking } from '@/state/analytics/useTracking'
 import { getUserEmail } from '@/utils/userEmail'
 import { XMarkIcon } from '@heroicons/react/24/outline'
@@ -28,12 +33,6 @@ import {
 import { XIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-interface MeetingForm {
-  date: Date | null
-  formattedDate: string
-  timeslot: string
-  email: string
-}
 export const MeetingForm = () => {
   const {
     selectedProduct,
@@ -47,6 +46,10 @@ export const MeetingForm = () => {
     availableDates,
     setSelectedMonth,
     setSelectedDate,
+    timeSlotOptions,
+    setTimeSlotOptions,
+    selectedTimeSlot,
+    setSelectedTimeSlot,
   } = useStoreState()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const hoursScrollContainerRef = useRef<HTMLDivElement>(null)
@@ -65,27 +68,17 @@ export const MeetingForm = () => {
     track()
   }, [selectedProduct])
 
-  const { buyMeeting, buyMeetingLoading } = useBuyMeeting()
-  const [formProduct, setFormProduct] = useState<MeetingForm>({
+  const { buyMeeting, buyMeetingLoading, formatDateForBackend } =
+    useBuyMeeting()
+  const [formProduct, setFormProduct] = useState<MeetingFormInterface>({
     date: null,
     timeslot: '',
     formattedDate: '',
     email: getUserEmail(), // prefill user email
   })
-  const [selectedTimeSlot, setSelectedTimeSlot] = useState<{
-    label: string
-    value: string
-  }>({
-    label: '',
-    value: '',
-  })
-  const [timeSlotOptions, setTimeSlotOptions] = useState<
-    { label: string; value: string }[]
-  >([])
-  console.log('availableDates: ', availableDates)
 
   // need to also get creator's booked time slots and disable them
-  const { getAvailableTimeSlots, availableTimeSlotsLoading } =
+  const { getSelectedDayAvailableTimeSlots, availableTimeSlotsLoading } =
     useAvailableTimeSlots()
   useEffect(() => {
     if (selectedProduct && selectedDate && selectedMonth) {
@@ -94,134 +87,24 @@ export const MeetingForm = () => {
       filterDate.setDate(selectedDate)
       getSelectedDayAvailableTimeSlots(
         selectedProduct.ID,
-        format(filterDate, 'yyyy-MM-dd') + 'T00:00:00'
+        format(filterDate, 'yyyy-MM-dd') + 'T00:00:00',
+        selectedProduct?.availability?.timezone ?? 'UTC'
       )
     }
   }, [selectedProduct, selectedDate, selectedMonth])
-  const getSelectedDayAvailableTimeSlots = async (
-    productID: string,
-    date: string
-  ) => {
-    try {
-      const timeSlots = await getAvailableTimeSlots({ productID, date })
 
-      const creatorTz = selectedProduct?.availability?.timezone ?? 'UTC'
-      const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone
-
-      const baseDate = new Date(date) // This should be a date in creator's timezone
-
-      const creatorOffset = getTimezoneOffset(creatorTz, baseDate)
-      const userOffset = getTimezoneOffset(userTz, baseDate)
-      const offsetDiff = userOffset - creatorOffset // in ms
-
-      const options = timeSlots.map((slot) => {
-        const [h, m] = slot.split(':').map(Number)
-
-        // Correct Date construction
-        const dateInCreatorTz = new Date(
-          baseDate.getFullYear(),
-          baseDate.getMonth(), // JS months are 0-based
-          baseDate.getDate(),
-          h,
-          m,
-          0,
-          0
-        )
-
-        // Manually shift to user timezone
-        const localDate = addMilliseconds(dateInCreatorTz, offsetDiff)
-
-        return {
-          label: formatInTimeZone(localDate, userTz, 'HH:mm'),
-          value: formatInTimeZone(localDate, userTz, 'HH:mm'),
-        }
-      })
-
-      if (timeSlots.length === 0) {
-        setSelectedTimeSlot({
-          label: 'No time slots available',
-          value: '',
-        })
-        setTimeSlotOptions([])
-        return
-      }
-
-      setTimeSlotOptions(options)
-    } catch (e) {
-      console.error(e)
-    }
-  }
-  const onSubmit = async () => {
-    try {
-      if (selectedProduct) {
-        formProduct.timeslot = selectedTimeSlot.value
-        const filterDate = new Date()
-        filterDate.setMonth(convertMonthToNumber(selectedMonth))
-        filterDate.setDate(selectedDate)
-
-        // check if am/pm
-        if (selectedTimeSlot.label.includes('PM')) {
-          var curTimeslot = formProduct.timeslot.split(':')
-          curTimeslot[0] = (parseInt(curTimeslot[0]) + 12).toString()
-          formProduct.timeslot = curTimeslot.join(':')
-        }
-        console.log('timeslot: ', formProduct.timeslot, selectedTimeSlot)
-        formProduct.formattedDate = formatDateForBackend(
-          filterDate,
-          formProduct.timeslot
-        )
-        console.log('formProduct: ', formProduct)
-
-        // if free, just buy it no payment needed
-        if (showFree) {
-          const success = await buyMeeting({
-            productID: selectedProduct.ID,
-            date: formProduct.formattedDate,
-            email: formProduct.email,
-          })
-
-          if (success) {
-            setSelectedProduct(null)
-          }
-          return
-        }
-
-        setPaymentPopupOpen(true)
-        setProductType('calendar')
-        setBuyMeetingParams({
-          productID: selectedProduct.ID,
-          date: formProduct.formattedDate,
-          email: formProduct.email,
-        })
-      }
-    } catch (e) {
-      console.log(e)
-    }
-  }
-
-  const formatDateForBackend = (localDate: Date, timeSlot: string) => {
-    const [hour, minute] = timeSlot.split(':').map(Number)
-    const baseDate = new Date(localDate)
-    baseDate.setHours(hour, minute, 0, 0)
-
-    // Return as UTC string (what backend expects)
-    return baseDate.toISOString().split('.')[0]
-  }
+  if (!selectedProduct) return null
 
   const showDiscounted =
     selectedProduct &&
     selectedProduct.discount !== 0 &&
     selectedProduct.discount
 
-  const showFree = selectedProduct && selectedProduct.price === 0
+  const showFree = selectedProduct.price === 0
 
   // description
   const description =
     selectedProduct?.description || selectedProduct?.shortDescription || ''
-
-  console.log('timeslot options: ', timeSlotOptions)
-
-  if (!selectedProduct) return null
 
   return (
     <>
@@ -315,10 +198,7 @@ export const MeetingForm = () => {
                 `}
                     onClick={() => {
                       setSelectedDate(date)
-                      setSelectedTimeSlot({
-                        label: '',
-                        value: '',
-                      })
+                      setSelectedTimeSlot('')
                     }}
                   >
                     <div className="text-base font-medium">
@@ -349,12 +229,12 @@ export const MeetingForm = () => {
                     key={index}
                     className={classNames(
                       'text-base font-medium border rounded-lg py-2 px-4 border-neutral-300',
-                      selectedTimeSlot.value === timeSlot.value
+                      selectedTimeSlot === timeSlot.value
                         ? 'bg-[#a27035] text-white'
                         : 'bg-white text-black'
                     )}
                     onClick={() => {
-                      setSelectedTimeSlot(timeSlot)
+                      setSelectedTimeSlot(timeSlot.value)
                     }}
                   >
                     {timeSlot.label}
@@ -388,10 +268,10 @@ export const MeetingForm = () => {
               disabled={
                 buyMeetingLoading ||
                 formProduct.email === '' ||
-                selectedTimeSlot.value === ''
+                selectedTimeSlot === ''
               }
               loading={buyMeetingLoading}
-              onClick={() => onSubmit()}
+              onClick={() => buyMeeting(formProduct, showFree)}
               className="!rounded-xl !bg-[#A27035]"
             >
               <p className="text-base">{selectedProduct?.ctaText}</p>
