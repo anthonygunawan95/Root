@@ -73,8 +73,6 @@ export const useBuyMeeting = () => {
     const baseDate = new Date(localDate)
     baseDate.setHours(hour, minute, 0, 0)
 
-    console.log('baseDate: asd', baseDate, hour, minute, timeSlot)
-
     // Return as UTC string (what backend expects)
     return baseDate.toISOString().split('.')[0]
   }
