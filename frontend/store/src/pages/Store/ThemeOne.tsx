@@ -1,7 +1,7 @@
-import { ChevronDown, Bell, ArrowRight, Star } from 'lucide-react'
+import React, { useRef, useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import * as motion from 'motion/react-client'
-
+import { ChevronDown, Bell, ArrowRight, Star } from 'lucide-react'
 import { Button, smoothScrollToElement } from '@setia/ui'
 import {
   ProductStatus,
@@ -21,24 +21,66 @@ import ArticlesTips from './ThemeOne/ArticlesTips'
 import EmptyProducts from './EmptyProduct'
 import Calendar from './Calendar'
 import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
-import { useEffect } from 'react'
+
 import { Tagline } from './ThemeOne/Tagline'
 import { renderSocialIcons } from './utils'
+import { tracker } from '@/utils/tracker'
 
 interface Props {
   store: Store_Stores
 }
 
-const ProductCard = ({ product }: { product: Store_Products }) => {
+const ProductCard = ({ product, creatorSlug }: { product: Store_Products; creatorSlug: string }) => {
   const { setSelectedProduct } = useStoreState()
   const { imageURL, name, shortDescription, ctaText } = product
+  const cardRef = useRef<HTMLDivElement>(null)
+  const [hasBeenViewed, setHasBeenViewed] = useState(false)
 
   const handleClick = () => {
     setSelectedProduct(product)
+    tracker.track('Product Click', {
+      product_id: product.ID,
+      product_name: product.name,
+      product_type: product.type,
+      creator_slug: creatorSlug
+    })
   }
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !hasBeenViewed) {
+            tracker.track('Product View', {
+              product_id: product.ID,
+              product_name: product.name,
+              product_type: product.type,
+              creator_slug: creatorSlug
+            })
+            setHasBeenViewed(true)
+          }
+        })
+      },
+      {
+        threshold: 0.5, // Trigger when 50% of the card is visible
+        rootMargin: '0px'
+      }
+    )
+
+    if (cardRef.current) {
+      observer.observe(cardRef.current)
+    }
+
+    return () => {
+      if (cardRef.current) {
+        observer.unobserve(cardRef.current)
+      }
+    }
+  }, [product.ID, product.name, product.type, hasBeenViewed, creatorSlug])
 
   return (
     <div
+      ref={cardRef}
       className="flex flex-col p-2 gap-0 bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
       onClick={handleClick}
     >
@@ -218,7 +260,7 @@ const ThemeOne = ({ store }: Props) => {
               whileInView={{ opacity: 1, transition: { duration: 1 } }}
               viewport={{ amount: 'some' }}
             >
-              <ProductCard product={product as Store_Products} />
+              <ProductCard product={product as Store_Products} creatorSlug={slug || ''} />
             </motion.div>
           ))}
           {filteredProducts.length === 0 && <EmptyProducts />}

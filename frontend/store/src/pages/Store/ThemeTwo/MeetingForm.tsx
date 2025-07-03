@@ -11,8 +11,11 @@ import { addMinutes, parse } from 'date-fns'
 import { formatInTimeZone } from 'date-fns-tz'
 import { XIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { tracker } from '@/utils/tracker'
+import { useParams } from 'react-router-dom'
 
 export default function MeetingForm() {
+  const { slug } = useParams()
   const {
     setSelectedProduct,
     selectedProduct,
@@ -178,7 +181,19 @@ export default function MeetingForm() {
               selectedTimeSlot === ''
             }
             loading={buyMeetingLoading}
-            onClick={() => submitBuyMeeting(formProduct, showFree)}
+            onClick={() => {
+              // Track button click
+              if (selectedProduct) {
+                tracker.track('Product Purchase', {
+                  product_id: selectedProduct.ID,
+                  product_name: selectedProduct.name,
+                  product_type: selectedProduct.type,
+                  creator_slug: slug || '',
+                  is_free: showFree,
+                })
+              }
+              submitBuyMeeting(formProduct, showFree)
+            }}
             className="!rounded-xl !bg-[#A27035]"
           >
             <p className="text-base">{selectedProduct?.ctaText}</p>

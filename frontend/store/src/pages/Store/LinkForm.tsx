@@ -16,22 +16,15 @@ import {
 import { addHours, format, parseISO } from 'date-fns'
 import { XIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { tracker } from '@/utils/tracker'
+import { useParams } from 'react-router-dom'
 
 interface ContentForm {
   email: string
 }
 export const LinkForm = () => {
+  const { slug } = useParams()
   const { selectedProduct, setSelectedProduct } = useStoreState()
-
-  // track product view
-  const { trackProductView, trackProductLinkClick } = useTracking()
-  useEffect(() => {
-    const track = async () => {
-      await trackProductView(selectedProduct?.ID)
-    }
-
-    track()
-  }, [selectedProduct])
 
   // description
   const description =
@@ -75,7 +68,14 @@ export const LinkForm = () => {
               size="xl"
               className="!rounded-xl !bg-[#A27035]"
               onClick={() => {
-                trackProductLinkClick(selectedProduct.ID)
+                // Track button click
+                tracker.track('Product Purchase', {
+                  product_id: selectedProduct.ID,
+                  product_name: selectedProduct.name,
+                  product_type: selectedProduct.type,
+                  creator_slug: slug || '',
+                  is_free: true // Links are typically free
+                })
                 window.open(selectedProduct.detail?.url, '_blank')
               }}
             >

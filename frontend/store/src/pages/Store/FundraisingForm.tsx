@@ -1,5 +1,4 @@
 import { useStoreState } from '@/state'
-import { useTracking } from '@/state/analytics/useTracking'
 import { getUserEmail } from '@/utils/userEmail'
 import {
   Button,
@@ -12,8 +11,11 @@ import {
 import { XIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { useEffect } from 'react'
+import { tracker } from '@/utils/tracker'
+import { useParams } from 'react-router-dom'
 
 export const FundraisingForm = () => {
+  const { slug } = useParams()
   const {
     selectedProduct,
     setProductType,
@@ -41,20 +43,21 @@ export const FundraisingForm = () => {
     }
   }, [selectedProduct])
 
-  // track product view
-  const { trackProductView } = useTracking()
-  useEffect(() => {
-    const track = async () => {
-      await trackProductView(selectedProduct?.ID)
-    }
 
-    track()
-  }, [selectedProduct])
 
   const onSubmit = async () => {
     try {
-      console.log('on submit', selectedProduct, fundraisingContribution)
       if (selectedProduct && fundraisingContribution.userEmail !== '') {
+        // Track button click
+        tracker.track('Product Purchase', {
+          product_id: selectedProduct.ID,
+          product_name: selectedProduct.name,
+          product_type: selectedProduct.type,
+          creator_slug: slug || '',
+          is_free: false
+        })
+        
+        console.log('on submit', selectedProduct, fundraisingContribution)
         console.log('fundraisingContribution: ', fundraisingContribution)
         setPaymentPopupOpen(true)
         setProductType('fundraising')

@@ -1,3 +1,4 @@
+import React, { useRef, useState, useEffect } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 
@@ -19,9 +20,94 @@ import { classNames, smoothScrollToElement } from '@setia/ui'
 import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 import { Tagline } from './ThemeTwo/Tagline'
 import { renderSocialIcons } from './utils'
+import { tracker } from '@/utils/tracker'
 
 interface Props {
   store: Store_Stores
+}
+
+const ProductCard = ({ product, onClick, creatorSlug }: { product: Store_Products; onClick: (product: Store_Products) => void; creatorSlug: string }) => {
+  const cardRef = useRef<HTMLDivElement>(null)
+  const [hasBeenViewed, setHasBeenViewed] = useState(false)
+
+  const handleClick = () => {
+    onClick(product)
+    tracker.track('Product Click', {
+      product_id: product.ID,
+      product_name: product.name,
+      product_type: product.type,
+      creator_slug: creatorSlug
+    })
+  }
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !hasBeenViewed) {
+            tracker.track('Product View', {
+              product_id: product.ID,
+              product_name: product.name,
+              product_type: product.type,
+              creator_slug: creatorSlug
+            })
+            setHasBeenViewed(true)
+          }
+        })
+      },
+      {
+        threshold: 0.5, // Trigger when 50% of the card is visible
+        rootMargin: '0px'
+      }
+    )
+
+    if (cardRef.current) {
+      observer.observe(cardRef.current)
+    }
+
+    return () => {
+      if (cardRef.current) {
+        observer.unobserve(cardRef.current)
+      }
+    }
+  }, [product.ID, product.name, product.type, hasBeenViewed, creatorSlug])
+
+  return (
+    <div
+      ref={cardRef}
+      className="flex flex-col bg-white p-2 rounded-lg border border-[#444444] overflow-hidden cursor-pointer w-full"
+      onClick={handleClick}
+    >
+      <div className="flex">
+        <img
+          src={product.imageURL || '/placeholder.svg'}
+          alt={product.name}
+          className="w-24 h-24 object-cover rounded-lg mt-0.5"
+        />
+        <div className="min-w-0 pl-3">
+          <h4 className="font-bold text-base text-black truncate w-full">
+            {product.name}
+          </h4>
+          <p className="text-xs text-black my-1">
+            {product.shortDescription}
+          </p>
+        </div>
+      </div>
+      <div className="flex">
+        <div className="w-24 min-w-24" />
+        <div className="p-3 min-w-0 w-full">
+          <div className="flex justify-between items-center mt-1">
+            <span className="text-xs text-black font-bold">
+              {product.ctaText || 'Interested? Purchase now!'}
+            </span>
+            <button className="bg-[#a27035] text-white rounded-full p-1 md:p-2">
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
 }
 
 export const ThemeTwo = ({ store }: Props) => {
@@ -125,40 +211,12 @@ export const ThemeTwo = ({ store }: Props) => {
 
             <div className="space-y-4 mt-4 md:space-y-6 flex flex-col gap-4">
               {sortedFilteredProducts.map((product) => (
-                <div
-                  className="flex flex-col bg-white p-2 rounded-lg border border-[#444444] overflow-hidden cursor-pointer w-full"
-                  onClick={() => handleClick(product as Store_Products)}
-                >
-                  <div className="flex">
-                    <img
-                      src={product.imageURL || '/placeholder.svg'}
-                      alt="Weight loss program"
-                      className="w-24 h-24 object-cover rounded-lg mt-0.5"
-                    />
-                    <div className="min-w-0 pl-3">
-                      <h4 className="font-bold text-base text-black truncate w-full">
-                        {product.name} {product.name} {product.name}{' '}
-                        {product.name}
-                      </h4>
-                      <p className="text-xs text-black my-1">
-                        {product.shortDescription}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex">
-                    <div className="w-24 min-w-24" />
-                    <div className="p-3 min-w-0 w-full">
-                      <div className="flex justify-between items-center mt-1">
-                        <span className="text-xs text-black font-bold">
-                          {product.ctaText || 'Interested? Purchase now!'}
-                        </span>
-                        <button className="bg-[#a27035] text-white rounded-full p-1 md:p-2">
-                          <ChevronRight size={16} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <ProductCard
+                  key={product.ID}
+                  product={product as Store_Products}
+                  onClick={handleClick}
+                  creatorSlug={slug || ''}
+                />
               ))}
               {filteredProducts.length === 0 && <EmptyProducts />}
             </div>
