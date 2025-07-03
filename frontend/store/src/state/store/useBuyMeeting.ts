@@ -131,7 +131,8 @@ export const useBuyMeeting = () => {
 
   return {
     formatDateForBackend,
-    buyMeeting: submitBuyMeeting,
+    submitBuyMeeting,
+    buyMeeting,
     buyMeetingData: data,
     buyMeetingLoading: loading,
     buyMeetingError: error,

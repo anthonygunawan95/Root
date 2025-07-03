@@ -68,8 +68,7 @@ export const MeetingForm = () => {
     track()
   }, [selectedProduct])
 
-  const { buyMeeting, buyMeetingLoading, formatDateForBackend } =
-    useBuyMeeting()
+  const { submitBuyMeeting, buyMeetingLoading } = useBuyMeeting()
   const [formProduct, setFormProduct] = useState<MeetingFormInterface>({
     date: null,
     timeslot: '',
@@ -271,7 +270,7 @@ export const MeetingForm = () => {
                 selectedTimeSlot === ''
               }
               loading={buyMeetingLoading}
-              onClick={() => buyMeeting(formProduct, showFree)}
+              onClick={() => submitBuyMeeting(formProduct, showFree)}
               className="!rounded-xl !bg-[#A27035]"
             >
               <p className="text-base">{selectedProduct?.ctaText}</p>
