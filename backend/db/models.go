@@ -438,15 +438,79 @@ type AnalyticsMonthlyStoreMetric struct {
 	CreatedAt pgtype.Timestamptz
 }
 
+type AnalyticsProductClick struct {
+	ID               pgtype.UUID
+	ProductID        pgtype.UUID
+	ProductName      string
+	ProductType      string
+	CreatorID        string
+	Country          string
+	City             string
+	Region           string
+	MixpanelDeviceID string
+	Os               string
+	Device           string
+	Browser          string
+	ScreenWidth      int32
+	ScreenHeight     int32
+	ReferringDomain  string
+	Url              string
+	MpInsertID       string
+	ViewedAt         pgtype.Timestamptz
+	CreatedAt        pgtype.Timestamptz
+	Date             pgtype.Date
+}
+
+type AnalyticsProductPurchase struct {
+	ID               pgtype.UUID
+	ProductID        pgtype.UUID
+	ProductName      string
+	ProductType      string
+	CreatorID        string
+	Country          string
+	City             string
+	Region           string
+	MixpanelDeviceID string
+	Os               string
+	Device           string
+	Browser          string
+	ScreenWidth      int32
+	ScreenHeight     int32
+	ReferringDomain  string
+	Url              string
+	MpInsertID       string
+	ViewedAt         pgtype.Timestamptz
+	CreatedAt        pgtype.Timestamptz
+	Date             pgtype.Date
+	Amount           int32
+	IsFree           bool
+}
+
 type AnalyticsProductView struct {
-	ID        pgtype.UUID
-	ProductID pgtype.UUID
-	IpAddress string
-	UserAgent string
-	Referrer  pgtype.Text
-	CreatedAt pgtype.Timestamptz
-	Date      pgtype.Date
-	CreatorID string
+	ID               pgtype.UUID
+	ProductID        pgtype.UUID
+	IpAddress        string
+	UserAgent        string
+	Referrer         pgtype.Text
+	CreatedAt        pgtype.Timestamptz
+	Date             pgtype.Date
+	CreatorID        string
+	ViewedAt         pgtype.Timestamptz
+	DurationSeconds  pgtype.Int4
+	Country          pgtype.Text
+	City             pgtype.Text
+	Region           pgtype.Text
+	MixpanelDeviceID pgtype.Text
+	Os               pgtype.Text
+	Device           pgtype.Text
+	Browser          pgtype.Text
+	ScreenWidth      pgtype.Int4
+	ScreenHeight     pgtype.Int4
+	ReferringDomain  pgtype.Text
+	Url              pgtype.Text
+	MpInsertID       pgtype.Text
+	ProductName      pgtype.Text
+	ProductType      pgtype.Text
 }
 
 type AnalyticsStoreMetric struct {

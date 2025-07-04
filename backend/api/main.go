@@ -385,30 +385,6 @@ func main() {
 	})
 
 	// tracking
-	mux.HandleFunc("/track/product", func(w http.ResponseWriter, r *http.Request) {
-		// get slug from body
-		var body struct {
-			ProductID string `json:"productID"`
-		}
-		err := json.NewDecoder(r.Body).Decode(&body)
-		if err != nil {
-			w.WriteHeader(http.StatusBadRequest)
-			w.Write([]byte(err.Error()))
-			return
-		}
-
-		// create analytics entry
-		err = a.CreateProductView(ctx, getIP(r), getUserAgent(r), body.ProductID)
-		if err != nil {
-			w.WriteHeader(http.StatusTooManyRequests)
-			w.Write([]byte(err.Error()))
-			return
-		}
-
-		// return ok
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("ok"))
-	})
 	mux.HandleFunc("/track/link", func(w http.ResponseWriter, r *http.Request) {
 		// get slug from body
 		var body struct {

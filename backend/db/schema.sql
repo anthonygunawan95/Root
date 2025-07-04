@@ -420,6 +420,68 @@ CREATE TABLE analytics.monthly_store_metrics (
 ALTER TABLE analytics.monthly_store_metrics OWNER TO postgres;
 
 --
+-- Name: product_clicks; Type: TABLE; Schema: analytics; Owner: postgres
+--
+
+CREATE TABLE analytics.product_clicks (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "productID" uuid NOT NULL,
+    "productName" character varying NOT NULL,
+    "productType" character varying NOT NULL,
+    "creatorID" character varying NOT NULL,
+    country character varying NOT NULL,
+    city character varying NOT NULL,
+    region character varying NOT NULL,
+    "mixpanelDeviceID" character varying NOT NULL,
+    os character varying NOT NULL,
+    device character varying NOT NULL,
+    browser character varying NOT NULL,
+    "screenWidth" integer NOT NULL,
+    "screenHeight" integer NOT NULL,
+    "referringDomain" character varying NOT NULL,
+    url character varying NOT NULL,
+    "mpInsertID" character varying NOT NULL,
+    "viewedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    date date DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE analytics.product_clicks OWNER TO postgres;
+
+--
+-- Name: product_purchases; Type: TABLE; Schema: analytics; Owner: postgres
+--
+
+CREATE TABLE analytics.product_purchases (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "productID" uuid NOT NULL,
+    "productName" character varying NOT NULL,
+    "productType" character varying NOT NULL,
+    "creatorID" character varying NOT NULL,
+    country character varying NOT NULL,
+    city character varying NOT NULL,
+    region character varying NOT NULL,
+    "mixpanelDeviceID" character varying NOT NULL,
+    os character varying NOT NULL,
+    device character varying NOT NULL,
+    browser character varying NOT NULL,
+    "screenWidth" integer NOT NULL,
+    "screenHeight" integer NOT NULL,
+    "referringDomain" character varying NOT NULL,
+    url character varying NOT NULL,
+    "mpInsertID" character varying NOT NULL,
+    "viewedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    date date DEFAULT now() NOT NULL,
+    amount integer NOT NULL,
+    "isFree" boolean NOT NULL
+);
+
+
+ALTER TABLE analytics.product_purchases OWNER TO postgres;
+
+--
 -- Name: product_views; Type: TABLE; Schema: analytics; Owner: postgres
 --
 
@@ -431,7 +493,23 @@ CREATE TABLE analytics.product_views (
     referrer character varying,
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
     date date DEFAULT now() NOT NULL,
-    "creatorID" character varying DEFAULT ' '::character varying NOT NULL
+    "creatorID" character varying DEFAULT ' '::character varying NOT NULL,
+    "viewedAt" timestamp with time zone DEFAULT now(),
+    "durationSeconds" integer,
+    country character varying,
+    city character varying,
+    region character varying,
+    "mixpanelDeviceID" character varying,
+    os character varying,
+    device character varying,
+    browser character varying,
+    "screenWidth" integer,
+    "screenHeight" integer,
+    "referringDomain" character varying,
+    url character varying,
+    "mpInsertID" character varying,
+    "productName" character varying,
+    "productType" character varying
 );
 
 
@@ -1318,6 +1396,22 @@ ALTER TABLE ONLY analytics.monthly_store_metrics
 
 
 --
+-- Name: product_clicks product_clicks_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.product_clicks
+    ADD CONSTRAINT product_clicks_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: product_purchases product_purchases_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.product_purchases
+    ADD CONSTRAINT product_purchases_pkey PRIMARY KEY ("ID");
+
+
+--
 -- Name: product_views product_views_pkey; Type: CONSTRAINT; Schema: analytics; Owner: postgres
 --
 
@@ -1734,6 +1828,20 @@ ALTER TABLE ONLY tips.tips
 
 
 --
+-- Name: product_clicks_date; Type: INDEX; Schema: analytics; Owner: postgres
+--
+
+CREATE INDEX product_clicks_date ON analytics.product_clicks USING btree (date);
+
+
+--
+-- Name: product_purchases_date; Type: INDEX; Schema: analytics; Owner: postgres
+--
+
+CREATE INDEX product_purchases_date ON analytics.product_purchases USING btree (date);
+
+
+--
 -- Name: product_views_date; Type: INDEX; Schema: analytics; Owner: postgres
 --
 
@@ -1866,6 +1974,22 @@ ALTER TABLE ONLY analytics.daily_store_metrics
 
 ALTER TABLE ONLY analytics.monthly_store_metrics
     ADD CONSTRAINT "monthly_store_metrics_creatorID_fkey" FOREIGN KEY ("creatorID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: product_clicks product_clicks_productID_fkey; Type: FK CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.product_clicks
+    ADD CONSTRAINT "product_clicks_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: product_purchases product_purchases_productID_fkey; Type: FK CONSTRAINT; Schema: analytics; Owner: postgres
+--
+
+ALTER TABLE ONLY analytics.product_purchases
+    ADD CONSTRAINT "product_purchases_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

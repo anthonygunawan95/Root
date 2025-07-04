@@ -1,0 +1,5 @@
+.env
+
+# scripts
+deploy.sh
+update.sh

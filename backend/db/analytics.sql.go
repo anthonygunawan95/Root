@@ -24,16 +24,138 @@ func (q *Queries) CreateMixpanelExportJob(ctx context.Context, timestamp pgtype.
 	return i, err
 }
 
+const createProductClick = `-- name: CreateProductClick :exec
+INSERT INTO analytics.product_clicks ("productID", "productName", "productType", "creatorID", "country", "city", "region", "mixpanelDeviceID", "os", "device", "browser", "screenHeight", "screenWidth", "referringDomain", "url", "mpInsertID", "viewedAt", "date")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+`
+
+type CreateProductClickParams struct {
+	ProductID        pgtype.UUID
+	ProductName      string
+	ProductType      string
+	CreatorID        string
+	Country          string
+	City             string
+	Region           string
+	MixpanelDeviceID string
+	Os               string
+	Device           string
+	Browser          string
+	ScreenHeight     int32
+	ScreenWidth      int32
+	ReferringDomain  string
+	Url              string
+	MpInsertID       string
+	ViewedAt         pgtype.Timestamptz
+	Date             pgtype.Date
+}
+
+func (q *Queries) CreateProductClick(ctx context.Context, arg CreateProductClickParams) error {
+	_, err := q.db.Exec(ctx, createProductClick,
+		arg.ProductID,
+		arg.ProductName,
+		arg.ProductType,
+		arg.CreatorID,
+		arg.Country,
+		arg.City,
+		arg.Region,
+		arg.MixpanelDeviceID,
+		arg.Os,
+		arg.Device,
+		arg.Browser,
+		arg.ScreenHeight,
+		arg.ScreenWidth,
+		arg.ReferringDomain,
+		arg.Url,
+		arg.MpInsertID,
+		arg.ViewedAt,
+		arg.Date,
+	)
+	return err
+}
+
+const createProductPurchase = `-- name: CreateProductPurchase :exec
+INSERT INTO analytics.product_purchases ("productID", "productName", "productType", "creatorID", "country", "city", "region", "mixpanelDeviceID", "os", "device", "browser", "screenHeight", "screenWidth", "referringDomain", "url", "mpInsertID", "viewedAt", "date", "amount", "isFree")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
+`
+
+type CreateProductPurchaseParams struct {
+	ProductID        pgtype.UUID
+	ProductName      string
+	ProductType      string
+	CreatorID        string
+	Country          string
+	City             string
+	Region           string
+	MixpanelDeviceID string
+	Os               string
+	Device           string
+	Browser          string
+	ScreenHeight     int32
+	ScreenWidth      int32
+	ReferringDomain  string
+	Url              string
+	MpInsertID       string
+	ViewedAt         pgtype.Timestamptz
+	Date             pgtype.Date
+	Amount           int32
+	IsFree           bool
+}
+
+func (q *Queries) CreateProductPurchase(ctx context.Context, arg CreateProductPurchaseParams) error {
+	_, err := q.db.Exec(ctx, createProductPurchase,
+		arg.ProductID,
+		arg.ProductName,
+		arg.ProductType,
+		arg.CreatorID,
+		arg.Country,
+		arg.City,
+		arg.Region,
+		arg.MixpanelDeviceID,
+		arg.Os,
+		arg.Device,
+		arg.Browser,
+		arg.ScreenHeight,
+		arg.ScreenWidth,
+		arg.ReferringDomain,
+		arg.Url,
+		arg.MpInsertID,
+		arg.ViewedAt,
+		arg.Date,
+		arg.Amount,
+		arg.IsFree,
+	)
+	return err
+}
+
 const createProductView = `-- name: CreateProductView :exec
-INSERT INTO analytics.product_views ("productID", "ipAddress", "userAgent", "creatorID")
-VALUES ($1, $2, $3, $4)
+INSERT INTO analytics.product_views ("productID", "ipAddress", "userAgent", "referrer", "date", "creatorID", "viewedAt", "durationSeconds", "country", "city", "region", "mixpanelDeviceID", "os", "device", "browser", "screenHeight", "screenWidth", "referringDomain", "url", "mpInsertID", "productName", "productType")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
 `
 
 type CreateProductViewParams struct {
-	ProductID pgtype.UUID
-	IpAddress string
-	UserAgent string
-	CreatorID string
+	ProductID        pgtype.UUID
+	IpAddress        string
+	UserAgent        string
+	Referrer         pgtype.Text
+	Date             pgtype.Date
+	CreatorID        string
+	ViewedAt         pgtype.Timestamptz
+	DurationSeconds  pgtype.Int4
+	Country          pgtype.Text
+	City             pgtype.Text
+	Region           pgtype.Text
+	MixpanelDeviceID pgtype.Text
+	Os               pgtype.Text
+	Device           pgtype.Text
+	Browser          pgtype.Text
+	ScreenHeight     pgtype.Int4
+	ScreenWidth      pgtype.Int4
+	ReferringDomain  pgtype.Text
+	Url              pgtype.Text
+	MpInsertID       pgtype.Text
+	ProductName      pgtype.Text
+	ProductType      pgtype.Text
 }
 
 func (q *Queries) CreateProductView(ctx context.Context, arg CreateProductViewParams) error {
@@ -41,7 +163,25 @@ func (q *Queries) CreateProductView(ctx context.Context, arg CreateProductViewPa
 		arg.ProductID,
 		arg.IpAddress,
 		arg.UserAgent,
+		arg.Referrer,
+		arg.Date,
 		arg.CreatorID,
+		arg.ViewedAt,
+		arg.DurationSeconds,
+		arg.Country,
+		arg.City,
+		arg.Region,
+		arg.MixpanelDeviceID,
+		arg.Os,
+		arg.Device,
+		arg.Browser,
+		arg.ScreenHeight,
+		arg.ScreenWidth,
+		arg.ReferringDomain,
+		arg.Url,
+		arg.MpInsertID,
+		arg.ProductName,
+		arg.ProductType,
 	)
 	return err
 }
@@ -113,8 +253,118 @@ func (q *Queries) GetLastMixpanelExportJob(ctx context.Context) (AnalyticsMixpan
 	return i, err
 }
 
+const getProductClicks = `-- name: GetProductClicks :many
+SELECT "ID", "productID", "productName", "productType", "creatorID", country, city, region, "mixpanelDeviceID", os, device, browser, "screenWidth", "screenHeight", "referringDomain", url, "mpInsertID", "viewedAt", "createdAt", date FROM analytics.product_clicks
+WHERE "creatorID" = $1
+AND "createdAt" >= $2
+AND "createdAt" <= $3
+`
+
+type GetProductClicksParams struct {
+	CreatorID   string
+	CreatedAt   pgtype.Timestamptz
+	CreatedAt_2 pgtype.Timestamptz
+}
+
+func (q *Queries) GetProductClicks(ctx context.Context, arg GetProductClicksParams) ([]AnalyticsProductClick, error) {
+	rows, err := q.db.Query(ctx, getProductClicks, arg.CreatorID, arg.CreatedAt, arg.CreatedAt_2)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AnalyticsProductClick
+	for rows.Next() {
+		var i AnalyticsProductClick
+		if err := rows.Scan(
+			&i.ID,
+			&i.ProductID,
+			&i.ProductName,
+			&i.ProductType,
+			&i.CreatorID,
+			&i.Country,
+			&i.City,
+			&i.Region,
+			&i.MixpanelDeviceID,
+			&i.Os,
+			&i.Device,
+			&i.Browser,
+			&i.ScreenWidth,
+			&i.ScreenHeight,
+			&i.ReferringDomain,
+			&i.Url,
+			&i.MpInsertID,
+			&i.ViewedAt,
+			&i.CreatedAt,
+			&i.Date,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getProductPurchases = `-- name: GetProductPurchases :many
+SELECT "ID", "productID", "productName", "productType", "creatorID", country, city, region, "mixpanelDeviceID", os, device, browser, "screenWidth", "screenHeight", "referringDomain", url, "mpInsertID", "viewedAt", "createdAt", date, amount, "isFree" FROM analytics.product_purchases
+WHERE "creatorID" = $1
+AND "createdAt" >= $2
+AND "createdAt" <= $3
+`
+
+type GetProductPurchasesParams struct {
+	CreatorID   string
+	CreatedAt   pgtype.Timestamptz
+	CreatedAt_2 pgtype.Timestamptz
+}
+
+func (q *Queries) GetProductPurchases(ctx context.Context, arg GetProductPurchasesParams) ([]AnalyticsProductPurchase, error) {
+	rows, err := q.db.Query(ctx, getProductPurchases, arg.CreatorID, arg.CreatedAt, arg.CreatedAt_2)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AnalyticsProductPurchase
+	for rows.Next() {
+		var i AnalyticsProductPurchase
+		if err := rows.Scan(
+			&i.ID,
+			&i.ProductID,
+			&i.ProductName,
+			&i.ProductType,
+			&i.CreatorID,
+			&i.Country,
+			&i.City,
+			&i.Region,
+			&i.MixpanelDeviceID,
+			&i.Os,
+			&i.Device,
+			&i.Browser,
+			&i.ScreenWidth,
+			&i.ScreenHeight,
+			&i.ReferringDomain,
+			&i.Url,
+			&i.MpInsertID,
+			&i.ViewedAt,
+			&i.CreatedAt,
+			&i.Date,
+			&i.Amount,
+			&i.IsFree,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getProductViews = `-- name: GetProductViews :many
-SELECT "ID", "productID", "ipAddress", "userAgent", referrer, "createdAt", date, "creatorID" FROM analytics.product_views
+SELECT "ID", "productID", "ipAddress", "userAgent", referrer, "createdAt", date, "creatorID", "viewedAt", "durationSeconds", country, city, region, "mixpanelDeviceID", os, device, browser, "screenWidth", "screenHeight", "referringDomain", url, "mpInsertID", "productName", "productType" FROM analytics.product_views
 WHERE "creatorID" = $1
 AND "createdAt" >= $2
 AND "createdAt" <= $3
@@ -144,6 +394,22 @@ func (q *Queries) GetProductViews(ctx context.Context, arg GetProductViewsParams
 			&i.CreatedAt,
 			&i.Date,
 			&i.CreatorID,
+			&i.ViewedAt,
+			&i.DurationSeconds,
+			&i.Country,
+			&i.City,
+			&i.Region,
+			&i.MixpanelDeviceID,
+			&i.Os,
+			&i.Device,
+			&i.Browser,
+			&i.ScreenWidth,
+			&i.ScreenHeight,
+			&i.ReferringDomain,
+			&i.Url,
+			&i.MpInsertID,
+			&i.ProductName,
+			&i.ProductType,
 		); err != nil {
 			return nil, err
 		}

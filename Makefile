@@ -16,3 +16,9 @@ deploy-dashboard:
 
 deploy-store:
 	cd frontend/store && pnpm build && npx wrangler pages publish ./build --branch main
+
+deploy-hasura-prod:
+	./backend/hasura/deploy.sh
+
+update-hasura-prod:
+	./backend/hasura/update.sh

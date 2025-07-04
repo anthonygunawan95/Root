@@ -21,13 +21,17 @@ type DB interface {
 	CreateStoreView(ctx context.Context, params db.CreateStoreViewParams) error
 	GetStoreBySlug(ctx context.Context, slug string) (db.StoreStore, error)
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
-	CreateProductView(ctx context.Context, params db.CreateProductViewParams) error
 	GetStoreViews(ctx context.Context, params db.GetStoreViewsParams) ([]db.AnalyticsStoreView, error)
 	GetProductViews(ctx context.Context, params db.GetProductViewsParams) ([]db.AnalyticsProductView, error)
 	GetStoreByID(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
 	GetLastMixpanelExportJob(ctx context.Context) (db.AnalyticsMixpanelExportJob, error)
 	CreateMixpanelExportJob(ctx context.Context, timestamp dbtype.Timestamptz) (db.AnalyticsMixpanelExportJob, error)
 	UpdateMixpanelExportJob(ctx context.Context, params db.UpdateMixpanelExportJobParams) error
+	CreateProductView(ctx context.Context, params db.CreateProductViewParams) error
+	GetProductClicks(ctx context.Context, params db.GetProductClicksParams) ([]db.AnalyticsProductClick, error)
+	CreateProductClick(ctx context.Context, params db.CreateProductClickParams) error
+	GetProductPurchases(ctx context.Context, params db.GetProductPurchasesParams) ([]db.AnalyticsProductPurchase, error)
+	CreateProductPurchase(ctx context.Context, params db.CreateProductPurchaseParams) error
 }
 
 // Get store views
@@ -106,8 +110,8 @@ func (a *Analytics) CreateStoreView(ctx context.Context, ip string, userAgent st
 }
 
 // Create product view
-func (a *Analytics) CreateProductView(ctx context.Context, ip string, userAgent string, productID string) error {
-	logger := a.logger.With("ip", ip, "userAgent", userAgent, "productID", productID)
+func (a *Analytics) CreateProductView(ctx context.Context, productID string, productName string, productType string, creatorID string, country string, city string, region string, mixpanelDeviceID string, os string, device string, browser string, screenHeight int, screenWidth int, referringDomain string, url string, mpInsertID string, viewedAt string, date time.Time) error {
+	logger := a.logger.With("productID", productID)
 
 	defer logger.Info("create product view")
 
@@ -126,11 +130,39 @@ func (a *Analytics) CreateProductView(ctx context.Context, ip string, userAgent 
 	}
 
 	// create db entry
+	sh := pgtype.Int4{
+		Int32: int32(screenHeight),
+		Valid: true,
+	}
+	sw := pgtype.Int4{
+		Int32: int32(screenWidth),
+		Valid: true,
+	}
+	d := pgtype.Date{
+		Time:  date,
+		Valid: true,
+	}
 	err = a.db.CreateProductView(ctx, db.CreateProductViewParams{
-		IpAddress: ip,
-		UserAgent: userAgent,
-		ProductID: product.ID,
-		CreatorID: store.CreatorID,
+		IpAddress:        "",
+		UserAgent:        "",
+		ProductID:        product.ID,
+		ProductName:      dbtype.New(productName).Text(),
+		ProductType:      dbtype.New(productType).Text(),
+		CreatorID:        store.CreatorID,
+		Country:          dbtype.New(country).Text(),
+		City:             dbtype.New(city).Text(),
+		Region:           dbtype.New(region).Text(),
+		MixpanelDeviceID: dbtype.New(mixpanelDeviceID).Text(),
+		Os:               dbtype.New(os).Text(),
+		Device:           dbtype.New(device).Text(),
+		Browser:          dbtype.New(browser).Text(),
+		ScreenHeight:     sh,
+		ScreenWidth:      sw,
+		ReferringDomain:  dbtype.New(referringDomain).Text(),
+		Url:              dbtype.New(url).Text(),
+		MpInsertID:       dbtype.New(mpInsertID).Text(),
+		ViewedAt:         dbtype.New(viewedAt).Timestamptz(),
+		Date:             d,
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)
@@ -140,7 +172,113 @@ func (a *Analytics) CreateProductView(ctx context.Context, ip string, userAgent 
 	return nil
 }
 
-func (a *Analytics) SaveMixpanelEvents(ctx context.Context, events []mixpanel.MixpanelEvent) error {
+func (a *Analytics) CreateProductClick(ctx context.Context, productID string, productName string, productType string, creatorID string, country string, city string, region string, mixpanelDeviceID string, os string, device string, browser string, screenHeight int, screenWidth int, referringDomain string, url string, mpInsertID string, viewedAt string, date time.Time) error {
+	logger := a.logger.With("productID", productID)
+
+	defer logger.Info("create product click")
+
+	// find creator id by product id
+	product, err := a.db.GetProduct(ctx, dbtype.New(productID).UUID())
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
+
+	// find store by product id
+	store, err := a.db.GetStoreByID(ctx, product.StoreID)
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
+
+	// create db entry
+	d := pgtype.Date{
+		Time:  date,
+		Valid: true,
+	}
+	err = a.db.CreateProductClick(ctx, db.CreateProductClickParams{
+		ProductID:        product.ID,
+		ProductName:      productName,
+		ProductType:      productType,
+		CreatorID:        store.CreatorID,
+		Country:          country,
+		City:             city,
+		Region:           region,
+		MixpanelDeviceID: mixpanelDeviceID,
+		Os:               os,
+		Device:           device,
+		Browser:          browser,
+		ScreenHeight:     int32(screenHeight),
+		ScreenWidth:      int32(screenWidth),
+		ReferringDomain:  referringDomain,
+		Url:              url,
+		MpInsertID:       mpInsertID,
+		ViewedAt:         dbtype.New(viewedAt).Timestamptz(),
+		Date:             d,
+	})
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
+
+	return nil
+}
+
+func (a *Analytics) CreateProductPurchase(ctx context.Context, productID string, productName string, productType string, creatorID string, country string, city string, region string, mixpanelDeviceID string, os string, device string, browser string, screenHeight int, screenWidth int, referringDomain string, url string, mpInsertID string, viewedAt string, date time.Time, amount int, isFree bool) error {
+	logger := a.logger.With("productID", productID)
+
+	defer logger.Info("create product purchase")
+
+	// find creator id by product id
+	product, err := a.db.GetProduct(ctx, dbtype.New(productID).UUID())
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
+
+	// find store by product id
+	store, err := a.db.GetStoreByID(ctx, product.StoreID)
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
+
+	// create db entry
+	d := pgtype.Date{
+		Time:  date,
+		Valid: true,
+	}
+	err = a.db.CreateProductPurchase(ctx, db.CreateProductPurchaseParams{
+		ProductID:        product.ID,
+		ProductName:      productName,
+		ProductType:      productType,
+		CreatorID:        store.CreatorID,
+		Country:          country,
+		City:             city,
+		Region:           region,
+		MixpanelDeviceID: mixpanelDeviceID,
+		Os:               os,
+		Device:           device,
+		Browser:          browser,
+		ScreenHeight:     int32(screenHeight),
+		ScreenWidth:      int32(screenWidth),
+		ReferringDomain:  referringDomain,
+		Url:              url,
+		MpInsertID:       mpInsertID,
+		ViewedAt:         dbtype.New(viewedAt).Timestamptz(),
+		Date:             d,
+		Amount:           int32(amount),
+		IsFree:           isFree,
+	})
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
+
+	return nil
+}
+
+func (a *Analytics) SaveMixpanelPageViewEvents(ctx context.Context, events []mixpanel.MixpanelPageViewEvent) error {
 	for _, event := range events {
 		storeSlug := event.Properties.CreatorSlug
 
@@ -161,6 +299,93 @@ func (a *Analytics) SaveMixpanelEvents(ctx context.Context, events []mixpanel.Mi
 		err = a.CreateStoreView(ctx, "", "", storeSlug, event.Properties.InitialReferrer, event.Properties.City, event.Properties.MPCountryCode, viewed_at, date, event.Properties.Region, event.Properties.DeviceID, event.Properties.OS, event.Properties.Browser, event.Properties.ScreenHeight, event.Properties.ScreenWidth, event.Properties.DeviceID, store.CreatorID, event.Properties.InitialReferringDomain, event.Properties.CurrentURL, event.Properties.InsertID)
 		if err != nil {
 			log.Println("error creating store view: ", err)
+			continue
+		}
+	}
+
+	return nil
+}
+
+func (a *Analytics) SaveMixpanelProductViewEvents(ctx context.Context, events []mixpanel.MixpanelProductViewEvent) error {
+	for _, event := range events {
+		productID := event.Properties.ProductID
+		storeSlug := event.Properties.CreatorSlug
+
+		// find creator id by product id
+		store, err := a.db.GetStoreBySlug(ctx, storeSlug)
+		if err != nil {
+			log.Println("error finding store by slug: ", err, storeSlug)
+			continue
+		}
+
+		// Convert milliseconds to time.Time
+		timestamp := time.UnixMilli(int64(event.Properties.Time))
+		// Convert to PostgreSQL timestamp with time zone format
+		viewed_at := timestamp.Format("2006-01-02 15:04:05.999999999Z07:00")
+		date := timestamp
+
+		// create product view
+		err = a.CreateProductView(ctx, productID, event.Properties.ProductName, event.Properties.ProductType, store.CreatorID, event.Properties.MPCountryCode, event.Properties.City, event.Properties.Region, event.Properties.DeviceID, event.Properties.OS, event.Properties.DeviceID, event.Properties.Browser, event.Properties.ScreenHeight, event.Properties.ScreenWidth, event.Properties.InitialReferringDomain, event.Properties.CurrentURL, event.Properties.InsertID, viewed_at, date)
+		if err != nil {
+			log.Println("error creating product view: ", err)
+			continue
+		}
+	}
+
+	return nil
+}
+
+func (a *Analytics) SaveMixpanelProductClickEvents(ctx context.Context, events []mixpanel.MixpanelProductClickEvent) error {
+	for _, event := range events {
+		productID := event.Properties.ProductID
+		storeSlug := event.Properties.CreatorSlug
+
+		// find creator id by product id
+		store, err := a.db.GetStoreBySlug(ctx, storeSlug)
+		if err != nil {
+			log.Println("error finding store by slug: ", err, storeSlug)
+			continue
+		}
+
+		// Convert milliseconds to time.Time
+		timestamp := time.UnixMilli(int64(event.Properties.Time))
+		// Convert to PostgreSQL timestamp with time zone format
+		viewed_at := timestamp.Format("2006-01-02 15:04:05.999999999Z07:00")
+		date := timestamp
+
+		// create product click
+		err = a.CreateProductClick(ctx, productID, event.Properties.ProductName, event.Properties.ProductType, store.CreatorID, event.Properties.MPCountryCode, event.Properties.City, event.Properties.Region, event.Properties.DeviceID, event.Properties.OS, event.Properties.DeviceID, event.Properties.Browser, event.Properties.ScreenHeight, event.Properties.ScreenWidth, event.Properties.InitialReferringDomain, event.Properties.CurrentURL, event.Properties.InsertID, viewed_at, date)
+		if err != nil {
+			log.Println("error creating product click: ", err)
+			continue
+		}
+	}
+
+	return nil
+}
+
+func (a *Analytics) SaveMixpanelProductPurchaseEvents(ctx context.Context, events []mixpanel.MixpanelProductPurchaseEvent) error {
+	for _, event := range events {
+		productID := event.Properties.ProductID
+		storeSlug := event.Properties.CreatorSlug
+
+		// find creator id by product id
+		store, err := a.db.GetStoreBySlug(ctx, storeSlug)
+		if err != nil {
+			log.Println("error finding store by slug: ", err, storeSlug)
+			continue
+		}
+
+		// Convert milliseconds to time.Time
+		timestamp := time.UnixMilli(int64(event.Properties.Time))
+		// Convert to PostgreSQL timestamp with time zone format
+		viewed_at := timestamp.Format("2006-01-02 15:04:05.999999999Z07:00")
+		date := timestamp
+
+		// create product purchase
+		err = a.CreateProductPurchase(ctx, productID, event.Properties.ProductName, event.Properties.ProductType, store.CreatorID, event.Properties.MPCountryCode, event.Properties.City, event.Properties.Region, event.Properties.DeviceID, event.Properties.OS, event.Properties.DeviceID, event.Properties.Browser, event.Properties.ScreenHeight, event.Properties.ScreenWidth, event.Properties.InitialReferringDomain, event.Properties.CurrentURL, event.Properties.InsertID, viewed_at, date, event.Properties.Amount, event.Properties.IsFree)
+		if err != nil {
+			log.Println("error creating product purchase: ", err)
 			continue
 		}
 	}

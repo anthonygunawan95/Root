@@ -21,12 +21,21 @@ import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 import { Tagline } from './ThemeTwo/Tagline'
 import { renderSocialIcons } from './utils'
 import { tracker } from '@/utils/tracker'
+import { BetaProgramBanner } from './BetaProgramBanner'
 
 interface Props {
   store: Store_Stores
 }
 
-const ProductCard = ({ product, onClick, creatorSlug }: { product: Store_Products; onClick: (product: Store_Products) => void; creatorSlug: string }) => {
+const ProductCard = ({
+  product,
+  onClick,
+  creatorSlug,
+}: {
+  product: Store_Products
+  onClick: (product: Store_Products) => void
+  creatorSlug: string
+}) => {
   const cardRef = useRef<HTMLDivElement>(null)
   const [hasBeenViewed, setHasBeenViewed] = useState(false)
 
@@ -36,7 +45,7 @@ const ProductCard = ({ product, onClick, creatorSlug }: { product: Store_Product
       product_id: product.ID,
       product_name: product.name,
       product_type: product.type,
-      creator_slug: creatorSlug
+      creator_slug: creatorSlug,
     })
   }
 
@@ -49,7 +58,7 @@ const ProductCard = ({ product, onClick, creatorSlug }: { product: Store_Product
               product_id: product.ID,
               product_name: product.name,
               product_type: product.type,
-              creator_slug: creatorSlug
+              creator_slug: creatorSlug,
             })
             setHasBeenViewed(true)
           }
@@ -57,7 +66,7 @@ const ProductCard = ({ product, onClick, creatorSlug }: { product: Store_Product
       },
       {
         threshold: 0.5, // Trigger when 50% of the card is visible
-        rootMargin: '0px'
+        rootMargin: '0px',
       }
     )
 
@@ -88,9 +97,7 @@ const ProductCard = ({ product, onClick, creatorSlug }: { product: Store_Product
           <h4 className="font-bold text-base text-black truncate w-full">
             {product.name}
           </h4>
-          <p className="text-xs text-black my-1">
-            {product.shortDescription}
-          </p>
+          <p className="text-xs text-black my-1">{product.shortDescription}</p>
         </div>
       </div>
       <div className="flex">
@@ -140,33 +147,34 @@ export const ThemeTwo = ({ store }: Props) => {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-white max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-4xl relative">
-      <header className="flex justify-between items-center mx-auto w-full absolute top-0 left-0 right-0 z-10 p-4">
-        <div>
-          <img src="/root-white.svg" alt="root" className="w-20" />
+    <>
+      <main className="h-screen overflow-y-auto">
+        <div className="flex flex-col bg-white max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-4xl relative">
+          <header className="flex justify-between items-center mx-auto w-full absolute top-0 left-0 right-0 z-10 p-4">
+            <div>
+              <img src="/root-white.svg" alt="root" className="w-20" />
+            </div>
+            <div className="flex space-x-4">
+              {user.social_links.length > 2
+                ? renderSocialIcons(user.social_links)
+                : user?.social_links.map((link) => (
+                    <div
+                      key={`${link.username}-${link.platform}`}
+                      className={link.isActive ? '' : 'hidden'}
+                    >
+                      <a
+                        href={link.url!}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-black hover:opacity-60 transition-all"
+                      >
+                        <SocialIcon platform={link.platform} url={link.url} />
+                      </a>
+                    </div>
+                  ))}
+            </div>
+          </header>
         </div>
-        <div className="flex space-x-4">
-          {user.social_links.length > 2
-            ? renderSocialIcons(user.social_links)
-            : user?.social_links.map((link) => (
-                <div
-                  key={`${link.username}-${link.platform}`}
-                  className={link.isActive ? '' : 'hidden'}
-                >
-                  <a
-                    href={link.url!}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-black hover:opacity-60 transition-all"
-                  >
-                    <SocialIcon platform={link.platform} url={link.url} />
-                  </a>
-                </div>
-              ))}
-        </div>
-      </header>
-
-      <main className="h-screen">
         <div className="h-full">
           <section className="relative h-full">
             <div className="mx-auto max-w-md mb-6 h-full">
@@ -234,21 +242,22 @@ export const ThemeTwo = ({ store }: Props) => {
           {tip && (
             <TipSection fullName={user?.fullName} tip={tip as Store_Products} />
           )}
+
+          <footer className="px-4 py-6 bg-[#282828] text-white rounded-t-3xl">
+            <div className="flex justify-between items-center max-w-7xl mx-auto">
+              <div>
+                <span className="text-lg font-bold md:text-xl">root</span> for
+                <br className="md:hidden" />
+                <span className="text-sm md:text-base md:ml-2">@{slug}</span>
+              </div>
+              <button className="border border-white rounded-full px-6 py-2 text-sm md:px-8 md:py-3 md:text-base">
+                Subscribe
+              </button>
+            </div>
+          </footer>
+          <BetaProgramBanner />
         </div>
       </main>
-
-      <footer className="px-4 py-6 bg-[#282828] text-white rounded-t-3xl">
-        <div className="flex justify-between items-center max-w-7xl mx-auto">
-          <div>
-            <span className="text-lg font-bold md:text-xl">root</span> for
-            <br className="md:hidden" />
-            <span className="text-sm md:text-base md:ml-2">@{slug}</span>
-          </div>
-          <button className="border border-white rounded-full px-6 py-2 text-sm md:px-8 md:py-3 md:text-base">
-            Subscribe
-          </button>
-        </div>
-      </footer>
-    </div>
+    </>
   )
 }

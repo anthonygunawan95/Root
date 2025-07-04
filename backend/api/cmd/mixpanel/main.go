@@ -135,22 +135,82 @@ func main() {
 		toDate = fromDate
 	}
 
-	// export data
-	events, err := mp.ExportData(ctx, fromDate, toDate, "Page View")
+	// export "Page View" data
+	pageViewEvents, err := mp.ExportPageViewData(ctx, fromDate, toDate)
 	if err != nil {
 		log.Fatal("FAILED TO EXPORT MIXPANEL EVENTS: ", err)
 	}
 
 	// filter out events based on the timestamp
-	filteredEvents := []mixpanel.MixpanelEvent{}
-	for _, event := range events {
+	filteredPageViewEvents := []mixpanel.MixpanelPageViewEvent{}
+	for _, event := range pageViewEvents {
 		if int64(event.Properties.Time/1000) > lastJob.Timestamp.Time.Unix() {
-			filteredEvents = append(filteredEvents, event)
+			filteredPageViewEvents = append(filteredPageViewEvents, event)
 		}
 	}
 
-	// save to database
-	err = a.SaveMixpanelEvents(ctx, filteredEvents)
+	// save "Page View" events to database
+	err = a.SaveMixpanelPageViewEvents(ctx, filteredPageViewEvents)
+	if err != nil {
+		log.Fatal("FAILED TO SAVE MIXPANEL EVENTS: ", err)
+	}
+
+	// export "Product View" data
+	productViewEvents, err := mp.ExportProductViewData(ctx, fromDate, toDate)
+	if err != nil {
+		log.Fatal("FAILED TO EXPORT MIXPANEL EVENTS: ", err)
+	}
+
+	// filter out events based on the timestamp
+	filteredProductViewEvents := []mixpanel.MixpanelProductViewEvent{}
+	for _, event := range productViewEvents {
+		if int64(event.Properties.Time/1000) > lastJob.Timestamp.Time.Unix() {
+			filteredProductViewEvents = append(filteredProductViewEvents, event)
+		}
+	}
+
+	// save "Product View" events to database
+	err = a.SaveMixpanelProductViewEvents(ctx, filteredProductViewEvents)
+	if err != nil {
+		log.Fatal("FAILED TO SAVE MIXPANEL EVENTS: ", err)
+	}
+
+	// export "Product Click" data
+	productClickEvents, err := mp.ExportProductClickData(ctx, fromDate, toDate)
+	if err != nil {
+		log.Fatal("FAILED TO EXPORT MIXPANEL EVENTS: ", err)
+	}
+
+	// filter out events based on the timestamp
+	filteredProductClickEvents := []mixpanel.MixpanelProductClickEvent{}
+	for _, event := range productClickEvents {
+		if int64(event.Properties.Time/1000) > lastJob.Timestamp.Time.Unix() {
+			filteredProductClickEvents = append(filteredProductClickEvents, event)
+		}
+	}
+
+	// save "Product Click" events to database
+	err = a.SaveMixpanelProductClickEvents(ctx, filteredProductClickEvents)
+	if err != nil {
+		log.Fatal("FAILED TO SAVE MIXPANEL EVENTS: ", err)
+	}
+
+	// export "Product Purchase" data
+	productPurchaseEvents, err := mp.ExportProductPurchaseData(ctx, fromDate, toDate)
+	if err != nil {
+		log.Fatal("FAILED TO EXPORT MIXPANEL EVENTS: ", err)
+	}
+
+	// filter out events based on the timestamp
+	filteredProductPurchaseEvents := []mixpanel.MixpanelProductPurchaseEvent{}
+	for _, event := range productPurchaseEvents {
+		if int64(event.Properties.Time/1000) > lastJob.Timestamp.Time.Unix() {
+			filteredProductPurchaseEvents = append(filteredProductPurchaseEvents, event)
+		}
+	}
+
+	// save "Product Purchase" events to database
+	err = a.SaveMixpanelProductPurchaseEvents(ctx, filteredProductPurchaseEvents)
 	if err != nil {
 		log.Fatal("FAILED TO SAVE MIXPANEL EVENTS: ", err)
 	}
