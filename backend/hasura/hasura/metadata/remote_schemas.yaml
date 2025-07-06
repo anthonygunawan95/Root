@@ -132,6 +132,7 @@
             clicks: Int!
             product: Product!
             revenue: Int!
+            totalPurchases: Int!
             views: Int!
           }
           type ProductWithTips {

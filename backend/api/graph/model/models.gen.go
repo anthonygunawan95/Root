@@ -167,10 +167,11 @@ type Product struct {
 }
 
 type ProductView struct {
-	Product *Product `json:"product"`
-	Views   int      `json:"views"`
-	Clicks  int      `json:"clicks"`
-	Revenue int      `json:"revenue"`
+	Product        *Product `json:"product"`
+	Views          int      `json:"views"`
+	Clicks         int      `json:"clicks"`
+	Revenue        int      `json:"revenue"`
+	TotalPurchases int      `json:"totalPurchases"`
 }
 
 type ProductWithTips struct {

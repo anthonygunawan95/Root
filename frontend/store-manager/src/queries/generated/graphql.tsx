@@ -476,6 +476,7 @@ export type ProductView = {
   clicks: Scalars['Int']['output'];
   product: Product;
   revenue: Scalars['Int']['output'];
+  totalPurchases: Scalars['Int']['output'];
   views: Scalars['Int']['output'];
 };
 
@@ -1587,17 +1588,908 @@ export type Analytics_Monthly_Store_Metrics_Variance_Fields = {
   year?: Maybe<Scalars['Float']['output']>;
 };
 
+/** columns and relationships of "analytics.product_clicks" */
+export type Analytics_Product_Clicks = {
+  __typename?: 'analytics_product_clicks';
+  ID: Scalars['uuid']['output'];
+  browser: Scalars['String']['output'];
+  city: Scalars['String']['output'];
+  country: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  creatorID: Scalars['String']['output'];
+  date: Scalars['date']['output'];
+  device: Scalars['String']['output'];
+  mixpanelDeviceID: Scalars['String']['output'];
+  mpInsertID: Scalars['String']['output'];
+  os: Scalars['String']['output'];
+  productID: Scalars['uuid']['output'];
+  productName: Scalars['String']['output'];
+  productType: Scalars['String']['output'];
+  referringDomain: Scalars['String']['output'];
+  region: Scalars['String']['output'];
+  screenHeight: Scalars['Int']['output'];
+  screenWidth: Scalars['Int']['output'];
+  url: Scalars['String']['output'];
+  viewedAt: Scalars['timestamptz']['output'];
+};
+
+/** aggregated selection of "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Aggregate = {
+  __typename?: 'analytics_product_clicks_aggregate';
+  aggregate?: Maybe<Analytics_Product_Clicks_Aggregate_Fields>;
+  nodes: Array<Analytics_Product_Clicks>;
+};
+
+/** aggregate fields of "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Aggregate_Fields = {
+  __typename?: 'analytics_product_clicks_aggregate_fields';
+  avg?: Maybe<Analytics_Product_Clicks_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Analytics_Product_Clicks_Max_Fields>;
+  min?: Maybe<Analytics_Product_Clicks_Min_Fields>;
+  stddev?: Maybe<Analytics_Product_Clicks_Stddev_Fields>;
+  stddev_pop?: Maybe<Analytics_Product_Clicks_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Analytics_Product_Clicks_Stddev_Samp_Fields>;
+  sum?: Maybe<Analytics_Product_Clicks_Sum_Fields>;
+  var_pop?: Maybe<Analytics_Product_Clicks_Var_Pop_Fields>;
+  var_samp?: Maybe<Analytics_Product_Clicks_Var_Samp_Fields>;
+  variance?: Maybe<Analytics_Product_Clicks_Variance_Fields>;
+};
+
+
+/** aggregate fields of "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Analytics_Product_Clicks_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Analytics_Product_Clicks_Avg_Fields = {
+  __typename?: 'analytics_product_clicks_avg_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "analytics.product_clicks". All fields are combined with a logical 'AND'. */
+export type Analytics_Product_Clicks_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Analytics_Product_Clicks_Bool_Exp>>;
+  _not?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+  _or?: InputMaybe<Array<Analytics_Product_Clicks_Bool_Exp>>;
+  browser?: InputMaybe<String_Comparison_Exp>;
+  city?: InputMaybe<String_Comparison_Exp>;
+  country?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
+  date?: InputMaybe<Date_Comparison_Exp>;
+  device?: InputMaybe<String_Comparison_Exp>;
+  mixpanelDeviceID?: InputMaybe<String_Comparison_Exp>;
+  mpInsertID?: InputMaybe<String_Comparison_Exp>;
+  os?: InputMaybe<String_Comparison_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  productName?: InputMaybe<String_Comparison_Exp>;
+  productType?: InputMaybe<String_Comparison_Exp>;
+  referringDomain?: InputMaybe<String_Comparison_Exp>;
+  region?: InputMaybe<String_Comparison_Exp>;
+  screenHeight?: InputMaybe<Int_Comparison_Exp>;
+  screenWidth?: InputMaybe<Int_Comparison_Exp>;
+  url?: InputMaybe<String_Comparison_Exp>;
+  viewedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "analytics.product_clicks" */
+export enum Analytics_Product_Clicks_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  ProductClicksPkey = 'product_clicks_pkey'
+}
+
+/** input type for incrementing numeric columns in table "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Inc_Input = {
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Analytics_Product_Clicks_Max_Fields = {
+  __typename?: 'analytics_product_clicks_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Analytics_Product_Clicks_Min_Fields = {
+  __typename?: 'analytics_product_clicks_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Mutation_Response = {
+  __typename?: 'analytics_product_clicks_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Analytics_Product_Clicks>;
+};
+
+/** on_conflict condition type for table "analytics.product_clicks" */
+export type Analytics_Product_Clicks_On_Conflict = {
+  constraint: Analytics_Product_Clicks_Constraint;
+  update_columns?: Array<Analytics_Product_Clicks_Update_Column>;
+  where?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "analytics.product_clicks". */
+export type Analytics_Product_Clicks_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
+  city?: InputMaybe<Order_By>;
+  country?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  productName?: InputMaybe<Order_By>;
+  productType?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
+  viewedAt?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: analytics.product_clicks */
+export type Analytics_Product_Clicks_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "analytics.product_clicks" */
+export enum Analytics_Product_Clicks_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Browser = 'browser',
+  /** column name */
+  City = 'city',
+  /** column name */
+  Country = 'country',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Date = 'date',
+  /** column name */
+  Device = 'device',
+  /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  ProductName = 'productName',
+  /** column name */
+  ProductType = 'productType',
+  /** column name */
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  ViewedAt = 'viewedAt'
+}
+
+/** input type for updating data in table "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Analytics_Product_Clicks_Stddev_Fields = {
+  __typename?: 'analytics_product_clicks_stddev_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Analytics_Product_Clicks_Stddev_Pop_Fields = {
+  __typename?: 'analytics_product_clicks_stddev_pop_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Analytics_Product_Clicks_Stddev_Samp_Fields = {
+  __typename?: 'analytics_product_clicks_stddev_samp_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "analytics_product_clicks" */
+export type Analytics_Product_Clicks_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Analytics_Product_Clicks_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Analytics_Product_Clicks_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Analytics_Product_Clicks_Sum_Fields = {
+  __typename?: 'analytics_product_clicks_sum_fields';
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+};
+
+/** update columns of table "analytics.product_clicks" */
+export enum Analytics_Product_Clicks_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Browser = 'browser',
+  /** column name */
+  City = 'city',
+  /** column name */
+  Country = 'country',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Date = 'date',
+  /** column name */
+  Device = 'device',
+  /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  ProductName = 'productName',
+  /** column name */
+  ProductType = 'productType',
+  /** column name */
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  ViewedAt = 'viewedAt'
+}
+
+export type Analytics_Product_Clicks_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Analytics_Product_Clicks_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Analytics_Product_Clicks_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Analytics_Product_Clicks_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Analytics_Product_Clicks_Var_Pop_Fields = {
+  __typename?: 'analytics_product_clicks_var_pop_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Analytics_Product_Clicks_Var_Samp_Fields = {
+  __typename?: 'analytics_product_clicks_var_samp_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Analytics_Product_Clicks_Variance_Fields = {
+  __typename?: 'analytics_product_clicks_variance_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** columns and relationships of "analytics.product_purchases" */
+export type Analytics_Product_Purchases = {
+  __typename?: 'analytics_product_purchases';
+  ID: Scalars['uuid']['output'];
+  amount: Scalars['Int']['output'];
+  browser: Scalars['String']['output'];
+  city: Scalars['String']['output'];
+  country: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  creatorID: Scalars['String']['output'];
+  date: Scalars['date']['output'];
+  device: Scalars['String']['output'];
+  isFree: Scalars['Boolean']['output'];
+  mixpanelDeviceID: Scalars['String']['output'];
+  mpInsertID: Scalars['String']['output'];
+  os: Scalars['String']['output'];
+  productID: Scalars['uuid']['output'];
+  productName: Scalars['String']['output'];
+  productType: Scalars['String']['output'];
+  referringDomain: Scalars['String']['output'];
+  region: Scalars['String']['output'];
+  screenHeight: Scalars['Int']['output'];
+  screenWidth: Scalars['Int']['output'];
+  url: Scalars['String']['output'];
+  viewedAt: Scalars['timestamptz']['output'];
+};
+
+/** aggregated selection of "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Aggregate = {
+  __typename?: 'analytics_product_purchases_aggregate';
+  aggregate?: Maybe<Analytics_Product_Purchases_Aggregate_Fields>;
+  nodes: Array<Analytics_Product_Purchases>;
+};
+
+/** aggregate fields of "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Aggregate_Fields = {
+  __typename?: 'analytics_product_purchases_aggregate_fields';
+  avg?: Maybe<Analytics_Product_Purchases_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Analytics_Product_Purchases_Max_Fields>;
+  min?: Maybe<Analytics_Product_Purchases_Min_Fields>;
+  stddev?: Maybe<Analytics_Product_Purchases_Stddev_Fields>;
+  stddev_pop?: Maybe<Analytics_Product_Purchases_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Analytics_Product_Purchases_Stddev_Samp_Fields>;
+  sum?: Maybe<Analytics_Product_Purchases_Sum_Fields>;
+  var_pop?: Maybe<Analytics_Product_Purchases_Var_Pop_Fields>;
+  var_samp?: Maybe<Analytics_Product_Purchases_Var_Samp_Fields>;
+  variance?: Maybe<Analytics_Product_Purchases_Variance_Fields>;
+};
+
+
+/** aggregate fields of "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Analytics_Product_Purchases_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Analytics_Product_Purchases_Avg_Fields = {
+  __typename?: 'analytics_product_purchases_avg_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "analytics.product_purchases". All fields are combined with a logical 'AND'. */
+export type Analytics_Product_Purchases_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Analytics_Product_Purchases_Bool_Exp>>;
+  _not?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
+  _or?: InputMaybe<Array<Analytics_Product_Purchases_Bool_Exp>>;
+  amount?: InputMaybe<Int_Comparison_Exp>;
+  browser?: InputMaybe<String_Comparison_Exp>;
+  city?: InputMaybe<String_Comparison_Exp>;
+  country?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
+  date?: InputMaybe<Date_Comparison_Exp>;
+  device?: InputMaybe<String_Comparison_Exp>;
+  isFree?: InputMaybe<Boolean_Comparison_Exp>;
+  mixpanelDeviceID?: InputMaybe<String_Comparison_Exp>;
+  mpInsertID?: InputMaybe<String_Comparison_Exp>;
+  os?: InputMaybe<String_Comparison_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  productName?: InputMaybe<String_Comparison_Exp>;
+  productType?: InputMaybe<String_Comparison_Exp>;
+  referringDomain?: InputMaybe<String_Comparison_Exp>;
+  region?: InputMaybe<String_Comparison_Exp>;
+  screenHeight?: InputMaybe<Int_Comparison_Exp>;
+  screenWidth?: InputMaybe<Int_Comparison_Exp>;
+  url?: InputMaybe<String_Comparison_Exp>;
+  viewedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "analytics.product_purchases" */
+export enum Analytics_Product_Purchases_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  ProductPurchasesPkey = 'product_purchases_pkey'
+}
+
+/** input type for incrementing numeric columns in table "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Inc_Input = {
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  isFree?: InputMaybe<Scalars['Boolean']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Analytics_Product_Purchases_Max_Fields = {
+  __typename?: 'analytics_product_purchases_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  amount?: Maybe<Scalars['Int']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Analytics_Product_Purchases_Min_Fields = {
+  __typename?: 'analytics_product_purchases_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  amount?: Maybe<Scalars['Int']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Mutation_Response = {
+  __typename?: 'analytics_product_purchases_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Analytics_Product_Purchases>;
+};
+
+/** on_conflict condition type for table "analytics.product_purchases" */
+export type Analytics_Product_Purchases_On_Conflict = {
+  constraint: Analytics_Product_Purchases_Constraint;
+  update_columns?: Array<Analytics_Product_Purchases_Update_Column>;
+  where?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "analytics.product_purchases". */
+export type Analytics_Product_Purchases_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  amount?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
+  city?: InputMaybe<Order_By>;
+  country?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
+  isFree?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  productName?: InputMaybe<Order_By>;
+  productType?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
+  viewedAt?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: analytics.product_purchases */
+export type Analytics_Product_Purchases_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "analytics.product_purchases" */
+export enum Analytics_Product_Purchases_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Amount = 'amount',
+  /** column name */
+  Browser = 'browser',
+  /** column name */
+  City = 'city',
+  /** column name */
+  Country = 'country',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Date = 'date',
+  /** column name */
+  Device = 'device',
+  /** column name */
+  IsFree = 'isFree',
+  /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  ProductName = 'productName',
+  /** column name */
+  ProductType = 'productType',
+  /** column name */
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  ViewedAt = 'viewedAt'
+}
+
+/** input type for updating data in table "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  isFree?: InputMaybe<Scalars['Boolean']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Analytics_Product_Purchases_Stddev_Fields = {
+  __typename?: 'analytics_product_purchases_stddev_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Analytics_Product_Purchases_Stddev_Pop_Fields = {
+  __typename?: 'analytics_product_purchases_stddev_pop_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Analytics_Product_Purchases_Stddev_Samp_Fields = {
+  __typename?: 'analytics_product_purchases_stddev_samp_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "analytics_product_purchases" */
+export type Analytics_Product_Purchases_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Analytics_Product_Purchases_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Analytics_Product_Purchases_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  isFree?: InputMaybe<Scalars['Boolean']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Analytics_Product_Purchases_Sum_Fields = {
+  __typename?: 'analytics_product_purchases_sum_fields';
+  amount?: Maybe<Scalars['Int']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+};
+
+/** update columns of table "analytics.product_purchases" */
+export enum Analytics_Product_Purchases_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Amount = 'amount',
+  /** column name */
+  Browser = 'browser',
+  /** column name */
+  City = 'city',
+  /** column name */
+  Country = 'country',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Date = 'date',
+  /** column name */
+  Device = 'device',
+  /** column name */
+  IsFree = 'isFree',
+  /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  ProductName = 'productName',
+  /** column name */
+  ProductType = 'productType',
+  /** column name */
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  ViewedAt = 'viewedAt'
+}
+
+export type Analytics_Product_Purchases_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Analytics_Product_Purchases_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Analytics_Product_Purchases_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Analytics_Product_Purchases_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Analytics_Product_Purchases_Var_Pop_Fields = {
+  __typename?: 'analytics_product_purchases_var_pop_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Analytics_Product_Purchases_Var_Samp_Fields = {
+  __typename?: 'analytics_product_purchases_var_samp_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Analytics_Product_Purchases_Variance_Fields = {
+  __typename?: 'analytics_product_purchases_variance_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
 /** columns and relationships of "analytics.product_views" */
 export type Analytics_Product_Views = {
   __typename?: 'analytics_product_views';
   ID: Scalars['uuid']['output'];
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['timestamptz']['output'];
   creatorID: Scalars['String']['output'];
   date: Scalars['date']['output'];
+  device?: Maybe<Scalars['String']['output']>;
+  durationSeconds?: Maybe<Scalars['Int']['output']>;
   ipAddress: Scalars['String']['output'];
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
   productID: Scalars['uuid']['output'];
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
   referrer?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
   userAgent: Scalars['String']['output'];
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
 
 /** aggregated selection of "analytics.product_views" */
@@ -1621,9 +2513,17 @@ export type Analytics_Product_Views_Aggregate_Bool_Exp_Count = {
 /** aggregate fields of "analytics.product_views" */
 export type Analytics_Product_Views_Aggregate_Fields = {
   __typename?: 'analytics_product_views_aggregate_fields';
+  avg?: Maybe<Analytics_Product_Views_Avg_Fields>;
   count: Scalars['Int']['output'];
   max?: Maybe<Analytics_Product_Views_Max_Fields>;
   min?: Maybe<Analytics_Product_Views_Min_Fields>;
+  stddev?: Maybe<Analytics_Product_Views_Stddev_Fields>;
+  stddev_pop?: Maybe<Analytics_Product_Views_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Analytics_Product_Views_Stddev_Samp_Fields>;
+  sum?: Maybe<Analytics_Product_Views_Sum_Fields>;
+  var_pop?: Maybe<Analytics_Product_Views_Var_Pop_Fields>;
+  var_samp?: Maybe<Analytics_Product_Views_Var_Samp_Fields>;
+  variance?: Maybe<Analytics_Product_Views_Variance_Fields>;
 };
 
 
@@ -1635,9 +2535,17 @@ export type Analytics_Product_Views_Aggregate_FieldsCountArgs = {
 
 /** order by aggregate values of table "analytics.product_views" */
 export type Analytics_Product_Views_Aggregate_Order_By = {
+  avg?: InputMaybe<Analytics_Product_Views_Avg_Order_By>;
   count?: InputMaybe<Order_By>;
   max?: InputMaybe<Analytics_Product_Views_Max_Order_By>;
   min?: InputMaybe<Analytics_Product_Views_Min_Order_By>;
+  stddev?: InputMaybe<Analytics_Product_Views_Stddev_Order_By>;
+  stddev_pop?: InputMaybe<Analytics_Product_Views_Stddev_Pop_Order_By>;
+  stddev_samp?: InputMaybe<Analytics_Product_Views_Stddev_Samp_Order_By>;
+  sum?: InputMaybe<Analytics_Product_Views_Sum_Order_By>;
+  var_pop?: InputMaybe<Analytics_Product_Views_Var_Pop_Order_By>;
+  var_samp?: InputMaybe<Analytics_Product_Views_Var_Samp_Order_By>;
+  variance?: InputMaybe<Analytics_Product_Views_Variance_Order_By>;
 };
 
 /** input type for inserting array relation for remote table "analytics.product_views" */
@@ -1647,19 +2555,50 @@ export type Analytics_Product_Views_Arr_Rel_Insert_Input = {
   on_conflict?: InputMaybe<Analytics_Product_Views_On_Conflict>;
 };
 
+/** aggregate avg on columns */
+export type Analytics_Product_Views_Avg_Fields = {
+  __typename?: 'analytics_product_views_avg_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by avg() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Avg_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+};
+
 /** Boolean expression to filter rows from the table "analytics.product_views". All fields are combined with a logical 'AND'. */
 export type Analytics_Product_Views_Bool_Exp = {
   ID?: InputMaybe<Uuid_Comparison_Exp>;
   _and?: InputMaybe<Array<Analytics_Product_Views_Bool_Exp>>;
   _not?: InputMaybe<Analytics_Product_Views_Bool_Exp>;
   _or?: InputMaybe<Array<Analytics_Product_Views_Bool_Exp>>;
+  browser?: InputMaybe<String_Comparison_Exp>;
+  city?: InputMaybe<String_Comparison_Exp>;
+  country?: InputMaybe<String_Comparison_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   creatorID?: InputMaybe<String_Comparison_Exp>;
   date?: InputMaybe<Date_Comparison_Exp>;
+  device?: InputMaybe<String_Comparison_Exp>;
+  durationSeconds?: InputMaybe<Int_Comparison_Exp>;
   ipAddress?: InputMaybe<String_Comparison_Exp>;
+  mixpanelDeviceID?: InputMaybe<String_Comparison_Exp>;
+  mpInsertID?: InputMaybe<String_Comparison_Exp>;
+  os?: InputMaybe<String_Comparison_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
+  productName?: InputMaybe<String_Comparison_Exp>;
+  productType?: InputMaybe<String_Comparison_Exp>;
   referrer?: InputMaybe<String_Comparison_Exp>;
+  referringDomain?: InputMaybe<String_Comparison_Exp>;
+  region?: InputMaybe<String_Comparison_Exp>;
+  screenHeight?: InputMaybe<Int_Comparison_Exp>;
+  screenWidth?: InputMaybe<Int_Comparison_Exp>;
+  url?: InputMaybe<String_Comparison_Exp>;
   userAgent?: InputMaybe<String_Comparison_Exp>;
+  viewedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
 };
 
 /** unique or primary key constraints on table "analytics.product_views" */
@@ -1668,66 +2607,153 @@ export enum Analytics_Product_Views_Constraint {
   ProductViewsPkey = 'product_views_pkey'
 }
 
+/** input type for incrementing numeric columns in table "analytics.product_views" */
+export type Analytics_Product_Views_Inc_Input = {
+  durationSeconds?: InputMaybe<Scalars['Int']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+};
+
 /** input type for inserting data into table "analytics.product_views" */
 export type Analytics_Product_Views_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  durationSeconds?: InputMaybe<Scalars['Int']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
   referrer?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
   userAgent?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
 
 /** aggregate max on columns */
 export type Analytics_Product_Views_Max_Fields = {
   __typename?: 'analytics_product_views_max_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID?: Maybe<Scalars['String']['output']>;
   date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
+  durationSeconds?: Maybe<Scalars['Int']['output']>;
   ipAddress?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
   referrer?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
   userAgent?: Maybe<Scalars['String']['output']>;
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
 
 /** order by max() on columns of table "analytics.product_views" */
 export type Analytics_Product_Views_Max_Order_By = {
   ID?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
+  city?: InputMaybe<Order_By>;
+  country?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
+  durationSeconds?: InputMaybe<Order_By>;
   ipAddress?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
+  productName?: InputMaybe<Order_By>;
+  productType?: InputMaybe<Order_By>;
   referrer?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
   userAgent?: InputMaybe<Order_By>;
+  viewedAt?: InputMaybe<Order_By>;
 };
 
 /** aggregate min on columns */
 export type Analytics_Product_Views_Min_Fields = {
   __typename?: 'analytics_product_views_min_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID?: Maybe<Scalars['String']['output']>;
   date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
+  durationSeconds?: Maybe<Scalars['Int']['output']>;
   ipAddress?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
   referrer?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
   userAgent?: Maybe<Scalars['String']['output']>;
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
 
 /** order by min() on columns of table "analytics.product_views" */
 export type Analytics_Product_Views_Min_Order_By = {
   ID?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
+  city?: InputMaybe<Order_By>;
+  country?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
+  durationSeconds?: InputMaybe<Order_By>;
   ipAddress?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
+  productName?: InputMaybe<Order_By>;
+  productType?: InputMaybe<Order_By>;
   referrer?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
   userAgent?: InputMaybe<Order_By>;
+  viewedAt?: InputMaybe<Order_By>;
 };
 
 /** response of any mutation on the table "analytics.product_views" */
@@ -1749,13 +2775,29 @@ export type Analytics_Product_Views_On_Conflict = {
 /** Ordering options when selecting data from "analytics.product_views". */
 export type Analytics_Product_Views_Order_By = {
   ID?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
+  city?: InputMaybe<Order_By>;
+  country?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
+  durationSeconds?: InputMaybe<Order_By>;
   ipAddress?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
+  productName?: InputMaybe<Order_By>;
+  productType?: InputMaybe<Order_By>;
   referrer?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
   userAgent?: InputMaybe<Order_By>;
+  viewedAt?: InputMaybe<Order_By>;
 };
 
 /** primary key columns input for table: analytics.product_views */
@@ -1768,31 +2810,124 @@ export enum Analytics_Product_Views_Select_Column {
   /** column name */
   Id = 'ID',
   /** column name */
+  Browser = 'browser',
+  /** column name */
+  City = 'city',
+  /** column name */
+  Country = 'country',
+  /** column name */
   CreatedAt = 'createdAt',
   /** column name */
   CreatorId = 'creatorID',
   /** column name */
   Date = 'date',
   /** column name */
+  Device = 'device',
+  /** column name */
+  DurationSeconds = 'durationSeconds',
+  /** column name */
   IpAddress = 'ipAddress',
+  /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
   /** column name */
   ProductId = 'productID',
   /** column name */
+  ProductName = 'productName',
+  /** column name */
+  ProductType = 'productType',
+  /** column name */
   Referrer = 'referrer',
   /** column name */
-  UserAgent = 'userAgent'
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  UserAgent = 'userAgent',
+  /** column name */
+  ViewedAt = 'viewedAt'
 }
 
 /** input type for updating data in table "analytics.product_views" */
 export type Analytics_Product_Views_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  durationSeconds?: InputMaybe<Scalars['Int']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
   referrer?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
   userAgent?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Analytics_Product_Views_Stddev_Fields = {
+  __typename?: 'analytics_product_views_stddev_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Stddev_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Analytics_Product_Views_Stddev_Pop_Fields = {
+  __typename?: 'analytics_product_views_stddev_pop_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_pop() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Stddev_Pop_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Analytics_Product_Views_Stddev_Samp_Fields = {
+  __typename?: 'analytics_product_views_stddev_samp_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_samp() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Stddev_Samp_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** Streaming cursor of the table "analytics_product_views" */
@@ -1806,13 +2941,44 @@ export type Analytics_Product_Views_Stream_Cursor_Input = {
 /** Initial value of the column from where the streaming should start */
 export type Analytics_Product_Views_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  durationSeconds?: InputMaybe<Scalars['Int']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
   referrer?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
   userAgent?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Analytics_Product_Views_Sum_Fields = {
+  __typename?: 'analytics_product_views_sum_fields';
+  durationSeconds?: Maybe<Scalars['Int']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+};
+
+/** order by sum() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Sum_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** update columns of table "analytics.product_views" */
@@ -1820,26 +2986,105 @@ export enum Analytics_Product_Views_Update_Column {
   /** column name */
   Id = 'ID',
   /** column name */
+  Browser = 'browser',
+  /** column name */
+  City = 'city',
+  /** column name */
+  Country = 'country',
+  /** column name */
   CreatedAt = 'createdAt',
   /** column name */
   CreatorId = 'creatorID',
   /** column name */
   Date = 'date',
   /** column name */
+  Device = 'device',
+  /** column name */
+  DurationSeconds = 'durationSeconds',
+  /** column name */
   IpAddress = 'ipAddress',
+  /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
   /** column name */
   ProductId = 'productID',
   /** column name */
+  ProductName = 'productName',
+  /** column name */
+  ProductType = 'productType',
+  /** column name */
   Referrer = 'referrer',
   /** column name */
-  UserAgent = 'userAgent'
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  UserAgent = 'userAgent',
+  /** column name */
+  ViewedAt = 'viewedAt'
 }
 
 export type Analytics_Product_Views_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Analytics_Product_Views_Inc_Input>;
   /** sets the columns of the filtered rows to the given values */
   _set?: InputMaybe<Analytics_Product_Views_Set_Input>;
   /** filter the rows which have to be updated */
   where: Analytics_Product_Views_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Analytics_Product_Views_Var_Pop_Fields = {
+  __typename?: 'analytics_product_views_var_pop_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_pop() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Var_Pop_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+};
+
+/** aggregate var_samp on columns */
+export type Analytics_Product_Views_Var_Samp_Fields = {
+  __typename?: 'analytics_product_views_var_samp_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_samp() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Var_Samp_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+};
+
+/** aggregate variance on columns */
+export type Analytics_Product_Views_Variance_Fields = {
+  __typename?: 'analytics_product_views_variance_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by variance() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Variance_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** columns and relationships of "analytics.store_metrics" */
@@ -7194,6 +8439,14 @@ export type Mutation_Root = {
   delete_analytics_monthly_store_metrics?: Maybe<Analytics_Monthly_Store_Metrics_Mutation_Response>;
   /** delete single row from the table: "analytics.monthly_store_metrics" */
   delete_analytics_monthly_store_metrics_by_pk?: Maybe<Analytics_Monthly_Store_Metrics>;
+  /** delete data from the table: "analytics.product_clicks" */
+  delete_analytics_product_clicks?: Maybe<Analytics_Product_Clicks_Mutation_Response>;
+  /** delete single row from the table: "analytics.product_clicks" */
+  delete_analytics_product_clicks_by_pk?: Maybe<Analytics_Product_Clicks>;
+  /** delete data from the table: "analytics.product_purchases" */
+  delete_analytics_product_purchases?: Maybe<Analytics_Product_Purchases_Mutation_Response>;
+  /** delete single row from the table: "analytics.product_purchases" */
+  delete_analytics_product_purchases_by_pk?: Maybe<Analytics_Product_Purchases>;
   /** delete data from the table: "analytics.product_views" */
   delete_analytics_product_views?: Maybe<Analytics_Product_Views_Mutation_Response>;
   /** delete single row from the table: "analytics.product_views" */
@@ -7346,6 +8599,14 @@ export type Mutation_Root = {
   insert_analytics_monthly_store_metrics?: Maybe<Analytics_Monthly_Store_Metrics_Mutation_Response>;
   /** insert a single row into the table: "analytics.monthly_store_metrics" */
   insert_analytics_monthly_store_metrics_one?: Maybe<Analytics_Monthly_Store_Metrics>;
+  /** insert data into the table: "analytics.product_clicks" */
+  insert_analytics_product_clicks?: Maybe<Analytics_Product_Clicks_Mutation_Response>;
+  /** insert a single row into the table: "analytics.product_clicks" */
+  insert_analytics_product_clicks_one?: Maybe<Analytics_Product_Clicks>;
+  /** insert data into the table: "analytics.product_purchases" */
+  insert_analytics_product_purchases?: Maybe<Analytics_Product_Purchases_Mutation_Response>;
+  /** insert a single row into the table: "analytics.product_purchases" */
+  insert_analytics_product_purchases_one?: Maybe<Analytics_Product_Purchases>;
   /** insert data into the table: "analytics.product_views" */
   insert_analytics_product_views?: Maybe<Analytics_Product_Views_Mutation_Response>;
   /** insert a single row into the table: "analytics.product_views" */
@@ -7516,6 +8777,18 @@ export type Mutation_Root = {
   update_analytics_monthly_store_metrics_by_pk?: Maybe<Analytics_Monthly_Store_Metrics>;
   /** update multiples rows of table: "analytics.monthly_store_metrics" */
   update_analytics_monthly_store_metrics_many?: Maybe<Array<Maybe<Analytics_Monthly_Store_Metrics_Mutation_Response>>>;
+  /** update data of the table: "analytics.product_clicks" */
+  update_analytics_product_clicks?: Maybe<Analytics_Product_Clicks_Mutation_Response>;
+  /** update single row of the table: "analytics.product_clicks" */
+  update_analytics_product_clicks_by_pk?: Maybe<Analytics_Product_Clicks>;
+  /** update multiples rows of table: "analytics.product_clicks" */
+  update_analytics_product_clicks_many?: Maybe<Array<Maybe<Analytics_Product_Clicks_Mutation_Response>>>;
+  /** update data of the table: "analytics.product_purchases" */
+  update_analytics_product_purchases?: Maybe<Analytics_Product_Purchases_Mutation_Response>;
+  /** update single row of the table: "analytics.product_purchases" */
+  update_analytics_product_purchases_by_pk?: Maybe<Analytics_Product_Purchases>;
+  /** update multiples rows of table: "analytics.product_purchases" */
+  update_analytics_product_purchases_many?: Maybe<Array<Maybe<Analytics_Product_Purchases_Mutation_Response>>>;
   /** update data of the table: "analytics.product_views" */
   update_analytics_product_views?: Maybe<Analytics_Product_Views_Mutation_Response>;
   /** update single row of the table: "analytics.product_views" */
@@ -7866,6 +9139,30 @@ export type Mutation_RootDelete_Analytics_Monthly_Store_MetricsArgs = {
 export type Mutation_RootDelete_Analytics_Monthly_Store_Metrics_By_PkArgs = {
   ID: Scalars['uuid']['input'];
   creatorID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Analytics_Product_ClicksArgs = {
+  where: Analytics_Product_Clicks_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Analytics_Product_Clicks_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Analytics_Product_PurchasesArgs = {
+  where: Analytics_Product_Purchases_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Analytics_Product_Purchases_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
 };
 
 
@@ -8331,6 +9628,34 @@ export type Mutation_RootInsert_Analytics_Monthly_Store_MetricsArgs = {
 export type Mutation_RootInsert_Analytics_Monthly_Store_Metrics_OneArgs = {
   object: Analytics_Monthly_Store_Metrics_Insert_Input;
   on_conflict?: InputMaybe<Analytics_Monthly_Store_Metrics_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Analytics_Product_ClicksArgs = {
+  objects: Array<Analytics_Product_Clicks_Insert_Input>;
+  on_conflict?: InputMaybe<Analytics_Product_Clicks_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Analytics_Product_Clicks_OneArgs = {
+  object: Analytics_Product_Clicks_Insert_Input;
+  on_conflict?: InputMaybe<Analytics_Product_Clicks_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Analytics_Product_PurchasesArgs = {
+  objects: Array<Analytics_Product_Purchases_Insert_Input>;
+  on_conflict?: InputMaybe<Analytics_Product_Purchases_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Analytics_Product_Purchases_OneArgs = {
+  object: Analytics_Product_Purchases_Insert_Input;
+  on_conflict?: InputMaybe<Analytics_Product_Purchases_On_Conflict>;
 };
 
 
@@ -8990,7 +10315,52 @@ export type Mutation_RootUpdate_Analytics_Monthly_Store_Metrics_ManyArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdate_Analytics_Product_ClicksArgs = {
+  _inc?: InputMaybe<Analytics_Product_Clicks_Inc_Input>;
+  _set?: InputMaybe<Analytics_Product_Clicks_Set_Input>;
+  where: Analytics_Product_Clicks_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Product_Clicks_By_PkArgs = {
+  _inc?: InputMaybe<Analytics_Product_Clicks_Inc_Input>;
+  _set?: InputMaybe<Analytics_Product_Clicks_Set_Input>;
+  pk_columns: Analytics_Product_Clicks_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Product_Clicks_ManyArgs = {
+  updates: Array<Analytics_Product_Clicks_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Product_PurchasesArgs = {
+  _inc?: InputMaybe<Analytics_Product_Purchases_Inc_Input>;
+  _set?: InputMaybe<Analytics_Product_Purchases_Set_Input>;
+  where: Analytics_Product_Purchases_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Product_Purchases_By_PkArgs = {
+  _inc?: InputMaybe<Analytics_Product_Purchases_Inc_Input>;
+  _set?: InputMaybe<Analytics_Product_Purchases_Set_Input>;
+  pk_columns: Analytics_Product_Purchases_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Product_Purchases_ManyArgs = {
+  updates: Array<Analytics_Product_Purchases_Updates>;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdate_Analytics_Product_ViewsArgs = {
+  _inc?: InputMaybe<Analytics_Product_Views_Inc_Input>;
   _set?: InputMaybe<Analytics_Product_Views_Set_Input>;
   where: Analytics_Product_Views_Bool_Exp;
 };
@@ -8998,6 +10368,7 @@ export type Mutation_RootUpdate_Analytics_Product_ViewsArgs = {
 
 /** mutation root */
 export type Mutation_RootUpdate_Analytics_Product_Views_By_PkArgs = {
+  _inc?: InputMaybe<Analytics_Product_Views_Inc_Input>;
   _set?: InputMaybe<Analytics_Product_Views_Set_Input>;
   pk_columns: Analytics_Product_Views_Pk_Columns_Input;
 };
@@ -12730,6 +14101,18 @@ export type Query_Root = {
   analytics_monthly_store_metrics_aggregate: Analytics_Monthly_Store_Metrics_Aggregate;
   /** fetch data from the table: "analytics.monthly_store_metrics" using primary key columns */
   analytics_monthly_store_metrics_by_pk?: Maybe<Analytics_Monthly_Store_Metrics>;
+  /** fetch data from the table: "analytics.product_clicks" */
+  analytics_product_clicks: Array<Analytics_Product_Clicks>;
+  /** fetch aggregated fields from the table: "analytics.product_clicks" */
+  analytics_product_clicks_aggregate: Analytics_Product_Clicks_Aggregate;
+  /** fetch data from the table: "analytics.product_clicks" using primary key columns */
+  analytics_product_clicks_by_pk?: Maybe<Analytics_Product_Clicks>;
+  /** fetch data from the table: "analytics.product_purchases" */
+  analytics_product_purchases: Array<Analytics_Product_Purchases>;
+  /** fetch aggregated fields from the table: "analytics.product_purchases" */
+  analytics_product_purchases_aggregate: Analytics_Product_Purchases_Aggregate;
+  /** fetch data from the table: "analytics.product_purchases" using primary key columns */
+  analytics_product_purchases_by_pk?: Maybe<Analytics_Product_Purchases>;
   /** fetch data from the table: "analytics.product_views" */
   analytics_product_views: Array<Analytics_Product_Views>;
   /** fetch aggregated fields from the table: "analytics.product_views" */
@@ -13032,6 +14415,52 @@ export type Query_RootAnalytics_Monthly_Store_Metrics_AggregateArgs = {
 export type Query_RootAnalytics_Monthly_Store_Metrics_By_PkArgs = {
   ID: Scalars['uuid']['input'];
   creatorID: Scalars['String']['input'];
+};
+
+
+export type Query_RootAnalytics_Product_ClicksArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Clicks_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+};
+
+
+export type Query_RootAnalytics_Product_Clicks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Clicks_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+};
+
+
+export type Query_RootAnalytics_Product_Clicks_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootAnalytics_Product_PurchasesArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Purchases_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Purchases_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
+};
+
+
+export type Query_RootAnalytics_Product_Purchases_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Purchases_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Purchases_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
+};
+
+
+export type Query_RootAnalytics_Product_Purchases_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
 };
 
 
@@ -16509,6 +17938,22 @@ export type Subscription_Root = {
   analytics_monthly_store_metrics_by_pk?: Maybe<Analytics_Monthly_Store_Metrics>;
   /** fetch data from the table in a streaming manner: "analytics.monthly_store_metrics" */
   analytics_monthly_store_metrics_stream: Array<Analytics_Monthly_Store_Metrics>;
+  /** fetch data from the table: "analytics.product_clicks" */
+  analytics_product_clicks: Array<Analytics_Product_Clicks>;
+  /** fetch aggregated fields from the table: "analytics.product_clicks" */
+  analytics_product_clicks_aggregate: Analytics_Product_Clicks_Aggregate;
+  /** fetch data from the table: "analytics.product_clicks" using primary key columns */
+  analytics_product_clicks_by_pk?: Maybe<Analytics_Product_Clicks>;
+  /** fetch data from the table in a streaming manner: "analytics.product_clicks" */
+  analytics_product_clicks_stream: Array<Analytics_Product_Clicks>;
+  /** fetch data from the table: "analytics.product_purchases" */
+  analytics_product_purchases: Array<Analytics_Product_Purchases>;
+  /** fetch aggregated fields from the table: "analytics.product_purchases" */
+  analytics_product_purchases_aggregate: Analytics_Product_Purchases_Aggregate;
+  /** fetch data from the table: "analytics.product_purchases" using primary key columns */
+  analytics_product_purchases_by_pk?: Maybe<Analytics_Product_Purchases>;
+  /** fetch data from the table in a streaming manner: "analytics.product_purchases" */
+  analytics_product_purchases_stream: Array<Analytics_Product_Purchases>;
   /** fetch data from the table: "analytics.product_views" */
   analytics_product_views: Array<Analytics_Product_Views>;
   /** fetch aggregated fields from the table: "analytics.product_views" */
@@ -16881,6 +18326,66 @@ export type Subscription_RootAnalytics_Monthly_Store_Metrics_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Analytics_Monthly_Store_Metrics_Stream_Cursor_Input>>;
   where?: InputMaybe<Analytics_Monthly_Store_Metrics_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Product_ClicksArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Clicks_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Product_Clicks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Clicks_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Product_Clicks_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootAnalytics_Product_Clicks_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Analytics_Product_Clicks_Stream_Cursor_Input>>;
+  where?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Product_PurchasesArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Purchases_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Purchases_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Product_Purchases_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Purchases_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Purchases_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Product_Purchases_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootAnalytics_Product_Purchases_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Analytics_Product_Purchases_Stream_Cursor_Input>>;
+  where?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
 };
 
 
@@ -18562,14 +20067,14 @@ export type GetProductQueryVariables = Exact<{
 
 export type GetProductQuery = { __typename?: 'query_root', store_products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number, timezone?: string | null } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }> };
 
-export type ProductViewFragment = { __typename?: 'ProductView', views: number, clicks: number, revenue: number, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } };
+export type ProductViewFragment = { __typename?: 'ProductView', views: number, clicks: number, revenue: number, totalPurchases: number, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } };
 
 export type GetProductViewsQueryVariables = Exact<{
   period: Scalars['Int']['input'];
 }>;
 
 
-export type GetProductViewsQuery = { __typename?: 'query_root', productViews: Array<{ __typename?: 'ProductView', views: number, clicks: number, revenue: number, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } }> };
+export type GetProductViewsQuery = { __typename?: 'query_root', productViews: Array<{ __typename?: 'ProductView', views: number, clicks: number, revenue: number, totalPurchases: number, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } }> };
 
 export type ProductWithTipsFragment = { __typename?: 'ProductWithTips', id: string, title: string, description: string, createdAt: any, updatedAt: any, tips?: Array<{ __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any }> | null };
 
@@ -18921,6 +20426,7 @@ export const ProductViewFragmentDoc = gql`
   views
   clicks
   revenue
+  totalPurchases
 }
     `;
 export const TipFragmentDoc = gql`
