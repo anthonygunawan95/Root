@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+
+	"github.com/99designs/gqlgen/graphql"
 )
 
 type AnalyticsContributor struct {
@@ -59,6 +61,14 @@ type CreateAnswerInput struct {
 	AnswerText string `json:"answerText"`
 }
 
+type CreateCalendarInput struct {
+	StartDate        string `json:"startDate"`
+	EndDate          string `json:"endDate"`
+	AvailabilityJSON JSON   `json:"availabilityJson"`
+	SlotDuration     int    `json:"slotDuration"`
+	Timezone         string `json:"timezone"`
+}
+
 type CreateCampaignUpdateInput struct {
 	CampaignID string `json:"campaignID"`
 	Title      string `json:"title"`
@@ -68,7 +78,6 @@ type CreateCampaignUpdateInput struct {
 type CreateFundraisingCampaignInput struct {
 	Title       string            `json:"title"`
 	Description string            `json:"description"`
-	ProductID   string            `json:"productID"`
 	GoalAmount  float64           `json:"goalAmount"`
 	ImageURL    *string           `json:"imageURL,omitempty"`
 	Deadline    *string           `json:"deadline,omitempty"`
@@ -84,8 +93,23 @@ type CreateFundraisingContributionInput struct {
 }
 
 type CreateLinkInput struct {
-	ProductID string `json:"productID"`
-	Link      string `json:"link"`
+	Link string `json:"link"`
+}
+
+type CreateProductInput struct {
+	Name             string          `json:"name"`
+	StoreID          string          `json:"storeID"`
+	ShortDescription *string         `json:"shortDescription,omitempty"`
+	Description      *string         `json:"description,omitempty"`
+	Price            *float64        `json:"price,omitempty"`
+	Type             string          `json:"type"`
+	Metadata         JSON            `json:"metadata,omitempty"`
+	Status           string          `json:"status"`
+	ImageURL         *graphql.Upload `json:"imageURL,omitempty"`
+	CtaText          *string         `json:"ctaText,omitempty"`
+	CtaEnabled       *bool           `json:"ctaEnabled,omitempty"`
+	Index            *int            `json:"index,omitempty"`
+	Discount         *int            `json:"discount,omitempty"`
 }
 
 type CreateTipInput struct {
@@ -274,6 +298,15 @@ type Tip struct {
 	UpdatedAt   string  `json:"updatedAt"`
 }
 
+type UpdateCalendarInput struct {
+	ProductID        string `json:"productID"`
+	StartDate        string `json:"startDate"`
+	EndDate          string `json:"endDate"`
+	AvailabilityJSON JSON   `json:"availabilityJson"`
+	SlotDuration     int    `json:"slotDuration"`
+	Timezone         string `json:"timezone"`
+}
+
 type UpdateFundraisingCampaignInput struct {
 	ID          string             `json:"id"`
 	Title       *string            `json:"title,omitempty"`
@@ -287,6 +320,20 @@ type UpdateFundraisingCampaignInput struct {
 type UpdateLinkInput struct {
 	ProductID string `json:"productID"`
 	Link      string `json:"link"`
+}
+
+type UpdateProductInput struct {
+	ID               string   `json:"ID"`
+	Name             *string  `json:"name,omitempty"`
+	ShortDescription *string  `json:"shortDescription,omitempty"`
+	Description      *string  `json:"description,omitempty"`
+	Price            *float64 `json:"price,omitempty"`
+	Discount         *int     `json:"discount,omitempty"`
+	Metadata         JSON     `json:"metadata,omitempty"`
+	Status           *string  `json:"status,omitempty"`
+	ImageURL         *string  `json:"imageURL,omitempty"`
+	CtaText          *string  `json:"ctaText,omitempty"`
+	CtaEnabled       *bool    `json:"ctaEnabled,omitempty"`
 }
 
 type UpdateStoreProfileInput struct {

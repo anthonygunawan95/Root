@@ -39,19 +39,21 @@ export const useCreateProduct = () => {
     try {
       const response = await _createProduct({
         variables: {
-          name,
-          storeId: storeID,
-          description,
-          shortDescription,
-          price,
-          discount,
-          metadata,
-          status,
-          imageUrl: imageURL,
-          ctaText,
-          ctaEnabled,
-          index,
-          type,
+          input: {
+            name,
+            storeID,
+            description,
+            shortDescription,
+            price,
+            discount,
+            metadata,
+            status,
+            imageURL,
+            ctaText,
+            ctaEnabled,
+            index,
+            type,
+          },
         },
       })
       return response.data?.createProduct

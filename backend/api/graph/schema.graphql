@@ -104,34 +104,8 @@ type Mutation {
 		slug: String!
 		categories: [String!]!
 	): Boolean!
-	createProduct(
-		name: String!
-		storeID: String!
-		shortDescription: String
-		description: String
-		price: Float
-		type: String!
-		metadata: JSON
-		status: String!
-		imageURL: Upload
-		ctaText: String
-		ctaEnabled: Boolean
-		index: Int
-		discount: Int
-	): Product!
-	updateProduct(
-		ID: String!
-		name: String
-		shortDescription: String
-		description: String
-		price: Float
-		discount: Int
-		metadata: JSON
-		status: String
-		imageURL: String
-		ctaText: String
-		ctaEnabled: Boolean
-	): Product!
+	createProduct(input: CreateProductInput!): Product!
+	updateProduct(input: UpdateProductInput!): Product!
 	updateProductStatus(ID: String!, status: String!): Boolean!
 	deleteProduct(ID: String!): Boolean!
 
@@ -150,27 +124,19 @@ type Mutation {
 
 	# calendar
 	buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
-	updateCalendarAvailability(
-		productID: String!
-		startDate: DateTime!
-		endDate: DateTime!
-		availabilityJson: JSON!
-		slotDuration: Int!
-		timezone: String!
-	): Boolean!
-	createCalendarAvailability(
-		productID: String!
-		startDate: DateTime!
-		endDate: DateTime!
-		availabilityJson: JSON!
-		slotDuration: Int!
-		timezone: String!
-	): Boolean!
 	updateCalendarBookingStatus(
 		bookingID: String!
 		status: String!
 		reasonRejected: String
 	): Boolean!
+	createCalendarProduct(
+		productInput: CreateProductInput!
+		calendarInput: CreateCalendarInput!
+	): Product!
+	updateCalendarProduct(
+		productInput: UpdateProductInput!
+		calendarInput: UpdateCalendarInput!
+	): Product!
 
 	# content
 	buyContent(productID: String!, email: String!): Boolean!
@@ -183,12 +149,6 @@ type Mutation {
 	updateQuestionPublicity(questionID: String!, isPublic: Boolean!): Boolean!
 
 	# fundraising
-	createFundraisingCampaign(
-		input: CreateFundraisingCampaignInput!
-	): FundraisingCampaign!
-	updateFundraisingCampaign(
-		input: UpdateFundraisingCampaignInput!
-	): FundraisingCampaign!
 	createFundraisingContribution(
 		input: CreateFundraisingContributionInput!
 	): FundraisingContribution!
@@ -197,13 +157,27 @@ type Mutation {
 		campaignID: String!
 		status: String!
 	): Boolean!
+	createFundraisingProduct(
+		productInput: CreateProductInput!
+		fundraisingInput: CreateFundraisingCampaignInput!
+	): Product!
+	updateFundraisingProduct(
+		productInput: UpdateProductInput!
+		fundraisingInput: UpdateFundraisingCampaignInput!
+	): Product!
 
 	# tips
 	createTip(input: CreateTipInput!): Boolean!
 
 	# product link
-	createLink(input: CreateLinkInput!): Boolean!
-	updateLink(input: UpdateLinkInput!): Boolean!
+	createLinkProduct(
+		productInput: CreateProductInput!
+		linkInput: CreateLinkInput!
+	): Product!
+	updateLinkProduct(
+		productInput: UpdateProductInput!
+		linkInput: UpdateLinkInput!
+	): Product!
 }
 
 type Category {
@@ -217,8 +191,54 @@ type StoreCategory {
 	category: String!
 }
 
+input CreateProductInput {
+	name: String!
+	storeID: String!
+	shortDescription: String
+	description: String
+	price: Float
+	type: String!
+	metadata: JSON
+	status: String!
+	imageURL: Upload
+	ctaText: String
+	ctaEnabled: Boolean
+	index: Int
+	discount: Int
+}
+
+input UpdateProductInput {
+	ID: String!
+	name: String
+	shortDescription: String
+	description: String
+	price: Float
+	discount: Int
+	metadata: JSON
+	status: String
+	imageURL: String
+	ctaText: String
+	ctaEnabled: Boolean
+}
+
+input CreateCalendarInput {
+	startDate: DateTime!
+	endDate: DateTime!
+	availabilityJson: JSON!
+	slotDuration: Int!
+	timezone: String!
+}
+
+input UpdateCalendarInput {
+	productID: String!
+	startDate: DateTime!
+	endDate: DateTime!
+	availabilityJson: JSON!
+	slotDuration: Int!
+	timezone: String!
+}
+
 input CreateLinkInput {
-	productID: ID!
 	link: String!
 }
 
@@ -333,7 +353,6 @@ input UpdateFundraisingCampaignInput {
 input CreateFundraisingCampaignInput {
 	title: String!
 	description: String!
-	productID: ID!
 	goalAmount: Float!
 	imageURL: String
 	deadline: DateTime

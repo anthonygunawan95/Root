@@ -1,29 +1,5 @@
-mutation UpdateProduct(
-  $id: String!
-  $ctaEnabled: Boolean
-  $ctaText: String
-  $shortDescription: String
-  $description: String
-  $imageUrl: String
-  $status: String
-  $metadata: JSON
-  $name: String
-  $price: Float
-  $discount: Int
-) {
-  updateProduct(
-    ID: $id
-    ctaEnabled: $ctaEnabled
-    ctaText: $ctaText
-    description: $description
-    imageURL: $imageUrl
-    status: $status
-    metadata: $metadata
-    name: $name
-    price: $price
-    discount: $discount
-    shortDescription: $shortDescription
-  ) {
+mutation UpdateProduct($input: UpdateProductInput!) {
+  updateProduct(input: $input) {
     ...Product
   }
 }

@@ -34,14 +34,14 @@ func (r *mutationResolver) CreateStore(ctx context.Context, name string, descrip
 }
 
 // CreateProduct is the resolver for the createProduct field.
-func (r *mutationResolver) CreateProduct(ctx context.Context, name string, storeID string, shortDescription *string, description *string, price *float64, typeArg string, metadata model.JSON, status string, imageURL *graphql.Upload, ctaText *string, ctaEnabled *bool, index *int, discount *int) (*model.Product, error) {
+func (r *mutationResolver) CreateProduct(ctx context.Context, input model.CreateProductInput) (*model.Product, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return nil, err
 	}
 
 	// check ownership
-	isOwner, err := r.store.IsOwner(ctx, storeID, u.UserID)
+	isOwner, err := r.store.IsOwner(ctx, input.StoreID, u.UserID)
 	if err != nil {
 		return nil, err
 	}
@@ -50,11 +50,11 @@ func (r *mutationResolver) CreateProduct(ctx context.Context, name string, store
 	}
 
 	// convert JSON to string
-	metadataBytes, err := json.Marshal(metadata)
+	metadataBytes, err := json.Marshal(input.Metadata)
 	if err != nil {
 		return nil, err
 	}
-	p, err := r.store.CreateProduct(ctx, storeID, name, shortDescription, description, price, typeArg, metadataBytes, nil, status, *ctaText, *ctaEnabled, discount)
+	p, err := r.store.CreateProduct(ctx, input.StoreID, input.Name, input.ShortDescription, input.Description, input.Price, input.Type, metadataBytes, nil, input.Status, *input.CtaText, *input.CtaEnabled, input.Discount)
 	if err != nil {
 		return nil, err
 	}
@@ -64,71 +64,19 @@ func (r *mutationResolver) CreateProduct(ctx context.Context, name string, store
 		Name:        p.Name,
 		Description: &p.Description.String,
 		Type:        model.ProductType(p.Type.ProductType),
-		Metadata:    metadata,
+		Metadata:    input.Metadata,
 		Status:      model.ProductStatus(p.Status),
 	}, nil
 }
 
 // UpdateProduct is the resolver for the updateProduct field.
-func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *string, shortDescription *string, description *string, price *float64, discount *int, metadata model.JSON, status *string, imageURL *string, ctaText *string, ctaEnabled *bool) (*model.Product, error) {
+func (r *mutationResolver) UpdateProduct(ctx context.Context, input model.UpdateProductInput) (*model.Product, error) {
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	// check ownership
-	isOwner, err := r.store.IsProductOwner(ctx, id, u.UserID)
-	if err != nil {
-		return nil, err
-	}
-	if !isOwner {
-		return nil, fmt.Errorf("user is not an owner")
-	}
-
-	// convert JSON to string
-	metadataBytes, err := json.Marshal(metadata)
-	if err != nil {
-		return nil, err
-	}
-	var (
-		nameVal             string
-		shortDescriptionVal string
-		descriptionVal      string
-		priceVal            float64
-		discountVal         int
-		imageURLVal         string
-		statusVal           string
-		ctaTextVal          string
-		ctaEnabledVal       bool
-	)
-	if name != nil {
-		nameVal = *name
-	}
-	if shortDescription != nil {
-		shortDescriptionVal = *shortDescription
-	}
-	if description != nil {
-		descriptionVal = *description
-	}
-	if price != nil {
-		priceVal = *price
-	}
-	if discount != nil {
-		discountVal = *discount
-	}
-	if imageURL != nil {
-		imageURLVal = *imageURL
-	}
-	if status != nil {
-		statusVal = *status
-	}
-	if ctaText != nil {
-		ctaTextVal = *ctaText
-	}
-	if ctaEnabled != nil {
-		ctaEnabledVal = *ctaEnabled
-	}
-	p, err := r.store.UpdateProduct(ctx, id, nameVal, shortDescriptionVal, descriptionVal, priceVal, metadataBytes, imageURLVal, statusVal, ctaTextVal, ctaEnabledVal, discountVal)
+	p, err := r.store.UpdateProduct(ctx, u.UserID, input)
 	if err != nil {
 		return nil, err
 	}
@@ -138,7 +86,7 @@ func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, name *s
 		Name:        p.Name,
 		Description: &p.Description.String,
 		Type:        model.ProductType(p.Type.ProductType),
-		Metadata:    metadata,
+		Metadata:    input.Metadata,
 		Status:      model.ProductStatus(p.Status),
 	}, nil
 }
@@ -399,109 +347,6 @@ func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, dat
 	return true, nil
 }
 
-// UpdateCalendarAvailability is the resolver for the updateCalendarAvailability field.
-func (r *mutationResolver) UpdateCalendarAvailability(ctx context.Context, productID string, startDate string, endDate string, availabilityJSON model.JSON, slotDuration int, timezone string) (bool, error) {
-	u, err := auth.UserFromContext(ctx)
-	if err != nil {
-		return false, err
-	}
-
-	// check if product exists
-	product, err := r.store.GetProduct(ctx, productID)
-	if err != nil {
-		return false, err
-	}
-
-	// check if owner
-	isOwner, err := r.store.IsProductOwner(ctx, productID, u.UserID)
-	if err != nil {
-		return false, err
-	}
-	if !isOwner {
-		return false, fmt.Errorf("user is not the owner")
-	}
-
-	// make sure product is "calendar" type
-	if model.ProductType(product.Type.ProductType) != model.ProductTypeCalendar {
-		return false, fmt.Errorf("product is not a calendar")
-	}
-
-	// convert JSON to string
-	availabilityBytes, err := json.Marshal(availabilityJSON)
-	if err != nil {
-		return false, err
-	}
-
-	// parse date string to time.Time
-	parsedStartDate, err := time.Parse(time.RFC3339, startDate)
-	if err != nil {
-		return false, fmt.Errorf("invalid date format: %v", err)
-	}
-
-	// parse date string to time.Time
-	parsedEndDate, err := time.Parse(time.RFC3339, endDate)
-	if err != nil {
-		return false, fmt.Errorf("invalid date format: %v", err)
-	}
-
-	// update availability
-	err = r.calendar.UpdateAvailability(ctx, productID, parsedStartDate, parsedEndDate, availabilityBytes, slotDuration, timezone)
-	if err != nil {
-		return false, err
-	}
-
-	return true, nil
-}
-
-// CreateCalendarAvailability is the resolver for the createCalendarAvailability field.
-func (r *mutationResolver) CreateCalendarAvailability(ctx context.Context, productID string, startDate string, endDate string, availabilityJSON model.JSON, slotDuration int, timezone string) (bool, error) {
-	u, err := auth.UserFromContext(ctx)
-	if err != nil {
-		return false, err
-	}
-
-	// check if product exists
-	_, err = r.store.GetProduct(ctx, productID)
-	if err != nil {
-		return false, err
-	}
-
-	// check if owner
-	isOwner, err := r.store.IsProductOwner(ctx, productID, u.UserID)
-	if err != nil {
-		return false, err
-	}
-	if !isOwner {
-		return false, fmt.Errorf("user is not the owner")
-	}
-
-	// convert JSON to string
-	availabilityBytes, err := json.Marshal(availabilityJSON)
-	if err != nil {
-		return false, err
-	}
-
-	// parse date string to time.Time
-	parsedStartDate, err := time.Parse(time.RFC3339, startDate)
-	if err != nil {
-		return false, fmt.Errorf("invalid date format: %v", err)
-	}
-
-	// parse date string to time.Time
-	parsedEndDate, err := time.Parse(time.RFC3339, endDate)
-	if err != nil {
-		return false, fmt.Errorf("invalid date format: %v", err)
-	}
-
-	// create calendar availability
-	err = r.calendar.CreateAvailability(ctx, productID, parsedStartDate, parsedEndDate, availabilityBytes, slotDuration, timezone)
-	if err != nil {
-		return false, err
-	}
-
-	return true, nil
-}
-
 // UpdateCalendarBookingStatus is the resolver for the updateCalendarBookingStatus field.
 func (r *mutationResolver) UpdateCalendarBookingStatus(ctx context.Context, bookingID string, status string, reasonRejected *string) (bool, error) {
 	// get user from context
@@ -517,6 +362,40 @@ func (r *mutationResolver) UpdateCalendarBookingStatus(ctx context.Context, book
 	}
 
 	return true, nil
+}
+
+// CreateCalendarProduct is the resolver for the createCalendarProduct field.
+func (r *mutationResolver) CreateCalendarProduct(ctx context.Context, productInput model.CreateProductInput, calendarInput model.CreateCalendarInput) (*model.Product, error) {
+	// get user
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// create calendar product
+	product, err := r.store.CreateCalendarProduct(ctx, u.UserID, productInput, calendarInput)
+	if err != nil {
+		return nil, err
+	}
+
+	return product, nil
+}
+
+// UpdateCalendarProduct is the resolver for the updateCalendarProduct field.
+func (r *mutationResolver) UpdateCalendarProduct(ctx context.Context, productInput model.UpdateProductInput, calendarInput model.UpdateCalendarInput) (*model.Product, error) {
+	// get user
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// update calendar product
+	product, err := r.store.UpdateCalendarProduct(ctx, u.UserID, productInput, calendarInput)
+	if err != nil {
+		return nil, err
+	}
+
+	return product, nil
 }
 
 // BuyContent is the resolver for the buyContent field.
@@ -693,118 +572,6 @@ func (r *mutationResolver) UpdateQuestionPublicity(ctx context.Context, question
 	return true, nil
 }
 
-// CreateFundraisingCampaign is the resolver for the createFundraisingCampaign field.
-func (r *mutationResolver) CreateFundraisingCampaign(ctx context.Context, input model.CreateFundraisingCampaignInput) (*model.FundraisingCampaign, error) {
-	// get user from context
-	u, err := auth.UserFromContext(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	// check if user is owner of product
-	isOwner, err := r.store.IsProductOwner(ctx, input.ProductID, u.UserID)
-	if err != nil {
-		return nil, err
-	}
-	if !isOwner {
-		return nil, fmt.Errorf("user is not the owner")
-	}
-
-	var parsedDate *time.Time
-	if input.Deadline != nil {
-		date, err := time.Parse(TimeFormat, *input.Deadline)
-		if err != nil {
-			return nil, fmt.Errorf("invalid date format: %v", err)
-		}
-		parsedDate = &date
-	}
-
-	var imageURL string
-	if input.ImageURL != nil {
-		imageURL = *input.ImageURL
-	}
-
-	campaign, err := r.fundraising.CreateFundraisingCampaign(ctx, input.Title, input.Description, int(input.GoalAmount), parsedDate, imageURL, string(input.Status), input.ProductID, u.UserID)
-	if err != nil {
-		return nil, err
-	}
-
-	var deadline *string
-	if campaign.Deadline.Valid {
-		d := TimestampToString(campaign.Deadline)
-		deadline = &d
-	}
-
-	return &model.FundraisingCampaign{
-		ID:          UUIDToString(campaign.ID),
-		Title:       campaign.Title,
-		Description: &campaign.Description,
-		GoalAmount:  float64(campaign.Amount),
-		Deadline:    deadline,
-		ImageURL:    &campaign.ImageURL.String,
-		ProductID:   UUIDToString(campaign.ProductID),
-		CreatedAt:   TimestampToString(campaign.CreatedAt),
-		UpdatedAt:   TimestampToString(campaign.UpdatedAt),
-	}, nil
-}
-
-// UpdateFundraisingCampaign is the resolver for the updateFundraisingCampaign field.
-func (r *mutationResolver) UpdateFundraisingCampaign(ctx context.Context, input model.UpdateFundraisingCampaignInput) (*model.FundraisingCampaign, error) {
-	// get user from context
-	u, err := auth.UserFromContext(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	// get product ID from fundraising ID
-	fundraising, err := r.fundraising.GetFundraisingCampaign(ctx, input.ID)
-	if err != nil {
-		return nil, err
-	}
-
-	// check if user is owner of product
-	isOwner, err := r.store.IsProductOwner(ctx, UUIDToString(fundraising.ProductID), u.UserID)
-	if err != nil {
-		return nil, err
-	}
-	if !isOwner {
-		return nil, fmt.Errorf("user is not the owner")
-	}
-
-	// update fundraising campaign
-	var parsedDate *time.Time
-	if input.Deadline != nil {
-		date, err := time.Parse(TimeFormat, *input.Deadline)
-		if err != nil {
-			return nil, fmt.Errorf("invalid date format: %v", err)
-		}
-		parsedDate = &date
-	}
-
-	campaign, err := r.fundraising.UpdateFundraisingCampaign(ctx, input.ID, *input.Title, *input.Description, int(*input.GoalAmount), parsedDate, *input.ImageURL, string(*input.Status), UUIDToString(fundraising.ProductID), u.UserID)
-	if err != nil {
-		return nil, err
-	}
-
-	var deadline *string
-	if campaign.Deadline.Valid {
-		d := TimestampToString(campaign.Deadline)
-		deadline = &d
-	}
-
-	return &model.FundraisingCampaign{
-		ID:          UUIDToString(campaign.ID),
-		Title:       campaign.Title,
-		Description: &campaign.Description,
-		GoalAmount:  float64(campaign.Amount),
-		Deadline:    deadline,
-		ImageURL:    &campaign.ImageURL.String,
-		ProductID:   UUIDToString(campaign.ProductID),
-		CreatedAt:   TimestampToString(campaign.CreatedAt),
-		UpdatedAt:   TimestampToString(campaign.UpdatedAt),
-	}, nil
-}
-
 // CreateFundraisingContribution is the resolver for the createFundraisingContribution field.
 func (r *mutationResolver) CreateFundraisingContribution(ctx context.Context, input model.CreateFundraisingContributionInput) (*model.FundraisingContribution, error) {
 	// get fundraisign campaign
@@ -878,6 +645,40 @@ func (r *mutationResolver) UpdateFundraisingCampaignStatus(ctx context.Context, 
 	return true, nil
 }
 
+// CreateFundraisingProduct is the resolver for the createFundraisingProduct field.
+func (r *mutationResolver) CreateFundraisingProduct(ctx context.Context, productInput model.CreateProductInput, fundraisingInput model.CreateFundraisingCampaignInput) (*model.Product, error) {
+	// get user
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// update calendar product
+	product, err := r.store.CreateFundraisingProduct(ctx, u.UserID, productInput, fundraisingInput)
+	if err != nil {
+		return nil, err
+	}
+
+	return product, nil
+}
+
+// UpdateFundraisingProduct is the resolver for the updateFundraisingProduct field.
+func (r *mutationResolver) UpdateFundraisingProduct(ctx context.Context, productInput model.UpdateProductInput, fundraisingInput model.UpdateFundraisingCampaignInput) (*model.Product, error) {
+	// get user
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// update calendar product
+	product, err := r.store.UpdateFundraisingProduct(ctx, u.UserID, productInput, fundraisingInput)
+	if err != nil {
+		return nil, err
+	}
+
+	return product, nil
+}
+
 // CreateTip is the resolver for the createTip field.
 func (r *mutationResolver) CreateTip(ctx context.Context, input model.CreateTipInput) (bool, error) {
 	// find creator ID from product ID
@@ -911,62 +712,38 @@ func (r *mutationResolver) CreateTip(ctx context.Context, input model.CreateTipI
 	return true, nil
 }
 
-// CreateLink is the resolver for the createLink field.
-func (r *mutationResolver) CreateLink(ctx context.Context, input model.CreateLinkInput) (bool, error) {
-	// user from context
+// CreateLinkProduct is the resolver for the createLinkProduct field.
+func (r *mutationResolver) CreateLinkProduct(ctx context.Context, productInput model.CreateProductInput, linkInput model.CreateLinkInput) (*model.Product, error) {
+	// get user
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
 
-	// get product
-	product, err := r.store.GetProduct(ctx, input.ProductID)
+	// create link product
+	product, err := r.store.CreateLinkProduct(ctx, u.UserID, productInput, linkInput)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
 
-	// check if user is owner of product
-	isOwner, err := r.store.IsProductOwner(ctx, UUIDToString(product.ID), u.UserID)
-	if err != nil {
-		return false, err
-	}
-	if !isOwner {
-		return false, fmt.Errorf("user is not the owner")
-	}
-
-	// create link
-	err = r.link.CreateLink(ctx, input.ProductID, input.Link)
-	if err != nil {
-		return false, err
-	}
-
-	return true, nil
+	return product, nil
 }
 
-// UpdateLink is the resolver for the updateLink field.
-func (r *mutationResolver) UpdateLink(ctx context.Context, input model.UpdateLinkInput) (bool, error) {
-	// get user from context
+// UpdateLinkProduct is the resolver for the updateLinkProduct field.
+func (r *mutationResolver) UpdateLinkProduct(ctx context.Context, productInput model.UpdateProductInput, linkInput model.UpdateLinkInput) (*model.Product, error) {
+	// get user
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
 
-	// check if user is owner of product
-	isOwner, err := r.store.IsProductOwner(ctx, input.ProductID, u.UserID)
+	// update link product
+	product, err := r.store.UpdateLinkProduct(ctx, u.UserID, productInput, linkInput)
 	if err != nil {
-		return false, err
-	}
-	if !isOwner {
-		return false, fmt.Errorf("user is not the owner")
+		return nil, err
 	}
 
-	// update link
-	err = r.link.UpdateLink(ctx, input.ProductID, input.Link)
-	if err != nil {
-		return false, err
-	}
-
-	return true, nil
+	return product, nil
 }
 
 // Ping is the resolver for the ping field.

@@ -32,16 +32,18 @@ export const useUpdateProduct = () => {
     try {
       const response = await _updateProduct({
         variables: {
-          id,
-          name,
-          description,
-          shortDescription,
-          price,
-          discount,
-          status,
-          imageUrl: imageURL,
-          ctaEnabled,
-          ctaText,
+          input: {
+            ID: id,
+            name,
+            description,
+            shortDescription,
+            price,
+            discount,
+            status,
+            imageURL,
+            ctaEnabled,
+            ctaText,
+          },
         },
       })
       return response.data?.updateProduct

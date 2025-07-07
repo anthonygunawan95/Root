@@ -22,7 +22,7 @@ export default function AddProductPage() {
     onError: (error) => {
       toast({
         title: 'Error creating product',
-        description: error.message,
+        description: 'Please try again',
       })
     },
   })

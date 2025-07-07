@@ -105,6 +105,14 @@ export type CreateAnswerInput = {
   questionID: Scalars['ID']['input'];
 };
 
+export type CreateCalendarInput = {
+  availabilityJson: Scalars['JSON']['input'];
+  endDate: Scalars['DateTime']['input'];
+  slotDuration: Scalars['Int']['input'];
+  startDate: Scalars['DateTime']['input'];
+  timezone: Scalars['String']['input'];
+};
+
 export type CreateCampaignUpdateInput = {
   campaignID: Scalars['ID']['input'];
   content: Scalars['String']['input'];
@@ -116,7 +124,6 @@ export type CreateFundraisingCampaignInput = {
   description: Scalars['String']['input'];
   goalAmount: Scalars['Float']['input'];
   imageURL?: InputMaybe<Scalars['String']['input']>;
-  productID: Scalars['ID']['input'];
   status: FundraisingStatus;
   title: Scalars['String']['input'];
 };
@@ -131,7 +138,22 @@ export type CreateFundraisingContributionInput = {
 
 export type CreateLinkInput = {
   link: Scalars['String']['input'];
-  productID: Scalars['ID']['input'];
+};
+
+export type CreateProductInput = {
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  discount?: InputMaybe<Scalars['Int']['input']>;
+  imageURL?: InputMaybe<Scalars['Upload']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
+  metadata?: InputMaybe<Scalars['JSON']['input']>;
+  name: Scalars['String']['input'];
+  price?: InputMaybe<Scalars['Float']['input']>;
+  shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status: Scalars['String']['input'];
+  storeID: Scalars['String']['input'];
+  type: Scalars['String']['input'];
 };
 
 export type CreateTipInput = {
@@ -212,21 +234,21 @@ export type Mutation = {
   buyMeeting: Scalars['Boolean']['output'];
   buyQnA: Scalars['Boolean']['output'];
   createAnswer: Answer;
-  createCalendarAvailability: Scalars['Boolean']['output'];
+  createCalendarProduct: Product;
   createCampaignUpdate: CampaignUpdate;
-  createFundraisingCampaign: FundraisingCampaign;
   createFundraisingContribution: FundraisingContribution;
-  createLink: Scalars['Boolean']['output'];
+  createFundraisingProduct: Product;
+  createLinkProduct: Product;
   createProduct: Product;
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   rejectQuestion: Question;
-  updateCalendarAvailability: Scalars['Boolean']['output'];
   updateCalendarBookingStatus: Scalars['Boolean']['output'];
-  updateFundraisingCampaign: FundraisingCampaign;
+  updateCalendarProduct: Product;
   updateFundraisingCampaignStatus: Scalars['Boolean']['output'];
-  updateLink: Scalars['Boolean']['output'];
+  updateFundraisingProduct: Product;
+  updateLinkProduct: Product;
   updateProduct: Product;
   updateProductStatus: Scalars['Boolean']['output'];
   updateQuestionPublicity: Scalars['Boolean']['output'];
@@ -260,13 +282,9 @@ export type MutationCreateAnswerArgs = {
 };
 
 
-export type MutationCreateCalendarAvailabilityArgs = {
-  availabilityJson: Scalars['JSON']['input'];
-  endDate: Scalars['DateTime']['input'];
-  productID: Scalars['String']['input'];
-  slotDuration: Scalars['Int']['input'];
-  startDate: Scalars['DateTime']['input'];
-  timezone: Scalars['String']['input'];
+export type MutationCreateCalendarProductArgs = {
+  calendarInput: CreateCalendarInput;
+  productInput: CreateProductInput;
 };
 
 
@@ -275,35 +293,25 @@ export type MutationCreateCampaignUpdateArgs = {
 };
 
 
-export type MutationCreateFundraisingCampaignArgs = {
-  input: CreateFundraisingCampaignInput;
-};
-
-
 export type MutationCreateFundraisingContributionArgs = {
   input: CreateFundraisingContributionInput;
 };
 
 
-export type MutationCreateLinkArgs = {
-  input: CreateLinkInput;
+export type MutationCreateFundraisingProductArgs = {
+  fundraisingInput: CreateFundraisingCampaignInput;
+  productInput: CreateProductInput;
+};
+
+
+export type MutationCreateLinkProductArgs = {
+  linkInput: CreateLinkInput;
+  productInput: CreateProductInput;
 };
 
 
 export type MutationCreateProductArgs = {
-  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  ctaText?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  discount?: InputMaybe<Scalars['Int']['input']>;
-  imageURL?: InputMaybe<Scalars['Upload']['input']>;
-  index?: InputMaybe<Scalars['Int']['input']>;
-  metadata?: InputMaybe<Scalars['JSON']['input']>;
-  name: Scalars['String']['input'];
-  price?: InputMaybe<Scalars['Float']['input']>;
-  shortDescription?: InputMaybe<Scalars['String']['input']>;
-  status: Scalars['String']['input'];
-  storeID: Scalars['String']['input'];
-  type: Scalars['String']['input'];
+  input: CreateProductInput;
 };
 
 
@@ -330,16 +338,6 @@ export type MutationRejectQuestionArgs = {
 };
 
 
-export type MutationUpdateCalendarAvailabilityArgs = {
-  availabilityJson: Scalars['JSON']['input'];
-  endDate: Scalars['DateTime']['input'];
-  productID: Scalars['String']['input'];
-  slotDuration: Scalars['Int']['input'];
-  startDate: Scalars['DateTime']['input'];
-  timezone: Scalars['String']['input'];
-};
-
-
 export type MutationUpdateCalendarBookingStatusArgs = {
   bookingID: Scalars['String']['input'];
   reasonRejected?: InputMaybe<Scalars['String']['input']>;
@@ -347,8 +345,9 @@ export type MutationUpdateCalendarBookingStatusArgs = {
 };
 
 
-export type MutationUpdateFundraisingCampaignArgs = {
-  input: UpdateFundraisingCampaignInput;
+export type MutationUpdateCalendarProductArgs = {
+  calendarInput: UpdateCalendarInput;
+  productInput: UpdateProductInput;
 };
 
 
@@ -358,23 +357,20 @@ export type MutationUpdateFundraisingCampaignStatusArgs = {
 };
 
 
-export type MutationUpdateLinkArgs = {
-  input: UpdateLinkInput;
+export type MutationUpdateFundraisingProductArgs = {
+  fundraisingInput: UpdateFundraisingCampaignInput;
+  productInput: UpdateProductInput;
+};
+
+
+export type MutationUpdateLinkProductArgs = {
+  linkInput: UpdateLinkInput;
+  productInput: UpdateProductInput;
 };
 
 
 export type MutationUpdateProductArgs = {
-  ID: Scalars['String']['input'];
-  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  ctaText?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  discount?: InputMaybe<Scalars['Int']['input']>;
-  imageURL?: InputMaybe<Scalars['String']['input']>;
-  metadata?: InputMaybe<Scalars['JSON']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  price?: InputMaybe<Scalars['Float']['input']>;
-  shortDescription?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<Scalars['String']['input']>;
+  input: UpdateProductInput;
 };
 
 
@@ -711,6 +707,15 @@ export type Tip = {
   youtubeURL?: Maybe<Scalars['String']['output']>;
 };
 
+export type UpdateCalendarInput = {
+  availabilityJson: Scalars['JSON']['input'];
+  endDate: Scalars['DateTime']['input'];
+  productID: Scalars['String']['input'];
+  slotDuration: Scalars['Int']['input'];
+  startDate: Scalars['DateTime']['input'];
+  timezone: Scalars['String']['input'];
+};
+
 export type UpdateFundraisingCampaignInput = {
   deadline?: InputMaybe<Scalars['DateTime']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
@@ -724,6 +729,20 @@ export type UpdateFundraisingCampaignInput = {
 export type UpdateLinkInput = {
   link: Scalars['String']['input'];
   productID: Scalars['ID']['input'];
+};
+
+export type UpdateProductInput = {
+  ID: Scalars['String']['input'];
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  discount?: InputMaybe<Scalars['Int']['input']>;
+  imageURL?: InputMaybe<Scalars['String']['input']>;
+  metadata?: InputMaybe<Scalars['JSON']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  price?: InputMaybe<Scalars['Float']['input']>;
+  shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateStoreProfileInput = {
@@ -1587,17 +1606,908 @@ export type Analytics_Monthly_Store_Metrics_Variance_Fields = {
   year?: Maybe<Scalars['Float']['output']>;
 };
 
+/** columns and relationships of "analytics.product_clicks" */
+export type Analytics_Product_Clicks = {
+  __typename?: 'analytics_product_clicks';
+  ID: Scalars['uuid']['output'];
+  browser: Scalars['String']['output'];
+  city: Scalars['String']['output'];
+  country: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  creatorID: Scalars['String']['output'];
+  date: Scalars['date']['output'];
+  device: Scalars['String']['output'];
+  mixpanelDeviceID: Scalars['String']['output'];
+  mpInsertID: Scalars['String']['output'];
+  os: Scalars['String']['output'];
+  productID: Scalars['uuid']['output'];
+  productName: Scalars['String']['output'];
+  productType: Scalars['String']['output'];
+  referringDomain: Scalars['String']['output'];
+  region: Scalars['String']['output'];
+  screenHeight: Scalars['Int']['output'];
+  screenWidth: Scalars['Int']['output'];
+  url: Scalars['String']['output'];
+  viewedAt: Scalars['timestamptz']['output'];
+};
+
+/** aggregated selection of "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Aggregate = {
+  __typename?: 'analytics_product_clicks_aggregate';
+  aggregate?: Maybe<Analytics_Product_Clicks_Aggregate_Fields>;
+  nodes: Array<Analytics_Product_Clicks>;
+};
+
+/** aggregate fields of "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Aggregate_Fields = {
+  __typename?: 'analytics_product_clicks_aggregate_fields';
+  avg?: Maybe<Analytics_Product_Clicks_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Analytics_Product_Clicks_Max_Fields>;
+  min?: Maybe<Analytics_Product_Clicks_Min_Fields>;
+  stddev?: Maybe<Analytics_Product_Clicks_Stddev_Fields>;
+  stddev_pop?: Maybe<Analytics_Product_Clicks_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Analytics_Product_Clicks_Stddev_Samp_Fields>;
+  sum?: Maybe<Analytics_Product_Clicks_Sum_Fields>;
+  var_pop?: Maybe<Analytics_Product_Clicks_Var_Pop_Fields>;
+  var_samp?: Maybe<Analytics_Product_Clicks_Var_Samp_Fields>;
+  variance?: Maybe<Analytics_Product_Clicks_Variance_Fields>;
+};
+
+
+/** aggregate fields of "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Analytics_Product_Clicks_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Analytics_Product_Clicks_Avg_Fields = {
+  __typename?: 'analytics_product_clicks_avg_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "analytics.product_clicks". All fields are combined with a logical 'AND'. */
+export type Analytics_Product_Clicks_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Analytics_Product_Clicks_Bool_Exp>>;
+  _not?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+  _or?: InputMaybe<Array<Analytics_Product_Clicks_Bool_Exp>>;
+  browser?: InputMaybe<String_Comparison_Exp>;
+  city?: InputMaybe<String_Comparison_Exp>;
+  country?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
+  date?: InputMaybe<Date_Comparison_Exp>;
+  device?: InputMaybe<String_Comparison_Exp>;
+  mixpanelDeviceID?: InputMaybe<String_Comparison_Exp>;
+  mpInsertID?: InputMaybe<String_Comparison_Exp>;
+  os?: InputMaybe<String_Comparison_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  productName?: InputMaybe<String_Comparison_Exp>;
+  productType?: InputMaybe<String_Comparison_Exp>;
+  referringDomain?: InputMaybe<String_Comparison_Exp>;
+  region?: InputMaybe<String_Comparison_Exp>;
+  screenHeight?: InputMaybe<Int_Comparison_Exp>;
+  screenWidth?: InputMaybe<Int_Comparison_Exp>;
+  url?: InputMaybe<String_Comparison_Exp>;
+  viewedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "analytics.product_clicks" */
+export enum Analytics_Product_Clicks_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  ProductClicksPkey = 'product_clicks_pkey'
+}
+
+/** input type for incrementing numeric columns in table "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Inc_Input = {
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Analytics_Product_Clicks_Max_Fields = {
+  __typename?: 'analytics_product_clicks_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Analytics_Product_Clicks_Min_Fields = {
+  __typename?: 'analytics_product_clicks_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Mutation_Response = {
+  __typename?: 'analytics_product_clicks_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Analytics_Product_Clicks>;
+};
+
+/** on_conflict condition type for table "analytics.product_clicks" */
+export type Analytics_Product_Clicks_On_Conflict = {
+  constraint: Analytics_Product_Clicks_Constraint;
+  update_columns?: Array<Analytics_Product_Clicks_Update_Column>;
+  where?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "analytics.product_clicks". */
+export type Analytics_Product_Clicks_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
+  city?: InputMaybe<Order_By>;
+  country?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  productName?: InputMaybe<Order_By>;
+  productType?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
+  viewedAt?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: analytics.product_clicks */
+export type Analytics_Product_Clicks_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "analytics.product_clicks" */
+export enum Analytics_Product_Clicks_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Browser = 'browser',
+  /** column name */
+  City = 'city',
+  /** column name */
+  Country = 'country',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Date = 'date',
+  /** column name */
+  Device = 'device',
+  /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  ProductName = 'productName',
+  /** column name */
+  ProductType = 'productType',
+  /** column name */
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  ViewedAt = 'viewedAt'
+}
+
+/** input type for updating data in table "analytics.product_clicks" */
+export type Analytics_Product_Clicks_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Analytics_Product_Clicks_Stddev_Fields = {
+  __typename?: 'analytics_product_clicks_stddev_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Analytics_Product_Clicks_Stddev_Pop_Fields = {
+  __typename?: 'analytics_product_clicks_stddev_pop_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Analytics_Product_Clicks_Stddev_Samp_Fields = {
+  __typename?: 'analytics_product_clicks_stddev_samp_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "analytics_product_clicks" */
+export type Analytics_Product_Clicks_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Analytics_Product_Clicks_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Analytics_Product_Clicks_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Analytics_Product_Clicks_Sum_Fields = {
+  __typename?: 'analytics_product_clicks_sum_fields';
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+};
+
+/** update columns of table "analytics.product_clicks" */
+export enum Analytics_Product_Clicks_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Browser = 'browser',
+  /** column name */
+  City = 'city',
+  /** column name */
+  Country = 'country',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Date = 'date',
+  /** column name */
+  Device = 'device',
+  /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  ProductName = 'productName',
+  /** column name */
+  ProductType = 'productType',
+  /** column name */
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  ViewedAt = 'viewedAt'
+}
+
+export type Analytics_Product_Clicks_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Analytics_Product_Clicks_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Analytics_Product_Clicks_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Analytics_Product_Clicks_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Analytics_Product_Clicks_Var_Pop_Fields = {
+  __typename?: 'analytics_product_clicks_var_pop_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Analytics_Product_Clicks_Var_Samp_Fields = {
+  __typename?: 'analytics_product_clicks_var_samp_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Analytics_Product_Clicks_Variance_Fields = {
+  __typename?: 'analytics_product_clicks_variance_fields';
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** columns and relationships of "analytics.product_purchases" */
+export type Analytics_Product_Purchases = {
+  __typename?: 'analytics_product_purchases';
+  ID: Scalars['uuid']['output'];
+  amount: Scalars['Int']['output'];
+  browser: Scalars['String']['output'];
+  city: Scalars['String']['output'];
+  country: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  creatorID: Scalars['String']['output'];
+  date: Scalars['date']['output'];
+  device: Scalars['String']['output'];
+  isFree: Scalars['Boolean']['output'];
+  mixpanelDeviceID: Scalars['String']['output'];
+  mpInsertID: Scalars['String']['output'];
+  os: Scalars['String']['output'];
+  productID: Scalars['uuid']['output'];
+  productName: Scalars['String']['output'];
+  productType: Scalars['String']['output'];
+  referringDomain: Scalars['String']['output'];
+  region: Scalars['String']['output'];
+  screenHeight: Scalars['Int']['output'];
+  screenWidth: Scalars['Int']['output'];
+  url: Scalars['String']['output'];
+  viewedAt: Scalars['timestamptz']['output'];
+};
+
+/** aggregated selection of "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Aggregate = {
+  __typename?: 'analytics_product_purchases_aggregate';
+  aggregate?: Maybe<Analytics_Product_Purchases_Aggregate_Fields>;
+  nodes: Array<Analytics_Product_Purchases>;
+};
+
+/** aggregate fields of "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Aggregate_Fields = {
+  __typename?: 'analytics_product_purchases_aggregate_fields';
+  avg?: Maybe<Analytics_Product_Purchases_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Analytics_Product_Purchases_Max_Fields>;
+  min?: Maybe<Analytics_Product_Purchases_Min_Fields>;
+  stddev?: Maybe<Analytics_Product_Purchases_Stddev_Fields>;
+  stddev_pop?: Maybe<Analytics_Product_Purchases_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Analytics_Product_Purchases_Stddev_Samp_Fields>;
+  sum?: Maybe<Analytics_Product_Purchases_Sum_Fields>;
+  var_pop?: Maybe<Analytics_Product_Purchases_Var_Pop_Fields>;
+  var_samp?: Maybe<Analytics_Product_Purchases_Var_Samp_Fields>;
+  variance?: Maybe<Analytics_Product_Purchases_Variance_Fields>;
+};
+
+
+/** aggregate fields of "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Analytics_Product_Purchases_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Analytics_Product_Purchases_Avg_Fields = {
+  __typename?: 'analytics_product_purchases_avg_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "analytics.product_purchases". All fields are combined with a logical 'AND'. */
+export type Analytics_Product_Purchases_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Analytics_Product_Purchases_Bool_Exp>>;
+  _not?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
+  _or?: InputMaybe<Array<Analytics_Product_Purchases_Bool_Exp>>;
+  amount?: InputMaybe<Int_Comparison_Exp>;
+  browser?: InputMaybe<String_Comparison_Exp>;
+  city?: InputMaybe<String_Comparison_Exp>;
+  country?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  creatorID?: InputMaybe<String_Comparison_Exp>;
+  date?: InputMaybe<Date_Comparison_Exp>;
+  device?: InputMaybe<String_Comparison_Exp>;
+  isFree?: InputMaybe<Boolean_Comparison_Exp>;
+  mixpanelDeviceID?: InputMaybe<String_Comparison_Exp>;
+  mpInsertID?: InputMaybe<String_Comparison_Exp>;
+  os?: InputMaybe<String_Comparison_Exp>;
+  productID?: InputMaybe<Uuid_Comparison_Exp>;
+  productName?: InputMaybe<String_Comparison_Exp>;
+  productType?: InputMaybe<String_Comparison_Exp>;
+  referringDomain?: InputMaybe<String_Comparison_Exp>;
+  region?: InputMaybe<String_Comparison_Exp>;
+  screenHeight?: InputMaybe<Int_Comparison_Exp>;
+  screenWidth?: InputMaybe<Int_Comparison_Exp>;
+  url?: InputMaybe<String_Comparison_Exp>;
+  viewedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "analytics.product_purchases" */
+export enum Analytics_Product_Purchases_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  ProductPurchasesPkey = 'product_purchases_pkey'
+}
+
+/** input type for incrementing numeric columns in table "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Inc_Input = {
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  isFree?: InputMaybe<Scalars['Boolean']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Analytics_Product_Purchases_Max_Fields = {
+  __typename?: 'analytics_product_purchases_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  amount?: Maybe<Scalars['Int']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Analytics_Product_Purchases_Min_Fields = {
+  __typename?: 'analytics_product_purchases_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  amount?: Maybe<Scalars['Int']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  creatorID?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
+  productID?: Maybe<Scalars['uuid']['output']>;
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Mutation_Response = {
+  __typename?: 'analytics_product_purchases_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Analytics_Product_Purchases>;
+};
+
+/** on_conflict condition type for table "analytics.product_purchases" */
+export type Analytics_Product_Purchases_On_Conflict = {
+  constraint: Analytics_Product_Purchases_Constraint;
+  update_columns?: Array<Analytics_Product_Purchases_Update_Column>;
+  where?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "analytics.product_purchases". */
+export type Analytics_Product_Purchases_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  amount?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
+  city?: InputMaybe<Order_By>;
+  country?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  creatorID?: InputMaybe<Order_By>;
+  date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
+  isFree?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
+  productID?: InputMaybe<Order_By>;
+  productName?: InputMaybe<Order_By>;
+  productType?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
+  viewedAt?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: analytics.product_purchases */
+export type Analytics_Product_Purchases_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "analytics.product_purchases" */
+export enum Analytics_Product_Purchases_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Amount = 'amount',
+  /** column name */
+  Browser = 'browser',
+  /** column name */
+  City = 'city',
+  /** column name */
+  Country = 'country',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Date = 'date',
+  /** column name */
+  Device = 'device',
+  /** column name */
+  IsFree = 'isFree',
+  /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  ProductName = 'productName',
+  /** column name */
+  ProductType = 'productType',
+  /** column name */
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  ViewedAt = 'viewedAt'
+}
+
+/** input type for updating data in table "analytics.product_purchases" */
+export type Analytics_Product_Purchases_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  isFree?: InputMaybe<Scalars['Boolean']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Analytics_Product_Purchases_Stddev_Fields = {
+  __typename?: 'analytics_product_purchases_stddev_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Analytics_Product_Purchases_Stddev_Pop_Fields = {
+  __typename?: 'analytics_product_purchases_stddev_pop_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Analytics_Product_Purchases_Stddev_Samp_Fields = {
+  __typename?: 'analytics_product_purchases_stddev_samp_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "analytics_product_purchases" */
+export type Analytics_Product_Purchases_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Analytics_Product_Purchases_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Analytics_Product_Purchases_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  amount?: InputMaybe<Scalars['Int']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  creatorID?: InputMaybe<Scalars['String']['input']>;
+  date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  isFree?: InputMaybe<Scalars['Boolean']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
+  productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Analytics_Product_Purchases_Sum_Fields = {
+  __typename?: 'analytics_product_purchases_sum_fields';
+  amount?: Maybe<Scalars['Int']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+};
+
+/** update columns of table "analytics.product_purchases" */
+export enum Analytics_Product_Purchases_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Amount = 'amount',
+  /** column name */
+  Browser = 'browser',
+  /** column name */
+  City = 'city',
+  /** column name */
+  Country = 'country',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  CreatorId = 'creatorID',
+  /** column name */
+  Date = 'date',
+  /** column name */
+  Device = 'device',
+  /** column name */
+  IsFree = 'isFree',
+  /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
+  /** column name */
+  ProductId = 'productID',
+  /** column name */
+  ProductName = 'productName',
+  /** column name */
+  ProductType = 'productType',
+  /** column name */
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  ViewedAt = 'viewedAt'
+}
+
+export type Analytics_Product_Purchases_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Analytics_Product_Purchases_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Analytics_Product_Purchases_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Analytics_Product_Purchases_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Analytics_Product_Purchases_Var_Pop_Fields = {
+  __typename?: 'analytics_product_purchases_var_pop_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Analytics_Product_Purchases_Var_Samp_Fields = {
+  __typename?: 'analytics_product_purchases_var_samp_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Analytics_Product_Purchases_Variance_Fields = {
+  __typename?: 'analytics_product_purchases_variance_fields';
+  amount?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
 /** columns and relationships of "analytics.product_views" */
 export type Analytics_Product_Views = {
   __typename?: 'analytics_product_views';
   ID: Scalars['uuid']['output'];
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['timestamptz']['output'];
   creatorID: Scalars['String']['output'];
   date: Scalars['date']['output'];
+  device?: Maybe<Scalars['String']['output']>;
+  durationSeconds?: Maybe<Scalars['Int']['output']>;
   ipAddress: Scalars['String']['output'];
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
   productID: Scalars['uuid']['output'];
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
   referrer?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
   userAgent: Scalars['String']['output'];
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
 
 /** aggregated selection of "analytics.product_views" */
@@ -1621,9 +2531,17 @@ export type Analytics_Product_Views_Aggregate_Bool_Exp_Count = {
 /** aggregate fields of "analytics.product_views" */
 export type Analytics_Product_Views_Aggregate_Fields = {
   __typename?: 'analytics_product_views_aggregate_fields';
+  avg?: Maybe<Analytics_Product_Views_Avg_Fields>;
   count: Scalars['Int']['output'];
   max?: Maybe<Analytics_Product_Views_Max_Fields>;
   min?: Maybe<Analytics_Product_Views_Min_Fields>;
+  stddev?: Maybe<Analytics_Product_Views_Stddev_Fields>;
+  stddev_pop?: Maybe<Analytics_Product_Views_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Analytics_Product_Views_Stddev_Samp_Fields>;
+  sum?: Maybe<Analytics_Product_Views_Sum_Fields>;
+  var_pop?: Maybe<Analytics_Product_Views_Var_Pop_Fields>;
+  var_samp?: Maybe<Analytics_Product_Views_Var_Samp_Fields>;
+  variance?: Maybe<Analytics_Product_Views_Variance_Fields>;
 };
 
 
@@ -1635,9 +2553,17 @@ export type Analytics_Product_Views_Aggregate_FieldsCountArgs = {
 
 /** order by aggregate values of table "analytics.product_views" */
 export type Analytics_Product_Views_Aggregate_Order_By = {
+  avg?: InputMaybe<Analytics_Product_Views_Avg_Order_By>;
   count?: InputMaybe<Order_By>;
   max?: InputMaybe<Analytics_Product_Views_Max_Order_By>;
   min?: InputMaybe<Analytics_Product_Views_Min_Order_By>;
+  stddev?: InputMaybe<Analytics_Product_Views_Stddev_Order_By>;
+  stddev_pop?: InputMaybe<Analytics_Product_Views_Stddev_Pop_Order_By>;
+  stddev_samp?: InputMaybe<Analytics_Product_Views_Stddev_Samp_Order_By>;
+  sum?: InputMaybe<Analytics_Product_Views_Sum_Order_By>;
+  var_pop?: InputMaybe<Analytics_Product_Views_Var_Pop_Order_By>;
+  var_samp?: InputMaybe<Analytics_Product_Views_Var_Samp_Order_By>;
+  variance?: InputMaybe<Analytics_Product_Views_Variance_Order_By>;
 };
 
 /** input type for inserting array relation for remote table "analytics.product_views" */
@@ -1647,19 +2573,50 @@ export type Analytics_Product_Views_Arr_Rel_Insert_Input = {
   on_conflict?: InputMaybe<Analytics_Product_Views_On_Conflict>;
 };
 
+/** aggregate avg on columns */
+export type Analytics_Product_Views_Avg_Fields = {
+  __typename?: 'analytics_product_views_avg_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by avg() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Avg_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+};
+
 /** Boolean expression to filter rows from the table "analytics.product_views". All fields are combined with a logical 'AND'. */
 export type Analytics_Product_Views_Bool_Exp = {
   ID?: InputMaybe<Uuid_Comparison_Exp>;
   _and?: InputMaybe<Array<Analytics_Product_Views_Bool_Exp>>;
   _not?: InputMaybe<Analytics_Product_Views_Bool_Exp>;
   _or?: InputMaybe<Array<Analytics_Product_Views_Bool_Exp>>;
+  browser?: InputMaybe<String_Comparison_Exp>;
+  city?: InputMaybe<String_Comparison_Exp>;
+  country?: InputMaybe<String_Comparison_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   creatorID?: InputMaybe<String_Comparison_Exp>;
   date?: InputMaybe<Date_Comparison_Exp>;
+  device?: InputMaybe<String_Comparison_Exp>;
+  durationSeconds?: InputMaybe<Int_Comparison_Exp>;
   ipAddress?: InputMaybe<String_Comparison_Exp>;
+  mixpanelDeviceID?: InputMaybe<String_Comparison_Exp>;
+  mpInsertID?: InputMaybe<String_Comparison_Exp>;
+  os?: InputMaybe<String_Comparison_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
+  productName?: InputMaybe<String_Comparison_Exp>;
+  productType?: InputMaybe<String_Comparison_Exp>;
   referrer?: InputMaybe<String_Comparison_Exp>;
+  referringDomain?: InputMaybe<String_Comparison_Exp>;
+  region?: InputMaybe<String_Comparison_Exp>;
+  screenHeight?: InputMaybe<Int_Comparison_Exp>;
+  screenWidth?: InputMaybe<Int_Comparison_Exp>;
+  url?: InputMaybe<String_Comparison_Exp>;
   userAgent?: InputMaybe<String_Comparison_Exp>;
+  viewedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
 };
 
 /** unique or primary key constraints on table "analytics.product_views" */
@@ -1668,66 +2625,153 @@ export enum Analytics_Product_Views_Constraint {
   ProductViewsPkey = 'product_views_pkey'
 }
 
+/** input type for incrementing numeric columns in table "analytics.product_views" */
+export type Analytics_Product_Views_Inc_Input = {
+  durationSeconds?: InputMaybe<Scalars['Int']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+};
+
 /** input type for inserting data into table "analytics.product_views" */
 export type Analytics_Product_Views_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  durationSeconds?: InputMaybe<Scalars['Int']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
   referrer?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
   userAgent?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
 };
 
 /** aggregate max on columns */
 export type Analytics_Product_Views_Max_Fields = {
   __typename?: 'analytics_product_views_max_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID?: Maybe<Scalars['String']['output']>;
   date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
+  durationSeconds?: Maybe<Scalars['Int']['output']>;
   ipAddress?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
   referrer?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
   userAgent?: Maybe<Scalars['String']['output']>;
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
 
 /** order by max() on columns of table "analytics.product_views" */
 export type Analytics_Product_Views_Max_Order_By = {
   ID?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
+  city?: InputMaybe<Order_By>;
+  country?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
+  durationSeconds?: InputMaybe<Order_By>;
   ipAddress?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
+  productName?: InputMaybe<Order_By>;
+  productType?: InputMaybe<Order_By>;
   referrer?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
   userAgent?: InputMaybe<Order_By>;
+  viewedAt?: InputMaybe<Order_By>;
 };
 
 /** aggregate min on columns */
 export type Analytics_Product_Views_Min_Fields = {
   __typename?: 'analytics_product_views_min_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
+  browser?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID?: Maybe<Scalars['String']['output']>;
   date?: Maybe<Scalars['date']['output']>;
+  device?: Maybe<Scalars['String']['output']>;
+  durationSeconds?: Maybe<Scalars['Int']['output']>;
   ipAddress?: Maybe<Scalars['String']['output']>;
+  mixpanelDeviceID?: Maybe<Scalars['String']['output']>;
+  mpInsertID?: Maybe<Scalars['String']['output']>;
+  os?: Maybe<Scalars['String']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
+  productName?: Maybe<Scalars['String']['output']>;
+  productType?: Maybe<Scalars['String']['output']>;
   referrer?: Maybe<Scalars['String']['output']>;
+  referringDomain?: Maybe<Scalars['String']['output']>;
+  region?: Maybe<Scalars['String']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
   userAgent?: Maybe<Scalars['String']['output']>;
+  viewedAt?: Maybe<Scalars['timestamptz']['output']>;
 };
 
 /** order by min() on columns of table "analytics.product_views" */
 export type Analytics_Product_Views_Min_Order_By = {
   ID?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
+  city?: InputMaybe<Order_By>;
+  country?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
+  durationSeconds?: InputMaybe<Order_By>;
   ipAddress?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
+  productName?: InputMaybe<Order_By>;
+  productType?: InputMaybe<Order_By>;
   referrer?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
   userAgent?: InputMaybe<Order_By>;
+  viewedAt?: InputMaybe<Order_By>;
 };
 
 /** response of any mutation on the table "analytics.product_views" */
@@ -1749,13 +2793,29 @@ export type Analytics_Product_Views_On_Conflict = {
 /** Ordering options when selecting data from "analytics.product_views". */
 export type Analytics_Product_Views_Order_By = {
   ID?: InputMaybe<Order_By>;
+  browser?: InputMaybe<Order_By>;
+  city?: InputMaybe<Order_By>;
+  country?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   date?: InputMaybe<Order_By>;
+  device?: InputMaybe<Order_By>;
+  durationSeconds?: InputMaybe<Order_By>;
   ipAddress?: InputMaybe<Order_By>;
+  mixpanelDeviceID?: InputMaybe<Order_By>;
+  mpInsertID?: InputMaybe<Order_By>;
+  os?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
+  productName?: InputMaybe<Order_By>;
+  productType?: InputMaybe<Order_By>;
   referrer?: InputMaybe<Order_By>;
+  referringDomain?: InputMaybe<Order_By>;
+  region?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
   userAgent?: InputMaybe<Order_By>;
+  viewedAt?: InputMaybe<Order_By>;
 };
 
 /** primary key columns input for table: analytics.product_views */
@@ -1768,31 +2828,124 @@ export enum Analytics_Product_Views_Select_Column {
   /** column name */
   Id = 'ID',
   /** column name */
+  Browser = 'browser',
+  /** column name */
+  City = 'city',
+  /** column name */
+  Country = 'country',
+  /** column name */
   CreatedAt = 'createdAt',
   /** column name */
   CreatorId = 'creatorID',
   /** column name */
   Date = 'date',
   /** column name */
+  Device = 'device',
+  /** column name */
+  DurationSeconds = 'durationSeconds',
+  /** column name */
   IpAddress = 'ipAddress',
+  /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
   /** column name */
   ProductId = 'productID',
   /** column name */
+  ProductName = 'productName',
+  /** column name */
+  ProductType = 'productType',
+  /** column name */
   Referrer = 'referrer',
   /** column name */
-  UserAgent = 'userAgent'
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  UserAgent = 'userAgent',
+  /** column name */
+  ViewedAt = 'viewedAt'
 }
 
 /** input type for updating data in table "analytics.product_views" */
 export type Analytics_Product_Views_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  durationSeconds?: InputMaybe<Scalars['Int']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
   referrer?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
   userAgent?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Analytics_Product_Views_Stddev_Fields = {
+  __typename?: 'analytics_product_views_stddev_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Stddev_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Analytics_Product_Views_Stddev_Pop_Fields = {
+  __typename?: 'analytics_product_views_stddev_pop_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_pop() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Stddev_Pop_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Analytics_Product_Views_Stddev_Samp_Fields = {
+  __typename?: 'analytics_product_views_stddev_samp_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by stddev_samp() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Stddev_Samp_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** Streaming cursor of the table "analytics_product_views" */
@@ -1806,13 +2959,44 @@ export type Analytics_Product_Views_Stream_Cursor_Input = {
 /** Initial value of the column from where the streaming should start */
 export type Analytics_Product_Views_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  browser?: InputMaybe<Scalars['String']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
   date?: InputMaybe<Scalars['date']['input']>;
+  device?: InputMaybe<Scalars['String']['input']>;
+  durationSeconds?: InputMaybe<Scalars['Int']['input']>;
   ipAddress?: InputMaybe<Scalars['String']['input']>;
+  mixpanelDeviceID?: InputMaybe<Scalars['String']['input']>;
+  mpInsertID?: InputMaybe<Scalars['String']['input']>;
+  os?: InputMaybe<Scalars['String']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
+  productName?: InputMaybe<Scalars['String']['input']>;
+  productType?: InputMaybe<Scalars['String']['input']>;
   referrer?: InputMaybe<Scalars['String']['input']>;
+  referringDomain?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
+  screenHeight?: InputMaybe<Scalars['Int']['input']>;
+  screenWidth?: InputMaybe<Scalars['Int']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
   userAgent?: InputMaybe<Scalars['String']['input']>;
+  viewedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Analytics_Product_Views_Sum_Fields = {
+  __typename?: 'analytics_product_views_sum_fields';
+  durationSeconds?: Maybe<Scalars['Int']['output']>;
+  screenHeight?: Maybe<Scalars['Int']['output']>;
+  screenWidth?: Maybe<Scalars['Int']['output']>;
+};
+
+/** order by sum() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Sum_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** update columns of table "analytics.product_views" */
@@ -1820,26 +3004,105 @@ export enum Analytics_Product_Views_Update_Column {
   /** column name */
   Id = 'ID',
   /** column name */
+  Browser = 'browser',
+  /** column name */
+  City = 'city',
+  /** column name */
+  Country = 'country',
+  /** column name */
   CreatedAt = 'createdAt',
   /** column name */
   CreatorId = 'creatorID',
   /** column name */
   Date = 'date',
   /** column name */
+  Device = 'device',
+  /** column name */
+  DurationSeconds = 'durationSeconds',
+  /** column name */
   IpAddress = 'ipAddress',
+  /** column name */
+  MixpanelDeviceId = 'mixpanelDeviceID',
+  /** column name */
+  MpInsertId = 'mpInsertID',
+  /** column name */
+  Os = 'os',
   /** column name */
   ProductId = 'productID',
   /** column name */
+  ProductName = 'productName',
+  /** column name */
+  ProductType = 'productType',
+  /** column name */
   Referrer = 'referrer',
   /** column name */
-  UserAgent = 'userAgent'
+  ReferringDomain = 'referringDomain',
+  /** column name */
+  Region = 'region',
+  /** column name */
+  ScreenHeight = 'screenHeight',
+  /** column name */
+  ScreenWidth = 'screenWidth',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  UserAgent = 'userAgent',
+  /** column name */
+  ViewedAt = 'viewedAt'
 }
 
 export type Analytics_Product_Views_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Analytics_Product_Views_Inc_Input>;
   /** sets the columns of the filtered rows to the given values */
   _set?: InputMaybe<Analytics_Product_Views_Set_Input>;
   /** filter the rows which have to be updated */
   where: Analytics_Product_Views_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Analytics_Product_Views_Var_Pop_Fields = {
+  __typename?: 'analytics_product_views_var_pop_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_pop() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Var_Pop_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+};
+
+/** aggregate var_samp on columns */
+export type Analytics_Product_Views_Var_Samp_Fields = {
+  __typename?: 'analytics_product_views_var_samp_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by var_samp() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Var_Samp_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
+};
+
+/** aggregate variance on columns */
+export type Analytics_Product_Views_Variance_Fields = {
+  __typename?: 'analytics_product_views_variance_fields';
+  durationSeconds?: Maybe<Scalars['Float']['output']>;
+  screenHeight?: Maybe<Scalars['Float']['output']>;
+  screenWidth?: Maybe<Scalars['Float']['output']>;
+};
+
+/** order by variance() on columns of table "analytics.product_views" */
+export type Analytics_Product_Views_Variance_Order_By = {
+  durationSeconds?: InputMaybe<Order_By>;
+  screenHeight?: InputMaybe<Order_By>;
+  screenWidth?: InputMaybe<Order_By>;
 };
 
 /** columns and relationships of "analytics.store_metrics" */
@@ -7173,11 +8436,11 @@ export type Mutation_Root = {
   buyMeeting: Scalars['Boolean']['output'];
   buyQnA: Scalars['Boolean']['output'];
   createAnswer: Answer;
-  createCalendarAvailability: Scalars['Boolean']['output'];
+  createCalendarProduct: Product;
   createCampaignUpdate: CampaignUpdate;
-  createFundraisingCampaign: FundraisingCampaign;
   createFundraisingContribution: FundraisingContribution;
-  createLink: Scalars['Boolean']['output'];
+  createFundraisingProduct: Product;
+  createLinkProduct: Product;
   createProduct: Product;
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
@@ -7194,6 +8457,14 @@ export type Mutation_Root = {
   delete_analytics_monthly_store_metrics?: Maybe<Analytics_Monthly_Store_Metrics_Mutation_Response>;
   /** delete single row from the table: "analytics.monthly_store_metrics" */
   delete_analytics_monthly_store_metrics_by_pk?: Maybe<Analytics_Monthly_Store_Metrics>;
+  /** delete data from the table: "analytics.product_clicks" */
+  delete_analytics_product_clicks?: Maybe<Analytics_Product_Clicks_Mutation_Response>;
+  /** delete single row from the table: "analytics.product_clicks" */
+  delete_analytics_product_clicks_by_pk?: Maybe<Analytics_Product_Clicks>;
+  /** delete data from the table: "analytics.product_purchases" */
+  delete_analytics_product_purchases?: Maybe<Analytics_Product_Purchases_Mutation_Response>;
+  /** delete single row from the table: "analytics.product_purchases" */
+  delete_analytics_product_purchases_by_pk?: Maybe<Analytics_Product_Purchases>;
   /** delete data from the table: "analytics.product_views" */
   delete_analytics_product_views?: Maybe<Analytics_Product_Views_Mutation_Response>;
   /** delete single row from the table: "analytics.product_views" */
@@ -7346,6 +8617,14 @@ export type Mutation_Root = {
   insert_analytics_monthly_store_metrics?: Maybe<Analytics_Monthly_Store_Metrics_Mutation_Response>;
   /** insert a single row into the table: "analytics.monthly_store_metrics" */
   insert_analytics_monthly_store_metrics_one?: Maybe<Analytics_Monthly_Store_Metrics>;
+  /** insert data into the table: "analytics.product_clicks" */
+  insert_analytics_product_clicks?: Maybe<Analytics_Product_Clicks_Mutation_Response>;
+  /** insert a single row into the table: "analytics.product_clicks" */
+  insert_analytics_product_clicks_one?: Maybe<Analytics_Product_Clicks>;
+  /** insert data into the table: "analytics.product_purchases" */
+  insert_analytics_product_purchases?: Maybe<Analytics_Product_Purchases_Mutation_Response>;
+  /** insert a single row into the table: "analytics.product_purchases" */
+  insert_analytics_product_purchases_one?: Maybe<Analytics_Product_Purchases>;
   /** insert data into the table: "analytics.product_views" */
   insert_analytics_product_views?: Maybe<Analytics_Product_Views_Mutation_Response>;
   /** insert a single row into the table: "analytics.product_views" */
@@ -7487,11 +8766,11 @@ export type Mutation_Root = {
   /** insert a single row into the table: "tips.tips" */
   insert_tips_tips_one?: Maybe<Tips_Tips>;
   rejectQuestion: Question;
-  updateCalendarAvailability: Scalars['Boolean']['output'];
   updateCalendarBookingStatus: Scalars['Boolean']['output'];
-  updateFundraisingCampaign: FundraisingCampaign;
+  updateCalendarProduct: Product;
   updateFundraisingCampaignStatus: Scalars['Boolean']['output'];
-  updateLink: Scalars['Boolean']['output'];
+  updateFundraisingProduct: Product;
+  updateLinkProduct: Product;
   updateProduct: Product;
   updateProductStatus: Scalars['Boolean']['output'];
   updateQuestionPublicity: Scalars['Boolean']['output'];
@@ -7516,6 +8795,18 @@ export type Mutation_Root = {
   update_analytics_monthly_store_metrics_by_pk?: Maybe<Analytics_Monthly_Store_Metrics>;
   /** update multiples rows of table: "analytics.monthly_store_metrics" */
   update_analytics_monthly_store_metrics_many?: Maybe<Array<Maybe<Analytics_Monthly_Store_Metrics_Mutation_Response>>>;
+  /** update data of the table: "analytics.product_clicks" */
+  update_analytics_product_clicks?: Maybe<Analytics_Product_Clicks_Mutation_Response>;
+  /** update single row of the table: "analytics.product_clicks" */
+  update_analytics_product_clicks_by_pk?: Maybe<Analytics_Product_Clicks>;
+  /** update multiples rows of table: "analytics.product_clicks" */
+  update_analytics_product_clicks_many?: Maybe<Array<Maybe<Analytics_Product_Clicks_Mutation_Response>>>;
+  /** update data of the table: "analytics.product_purchases" */
+  update_analytics_product_purchases?: Maybe<Analytics_Product_Purchases_Mutation_Response>;
+  /** update single row of the table: "analytics.product_purchases" */
+  update_analytics_product_purchases_by_pk?: Maybe<Analytics_Product_Purchases>;
+  /** update multiples rows of table: "analytics.product_purchases" */
+  update_analytics_product_purchases_many?: Maybe<Array<Maybe<Analytics_Product_Purchases_Mutation_Response>>>;
   /** update data of the table: "analytics.product_views" */
   update_analytics_product_views?: Maybe<Analytics_Product_Views_Mutation_Response>;
   /** update single row of the table: "analytics.product_views" */
@@ -7758,13 +9049,9 @@ export type Mutation_RootCreateAnswerArgs = {
 
 
 /** mutation root */
-export type Mutation_RootCreateCalendarAvailabilityArgs = {
-  availabilityJson: Scalars['JSON']['input'];
-  endDate: Scalars['DateTime']['input'];
-  productID: Scalars['String']['input'];
-  slotDuration: Scalars['Int']['input'];
-  startDate: Scalars['DateTime']['input'];
-  timezone: Scalars['String']['input'];
+export type Mutation_RootCreateCalendarProductArgs = {
+  calendarInput: CreateCalendarInput;
+  productInput: CreateProductInput;
 };
 
 
@@ -7775,38 +9062,28 @@ export type Mutation_RootCreateCampaignUpdateArgs = {
 
 
 /** mutation root */
-export type Mutation_RootCreateFundraisingCampaignArgs = {
-  input: CreateFundraisingCampaignInput;
-};
-
-
-/** mutation root */
 export type Mutation_RootCreateFundraisingContributionArgs = {
   input: CreateFundraisingContributionInput;
 };
 
 
 /** mutation root */
-export type Mutation_RootCreateLinkArgs = {
-  input: CreateLinkInput;
+export type Mutation_RootCreateFundraisingProductArgs = {
+  fundraisingInput: CreateFundraisingCampaignInput;
+  productInput: CreateProductInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootCreateLinkProductArgs = {
+  linkInput: CreateLinkInput;
+  productInput: CreateProductInput;
 };
 
 
 /** mutation root */
 export type Mutation_RootCreateProductArgs = {
-  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  ctaText?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  discount?: InputMaybe<Scalars['Int']['input']>;
-  imageURL?: InputMaybe<Scalars['Upload']['input']>;
-  index?: InputMaybe<Scalars['Int']['input']>;
-  metadata?: InputMaybe<Scalars['JSON']['input']>;
-  name: Scalars['String']['input'];
-  price?: InputMaybe<Scalars['Float']['input']>;
-  shortDescription?: InputMaybe<Scalars['String']['input']>;
-  status: Scalars['String']['input'];
-  storeID: Scalars['String']['input'];
-  type: Scalars['String']['input'];
+  input: CreateProductInput;
 };
 
 
@@ -7866,6 +9143,30 @@ export type Mutation_RootDelete_Analytics_Monthly_Store_MetricsArgs = {
 export type Mutation_RootDelete_Analytics_Monthly_Store_Metrics_By_PkArgs = {
   ID: Scalars['uuid']['input'];
   creatorID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Analytics_Product_ClicksArgs = {
+  where: Analytics_Product_Clicks_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Analytics_Product_Clicks_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Analytics_Product_PurchasesArgs = {
+  where: Analytics_Product_Purchases_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Analytics_Product_Purchases_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
 };
 
 
@@ -8331,6 +9632,34 @@ export type Mutation_RootInsert_Analytics_Monthly_Store_MetricsArgs = {
 export type Mutation_RootInsert_Analytics_Monthly_Store_Metrics_OneArgs = {
   object: Analytics_Monthly_Store_Metrics_Insert_Input;
   on_conflict?: InputMaybe<Analytics_Monthly_Store_Metrics_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Analytics_Product_ClicksArgs = {
+  objects: Array<Analytics_Product_Clicks_Insert_Input>;
+  on_conflict?: InputMaybe<Analytics_Product_Clicks_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Analytics_Product_Clicks_OneArgs = {
+  object: Analytics_Product_Clicks_Insert_Input;
+  on_conflict?: InputMaybe<Analytics_Product_Clicks_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Analytics_Product_PurchasesArgs = {
+  objects: Array<Analytics_Product_Purchases_Insert_Input>;
+  on_conflict?: InputMaybe<Analytics_Product_Purchases_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Analytics_Product_Purchases_OneArgs = {
+  object: Analytics_Product_Purchases_Insert_Input;
+  on_conflict?: InputMaybe<Analytics_Product_Purchases_On_Conflict>;
 };
 
 
@@ -8831,17 +10160,6 @@ export type Mutation_RootRejectQuestionArgs = {
 
 
 /** mutation root */
-export type Mutation_RootUpdateCalendarAvailabilityArgs = {
-  availabilityJson: Scalars['JSON']['input'];
-  endDate: Scalars['DateTime']['input'];
-  productID: Scalars['String']['input'];
-  slotDuration: Scalars['Int']['input'];
-  startDate: Scalars['DateTime']['input'];
-  timezone: Scalars['String']['input'];
-};
-
-
-/** mutation root */
 export type Mutation_RootUpdateCalendarBookingStatusArgs = {
   bookingID: Scalars['String']['input'];
   reasonRejected?: InputMaybe<Scalars['String']['input']>;
@@ -8850,8 +10168,9 @@ export type Mutation_RootUpdateCalendarBookingStatusArgs = {
 
 
 /** mutation root */
-export type Mutation_RootUpdateFundraisingCampaignArgs = {
-  input: UpdateFundraisingCampaignInput;
+export type Mutation_RootUpdateCalendarProductArgs = {
+  calendarInput: UpdateCalendarInput;
+  productInput: UpdateProductInput;
 };
 
 
@@ -8863,24 +10182,22 @@ export type Mutation_RootUpdateFundraisingCampaignStatusArgs = {
 
 
 /** mutation root */
-export type Mutation_RootUpdateLinkArgs = {
-  input: UpdateLinkInput;
+export type Mutation_RootUpdateFundraisingProductArgs = {
+  fundraisingInput: UpdateFundraisingCampaignInput;
+  productInput: UpdateProductInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateLinkProductArgs = {
+  linkInput: UpdateLinkInput;
+  productInput: UpdateProductInput;
 };
 
 
 /** mutation root */
 export type Mutation_RootUpdateProductArgs = {
-  ID: Scalars['String']['input'];
-  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  ctaText?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  discount?: InputMaybe<Scalars['Int']['input']>;
-  imageURL?: InputMaybe<Scalars['String']['input']>;
-  metadata?: InputMaybe<Scalars['JSON']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  price?: InputMaybe<Scalars['Float']['input']>;
-  shortDescription?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<Scalars['String']['input']>;
+  input: UpdateProductInput;
 };
 
 
@@ -8990,7 +10307,52 @@ export type Mutation_RootUpdate_Analytics_Monthly_Store_Metrics_ManyArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdate_Analytics_Product_ClicksArgs = {
+  _inc?: InputMaybe<Analytics_Product_Clicks_Inc_Input>;
+  _set?: InputMaybe<Analytics_Product_Clicks_Set_Input>;
+  where: Analytics_Product_Clicks_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Product_Clicks_By_PkArgs = {
+  _inc?: InputMaybe<Analytics_Product_Clicks_Inc_Input>;
+  _set?: InputMaybe<Analytics_Product_Clicks_Set_Input>;
+  pk_columns: Analytics_Product_Clicks_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Product_Clicks_ManyArgs = {
+  updates: Array<Analytics_Product_Clicks_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Product_PurchasesArgs = {
+  _inc?: InputMaybe<Analytics_Product_Purchases_Inc_Input>;
+  _set?: InputMaybe<Analytics_Product_Purchases_Set_Input>;
+  where: Analytics_Product_Purchases_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Product_Purchases_By_PkArgs = {
+  _inc?: InputMaybe<Analytics_Product_Purchases_Inc_Input>;
+  _set?: InputMaybe<Analytics_Product_Purchases_Set_Input>;
+  pk_columns: Analytics_Product_Purchases_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Analytics_Product_Purchases_ManyArgs = {
+  updates: Array<Analytics_Product_Purchases_Updates>;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdate_Analytics_Product_ViewsArgs = {
+  _inc?: InputMaybe<Analytics_Product_Views_Inc_Input>;
   _set?: InputMaybe<Analytics_Product_Views_Set_Input>;
   where: Analytics_Product_Views_Bool_Exp;
 };
@@ -8998,6 +10360,7 @@ export type Mutation_RootUpdate_Analytics_Product_ViewsArgs = {
 
 /** mutation root */
 export type Mutation_RootUpdate_Analytics_Product_Views_By_PkArgs = {
+  _inc?: InputMaybe<Analytics_Product_Views_Inc_Input>;
   _set?: InputMaybe<Analytics_Product_Views_Set_Input>;
   pk_columns: Analytics_Product_Views_Pk_Columns_Input;
 };
@@ -12730,6 +14093,18 @@ export type Query_Root = {
   analytics_monthly_store_metrics_aggregate: Analytics_Monthly_Store_Metrics_Aggregate;
   /** fetch data from the table: "analytics.monthly_store_metrics" using primary key columns */
   analytics_monthly_store_metrics_by_pk?: Maybe<Analytics_Monthly_Store_Metrics>;
+  /** fetch data from the table: "analytics.product_clicks" */
+  analytics_product_clicks: Array<Analytics_Product_Clicks>;
+  /** fetch aggregated fields from the table: "analytics.product_clicks" */
+  analytics_product_clicks_aggregate: Analytics_Product_Clicks_Aggregate;
+  /** fetch data from the table: "analytics.product_clicks" using primary key columns */
+  analytics_product_clicks_by_pk?: Maybe<Analytics_Product_Clicks>;
+  /** fetch data from the table: "analytics.product_purchases" */
+  analytics_product_purchases: Array<Analytics_Product_Purchases>;
+  /** fetch aggregated fields from the table: "analytics.product_purchases" */
+  analytics_product_purchases_aggregate: Analytics_Product_Purchases_Aggregate;
+  /** fetch data from the table: "analytics.product_purchases" using primary key columns */
+  analytics_product_purchases_by_pk?: Maybe<Analytics_Product_Purchases>;
   /** fetch data from the table: "analytics.product_views" */
   analytics_product_views: Array<Analytics_Product_Views>;
   /** fetch aggregated fields from the table: "analytics.product_views" */
@@ -13032,6 +14407,52 @@ export type Query_RootAnalytics_Monthly_Store_Metrics_AggregateArgs = {
 export type Query_RootAnalytics_Monthly_Store_Metrics_By_PkArgs = {
   ID: Scalars['uuid']['input'];
   creatorID: Scalars['String']['input'];
+};
+
+
+export type Query_RootAnalytics_Product_ClicksArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Clicks_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+};
+
+
+export type Query_RootAnalytics_Product_Clicks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Clicks_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+};
+
+
+export type Query_RootAnalytics_Product_Clicks_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootAnalytics_Product_PurchasesArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Purchases_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Purchases_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
+};
+
+
+export type Query_RootAnalytics_Product_Purchases_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Purchases_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Purchases_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
+};
+
+
+export type Query_RootAnalytics_Product_Purchases_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
 };
 
 
@@ -16509,6 +17930,22 @@ export type Subscription_Root = {
   analytics_monthly_store_metrics_by_pk?: Maybe<Analytics_Monthly_Store_Metrics>;
   /** fetch data from the table in a streaming manner: "analytics.monthly_store_metrics" */
   analytics_monthly_store_metrics_stream: Array<Analytics_Monthly_Store_Metrics>;
+  /** fetch data from the table: "analytics.product_clicks" */
+  analytics_product_clicks: Array<Analytics_Product_Clicks>;
+  /** fetch aggregated fields from the table: "analytics.product_clicks" */
+  analytics_product_clicks_aggregate: Analytics_Product_Clicks_Aggregate;
+  /** fetch data from the table: "analytics.product_clicks" using primary key columns */
+  analytics_product_clicks_by_pk?: Maybe<Analytics_Product_Clicks>;
+  /** fetch data from the table in a streaming manner: "analytics.product_clicks" */
+  analytics_product_clicks_stream: Array<Analytics_Product_Clicks>;
+  /** fetch data from the table: "analytics.product_purchases" */
+  analytics_product_purchases: Array<Analytics_Product_Purchases>;
+  /** fetch aggregated fields from the table: "analytics.product_purchases" */
+  analytics_product_purchases_aggregate: Analytics_Product_Purchases_Aggregate;
+  /** fetch data from the table: "analytics.product_purchases" using primary key columns */
+  analytics_product_purchases_by_pk?: Maybe<Analytics_Product_Purchases>;
+  /** fetch data from the table in a streaming manner: "analytics.product_purchases" */
+  analytics_product_purchases_stream: Array<Analytics_Product_Purchases>;
   /** fetch data from the table: "analytics.product_views" */
   analytics_product_views: Array<Analytics_Product_Views>;
   /** fetch aggregated fields from the table: "analytics.product_views" */
@@ -16881,6 +18318,66 @@ export type Subscription_RootAnalytics_Monthly_Store_Metrics_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Analytics_Monthly_Store_Metrics_Stream_Cursor_Input>>;
   where?: InputMaybe<Analytics_Monthly_Store_Metrics_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Product_ClicksArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Clicks_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Product_Clicks_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Clicks_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Clicks_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Product_Clicks_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootAnalytics_Product_Clicks_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Analytics_Product_Clicks_Stream_Cursor_Input>>;
+  where?: InputMaybe<Analytics_Product_Clicks_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Product_PurchasesArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Purchases_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Purchases_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Product_Purchases_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Analytics_Product_Purchases_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Analytics_Product_Purchases_Order_By>>;
+  where?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
+};
+
+
+export type Subscription_RootAnalytics_Product_Purchases_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootAnalytics_Product_Purchases_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Analytics_Product_Purchases_Stream_Cursor_Input>>;
+  where?: InputMaybe<Analytics_Product_Purchases_Bool_Exp>;
 };
 
 
@@ -18427,48 +19924,34 @@ export type CreateAnswerMutationVariables = Exact<{
 
 export type CreateAnswerMutation = { __typename?: 'mutation_root', createAnswer: { __typename?: 'Answer', id: string, questionID: string, answerText: string } };
 
-export type CreateCalendarAvailabilityMutationVariables = Exact<{
-  productID: Scalars['String']['input'];
-  startDate: Scalars['DateTime']['input'];
-  endDate: Scalars['DateTime']['input'];
-  availabilityJson: Scalars['JSON']['input'];
-  slotDuration: Scalars['Int']['input'];
-  timezone: Scalars['String']['input'];
+export type CreateCalendarProductMutationVariables = Exact<{
+  productInput: CreateProductInput;
+  calendarInput: CreateCalendarInput;
 }>;
 
 
-export type CreateCalendarAvailabilityMutation = { __typename?: 'mutation_root', createCalendarAvailability: boolean };
+export type CreateCalendarProductMutation = { __typename?: 'mutation_root', createCalendarProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
 
-export type CreateFundraisingCampaignMutationVariables = Exact<{
-  input: CreateFundraisingCampaignInput;
+export type CreateFundraisingProductMutationVariables = Exact<{
+  productInput: CreateProductInput;
+  fundraisingInput: CreateFundraisingCampaignInput;
 }>;
 
 
-export type CreateFundraisingCampaignMutation = { __typename?: 'mutation_root', createFundraisingCampaign: { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null } };
+export type CreateFundraisingProductMutation = { __typename?: 'mutation_root', createFundraisingProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
 
-export type CreateLinkMutationVariables = Exact<{
-  input: CreateLinkInput;
+export type CreateLinkProductMutationVariables = Exact<{
+  productInput: CreateProductInput;
+  linkInput: CreateLinkInput;
 }>;
 
 
-export type CreateLinkMutation = { __typename?: 'mutation_root', createLink: boolean };
+export type CreateLinkProductMutation = { __typename?: 'mutation_root', createLinkProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
 
 export type ProductFragment = { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus };
 
 export type CreateProductMutationVariables = Exact<{
-  status: Scalars['String']['input'];
-  name: Scalars['String']['input'];
-  price?: InputMaybe<Scalars['Float']['input']>;
-  discount?: InputMaybe<Scalars['Int']['input']>;
-  storeId: Scalars['String']['input'];
-  type: Scalars['String']['input'];
-  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  ctaText?: InputMaybe<Scalars['String']['input']>;
-  shortDescription?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  imageUrl?: InputMaybe<Scalars['Upload']['input']>;
-  index?: InputMaybe<Scalars['Int']['input']>;
-  metadata?: InputMaybe<Scalars['JSON']['input']>;
+  input: CreateProductInput;
 }>;
 
 
@@ -18636,18 +20119,6 @@ export type RejectQuestionMutationVariables = Exact<{
 
 export type RejectQuestionMutation = { __typename?: 'mutation_root', rejectQuestion: { __typename?: 'Question', id: string, reasonRejected?: string | null } };
 
-export type UpdateCalendarAvailabilityMutationVariables = Exact<{
-  productID: Scalars['String']['input'];
-  startDate: Scalars['DateTime']['input'];
-  endDate: Scalars['DateTime']['input'];
-  availabilityJson: Scalars['JSON']['input'];
-  slotDuration: Scalars['Int']['input'];
-  timezone: Scalars['String']['input'];
-}>;
-
-
-export type UpdateCalendarAvailabilityMutation = { __typename?: 'mutation_root', updateCalendarAvailability: boolean };
-
 export type UpdateCalendarBookingStatusMutationVariables = Exact<{
   bookingID: Scalars['String']['input'];
   status: Scalars['String']['input'];
@@ -18657,14 +20128,13 @@ export type UpdateCalendarBookingStatusMutationVariables = Exact<{
 
 export type UpdateCalendarBookingStatusMutation = { __typename?: 'mutation_root', updateCalendarBookingStatus: boolean };
 
-export type FundraisingCampaignFragment = { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null };
-
-export type UpdateFundraisingCampaignMutationVariables = Exact<{
-  input: UpdateFundraisingCampaignInput;
+export type UpdateCalendarProductMutationVariables = Exact<{
+  productInput: UpdateProductInput;
+  calendarInput: UpdateCalendarInput;
 }>;
 
 
-export type UpdateFundraisingCampaignMutation = { __typename?: 'mutation_root', updateFundraisingCampaign: { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null } };
+export type UpdateCalendarProductMutation = { __typename?: 'mutation_root', updateCalendarProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
 
 export type UpdateFundraisingCampaignStatusMutationVariables = Exact<{
   campaignID: Scalars['String']['input'];
@@ -18674,25 +20144,24 @@ export type UpdateFundraisingCampaignStatusMutationVariables = Exact<{
 
 export type UpdateFundraisingCampaignStatusMutation = { __typename?: 'mutation_root', updateFundraisingCampaignStatus: boolean };
 
-export type UpdateLinkMutationVariables = Exact<{
-  input: UpdateLinkInput;
+export type UpdateFundraisingProductMutationVariables = Exact<{
+  productInput: UpdateProductInput;
+  fundraisingInput: UpdateFundraisingCampaignInput;
 }>;
 
 
-export type UpdateLinkMutation = { __typename?: 'mutation_root', updateLink: boolean };
+export type UpdateFundraisingProductMutation = { __typename?: 'mutation_root', updateFundraisingProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
+
+export type UpdateLinkProductMutationVariables = Exact<{
+  productInput: UpdateProductInput;
+  linkInput: UpdateLinkInput;
+}>;
+
+
+export type UpdateLinkProductMutation = { __typename?: 'mutation_root', updateLinkProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
 
 export type UpdateProductMutationVariables = Exact<{
-  id: Scalars['String']['input'];
-  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  ctaText?: InputMaybe<Scalars['String']['input']>;
-  shortDescription?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  imageUrl?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<Scalars['String']['input']>;
-  metadata?: InputMaybe<Scalars['JSON']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  price?: InputMaybe<Scalars['Float']['input']>;
-  discount?: InputMaybe<Scalars['Int']['input']>;
+  input: UpdateProductInput;
 }>;
 
 
@@ -19023,32 +20492,6 @@ export const TipsAggregateFragmentDoc = gql`
   }
 }
     `;
-export const FundraisingCampaignFragmentDoc = gql`
-    fragment FundraisingCampaign on FundraisingCampaign {
-  id
-  title
-  description
-  goalAmount
-  currentAmount
-  deadline
-  imageURL
-  category {
-    id
-    name
-  }
-  createdAt
-  updatedAt
-  contributions {
-    id
-    amount
-    userEmail
-    isAnonymous
-    message
-    createdAt
-    updatedAt
-  }
-}
-    `;
 export const CreatorAnalyticsDocument = gql`
     query CreatorAnalytics {
   creatorAnalytics {
@@ -19118,130 +20561,117 @@ export function useCreateAnswerMutation(baseOptions?: Apollo.MutationHookOptions
 export type CreateAnswerMutationHookResult = ReturnType<typeof useCreateAnswerMutation>;
 export type CreateAnswerMutationResult = Apollo.MutationResult<CreateAnswerMutation>;
 export type CreateAnswerMutationOptions = Apollo.BaseMutationOptions<CreateAnswerMutation, CreateAnswerMutationVariables>;
-export const CreateCalendarAvailabilityDocument = gql`
-    mutation CreateCalendarAvailability($productID: String!, $startDate: DateTime!, $endDate: DateTime!, $availabilityJson: JSON!, $slotDuration: Int!, $timezone: String!) {
-  createCalendarAvailability(
-    productID: $productID
-    startDate: $startDate
-    endDate: $endDate
-    availabilityJson: $availabilityJson
-    slotDuration: $slotDuration
-    timezone: $timezone
-  )
-}
-    `;
-export type CreateCalendarAvailabilityMutationFn = Apollo.MutationFunction<CreateCalendarAvailabilityMutation, CreateCalendarAvailabilityMutationVariables>;
-
-/**
- * __useCreateCalendarAvailabilityMutation__
- *
- * To run a mutation, you first call `useCreateCalendarAvailabilityMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useCreateCalendarAvailabilityMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [createCalendarAvailabilityMutation, { data, loading, error }] = useCreateCalendarAvailabilityMutation({
- *   variables: {
- *      productID: // value for 'productID'
- *      startDate: // value for 'startDate'
- *      endDate: // value for 'endDate'
- *      availabilityJson: // value for 'availabilityJson'
- *      slotDuration: // value for 'slotDuration'
- *      timezone: // value for 'timezone'
- *   },
- * });
- */
-export function useCreateCalendarAvailabilityMutation(baseOptions?: Apollo.MutationHookOptions<CreateCalendarAvailabilityMutation, CreateCalendarAvailabilityMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CreateCalendarAvailabilityMutation, CreateCalendarAvailabilityMutationVariables>(CreateCalendarAvailabilityDocument, options);
-      }
-export type CreateCalendarAvailabilityMutationHookResult = ReturnType<typeof useCreateCalendarAvailabilityMutation>;
-export type CreateCalendarAvailabilityMutationResult = Apollo.MutationResult<CreateCalendarAvailabilityMutation>;
-export type CreateCalendarAvailabilityMutationOptions = Apollo.BaseMutationOptions<CreateCalendarAvailabilityMutation, CreateCalendarAvailabilityMutationVariables>;
-export const CreateFundraisingCampaignDocument = gql`
-    mutation CreateFundraisingCampaign($input: CreateFundraisingCampaignInput!) {
-  createFundraisingCampaign(input: $input) {
-    ...FundraisingCampaign
+export const CreateCalendarProductDocument = gql`
+    mutation CreateCalendarProduct($productInput: CreateProductInput!, $calendarInput: CreateCalendarInput!) {
+  createCalendarProduct(
+    productInput: $productInput
+    calendarInput: $calendarInput
+  ) {
+    ...Product
   }
 }
-    ${FundraisingCampaignFragmentDoc}`;
-export type CreateFundraisingCampaignMutationFn = Apollo.MutationFunction<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>;
+    ${ProductFragmentDoc}`;
+export type CreateCalendarProductMutationFn = Apollo.MutationFunction<CreateCalendarProductMutation, CreateCalendarProductMutationVariables>;
 
 /**
- * __useCreateFundraisingCampaignMutation__
+ * __useCreateCalendarProductMutation__
  *
- * To run a mutation, you first call `useCreateFundraisingCampaignMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useCreateFundraisingCampaignMutation` returns a tuple that includes:
+ * To run a mutation, you first call `useCreateCalendarProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateCalendarProductMutation` returns a tuple that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - An object with fields that represent the current status of the mutation's execution
  *
  * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
  *
  * @example
- * const [createFundraisingCampaignMutation, { data, loading, error }] = useCreateFundraisingCampaignMutation({
+ * const [createCalendarProductMutation, { data, loading, error }] = useCreateCalendarProductMutation({
  *   variables: {
- *      input: // value for 'input'
+ *      productInput: // value for 'productInput'
+ *      calendarInput: // value for 'calendarInput'
  *   },
  * });
  */
-export function useCreateFundraisingCampaignMutation(baseOptions?: Apollo.MutationHookOptions<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>) {
+export function useCreateCalendarProductMutation(baseOptions?: Apollo.MutationHookOptions<CreateCalendarProductMutation, CreateCalendarProductMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>(CreateFundraisingCampaignDocument, options);
+        return Apollo.useMutation<CreateCalendarProductMutation, CreateCalendarProductMutationVariables>(CreateCalendarProductDocument, options);
       }
-export type CreateFundraisingCampaignMutationHookResult = ReturnType<typeof useCreateFundraisingCampaignMutation>;
-export type CreateFundraisingCampaignMutationResult = Apollo.MutationResult<CreateFundraisingCampaignMutation>;
-export type CreateFundraisingCampaignMutationOptions = Apollo.BaseMutationOptions<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>;
-export const CreateLinkDocument = gql`
-    mutation CreateLink($input: CreateLinkInput!) {
-  createLink(input: $input)
-}
-    `;
-export type CreateLinkMutationFn = Apollo.MutationFunction<CreateLinkMutation, CreateLinkMutationVariables>;
-
-/**
- * __useCreateLinkMutation__
- *
- * To run a mutation, you first call `useCreateLinkMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useCreateLinkMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [createLinkMutation, { data, loading, error }] = useCreateLinkMutation({
- *   variables: {
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useCreateLinkMutation(baseOptions?: Apollo.MutationHookOptions<CreateLinkMutation, CreateLinkMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CreateLinkMutation, CreateLinkMutationVariables>(CreateLinkDocument, options);
-      }
-export type CreateLinkMutationHookResult = ReturnType<typeof useCreateLinkMutation>;
-export type CreateLinkMutationResult = Apollo.MutationResult<CreateLinkMutation>;
-export type CreateLinkMutationOptions = Apollo.BaseMutationOptions<CreateLinkMutation, CreateLinkMutationVariables>;
-export const CreateProductDocument = gql`
-    mutation CreateProduct($status: String!, $name: String!, $price: Float, $discount: Int, $storeId: String!, $type: String!, $ctaEnabled: Boolean, $ctaText: String, $shortDescription: String, $description: String, $imageUrl: Upload, $index: Int, $metadata: JSON) {
-  createProduct(
-    status: $status
-    name: $name
-    price: $price
-    discount: $discount
-    storeID: $storeId
-    type: $type
-    ctaEnabled: $ctaEnabled
-    ctaText: $ctaText
-    description: $description
-    shortDescription: $shortDescription
-    imageURL: $imageUrl
-    index: $index
-    metadata: $metadata
+export type CreateCalendarProductMutationHookResult = ReturnType<typeof useCreateCalendarProductMutation>;
+export type CreateCalendarProductMutationResult = Apollo.MutationResult<CreateCalendarProductMutation>;
+export type CreateCalendarProductMutationOptions = Apollo.BaseMutationOptions<CreateCalendarProductMutation, CreateCalendarProductMutationVariables>;
+export const CreateFundraisingProductDocument = gql`
+    mutation CreateFundraisingProduct($productInput: CreateProductInput!, $fundraisingInput: CreateFundraisingCampaignInput!) {
+  createFundraisingProduct(
+    productInput: $productInput
+    fundraisingInput: $fundraisingInput
   ) {
+    ...Product
+  }
+}
+    ${ProductFragmentDoc}`;
+export type CreateFundraisingProductMutationFn = Apollo.MutationFunction<CreateFundraisingProductMutation, CreateFundraisingProductMutationVariables>;
+
+/**
+ * __useCreateFundraisingProductMutation__
+ *
+ * To run a mutation, you first call `useCreateFundraisingProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateFundraisingProductMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createFundraisingProductMutation, { data, loading, error }] = useCreateFundraisingProductMutation({
+ *   variables: {
+ *      productInput: // value for 'productInput'
+ *      fundraisingInput: // value for 'fundraisingInput'
+ *   },
+ * });
+ */
+export function useCreateFundraisingProductMutation(baseOptions?: Apollo.MutationHookOptions<CreateFundraisingProductMutation, CreateFundraisingProductMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateFundraisingProductMutation, CreateFundraisingProductMutationVariables>(CreateFundraisingProductDocument, options);
+      }
+export type CreateFundraisingProductMutationHookResult = ReturnType<typeof useCreateFundraisingProductMutation>;
+export type CreateFundraisingProductMutationResult = Apollo.MutationResult<CreateFundraisingProductMutation>;
+export type CreateFundraisingProductMutationOptions = Apollo.BaseMutationOptions<CreateFundraisingProductMutation, CreateFundraisingProductMutationVariables>;
+export const CreateLinkProductDocument = gql`
+    mutation CreateLinkProduct($productInput: CreateProductInput!, $linkInput: CreateLinkInput!) {
+  createLinkProduct(productInput: $productInput, linkInput: $linkInput) {
+    ...Product
+  }
+}
+    ${ProductFragmentDoc}`;
+export type CreateLinkProductMutationFn = Apollo.MutationFunction<CreateLinkProductMutation, CreateLinkProductMutationVariables>;
+
+/**
+ * __useCreateLinkProductMutation__
+ *
+ * To run a mutation, you first call `useCreateLinkProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateLinkProductMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createLinkProductMutation, { data, loading, error }] = useCreateLinkProductMutation({
+ *   variables: {
+ *      productInput: // value for 'productInput'
+ *      linkInput: // value for 'linkInput'
+ *   },
+ * });
+ */
+export function useCreateLinkProductMutation(baseOptions?: Apollo.MutationHookOptions<CreateLinkProductMutation, CreateLinkProductMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateLinkProductMutation, CreateLinkProductMutationVariables>(CreateLinkProductDocument, options);
+      }
+export type CreateLinkProductMutationHookResult = ReturnType<typeof useCreateLinkProductMutation>;
+export type CreateLinkProductMutationResult = Apollo.MutationResult<CreateLinkProductMutation>;
+export type CreateLinkProductMutationOptions = Apollo.BaseMutationOptions<CreateLinkProductMutation, CreateLinkProductMutationVariables>;
+export const CreateProductDocument = gql`
+    mutation CreateProduct($input: CreateProductInput!) {
+  createProduct(input: $input) {
     ...Product
   }
 }
@@ -19261,19 +20691,7 @@ export type CreateProductMutationFn = Apollo.MutationFunction<CreateProductMutat
  * @example
  * const [createProductMutation, { data, loading, error }] = useCreateProductMutation({
  *   variables: {
- *      status: // value for 'status'
- *      name: // value for 'name'
- *      price: // value for 'price'
- *      discount: // value for 'discount'
- *      storeId: // value for 'storeId'
- *      type: // value for 'type'
- *      ctaEnabled: // value for 'ctaEnabled'
- *      ctaText: // value for 'ctaText'
- *      shortDescription: // value for 'shortDescription'
- *      description: // value for 'description'
- *      imageUrl: // value for 'imageUrl'
- *      index: // value for 'index'
- *      metadata: // value for 'metadata'
+ *      input: // value for 'input'
  *   },
  * });
  */
@@ -20017,49 +21435,6 @@ export function useRejectQuestionMutation(baseOptions?: Apollo.MutationHookOptio
 export type RejectQuestionMutationHookResult = ReturnType<typeof useRejectQuestionMutation>;
 export type RejectQuestionMutationResult = Apollo.MutationResult<RejectQuestionMutation>;
 export type RejectQuestionMutationOptions = Apollo.BaseMutationOptions<RejectQuestionMutation, RejectQuestionMutationVariables>;
-export const UpdateCalendarAvailabilityDocument = gql`
-    mutation UpdateCalendarAvailability($productID: String!, $startDate: DateTime!, $endDate: DateTime!, $availabilityJson: JSON!, $slotDuration: Int!, $timezone: String!) {
-  updateCalendarAvailability(
-    productID: $productID
-    startDate: $startDate
-    endDate: $endDate
-    availabilityJson: $availabilityJson
-    slotDuration: $slotDuration
-    timezone: $timezone
-  )
-}
-    `;
-export type UpdateCalendarAvailabilityMutationFn = Apollo.MutationFunction<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>;
-
-/**
- * __useUpdateCalendarAvailabilityMutation__
- *
- * To run a mutation, you first call `useUpdateCalendarAvailabilityMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUpdateCalendarAvailabilityMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [updateCalendarAvailabilityMutation, { data, loading, error }] = useUpdateCalendarAvailabilityMutation({
- *   variables: {
- *      productID: // value for 'productID'
- *      startDate: // value for 'startDate'
- *      endDate: // value for 'endDate'
- *      availabilityJson: // value for 'availabilityJson'
- *      slotDuration: // value for 'slotDuration'
- *      timezone: // value for 'timezone'
- *   },
- * });
- */
-export function useUpdateCalendarAvailabilityMutation(baseOptions?: Apollo.MutationHookOptions<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>(UpdateCalendarAvailabilityDocument, options);
-      }
-export type UpdateCalendarAvailabilityMutationHookResult = ReturnType<typeof useUpdateCalendarAvailabilityMutation>;
-export type UpdateCalendarAvailabilityMutationResult = Apollo.MutationResult<UpdateCalendarAvailabilityMutation>;
-export type UpdateCalendarAvailabilityMutationOptions = Apollo.BaseMutationOptions<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>;
 export const UpdateCalendarBookingStatusDocument = gql`
     mutation UpdateCalendarBookingStatus($bookingID: String!, $status: String!, $reasonRejected: String) {
   updateCalendarBookingStatus(
@@ -20097,39 +21472,43 @@ export function useUpdateCalendarBookingStatusMutation(baseOptions?: Apollo.Muta
 export type UpdateCalendarBookingStatusMutationHookResult = ReturnType<typeof useUpdateCalendarBookingStatusMutation>;
 export type UpdateCalendarBookingStatusMutationResult = Apollo.MutationResult<UpdateCalendarBookingStatusMutation>;
 export type UpdateCalendarBookingStatusMutationOptions = Apollo.BaseMutationOptions<UpdateCalendarBookingStatusMutation, UpdateCalendarBookingStatusMutationVariables>;
-export const UpdateFundraisingCampaignDocument = gql`
-    mutation UpdateFundraisingCampaign($input: UpdateFundraisingCampaignInput!) {
-  updateFundraisingCampaign(input: $input) {
-    ...FundraisingCampaign
+export const UpdateCalendarProductDocument = gql`
+    mutation UpdateCalendarProduct($productInput: UpdateProductInput!, $calendarInput: UpdateCalendarInput!) {
+  updateCalendarProduct(
+    productInput: $productInput
+    calendarInput: $calendarInput
+  ) {
+    ...Product
   }
 }
-    ${FundraisingCampaignFragmentDoc}`;
-export type UpdateFundraisingCampaignMutationFn = Apollo.MutationFunction<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>;
+    ${ProductFragmentDoc}`;
+export type UpdateCalendarProductMutationFn = Apollo.MutationFunction<UpdateCalendarProductMutation, UpdateCalendarProductMutationVariables>;
 
 /**
- * __useUpdateFundraisingCampaignMutation__
+ * __useUpdateCalendarProductMutation__
  *
- * To run a mutation, you first call `useUpdateFundraisingCampaignMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUpdateFundraisingCampaignMutation` returns a tuple that includes:
+ * To run a mutation, you first call `useUpdateCalendarProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateCalendarProductMutation` returns a tuple that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - An object with fields that represent the current status of the mutation's execution
  *
  * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
  *
  * @example
- * const [updateFundraisingCampaignMutation, { data, loading, error }] = useUpdateFundraisingCampaignMutation({
+ * const [updateCalendarProductMutation, { data, loading, error }] = useUpdateCalendarProductMutation({
  *   variables: {
- *      input: // value for 'input'
+ *      productInput: // value for 'productInput'
+ *      calendarInput: // value for 'calendarInput'
  *   },
  * });
  */
-export function useUpdateFundraisingCampaignMutation(baseOptions?: Apollo.MutationHookOptions<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>) {
+export function useUpdateCalendarProductMutation(baseOptions?: Apollo.MutationHookOptions<UpdateCalendarProductMutation, UpdateCalendarProductMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>(UpdateFundraisingCampaignDocument, options);
+        return Apollo.useMutation<UpdateCalendarProductMutation, UpdateCalendarProductMutationVariables>(UpdateCalendarProductDocument, options);
       }
-export type UpdateFundraisingCampaignMutationHookResult = ReturnType<typeof useUpdateFundraisingCampaignMutation>;
-export type UpdateFundraisingCampaignMutationResult = Apollo.MutationResult<UpdateFundraisingCampaignMutation>;
-export type UpdateFundraisingCampaignMutationOptions = Apollo.BaseMutationOptions<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>;
+export type UpdateCalendarProductMutationHookResult = ReturnType<typeof useUpdateCalendarProductMutation>;
+export type UpdateCalendarProductMutationResult = Apollo.MutationResult<UpdateCalendarProductMutation>;
+export type UpdateCalendarProductMutationOptions = Apollo.BaseMutationOptions<UpdateCalendarProductMutation, UpdateCalendarProductMutationVariables>;
 export const UpdateFundraisingCampaignStatusDocument = gql`
     mutation UpdateFundraisingCampaignStatus($campaignID: String!, $status: String!) {
   updateFundraisingCampaignStatus(campaignID: $campaignID, status: $status)
@@ -20162,52 +21541,80 @@ export function useUpdateFundraisingCampaignStatusMutation(baseOptions?: Apollo.
 export type UpdateFundraisingCampaignStatusMutationHookResult = ReturnType<typeof useUpdateFundraisingCampaignStatusMutation>;
 export type UpdateFundraisingCampaignStatusMutationResult = Apollo.MutationResult<UpdateFundraisingCampaignStatusMutation>;
 export type UpdateFundraisingCampaignStatusMutationOptions = Apollo.BaseMutationOptions<UpdateFundraisingCampaignStatusMutation, UpdateFundraisingCampaignStatusMutationVariables>;
-export const UpdateLinkDocument = gql`
-    mutation UpdateLink($input: UpdateLinkInput!) {
-  updateLink(input: $input)
+export const UpdateFundraisingProductDocument = gql`
+    mutation UpdateFundraisingProduct($productInput: UpdateProductInput!, $fundraisingInput: UpdateFundraisingCampaignInput!) {
+  updateFundraisingProduct(
+    productInput: $productInput
+    fundraisingInput: $fundraisingInput
+  ) {
+    ...Product
+  }
 }
-    `;
-export type UpdateLinkMutationFn = Apollo.MutationFunction<UpdateLinkMutation, UpdateLinkMutationVariables>;
+    ${ProductFragmentDoc}`;
+export type UpdateFundraisingProductMutationFn = Apollo.MutationFunction<UpdateFundraisingProductMutation, UpdateFundraisingProductMutationVariables>;
 
 /**
- * __useUpdateLinkMutation__
+ * __useUpdateFundraisingProductMutation__
  *
- * To run a mutation, you first call `useUpdateLinkMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUpdateLinkMutation` returns a tuple that includes:
+ * To run a mutation, you first call `useUpdateFundraisingProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateFundraisingProductMutation` returns a tuple that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - An object with fields that represent the current status of the mutation's execution
  *
  * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
  *
  * @example
- * const [updateLinkMutation, { data, loading, error }] = useUpdateLinkMutation({
+ * const [updateFundraisingProductMutation, { data, loading, error }] = useUpdateFundraisingProductMutation({
  *   variables: {
- *      input: // value for 'input'
+ *      productInput: // value for 'productInput'
+ *      fundraisingInput: // value for 'fundraisingInput'
  *   },
  * });
  */
-export function useUpdateLinkMutation(baseOptions?: Apollo.MutationHookOptions<UpdateLinkMutation, UpdateLinkMutationVariables>) {
+export function useUpdateFundraisingProductMutation(baseOptions?: Apollo.MutationHookOptions<UpdateFundraisingProductMutation, UpdateFundraisingProductMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UpdateLinkMutation, UpdateLinkMutationVariables>(UpdateLinkDocument, options);
+        return Apollo.useMutation<UpdateFundraisingProductMutation, UpdateFundraisingProductMutationVariables>(UpdateFundraisingProductDocument, options);
       }
-export type UpdateLinkMutationHookResult = ReturnType<typeof useUpdateLinkMutation>;
-export type UpdateLinkMutationResult = Apollo.MutationResult<UpdateLinkMutation>;
-export type UpdateLinkMutationOptions = Apollo.BaseMutationOptions<UpdateLinkMutation, UpdateLinkMutationVariables>;
+export type UpdateFundraisingProductMutationHookResult = ReturnType<typeof useUpdateFundraisingProductMutation>;
+export type UpdateFundraisingProductMutationResult = Apollo.MutationResult<UpdateFundraisingProductMutation>;
+export type UpdateFundraisingProductMutationOptions = Apollo.BaseMutationOptions<UpdateFundraisingProductMutation, UpdateFundraisingProductMutationVariables>;
+export const UpdateLinkProductDocument = gql`
+    mutation UpdateLinkProduct($productInput: UpdateProductInput!, $linkInput: UpdateLinkInput!) {
+  updateLinkProduct(productInput: $productInput, linkInput: $linkInput) {
+    ...Product
+  }
+}
+    ${ProductFragmentDoc}`;
+export type UpdateLinkProductMutationFn = Apollo.MutationFunction<UpdateLinkProductMutation, UpdateLinkProductMutationVariables>;
+
+/**
+ * __useUpdateLinkProductMutation__
+ *
+ * To run a mutation, you first call `useUpdateLinkProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateLinkProductMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateLinkProductMutation, { data, loading, error }] = useUpdateLinkProductMutation({
+ *   variables: {
+ *      productInput: // value for 'productInput'
+ *      linkInput: // value for 'linkInput'
+ *   },
+ * });
+ */
+export function useUpdateLinkProductMutation(baseOptions?: Apollo.MutationHookOptions<UpdateLinkProductMutation, UpdateLinkProductMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateLinkProductMutation, UpdateLinkProductMutationVariables>(UpdateLinkProductDocument, options);
+      }
+export type UpdateLinkProductMutationHookResult = ReturnType<typeof useUpdateLinkProductMutation>;
+export type UpdateLinkProductMutationResult = Apollo.MutationResult<UpdateLinkProductMutation>;
+export type UpdateLinkProductMutationOptions = Apollo.BaseMutationOptions<UpdateLinkProductMutation, UpdateLinkProductMutationVariables>;
 export const UpdateProductDocument = gql`
-    mutation UpdateProduct($id: String!, $ctaEnabled: Boolean, $ctaText: String, $shortDescription: String, $description: String, $imageUrl: String, $status: String, $metadata: JSON, $name: String, $price: Float, $discount: Int) {
-  updateProduct(
-    ID: $id
-    ctaEnabled: $ctaEnabled
-    ctaText: $ctaText
-    description: $description
-    imageURL: $imageUrl
-    status: $status
-    metadata: $metadata
-    name: $name
-    price: $price
-    discount: $discount
-    shortDescription: $shortDescription
-  ) {
+    mutation UpdateProduct($input: UpdateProductInput!) {
+  updateProduct(input: $input) {
     ...Product
   }
 }
@@ -20227,17 +21634,7 @@ export type UpdateProductMutationFn = Apollo.MutationFunction<UpdateProductMutat
  * @example
  * const [updateProductMutation, { data, loading, error }] = useUpdateProductMutation({
  *   variables: {
- *      id: // value for 'id'
- *      ctaEnabled: // value for 'ctaEnabled'
- *      ctaText: // value for 'ctaText'
- *      shortDescription: // value for 'shortDescription'
- *      description: // value for 'description'
- *      imageUrl: // value for 'imageUrl'
- *      status: // value for 'status'
- *      metadata: // value for 'metadata'
- *      name: // value for 'name'
- *      price: // value for 'price'
- *      discount: // value for 'discount'
+ *      input: // value for 'input'
  *   },
  * });
  */

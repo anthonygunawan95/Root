@@ -31,7 +31,7 @@ export default function EditProductPage() {
     onError: (error) => {
       toast({
         title: 'Error updating product',
-        description: error.message,
+        description: 'Please try again',
       })
     },
   })

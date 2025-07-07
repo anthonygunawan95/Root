@@ -1,0 +1,11 @@
+mutation CreateFundraisingProduct(
+  $productInput: CreateProductInput!
+  $fundraisingInput: CreateFundraisingCampaignInput!
+) {
+  createFundraisingProduct(
+    productInput: $productInput
+    fundraisingInput: $fundraisingInput
+  ) {
+    ...Product
+  }
+}

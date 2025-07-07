@@ -43,8 +43,6 @@ type DB interface {
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
 	GetStoreByID(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
 	GetCalendarAvailability(ctx context.Context, productID dbtype.UUID) (db.CalendarAvailability, error)
-	UpdateCalendarAvailability(ctx context.Context, params db.UpdateCalendarAvailabilityParams) (db.CalendarAvailability, error)
-	CreateCalendarAvailability(ctx context.Context, params db.CreateCalendarAvailabilityParams) (db.CalendarAvailability, error)
 	GetCalendarBookings(ctx context.Context, productID dbtype.UUID) ([]db.CalendarBooking, error)
 	CreateCalendarBooking(ctx context.Context, params db.CreateCalendarBookingParams) (db.CalendarBooking, error)
 	UpdateCalendarBookingStatus(ctx context.Context, params db.UpdateCalendarBookingStatusParams) error
@@ -357,51 +355,9 @@ func (c *Calendar) GetAvailability(ctx context.Context, productID string) (*db.C
 	return &availability, nil
 }
 
-// Create availability
-func (c *Calendar) CreateAvailability(ctx context.Context, productID string, startDate time.Time, endDate time.Time, availabilityJSON []byte, slotDuration int, timezone string) error {
-	logger := c.logger.With("product_id", productID, "start_date", startDate, "end_date", endDate, "availability_json", availabilityJSON, "slot_duration", slotDuration, "timezone", timezone)
+// Create availability moved into store.go
 
-	defer logger.Info("create calendar availability")
-
-	// create calendar availability
-	_, err := c.db.CreateCalendarAvailability(ctx, db.CreateCalendarAvailabilityParams{
-		ProductID:        dbtype.New(productID).UUID(),
-		StartDate:        dbtype.New(startDate).Timestamptz(),
-		EndDate:          dbtype.New(endDate).Timestamptz(),
-		AvailabilityJson: availabilityJSON,
-		SlotDuration:     int32(slotDuration),
-		Timezone:         dbtype.New(timezone).Text(),
-	})
-	if err != nil {
-		*logger = *logger.With("error", err)
-		return err
-	}
-
-	return nil
-}
-
-// Update availability
-func (c *Calendar) UpdateAvailability(ctx context.Context, productID string, startDate time.Time, endDate time.Time, availabilityJSON []byte, slotDuration int, timezone string) error {
-	logger := c.logger.With("product_id", productID, "start_date", startDate, "end_date", endDate, "availability_json", availabilityJSON, "slot_duration", slotDuration, "timezone", timezone)
-
-	defer logger.Info("update calendar availability")
-
-	// update calendar availability
-	_, err := c.db.UpdateCalendarAvailability(ctx, db.UpdateCalendarAvailabilityParams{
-		ProductID:        dbtype.New(productID).UUID(),
-		StartDate:        dbtype.New(startDate).Timestamptz(),
-		EndDate:          dbtype.New(endDate).Timestamptz(),
-		AvailabilityJson: availabilityJSON,
-		SlotDuration:     int32(slotDuration),
-		Timezone:         dbtype.New(timezone).Text(),
-	})
-	if err != nil {
-		*logger = *logger.With("error", err)
-		return err
-	}
-
-	return nil
-}
+// Update availability moved into store.go
 
 func New(db DB, google *root_google.Client, sendgrid *mailer.Sendgrid, emailTemplateID string, creatorEmailTemplateID string, logger *slog.Logger) *Calendar {
 	return &Calendar{

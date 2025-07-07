@@ -1,0 +1,11 @@
+mutation CreateCalendarProduct(
+  $productInput: CreateProductInput!
+  $calendarInput: CreateCalendarInput!
+) {
+  createCalendarProduct(
+    productInput: $productInput
+    calendarInput: $calendarInput
+  ) {
+    ...Product
+  }
+}

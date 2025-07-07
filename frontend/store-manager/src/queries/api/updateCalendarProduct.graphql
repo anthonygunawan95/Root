@@ -1,0 +1,11 @@
+mutation UpdateCalendarProduct(
+  $productInput: UpdateProductInput!
+  $calendarInput: UpdateCalendarInput!
+) {
+  updateCalendarProduct(
+    productInput: $productInput
+    calendarInput: $calendarInput
+  ) {
+    ...Product
+  }
+}
