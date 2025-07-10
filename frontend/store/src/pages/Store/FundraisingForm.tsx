@@ -9,10 +9,11 @@ import {
   Progress,
 } from '@setia/ui'
 import { XIcon } from 'lucide-react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useEffect } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
+import CurrencyField from '@/components/CurrencyField'
 
 export const FundraisingForm = () => {
   const { slug } = useParams()
@@ -32,6 +33,8 @@ export const FundraisingForm = () => {
       userEmail: getUserEmail(),
     })
   }, [])
+
+  const [amount, setAmount] = useState(fundraisingContribution.amount)
 
   // update fundraising campaign id
   useEffect(() => {
@@ -151,21 +154,17 @@ export const FundraisingForm = () => {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <Input
-              type="number"
-              value={fundraisingContribution.amount}
-              onChange={(e) =>
+            <CurrencyField
+              value={amount}
+              onChange={setAmount}
+              onChangeFieldValue={(e) =>
                 setFundraisingContribution({
                   ...fundraisingContribution,
                   amount: parseInt(e.target.value),
                 })
               }
               placeholder="Enter your amount"
-              width="full"
-              inputSize="xl"
-              className="rounded-xl !text-base"
-              prefix="IDR"
-              prefixClassName="!pr-1 !text-base"
+              className="w-full rounded-xl !text-base"
             />
           </div>
           <div className="flex flex-col gap-1">

@@ -21,6 +21,8 @@ import { useRef } from 'react'
 import { useEffect, useState } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
+import CurrencyField from '@/components/CurrencyField'
+import { set } from 'date-fns'
 
 interface FormErrors {
   email: string | null
@@ -46,7 +48,7 @@ export const TipsForm = () => {
     })
   }, [])
 
-
+  const [amount, setAmount] = useState(tipsParams.amount)
 
   const [errors, setErrors] = useState<FormErrors>({
     email: null,
@@ -88,9 +90,9 @@ export const TipsForm = () => {
           product_name: selectedProduct.name,
           product_type: selectedProduct.type,
           creator_slug: slug || '',
-          is_free: false
+          is_free: false,
         })
-        
+
         console.log('on submit', selectedProduct, tipsParams)
         console.log('tipsParams: ', tipsParams)
         setPaymentPopupOpen(true)
@@ -171,10 +173,10 @@ export const TipsForm = () => {
               )}
             </div>
             <div className="flex flex-col gap-1">
-              <Input
-                type="number"
-                value={tipsParams.amount}
-                onChange={(e) => {
+              <CurrencyField
+                value={amount}
+                onChange={setAmount}
+                onChangeFieldValue={(e) => {
                   setTipsParams({
                     ...tipsParams,
                     amount: parseInt(e.target.value),
@@ -182,15 +184,12 @@ export const TipsForm = () => {
                   setErrors((prev) => ({ ...prev, amount: null }))
                 }}
                 placeholder="Enter your amount"
-                width="full"
-                inputSize="xl"
                 className={classNames(
-                  'rounded-xl !text-base',
+                  'w-full rounded-xl !text-base',
                   errors.amount && '!border-red-500'
                 )}
-                prefix="IDR"
-                prefixClassName="!pr-1 !text-base"
               />
+
               {errors.amount && (
                 <p className="text-sm text-red-500">{errors.amount}</p>
               )}
