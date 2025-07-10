@@ -1,43 +1,58 @@
 import {
   CreateFundraisingCampaignInput,
+  CreateProductInput,
   UpdateFundraisingCampaignInput,
-  useCreateFundraisingCampaignMutation,
-  useUpdateFundraisingCampaignMutation,
+  UpdateProductInput,
+  useCreateFundraisingProductMutation,
+  useUpdateFundraisingProductMutation,
 } from '@/queries/generated/graphql'
 
 export const useFundraisingCampaigns = () => {
-  const [_createFundraisingCampaign, { loading: createLoading }] =
-    useCreateFundraisingCampaignMutation()
-  const [_updateFundraisingCampaign, { loading: updateLoading }] =
-    useUpdateFundraisingCampaignMutation()
+  const [_createFundraisingProduct] = useCreateFundraisingProductMutation()
+  const [_updateFundraisingProduct] = useUpdateFundraisingProductMutation()
 
-  const createFundraisingCampaign = async (
-    input: CreateFundraisingCampaignInput
-  ) => {
-    let resp
+  const createFundraisingProduct = async ({
+    productInput,
+    fundraisingInput,
+  }: {
+    productInput: CreateProductInput
+    fundraisingInput: CreateFundraisingCampaignInput
+  }) => {
     try {
-      resp = await _createFundraisingCampaign({ variables: { input } })
-    } catch (error) {
-      console.error(error)
+      const response = await _createFundraisingProduct({
+        variables: {
+          productInput,
+          fundraisingInput,
+        },
+      })
+      return response.data?.createFundraisingProduct
+    } catch (e) {
+      console.log('create product error: ', e)
     }
-    return resp?.data?.createFundraisingCampaign
   }
 
-  const updateFundraisingCampaign = async (
-    input: UpdateFundraisingCampaignInput
-  ) => {
-    let resp
+  const updateFundraisingProduct = async ({
+    productInput,
+    fundraisingInput,
+  }: {
+    productInput: UpdateProductInput
+    fundraisingInput: UpdateFundraisingCampaignInput
+  }) => {
     try {
-      resp = await _updateFundraisingCampaign({ variables: { input } })
-    } catch (error) {
-      console.error(error)
+      const response = await _updateFundraisingProduct({
+        variables: {
+          productInput,
+          fundraisingInput,
+        },
+      })
+      return response.data?.updateFundraisingProduct
+    } catch (e) {
+      console.log('create product error: ', e)
     }
-    return resp?.data?.updateFundraisingCampaign
   }
+
   return {
-    createFundraisingCampaign,
-    createLoading,
-    updateFundraisingCampaign,
-    updateLoading,
+    createFundraisingProduct,
+    updateFundraisingProduct,
   }
 }

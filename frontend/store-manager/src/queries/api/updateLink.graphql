@@ -1,3 +1,0 @@
-mutation UpdateLink($input: UpdateLinkInput!) {
-  updateLink(input: $input)
-}

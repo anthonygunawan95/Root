@@ -105,6 +105,14 @@ export type CreateAnswerInput = {
   questionID: Scalars['ID']['input'];
 };
 
+export type CreateCalendarInput = {
+  availabilityJson: Scalars['JSON']['input'];
+  endDate: Scalars['DateTime']['input'];
+  slotDuration: Scalars['Int']['input'];
+  startDate: Scalars['DateTime']['input'];
+  timezone: Scalars['String']['input'];
+};
+
 export type CreateCampaignUpdateInput = {
   campaignID: Scalars['ID']['input'];
   content: Scalars['String']['input'];
@@ -116,7 +124,6 @@ export type CreateFundraisingCampaignInput = {
   description: Scalars['String']['input'];
   goalAmount: Scalars['Float']['input'];
   imageURL?: InputMaybe<Scalars['String']['input']>;
-  productID: Scalars['ID']['input'];
   status: FundraisingStatus;
   title: Scalars['String']['input'];
 };
@@ -131,7 +138,22 @@ export type CreateFundraisingContributionInput = {
 
 export type CreateLinkInput = {
   link: Scalars['String']['input'];
-  productID: Scalars['ID']['input'];
+};
+
+export type CreateProductInput = {
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  discount?: InputMaybe<Scalars['Int']['input']>;
+  imageURL?: InputMaybe<Scalars['Upload']['input']>;
+  index?: InputMaybe<Scalars['Int']['input']>;
+  metadata?: InputMaybe<Scalars['JSON']['input']>;
+  name: Scalars['String']['input'];
+  price?: InputMaybe<Scalars['Float']['input']>;
+  shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status: Scalars['String']['input'];
+  storeID: Scalars['String']['input'];
+  type: Scalars['String']['input'];
 };
 
 export type CreateTipInput = {
@@ -212,21 +234,21 @@ export type Mutation = {
   buyMeeting: Scalars['Boolean']['output'];
   buyQnA: Scalars['Boolean']['output'];
   createAnswer: Answer;
-  createCalendarAvailability: Scalars['Boolean']['output'];
+  createCalendarProduct: Product;
   createCampaignUpdate: CampaignUpdate;
-  createFundraisingCampaign: FundraisingCampaign;
   createFundraisingContribution: FundraisingContribution;
-  createLink: Scalars['Boolean']['output'];
+  createFundraisingProduct: Product;
+  createLinkProduct: Product;
   createProduct: Product;
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   rejectQuestion: Question;
-  updateCalendarAvailability: Scalars['Boolean']['output'];
   updateCalendarBookingStatus: Scalars['Boolean']['output'];
-  updateFundraisingCampaign: FundraisingCampaign;
+  updateCalendarProduct: Product;
   updateFundraisingCampaignStatus: Scalars['Boolean']['output'];
-  updateLink: Scalars['Boolean']['output'];
+  updateFundraisingProduct: Product;
+  updateLinkProduct: Product;
   updateProduct: Product;
   updateProductStatus: Scalars['Boolean']['output'];
   updateQuestionPublicity: Scalars['Boolean']['output'];
@@ -260,13 +282,9 @@ export type MutationCreateAnswerArgs = {
 };
 
 
-export type MutationCreateCalendarAvailabilityArgs = {
-  availabilityJson: Scalars['JSON']['input'];
-  endDate: Scalars['DateTime']['input'];
-  productID: Scalars['String']['input'];
-  slotDuration: Scalars['Int']['input'];
-  startDate: Scalars['DateTime']['input'];
-  timezone: Scalars['String']['input'];
+export type MutationCreateCalendarProductArgs = {
+  calendarInput: CreateCalendarInput;
+  productInput: CreateProductInput;
 };
 
 
@@ -275,35 +293,25 @@ export type MutationCreateCampaignUpdateArgs = {
 };
 
 
-export type MutationCreateFundraisingCampaignArgs = {
-  input: CreateFundraisingCampaignInput;
-};
-
-
 export type MutationCreateFundraisingContributionArgs = {
   input: CreateFundraisingContributionInput;
 };
 
 
-export type MutationCreateLinkArgs = {
-  input: CreateLinkInput;
+export type MutationCreateFundraisingProductArgs = {
+  fundraisingInput: CreateFundraisingCampaignInput;
+  productInput: CreateProductInput;
+};
+
+
+export type MutationCreateLinkProductArgs = {
+  linkInput: CreateLinkInput;
+  productInput: CreateProductInput;
 };
 
 
 export type MutationCreateProductArgs = {
-  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  ctaText?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  discount?: InputMaybe<Scalars['Int']['input']>;
-  imageURL?: InputMaybe<Scalars['Upload']['input']>;
-  index?: InputMaybe<Scalars['Int']['input']>;
-  metadata?: InputMaybe<Scalars['JSON']['input']>;
-  name: Scalars['String']['input'];
-  price?: InputMaybe<Scalars['Float']['input']>;
-  shortDescription?: InputMaybe<Scalars['String']['input']>;
-  status: Scalars['String']['input'];
-  storeID: Scalars['String']['input'];
-  type: Scalars['String']['input'];
+  input: CreateProductInput;
 };
 
 
@@ -330,16 +338,6 @@ export type MutationRejectQuestionArgs = {
 };
 
 
-export type MutationUpdateCalendarAvailabilityArgs = {
-  availabilityJson: Scalars['JSON']['input'];
-  endDate: Scalars['DateTime']['input'];
-  productID: Scalars['String']['input'];
-  slotDuration: Scalars['Int']['input'];
-  startDate: Scalars['DateTime']['input'];
-  timezone: Scalars['String']['input'];
-};
-
-
 export type MutationUpdateCalendarBookingStatusArgs = {
   bookingID: Scalars['String']['input'];
   reasonRejected?: InputMaybe<Scalars['String']['input']>;
@@ -347,8 +345,9 @@ export type MutationUpdateCalendarBookingStatusArgs = {
 };
 
 
-export type MutationUpdateFundraisingCampaignArgs = {
-  input: UpdateFundraisingCampaignInput;
+export type MutationUpdateCalendarProductArgs = {
+  calendarInput: UpdateCalendarInput;
+  productInput: UpdateProductInput;
 };
 
 
@@ -358,23 +357,20 @@ export type MutationUpdateFundraisingCampaignStatusArgs = {
 };
 
 
-export type MutationUpdateLinkArgs = {
-  input: UpdateLinkInput;
+export type MutationUpdateFundraisingProductArgs = {
+  fundraisingInput: UpdateFundraisingCampaignInput;
+  productInput: UpdateProductInput;
+};
+
+
+export type MutationUpdateLinkProductArgs = {
+  linkInput: UpdateLinkInput;
+  productInput: UpdateProductInput;
 };
 
 
 export type MutationUpdateProductArgs = {
-  ID: Scalars['String']['input'];
-  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  ctaText?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  discount?: InputMaybe<Scalars['Int']['input']>;
-  imageURL?: InputMaybe<Scalars['String']['input']>;
-  metadata?: InputMaybe<Scalars['JSON']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  price?: InputMaybe<Scalars['Float']['input']>;
-  shortDescription?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<Scalars['String']['input']>;
+  input: UpdateProductInput;
 };
 
 
@@ -712,6 +708,15 @@ export type Tip = {
   youtubeURL?: Maybe<Scalars['String']['output']>;
 };
 
+export type UpdateCalendarInput = {
+  availabilityJson: Scalars['JSON']['input'];
+  endDate: Scalars['DateTime']['input'];
+  productID: Scalars['String']['input'];
+  slotDuration: Scalars['Int']['input'];
+  startDate: Scalars['DateTime']['input'];
+  timezone: Scalars['String']['input'];
+};
+
 export type UpdateFundraisingCampaignInput = {
   deadline?: InputMaybe<Scalars['DateTime']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
@@ -725,6 +730,20 @@ export type UpdateFundraisingCampaignInput = {
 export type UpdateLinkInput = {
   link: Scalars['String']['input'];
   productID: Scalars['ID']['input'];
+};
+
+export type UpdateProductInput = {
+  ID: Scalars['String']['input'];
+  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  ctaText?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  discount?: InputMaybe<Scalars['Int']['input']>;
+  imageURL?: InputMaybe<Scalars['String']['input']>;
+  metadata?: InputMaybe<Scalars['JSON']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  price?: InputMaybe<Scalars['Float']['input']>;
+  shortDescription?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateStoreProfileInput = {
@@ -8418,11 +8437,11 @@ export type Mutation_Root = {
   buyMeeting: Scalars['Boolean']['output'];
   buyQnA: Scalars['Boolean']['output'];
   createAnswer: Answer;
-  createCalendarAvailability: Scalars['Boolean']['output'];
+  createCalendarProduct: Product;
   createCampaignUpdate: CampaignUpdate;
-  createFundraisingCampaign: FundraisingCampaign;
   createFundraisingContribution: FundraisingContribution;
-  createLink: Scalars['Boolean']['output'];
+  createFundraisingProduct: Product;
+  createLinkProduct: Product;
   createProduct: Product;
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
@@ -8748,11 +8767,11 @@ export type Mutation_Root = {
   /** insert a single row into the table: "tips.tips" */
   insert_tips_tips_one?: Maybe<Tips_Tips>;
   rejectQuestion: Question;
-  updateCalendarAvailability: Scalars['Boolean']['output'];
   updateCalendarBookingStatus: Scalars['Boolean']['output'];
-  updateFundraisingCampaign: FundraisingCampaign;
+  updateCalendarProduct: Product;
   updateFundraisingCampaignStatus: Scalars['Boolean']['output'];
-  updateLink: Scalars['Boolean']['output'];
+  updateFundraisingProduct: Product;
+  updateLinkProduct: Product;
   updateProduct: Product;
   updateProductStatus: Scalars['Boolean']['output'];
   updateQuestionPublicity: Scalars['Boolean']['output'];
@@ -9031,13 +9050,9 @@ export type Mutation_RootCreateAnswerArgs = {
 
 
 /** mutation root */
-export type Mutation_RootCreateCalendarAvailabilityArgs = {
-  availabilityJson: Scalars['JSON']['input'];
-  endDate: Scalars['DateTime']['input'];
-  productID: Scalars['String']['input'];
-  slotDuration: Scalars['Int']['input'];
-  startDate: Scalars['DateTime']['input'];
-  timezone: Scalars['String']['input'];
+export type Mutation_RootCreateCalendarProductArgs = {
+  calendarInput: CreateCalendarInput;
+  productInput: CreateProductInput;
 };
 
 
@@ -9048,38 +9063,28 @@ export type Mutation_RootCreateCampaignUpdateArgs = {
 
 
 /** mutation root */
-export type Mutation_RootCreateFundraisingCampaignArgs = {
-  input: CreateFundraisingCampaignInput;
-};
-
-
-/** mutation root */
 export type Mutation_RootCreateFundraisingContributionArgs = {
   input: CreateFundraisingContributionInput;
 };
 
 
 /** mutation root */
-export type Mutation_RootCreateLinkArgs = {
-  input: CreateLinkInput;
+export type Mutation_RootCreateFundraisingProductArgs = {
+  fundraisingInput: CreateFundraisingCampaignInput;
+  productInput: CreateProductInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootCreateLinkProductArgs = {
+  linkInput: CreateLinkInput;
+  productInput: CreateProductInput;
 };
 
 
 /** mutation root */
 export type Mutation_RootCreateProductArgs = {
-  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  ctaText?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  discount?: InputMaybe<Scalars['Int']['input']>;
-  imageURL?: InputMaybe<Scalars['Upload']['input']>;
-  index?: InputMaybe<Scalars['Int']['input']>;
-  metadata?: InputMaybe<Scalars['JSON']['input']>;
-  name: Scalars['String']['input'];
-  price?: InputMaybe<Scalars['Float']['input']>;
-  shortDescription?: InputMaybe<Scalars['String']['input']>;
-  status: Scalars['String']['input'];
-  storeID: Scalars['String']['input'];
-  type: Scalars['String']['input'];
+  input: CreateProductInput;
 };
 
 
@@ -10156,17 +10161,6 @@ export type Mutation_RootRejectQuestionArgs = {
 
 
 /** mutation root */
-export type Mutation_RootUpdateCalendarAvailabilityArgs = {
-  availabilityJson: Scalars['JSON']['input'];
-  endDate: Scalars['DateTime']['input'];
-  productID: Scalars['String']['input'];
-  slotDuration: Scalars['Int']['input'];
-  startDate: Scalars['DateTime']['input'];
-  timezone: Scalars['String']['input'];
-};
-
-
-/** mutation root */
 export type Mutation_RootUpdateCalendarBookingStatusArgs = {
   bookingID: Scalars['String']['input'];
   reasonRejected?: InputMaybe<Scalars['String']['input']>;
@@ -10175,8 +10169,9 @@ export type Mutation_RootUpdateCalendarBookingStatusArgs = {
 
 
 /** mutation root */
-export type Mutation_RootUpdateFundraisingCampaignArgs = {
-  input: UpdateFundraisingCampaignInput;
+export type Mutation_RootUpdateCalendarProductArgs = {
+  calendarInput: UpdateCalendarInput;
+  productInput: UpdateProductInput;
 };
 
 
@@ -10188,24 +10183,22 @@ export type Mutation_RootUpdateFundraisingCampaignStatusArgs = {
 
 
 /** mutation root */
-export type Mutation_RootUpdateLinkArgs = {
-  input: UpdateLinkInput;
+export type Mutation_RootUpdateFundraisingProductArgs = {
+  fundraisingInput: UpdateFundraisingCampaignInput;
+  productInput: UpdateProductInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateLinkProductArgs = {
+  linkInput: UpdateLinkInput;
+  productInput: UpdateProductInput;
 };
 
 
 /** mutation root */
 export type Mutation_RootUpdateProductArgs = {
-  ID: Scalars['String']['input'];
-  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  ctaText?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  discount?: InputMaybe<Scalars['Int']['input']>;
-  imageURL?: InputMaybe<Scalars['String']['input']>;
-  metadata?: InputMaybe<Scalars['JSON']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  price?: InputMaybe<Scalars['Float']['input']>;
-  shortDescription?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<Scalars['String']['input']>;
+  input: UpdateProductInput;
 };
 
 
@@ -19932,48 +19925,34 @@ export type CreateAnswerMutationVariables = Exact<{
 
 export type CreateAnswerMutation = { __typename?: 'mutation_root', createAnswer: { __typename?: 'Answer', id: string, questionID: string, answerText: string } };
 
-export type CreateCalendarAvailabilityMutationVariables = Exact<{
-  productID: Scalars['String']['input'];
-  startDate: Scalars['DateTime']['input'];
-  endDate: Scalars['DateTime']['input'];
-  availabilityJson: Scalars['JSON']['input'];
-  slotDuration: Scalars['Int']['input'];
-  timezone: Scalars['String']['input'];
+export type CreateCalendarProductMutationVariables = Exact<{
+  productInput: CreateProductInput;
+  calendarInput: CreateCalendarInput;
 }>;
 
 
-export type CreateCalendarAvailabilityMutation = { __typename?: 'mutation_root', createCalendarAvailability: boolean };
+export type CreateCalendarProductMutation = { __typename?: 'mutation_root', createCalendarProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
 
-export type CreateFundraisingCampaignMutationVariables = Exact<{
-  input: CreateFundraisingCampaignInput;
+export type CreateFundraisingProductMutationVariables = Exact<{
+  productInput: CreateProductInput;
+  fundraisingInput: CreateFundraisingCampaignInput;
 }>;
 
 
-export type CreateFundraisingCampaignMutation = { __typename?: 'mutation_root', createFundraisingCampaign: { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null } };
+export type CreateFundraisingProductMutation = { __typename?: 'mutation_root', createFundraisingProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
 
-export type CreateLinkMutationVariables = Exact<{
-  input: CreateLinkInput;
+export type CreateLinkProductMutationVariables = Exact<{
+  productInput: CreateProductInput;
+  linkInput: CreateLinkInput;
 }>;
 
 
-export type CreateLinkMutation = { __typename?: 'mutation_root', createLink: boolean };
+export type CreateLinkProductMutation = { __typename?: 'mutation_root', createLinkProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
 
 export type ProductFragment = { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus };
 
 export type CreateProductMutationVariables = Exact<{
-  status: Scalars['String']['input'];
-  name: Scalars['String']['input'];
-  price?: InputMaybe<Scalars['Float']['input']>;
-  discount?: InputMaybe<Scalars['Int']['input']>;
-  storeId: Scalars['String']['input'];
-  type: Scalars['String']['input'];
-  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  ctaText?: InputMaybe<Scalars['String']['input']>;
-  shortDescription?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  imageUrl?: InputMaybe<Scalars['Upload']['input']>;
-  index?: InputMaybe<Scalars['Int']['input']>;
-  metadata?: InputMaybe<Scalars['JSON']['input']>;
+  input: CreateProductInput;
 }>;
 
 
@@ -20141,18 +20120,6 @@ export type RejectQuestionMutationVariables = Exact<{
 
 export type RejectQuestionMutation = { __typename?: 'mutation_root', rejectQuestion: { __typename?: 'Question', id: string, reasonRejected?: string | null } };
 
-export type UpdateCalendarAvailabilityMutationVariables = Exact<{
-  productID: Scalars['String']['input'];
-  startDate: Scalars['DateTime']['input'];
-  endDate: Scalars['DateTime']['input'];
-  availabilityJson: Scalars['JSON']['input'];
-  slotDuration: Scalars['Int']['input'];
-  timezone: Scalars['String']['input'];
-}>;
-
-
-export type UpdateCalendarAvailabilityMutation = { __typename?: 'mutation_root', updateCalendarAvailability: boolean };
-
 export type UpdateCalendarBookingStatusMutationVariables = Exact<{
   bookingID: Scalars['String']['input'];
   status: Scalars['String']['input'];
@@ -20162,14 +20129,13 @@ export type UpdateCalendarBookingStatusMutationVariables = Exact<{
 
 export type UpdateCalendarBookingStatusMutation = { __typename?: 'mutation_root', updateCalendarBookingStatus: boolean };
 
-export type FundraisingCampaignFragment = { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null };
-
-export type UpdateFundraisingCampaignMutationVariables = Exact<{
-  input: UpdateFundraisingCampaignInput;
+export type UpdateCalendarProductMutationVariables = Exact<{
+  productInput: UpdateProductInput;
+  calendarInput: UpdateCalendarInput;
 }>;
 
 
-export type UpdateFundraisingCampaignMutation = { __typename?: 'mutation_root', updateFundraisingCampaign: { __typename?: 'FundraisingCampaign', id: string, title: string, description?: string | null, goalAmount: number, currentAmount: number, deadline?: any | null, imageURL?: string | null, createdAt: any, updatedAt: any, category?: { __typename?: 'CampaignCategory', id: string, name: string } | null, contributions?: Array<{ __typename?: 'FundraisingContribution', id: string, amount: number, userEmail: string, isAnonymous: boolean, message: string, createdAt: any, updatedAt: any }> | null } };
+export type UpdateCalendarProductMutation = { __typename?: 'mutation_root', updateCalendarProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
 
 export type UpdateFundraisingCampaignStatusMutationVariables = Exact<{
   campaignID: Scalars['String']['input'];
@@ -20179,25 +20145,24 @@ export type UpdateFundraisingCampaignStatusMutationVariables = Exact<{
 
 export type UpdateFundraisingCampaignStatusMutation = { __typename?: 'mutation_root', updateFundraisingCampaignStatus: boolean };
 
-export type UpdateLinkMutationVariables = Exact<{
-  input: UpdateLinkInput;
+export type UpdateFundraisingProductMutationVariables = Exact<{
+  productInput: UpdateProductInput;
+  fundraisingInput: UpdateFundraisingCampaignInput;
 }>;
 
 
-export type UpdateLinkMutation = { __typename?: 'mutation_root', updateLink: boolean };
+export type UpdateFundraisingProductMutation = { __typename?: 'mutation_root', updateFundraisingProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
+
+export type UpdateLinkProductMutationVariables = Exact<{
+  productInput: UpdateProductInput;
+  linkInput: UpdateLinkInput;
+}>;
+
+
+export type UpdateLinkProductMutation = { __typename?: 'mutation_root', updateLinkProduct: { __typename?: 'Product', id: string, name: string, description?: string | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
 
 export type UpdateProductMutationVariables = Exact<{
-  id: Scalars['String']['input'];
-  ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
-  ctaText?: InputMaybe<Scalars['String']['input']>;
-  shortDescription?: InputMaybe<Scalars['String']['input']>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  imageUrl?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<Scalars['String']['input']>;
-  metadata?: InputMaybe<Scalars['JSON']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  price?: InputMaybe<Scalars['Float']['input']>;
-  discount?: InputMaybe<Scalars['Int']['input']>;
+  input: UpdateProductInput;
 }>;
 
 
@@ -20529,32 +20494,6 @@ export const TipsAggregateFragmentDoc = gql`
   }
 }
     `;
-export const FundraisingCampaignFragmentDoc = gql`
-    fragment FundraisingCampaign on FundraisingCampaign {
-  id
-  title
-  description
-  goalAmount
-  currentAmount
-  deadline
-  imageURL
-  category {
-    id
-    name
-  }
-  createdAt
-  updatedAt
-  contributions {
-    id
-    amount
-    userEmail
-    isAnonymous
-    message
-    createdAt
-    updatedAt
-  }
-}
-    `;
 export const CreatorAnalyticsDocument = gql`
     query CreatorAnalytics {
   creatorAnalytics {
@@ -20624,130 +20563,117 @@ export function useCreateAnswerMutation(baseOptions?: Apollo.MutationHookOptions
 export type CreateAnswerMutationHookResult = ReturnType<typeof useCreateAnswerMutation>;
 export type CreateAnswerMutationResult = Apollo.MutationResult<CreateAnswerMutation>;
 export type CreateAnswerMutationOptions = Apollo.BaseMutationOptions<CreateAnswerMutation, CreateAnswerMutationVariables>;
-export const CreateCalendarAvailabilityDocument = gql`
-    mutation CreateCalendarAvailability($productID: String!, $startDate: DateTime!, $endDate: DateTime!, $availabilityJson: JSON!, $slotDuration: Int!, $timezone: String!) {
-  createCalendarAvailability(
-    productID: $productID
-    startDate: $startDate
-    endDate: $endDate
-    availabilityJson: $availabilityJson
-    slotDuration: $slotDuration
-    timezone: $timezone
-  )
-}
-    `;
-export type CreateCalendarAvailabilityMutationFn = Apollo.MutationFunction<CreateCalendarAvailabilityMutation, CreateCalendarAvailabilityMutationVariables>;
-
-/**
- * __useCreateCalendarAvailabilityMutation__
- *
- * To run a mutation, you first call `useCreateCalendarAvailabilityMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useCreateCalendarAvailabilityMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [createCalendarAvailabilityMutation, { data, loading, error }] = useCreateCalendarAvailabilityMutation({
- *   variables: {
- *      productID: // value for 'productID'
- *      startDate: // value for 'startDate'
- *      endDate: // value for 'endDate'
- *      availabilityJson: // value for 'availabilityJson'
- *      slotDuration: // value for 'slotDuration'
- *      timezone: // value for 'timezone'
- *   },
- * });
- */
-export function useCreateCalendarAvailabilityMutation(baseOptions?: Apollo.MutationHookOptions<CreateCalendarAvailabilityMutation, CreateCalendarAvailabilityMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CreateCalendarAvailabilityMutation, CreateCalendarAvailabilityMutationVariables>(CreateCalendarAvailabilityDocument, options);
-      }
-export type CreateCalendarAvailabilityMutationHookResult = ReturnType<typeof useCreateCalendarAvailabilityMutation>;
-export type CreateCalendarAvailabilityMutationResult = Apollo.MutationResult<CreateCalendarAvailabilityMutation>;
-export type CreateCalendarAvailabilityMutationOptions = Apollo.BaseMutationOptions<CreateCalendarAvailabilityMutation, CreateCalendarAvailabilityMutationVariables>;
-export const CreateFundraisingCampaignDocument = gql`
-    mutation CreateFundraisingCampaign($input: CreateFundraisingCampaignInput!) {
-  createFundraisingCampaign(input: $input) {
-    ...FundraisingCampaign
+export const CreateCalendarProductDocument = gql`
+    mutation CreateCalendarProduct($productInput: CreateProductInput!, $calendarInput: CreateCalendarInput!) {
+  createCalendarProduct(
+    productInput: $productInput
+    calendarInput: $calendarInput
+  ) {
+    ...Product
   }
 }
-    ${FundraisingCampaignFragmentDoc}`;
-export type CreateFundraisingCampaignMutationFn = Apollo.MutationFunction<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>;
+    ${ProductFragmentDoc}`;
+export type CreateCalendarProductMutationFn = Apollo.MutationFunction<CreateCalendarProductMutation, CreateCalendarProductMutationVariables>;
 
 /**
- * __useCreateFundraisingCampaignMutation__
+ * __useCreateCalendarProductMutation__
  *
- * To run a mutation, you first call `useCreateFundraisingCampaignMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useCreateFundraisingCampaignMutation` returns a tuple that includes:
+ * To run a mutation, you first call `useCreateCalendarProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateCalendarProductMutation` returns a tuple that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - An object with fields that represent the current status of the mutation's execution
  *
  * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
  *
  * @example
- * const [createFundraisingCampaignMutation, { data, loading, error }] = useCreateFundraisingCampaignMutation({
+ * const [createCalendarProductMutation, { data, loading, error }] = useCreateCalendarProductMutation({
  *   variables: {
- *      input: // value for 'input'
+ *      productInput: // value for 'productInput'
+ *      calendarInput: // value for 'calendarInput'
  *   },
  * });
  */
-export function useCreateFundraisingCampaignMutation(baseOptions?: Apollo.MutationHookOptions<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>) {
+export function useCreateCalendarProductMutation(baseOptions?: Apollo.MutationHookOptions<CreateCalendarProductMutation, CreateCalendarProductMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>(CreateFundraisingCampaignDocument, options);
+        return Apollo.useMutation<CreateCalendarProductMutation, CreateCalendarProductMutationVariables>(CreateCalendarProductDocument, options);
       }
-export type CreateFundraisingCampaignMutationHookResult = ReturnType<typeof useCreateFundraisingCampaignMutation>;
-export type CreateFundraisingCampaignMutationResult = Apollo.MutationResult<CreateFundraisingCampaignMutation>;
-export type CreateFundraisingCampaignMutationOptions = Apollo.BaseMutationOptions<CreateFundraisingCampaignMutation, CreateFundraisingCampaignMutationVariables>;
-export const CreateLinkDocument = gql`
-    mutation CreateLink($input: CreateLinkInput!) {
-  createLink(input: $input)
-}
-    `;
-export type CreateLinkMutationFn = Apollo.MutationFunction<CreateLinkMutation, CreateLinkMutationVariables>;
-
-/**
- * __useCreateLinkMutation__
- *
- * To run a mutation, you first call `useCreateLinkMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useCreateLinkMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [createLinkMutation, { data, loading, error }] = useCreateLinkMutation({
- *   variables: {
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useCreateLinkMutation(baseOptions?: Apollo.MutationHookOptions<CreateLinkMutation, CreateLinkMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CreateLinkMutation, CreateLinkMutationVariables>(CreateLinkDocument, options);
-      }
-export type CreateLinkMutationHookResult = ReturnType<typeof useCreateLinkMutation>;
-export type CreateLinkMutationResult = Apollo.MutationResult<CreateLinkMutation>;
-export type CreateLinkMutationOptions = Apollo.BaseMutationOptions<CreateLinkMutation, CreateLinkMutationVariables>;
-export const CreateProductDocument = gql`
-    mutation CreateProduct($status: String!, $name: String!, $price: Float, $discount: Int, $storeId: String!, $type: String!, $ctaEnabled: Boolean, $ctaText: String, $shortDescription: String, $description: String, $imageUrl: Upload, $index: Int, $metadata: JSON) {
-  createProduct(
-    status: $status
-    name: $name
-    price: $price
-    discount: $discount
-    storeID: $storeId
-    type: $type
-    ctaEnabled: $ctaEnabled
-    ctaText: $ctaText
-    description: $description
-    shortDescription: $shortDescription
-    imageURL: $imageUrl
-    index: $index
-    metadata: $metadata
+export type CreateCalendarProductMutationHookResult = ReturnType<typeof useCreateCalendarProductMutation>;
+export type CreateCalendarProductMutationResult = Apollo.MutationResult<CreateCalendarProductMutation>;
+export type CreateCalendarProductMutationOptions = Apollo.BaseMutationOptions<CreateCalendarProductMutation, CreateCalendarProductMutationVariables>;
+export const CreateFundraisingProductDocument = gql`
+    mutation CreateFundraisingProduct($productInput: CreateProductInput!, $fundraisingInput: CreateFundraisingCampaignInput!) {
+  createFundraisingProduct(
+    productInput: $productInput
+    fundraisingInput: $fundraisingInput
   ) {
+    ...Product
+  }
+}
+    ${ProductFragmentDoc}`;
+export type CreateFundraisingProductMutationFn = Apollo.MutationFunction<CreateFundraisingProductMutation, CreateFundraisingProductMutationVariables>;
+
+/**
+ * __useCreateFundraisingProductMutation__
+ *
+ * To run a mutation, you first call `useCreateFundraisingProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateFundraisingProductMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createFundraisingProductMutation, { data, loading, error }] = useCreateFundraisingProductMutation({
+ *   variables: {
+ *      productInput: // value for 'productInput'
+ *      fundraisingInput: // value for 'fundraisingInput'
+ *   },
+ * });
+ */
+export function useCreateFundraisingProductMutation(baseOptions?: Apollo.MutationHookOptions<CreateFundraisingProductMutation, CreateFundraisingProductMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateFundraisingProductMutation, CreateFundraisingProductMutationVariables>(CreateFundraisingProductDocument, options);
+      }
+export type CreateFundraisingProductMutationHookResult = ReturnType<typeof useCreateFundraisingProductMutation>;
+export type CreateFundraisingProductMutationResult = Apollo.MutationResult<CreateFundraisingProductMutation>;
+export type CreateFundraisingProductMutationOptions = Apollo.BaseMutationOptions<CreateFundraisingProductMutation, CreateFundraisingProductMutationVariables>;
+export const CreateLinkProductDocument = gql`
+    mutation CreateLinkProduct($productInput: CreateProductInput!, $linkInput: CreateLinkInput!) {
+  createLinkProduct(productInput: $productInput, linkInput: $linkInput) {
+    ...Product
+  }
+}
+    ${ProductFragmentDoc}`;
+export type CreateLinkProductMutationFn = Apollo.MutationFunction<CreateLinkProductMutation, CreateLinkProductMutationVariables>;
+
+/**
+ * __useCreateLinkProductMutation__
+ *
+ * To run a mutation, you first call `useCreateLinkProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateLinkProductMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createLinkProductMutation, { data, loading, error }] = useCreateLinkProductMutation({
+ *   variables: {
+ *      productInput: // value for 'productInput'
+ *      linkInput: // value for 'linkInput'
+ *   },
+ * });
+ */
+export function useCreateLinkProductMutation(baseOptions?: Apollo.MutationHookOptions<CreateLinkProductMutation, CreateLinkProductMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateLinkProductMutation, CreateLinkProductMutationVariables>(CreateLinkProductDocument, options);
+      }
+export type CreateLinkProductMutationHookResult = ReturnType<typeof useCreateLinkProductMutation>;
+export type CreateLinkProductMutationResult = Apollo.MutationResult<CreateLinkProductMutation>;
+export type CreateLinkProductMutationOptions = Apollo.BaseMutationOptions<CreateLinkProductMutation, CreateLinkProductMutationVariables>;
+export const CreateProductDocument = gql`
+    mutation CreateProduct($input: CreateProductInput!) {
+  createProduct(input: $input) {
     ...Product
   }
 }
@@ -20767,19 +20693,7 @@ export type CreateProductMutationFn = Apollo.MutationFunction<CreateProductMutat
  * @example
  * const [createProductMutation, { data, loading, error }] = useCreateProductMutation({
  *   variables: {
- *      status: // value for 'status'
- *      name: // value for 'name'
- *      price: // value for 'price'
- *      discount: // value for 'discount'
- *      storeId: // value for 'storeId'
- *      type: // value for 'type'
- *      ctaEnabled: // value for 'ctaEnabled'
- *      ctaText: // value for 'ctaText'
- *      shortDescription: // value for 'shortDescription'
- *      description: // value for 'description'
- *      imageUrl: // value for 'imageUrl'
- *      index: // value for 'index'
- *      metadata: // value for 'metadata'
+ *      input: // value for 'input'
  *   },
  * });
  */
@@ -21523,49 +21437,6 @@ export function useRejectQuestionMutation(baseOptions?: Apollo.MutationHookOptio
 export type RejectQuestionMutationHookResult = ReturnType<typeof useRejectQuestionMutation>;
 export type RejectQuestionMutationResult = Apollo.MutationResult<RejectQuestionMutation>;
 export type RejectQuestionMutationOptions = Apollo.BaseMutationOptions<RejectQuestionMutation, RejectQuestionMutationVariables>;
-export const UpdateCalendarAvailabilityDocument = gql`
-    mutation UpdateCalendarAvailability($productID: String!, $startDate: DateTime!, $endDate: DateTime!, $availabilityJson: JSON!, $slotDuration: Int!, $timezone: String!) {
-  updateCalendarAvailability(
-    productID: $productID
-    startDate: $startDate
-    endDate: $endDate
-    availabilityJson: $availabilityJson
-    slotDuration: $slotDuration
-    timezone: $timezone
-  )
-}
-    `;
-export type UpdateCalendarAvailabilityMutationFn = Apollo.MutationFunction<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>;
-
-/**
- * __useUpdateCalendarAvailabilityMutation__
- *
- * To run a mutation, you first call `useUpdateCalendarAvailabilityMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUpdateCalendarAvailabilityMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [updateCalendarAvailabilityMutation, { data, loading, error }] = useUpdateCalendarAvailabilityMutation({
- *   variables: {
- *      productID: // value for 'productID'
- *      startDate: // value for 'startDate'
- *      endDate: // value for 'endDate'
- *      availabilityJson: // value for 'availabilityJson'
- *      slotDuration: // value for 'slotDuration'
- *      timezone: // value for 'timezone'
- *   },
- * });
- */
-export function useUpdateCalendarAvailabilityMutation(baseOptions?: Apollo.MutationHookOptions<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>(UpdateCalendarAvailabilityDocument, options);
-      }
-export type UpdateCalendarAvailabilityMutationHookResult = ReturnType<typeof useUpdateCalendarAvailabilityMutation>;
-export type UpdateCalendarAvailabilityMutationResult = Apollo.MutationResult<UpdateCalendarAvailabilityMutation>;
-export type UpdateCalendarAvailabilityMutationOptions = Apollo.BaseMutationOptions<UpdateCalendarAvailabilityMutation, UpdateCalendarAvailabilityMutationVariables>;
 export const UpdateCalendarBookingStatusDocument = gql`
     mutation UpdateCalendarBookingStatus($bookingID: String!, $status: String!, $reasonRejected: String) {
   updateCalendarBookingStatus(
@@ -21603,39 +21474,43 @@ export function useUpdateCalendarBookingStatusMutation(baseOptions?: Apollo.Muta
 export type UpdateCalendarBookingStatusMutationHookResult = ReturnType<typeof useUpdateCalendarBookingStatusMutation>;
 export type UpdateCalendarBookingStatusMutationResult = Apollo.MutationResult<UpdateCalendarBookingStatusMutation>;
 export type UpdateCalendarBookingStatusMutationOptions = Apollo.BaseMutationOptions<UpdateCalendarBookingStatusMutation, UpdateCalendarBookingStatusMutationVariables>;
-export const UpdateFundraisingCampaignDocument = gql`
-    mutation UpdateFundraisingCampaign($input: UpdateFundraisingCampaignInput!) {
-  updateFundraisingCampaign(input: $input) {
-    ...FundraisingCampaign
+export const UpdateCalendarProductDocument = gql`
+    mutation UpdateCalendarProduct($productInput: UpdateProductInput!, $calendarInput: UpdateCalendarInput!) {
+  updateCalendarProduct(
+    productInput: $productInput
+    calendarInput: $calendarInput
+  ) {
+    ...Product
   }
 }
-    ${FundraisingCampaignFragmentDoc}`;
-export type UpdateFundraisingCampaignMutationFn = Apollo.MutationFunction<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>;
+    ${ProductFragmentDoc}`;
+export type UpdateCalendarProductMutationFn = Apollo.MutationFunction<UpdateCalendarProductMutation, UpdateCalendarProductMutationVariables>;
 
 /**
- * __useUpdateFundraisingCampaignMutation__
+ * __useUpdateCalendarProductMutation__
  *
- * To run a mutation, you first call `useUpdateFundraisingCampaignMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUpdateFundraisingCampaignMutation` returns a tuple that includes:
+ * To run a mutation, you first call `useUpdateCalendarProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateCalendarProductMutation` returns a tuple that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - An object with fields that represent the current status of the mutation's execution
  *
  * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
  *
  * @example
- * const [updateFundraisingCampaignMutation, { data, loading, error }] = useUpdateFundraisingCampaignMutation({
+ * const [updateCalendarProductMutation, { data, loading, error }] = useUpdateCalendarProductMutation({
  *   variables: {
- *      input: // value for 'input'
+ *      productInput: // value for 'productInput'
+ *      calendarInput: // value for 'calendarInput'
  *   },
  * });
  */
-export function useUpdateFundraisingCampaignMutation(baseOptions?: Apollo.MutationHookOptions<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>) {
+export function useUpdateCalendarProductMutation(baseOptions?: Apollo.MutationHookOptions<UpdateCalendarProductMutation, UpdateCalendarProductMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>(UpdateFundraisingCampaignDocument, options);
+        return Apollo.useMutation<UpdateCalendarProductMutation, UpdateCalendarProductMutationVariables>(UpdateCalendarProductDocument, options);
       }
-export type UpdateFundraisingCampaignMutationHookResult = ReturnType<typeof useUpdateFundraisingCampaignMutation>;
-export type UpdateFundraisingCampaignMutationResult = Apollo.MutationResult<UpdateFundraisingCampaignMutation>;
-export type UpdateFundraisingCampaignMutationOptions = Apollo.BaseMutationOptions<UpdateFundraisingCampaignMutation, UpdateFundraisingCampaignMutationVariables>;
+export type UpdateCalendarProductMutationHookResult = ReturnType<typeof useUpdateCalendarProductMutation>;
+export type UpdateCalendarProductMutationResult = Apollo.MutationResult<UpdateCalendarProductMutation>;
+export type UpdateCalendarProductMutationOptions = Apollo.BaseMutationOptions<UpdateCalendarProductMutation, UpdateCalendarProductMutationVariables>;
 export const UpdateFundraisingCampaignStatusDocument = gql`
     mutation UpdateFundraisingCampaignStatus($campaignID: String!, $status: String!) {
   updateFundraisingCampaignStatus(campaignID: $campaignID, status: $status)
@@ -21668,52 +21543,80 @@ export function useUpdateFundraisingCampaignStatusMutation(baseOptions?: Apollo.
 export type UpdateFundraisingCampaignStatusMutationHookResult = ReturnType<typeof useUpdateFundraisingCampaignStatusMutation>;
 export type UpdateFundraisingCampaignStatusMutationResult = Apollo.MutationResult<UpdateFundraisingCampaignStatusMutation>;
 export type UpdateFundraisingCampaignStatusMutationOptions = Apollo.BaseMutationOptions<UpdateFundraisingCampaignStatusMutation, UpdateFundraisingCampaignStatusMutationVariables>;
-export const UpdateLinkDocument = gql`
-    mutation UpdateLink($input: UpdateLinkInput!) {
-  updateLink(input: $input)
+export const UpdateFundraisingProductDocument = gql`
+    mutation UpdateFundraisingProduct($productInput: UpdateProductInput!, $fundraisingInput: UpdateFundraisingCampaignInput!) {
+  updateFundraisingProduct(
+    productInput: $productInput
+    fundraisingInput: $fundraisingInput
+  ) {
+    ...Product
+  }
 }
-    `;
-export type UpdateLinkMutationFn = Apollo.MutationFunction<UpdateLinkMutation, UpdateLinkMutationVariables>;
+    ${ProductFragmentDoc}`;
+export type UpdateFundraisingProductMutationFn = Apollo.MutationFunction<UpdateFundraisingProductMutation, UpdateFundraisingProductMutationVariables>;
 
 /**
- * __useUpdateLinkMutation__
+ * __useUpdateFundraisingProductMutation__
  *
- * To run a mutation, you first call `useUpdateLinkMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useUpdateLinkMutation` returns a tuple that includes:
+ * To run a mutation, you first call `useUpdateFundraisingProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateFundraisingProductMutation` returns a tuple that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - An object with fields that represent the current status of the mutation's execution
  *
  * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
  *
  * @example
- * const [updateLinkMutation, { data, loading, error }] = useUpdateLinkMutation({
+ * const [updateFundraisingProductMutation, { data, loading, error }] = useUpdateFundraisingProductMutation({
  *   variables: {
- *      input: // value for 'input'
+ *      productInput: // value for 'productInput'
+ *      fundraisingInput: // value for 'fundraisingInput'
  *   },
  * });
  */
-export function useUpdateLinkMutation(baseOptions?: Apollo.MutationHookOptions<UpdateLinkMutation, UpdateLinkMutationVariables>) {
+export function useUpdateFundraisingProductMutation(baseOptions?: Apollo.MutationHookOptions<UpdateFundraisingProductMutation, UpdateFundraisingProductMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UpdateLinkMutation, UpdateLinkMutationVariables>(UpdateLinkDocument, options);
+        return Apollo.useMutation<UpdateFundraisingProductMutation, UpdateFundraisingProductMutationVariables>(UpdateFundraisingProductDocument, options);
       }
-export type UpdateLinkMutationHookResult = ReturnType<typeof useUpdateLinkMutation>;
-export type UpdateLinkMutationResult = Apollo.MutationResult<UpdateLinkMutation>;
-export type UpdateLinkMutationOptions = Apollo.BaseMutationOptions<UpdateLinkMutation, UpdateLinkMutationVariables>;
+export type UpdateFundraisingProductMutationHookResult = ReturnType<typeof useUpdateFundraisingProductMutation>;
+export type UpdateFundraisingProductMutationResult = Apollo.MutationResult<UpdateFundraisingProductMutation>;
+export type UpdateFundraisingProductMutationOptions = Apollo.BaseMutationOptions<UpdateFundraisingProductMutation, UpdateFundraisingProductMutationVariables>;
+export const UpdateLinkProductDocument = gql`
+    mutation UpdateLinkProduct($productInput: UpdateProductInput!, $linkInput: UpdateLinkInput!) {
+  updateLinkProduct(productInput: $productInput, linkInput: $linkInput) {
+    ...Product
+  }
+}
+    ${ProductFragmentDoc}`;
+export type UpdateLinkProductMutationFn = Apollo.MutationFunction<UpdateLinkProductMutation, UpdateLinkProductMutationVariables>;
+
+/**
+ * __useUpdateLinkProductMutation__
+ *
+ * To run a mutation, you first call `useUpdateLinkProductMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateLinkProductMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateLinkProductMutation, { data, loading, error }] = useUpdateLinkProductMutation({
+ *   variables: {
+ *      productInput: // value for 'productInput'
+ *      linkInput: // value for 'linkInput'
+ *   },
+ * });
+ */
+export function useUpdateLinkProductMutation(baseOptions?: Apollo.MutationHookOptions<UpdateLinkProductMutation, UpdateLinkProductMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateLinkProductMutation, UpdateLinkProductMutationVariables>(UpdateLinkProductDocument, options);
+      }
+export type UpdateLinkProductMutationHookResult = ReturnType<typeof useUpdateLinkProductMutation>;
+export type UpdateLinkProductMutationResult = Apollo.MutationResult<UpdateLinkProductMutation>;
+export type UpdateLinkProductMutationOptions = Apollo.BaseMutationOptions<UpdateLinkProductMutation, UpdateLinkProductMutationVariables>;
 export const UpdateProductDocument = gql`
-    mutation UpdateProduct($id: String!, $ctaEnabled: Boolean, $ctaText: String, $shortDescription: String, $description: String, $imageUrl: String, $status: String, $metadata: JSON, $name: String, $price: Float, $discount: Int) {
-  updateProduct(
-    ID: $id
-    ctaEnabled: $ctaEnabled
-    ctaText: $ctaText
-    description: $description
-    imageURL: $imageUrl
-    status: $status
-    metadata: $metadata
-    name: $name
-    price: $price
-    discount: $discount
-    shortDescription: $shortDescription
-  ) {
+    mutation UpdateProduct($input: UpdateProductInput!) {
+  updateProduct(input: $input) {
     ...Product
   }
 }
@@ -21733,17 +21636,7 @@ export type UpdateProductMutationFn = Apollo.MutationFunction<UpdateProductMutat
  * @example
  * const [updateProductMutation, { data, loading, error }] = useUpdateProductMutation({
  *   variables: {
- *      id: // value for 'id'
- *      ctaEnabled: // value for 'ctaEnabled'
- *      ctaText: // value for 'ctaText'
- *      shortDescription: // value for 'shortDescription'
- *      description: // value for 'description'
- *      imageUrl: // value for 'imageUrl'
- *      status: // value for 'status'
- *      metadata: // value for 'metadata'
- *      name: // value for 'name'
- *      price: // value for 'price'
- *      discount: // value for 'discount'
+ *      input: // value for 'input'
  *   },
  * });
  */

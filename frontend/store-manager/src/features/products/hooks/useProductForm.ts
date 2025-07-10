@@ -8,10 +8,8 @@ import {
   ProductType,
   Store_Products,
 } from '@/queries/generated/graphql'
-import { useCalendarAvailability } from '@/features/products/hooks/useCalendarAvailability'
 import { useFundraisingCampaigns } from '@/features/products/hooks/useFundraisingCampaigns'
-import { generateRRule, parseRRulePattern } from '../functions'
-import { useUpdateCalendarAvailability } from '@/features/products/hooks/useUpdateCalendarAvailability'
+
 import { useUploadImage } from '@/features/store/hooks/useUploadImage'
 import { z } from 'zod'
 import { useCreateProduct } from './useCreateProduct'
@@ -19,6 +17,7 @@ import { useUpdateProduct } from './useUpdateProduct'
 import { useDeleteProduct } from './useDeleteProduct'
 import { useProductLink } from './useProductLink'
 import { useStoreState } from '@/state/useStoreState'
+import { useCalendarAvailability } from './useCalendarAvailability'
 
 export type UseProductFormProps = {
   formType: 'create' | 'update'
@@ -100,11 +99,11 @@ export default function useProductForm({
   const { updateProduct } = useUpdateProduct()
   const { deleteProduct } = useDeleteProduct()
   const { uploadImage, uploadPayPerViewContentFile } = useUploadImage()
-  const { createCalendarAvailability } = useCalendarAvailability()
-  const { updateCalendarAvailability } = useUpdateCalendarAvailability()
-  const { createFundraisingCampaign, updateFundraisingCampaign } =
+  const { createCalendarProduct, updateCalendarProduct } =
+    useCalendarAvailability()
+  const { createFundraisingProduct, updateFundraisingProduct } =
     useFundraisingCampaigns()
-  const { createProductLink, updateProductLink } = useProductLink()
+  const { createLinkProduct, updateLinkProduct } = useProductLink()
   const { existState } = useStoreState()
 
   const handleSaveAndPublish = async (data: ProductFormType) => {
@@ -125,7 +124,7 @@ export default function useProductForm({
 
       const finalData = {
         name: data.name,
-        storeID,
+        storeID: data.storeID,
         shortDescription: data.shortDescription,
         description: data.description,
         price: parseInt(data.price),
@@ -138,6 +137,8 @@ export default function useProductForm({
         index: 0,
       }
 
+      const { type, index, storeID, ...updateProductInput } = finalData
+
       if (status === ProductStatus.Active && formType === 'create') {
         const alreadyExists = existState[data.type as keyof typeof existState]
         if (alreadyExists) {
@@ -149,10 +150,82 @@ export default function useProductForm({
         }
       }
 
-      if (formType === 'create') {
-        response = await createProduct(finalData)
+      if (data.type === ProductType.Calendar) {
+        const availabilityData = {
+          startDate: data.dateRange.from,
+          endDate: data.dateRange.to,
+          availabilityJson: data.availability,
+          slotDuration: parseInt(data.duration || '', 10),
+          timezone:
+            data.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }
+        if (formType === 'create') {
+          response = await createCalendarProduct({
+            productInput: finalData,
+            calendarInput: availabilityData,
+          })
+        } else {
+          response = await updateCalendarProduct({
+            productInput: { ...updateProductInput, ID: data.ID as string },
+            calendarInput: {
+              productID: data.ID as string,
+              ...availabilityData,
+            },
+          })
+        }
+      } else if (data.type === ProductType.Fundraising) {
+        const fundraisingData = {
+          title: data.name,
+          description: data.description || '',
+          goalAmount: parseInt(data.amount),
+          deadline: data.deadline,
+          status:
+            status === ProductStatus.Active
+              ? FundraisingStatus.Live
+              : FundraisingStatus.Draft,
+        }
+
+        if (formType === 'create') {
+          response = await createFundraisingProduct({
+            productInput: finalData,
+            fundraisingInput: fundraisingData,
+          })
+        } else {
+          response = await updateFundraisingProduct({
+            productInput: { ...updateProductInput, ID: data.ID as string },
+            fundraisingInput: {
+              id: data.campaignId || '',
+              ...fundraisingData,
+            },
+          })
+        }
+      } else if (data.type === ProductType.Link) {
+        const linkData = {
+          link: data.url as string,
+        }
+        if (formType === 'create') {
+          response = await createLinkProduct({
+            productInput: finalData,
+            linkInput: linkData,
+          })
+        } else {
+          response = await updateLinkProduct({
+            productInput: { ...updateProductInput, ID: data.ID as string },
+            linkInput: {
+              productID: data.ID as string,
+              ...linkData,
+            },
+          })
+        }
       } else {
-        response = await updateProduct({ ...finalData, id: data.ID as string })
+        if (formType === 'create') {
+          response = await createProduct(finalData)
+        } else {
+          response = await updateProduct({
+            ...finalData,
+            id: data.ID as string,
+          })
+        }
       }
 
       if (!response) {
@@ -168,61 +241,11 @@ export default function useProductForm({
         data.imageURL = result
       }
 
-      if (data.type === ProductType.Calendar) {
-        const method =
-          formType === 'create'
-            ? createCalendarAvailability
-            : updateCalendarAvailability
-        await method({
-          productID: response.id,
-          startDate: data.dateRange.from,
-          endDate: data.dateRange.to,
-          availabilityJson: data.availability,
-          slotDuration: parseInt(data.duration || '', 10),
-          timezone:
-            data.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
-        })
-      }
-
-      if (data.type === ProductType.Fundraising) {
-        const fundraisingData = {
-          title: data.name,
-          description: data.description || '',
-          imageURL: data.imageURL,
-          goalAmount: parseInt(data.amount),
-          deadline: data.deadline,
-          status:
-            status === ProductStatus.Active
-              ? FundraisingStatus.Live
-              : FundraisingStatus.Draft,
-        }
-
-        if (formType === 'create') {
-          await createFundraisingCampaign({
-            productID: response.id,
-            ...fundraisingData,
-          })
-        } else {
-          await updateFundraisingCampaign({
-            id: data.campaignId || '',
-            ...fundraisingData,
-          })
-        }
-      }
-
       if (data.type === ProductType.Content && data.file instanceof File) {
         await uploadPayPerViewContentFile({
           productID: response.id,
           file: data.file,
         })
-      }
-
-      if (data.type === ProductType.Link) {
-        if (formType === 'create') {
-          await createProductLink(response.id, data.url || '')
-        } else {
-          await updateProductLink(response.id, data.url || '')
-        }
       }
 
       onSuccess?.()

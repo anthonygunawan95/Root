@@ -1,0 +1,8 @@
+mutation CreateLinkProduct(
+  $productInput: CreateProductInput!
+  $linkInput: CreateLinkInput!
+) {
+  createLinkProduct(productInput: $productInput, linkInput: $linkInput) {
+    ...Product
+  }
+}

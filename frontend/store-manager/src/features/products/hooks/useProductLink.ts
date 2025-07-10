@@ -1,43 +1,58 @@
 import {
-  useCreateLinkMutation,
-  useUpdateLinkMutation,
+  CreateLinkInput,
+  CreateProductInput,
+  UpdateLinkInput,
+  UpdateProductInput,
+  useCreateLinkProductMutation,
+  useUpdateLinkProductMutation,
 } from '@/queries/generated/graphql'
 
 export const useProductLink = () => {
-  const [createLink, { loading, error }] = useCreateLinkMutation()
-  const [updateLink, { loading: updateLinkLoading, error: updateLinkError }] =
-    useUpdateLinkMutation()
+  const [_createLinkProduct] = useCreateLinkProductMutation()
+  const [_updateLinkProduct] = useUpdateLinkProductMutation()
 
-  const createProductLink = async (productID: string, link: string) => {
+  const createLinkProduct = async ({
+    productInput,
+    linkInput,
+  }: {
+    productInput: CreateProductInput
+    linkInput: CreateLinkInput
+  }) => {
     try {
-      const response = await createLink({
-        variables: { input: { productID, link } },
+      const response = await _createLinkProduct({
+        variables: {
+          productInput,
+          linkInput,
+        },
       })
-      return response.data?.createLink || false
-    } catch (error) {
-      console.error(error)
-      return false
+      return response.data?.createLinkProduct
+    } catch (e) {
+      console.log('create product error: ', e)
     }
   }
 
-  const updateProductLink = async (productID: string, link: string) => {
+  const updateLinkProduct = async ({
+    productInput,
+    linkInput,
+  }: {
+    productInput: UpdateProductInput
+    linkInput: UpdateLinkInput
+  }) => {
     try {
-      const response = await updateLink({
-        variables: { input: { productID, link } },
+      const response = await _updateLinkProduct({
+        variables: {
+          productInput,
+          linkInput,
+        },
       })
-      return response.data?.updateLink || false
-    } catch (error) {
-      console.error(error)
-      return false
+      return response.data?.updateLinkProduct
+    } catch (e) {
+      console.log('create product error: ', e)
     }
   }
 
   return {
-    createProductLink,
-    createProductLinkLoading: loading,
-    createProductLinkError: error,
-    updateProductLink,
-    updateProductLinkLoading: updateLinkLoading,
-    updateProductLinkError: updateLinkError,
+    createLinkProduct,
+    updateLinkProduct,
   }
 }

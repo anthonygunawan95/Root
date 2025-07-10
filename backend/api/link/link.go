@@ -16,8 +16,6 @@ type Link struct {
 type DB interface {
 	db.TxCreator[DB]
 
-	CreateLink(ctx context.Context, params db.CreateLinkParams) error
-	UpdateLink(ctx context.Context, params db.UpdateLinkParams) error
 	ClickLink(ctx context.Context, params db.ClickLinkParams) error
 	GetLink(ctx context.Context, productID dbtype.UUID) (db.LinkDetail, error)
 	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
@@ -39,26 +37,9 @@ func (l *Link) GetLink(ctx context.Context, productID string) (db.LinkDetail, er
 	return l.db.GetLink(ctx, dbtype.New(productID).UUID())
 }
 
-func (l *Link) UpdateLink(ctx context.Context, productID string, link string) error {
-	sl := l.logger.With("productID", productID, "link", link)
+// update link moved into store.go
 
-	defer sl.Info("update link")
-
-	return l.db.UpdateLink(ctx, db.UpdateLinkParams{
-		ProductID: dbtype.New(productID).UUID(),
-		Url:       link,
-	})
-}
-func (l *Link) CreateLink(ctx context.Context, productID string, link string) error {
-	sl := l.logger.With("productID", productID, "link", link)
-
-	defer sl.Info("create link")
-
-	return l.db.CreateLink(ctx, db.CreateLinkParams{
-		ProductID: dbtype.New(productID).UUID(),
-		Url:       link,
-	})
-}
+// create link moved into store.go
 
 func (l *Link) ClickLink(ctx context.Context, ipAddress string, userAgent string, productID string) error {
 	sl := l.logger.With("productID", productID, "ipAddress", ipAddress, "userAgent", userAgent)

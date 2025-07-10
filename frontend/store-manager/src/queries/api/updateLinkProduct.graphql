@@ -1,0 +1,8 @@
+mutation UpdateLinkProduct(
+  $productInput: UpdateProductInput!
+  $linkInput: UpdateLinkInput!
+) {
+  updateLinkProduct(productInput: $productInput, linkInput: $linkInput) {
+    ...Product
+  }
+}

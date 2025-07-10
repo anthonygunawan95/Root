@@ -1,44 +1,58 @@
-import { useCreateCalendarAvailabilityMutation } from '@/queries/generated/graphql'
+import {
+  CreateCalendarInput,
+  CreateProductInput,
+  UpdateCalendarInput,
+  UpdateProductInput,
+  useCreateCalendarProductMutation,
+  useUpdateCalendarProductMutation,
+} from '@/queries/generated/graphql'
 
 export const useCalendarAvailability = () => {
-  const [_createCalendarAvailability, { loading, error }] =
-    useCreateCalendarAvailabilityMutation()
+  const [_createCalendarProduct] = useCreateCalendarProductMutation()
+  const [_updateCalendarProduct] = useUpdateCalendarProductMutation()
 
-  const createCalendarAvailability = async ({
-    productID,
-    startDate,
-    endDate,
-    availabilityJson,
-    slotDuration,
-    timezone,
+  const createCalendarProduct = async ({
+    productInput,
+    calendarInput,
   }: {
-    productID: string
-    startDate: Date
-    endDate: Date
-    availabilityJson: any
-    slotDuration: number
-    timezone: string
+    productInput: CreateProductInput
+    calendarInput: CreateCalendarInput
   }) => {
     try {
-      const { data } = await _createCalendarAvailability({
+      const response = await _createCalendarProduct({
         variables: {
-          productID,
-          startDate,
-          endDate,
-          availabilityJson,
-          slotDuration,
-          timezone,
+          productInput,
+          calendarInput,
         },
       })
-      return data?.createCalendarAvailability
-    } catch (error) {
-      console.error(error)
+      return response.data?.createCalendarProduct
+    } catch (e) {
+      console.log('create product error: ', e)
+    }
+  }
+
+  const updateCalendarProduct = async ({
+    productInput,
+    calendarInput,
+  }: {
+    productInput: UpdateProductInput
+    calendarInput: UpdateCalendarInput
+  }) => {
+    try {
+      const response = await _updateCalendarProduct({
+        variables: {
+          productInput: productInput,
+          calendarInput,
+        },
+      })
+      return response.data?.updateCalendarProduct
+    } catch (e) {
+      console.log('create product error: ', e)
     }
   }
 
   return {
-    createCalendarAvailability,
-    loading,
-    error,
+    createCalendarProduct,
+    updateCalendarProduct,
   }
 }

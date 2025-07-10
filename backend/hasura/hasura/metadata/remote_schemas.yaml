@@ -78,20 +78,20 @@
           }
           type Mutation {
             createAnswer(input: CreateAnswerInput!): Answer!
-            createCalendarAvailability(productID: String!, startDate: DateTime!, endDate: DateTime!, availabilityJson: JSON!, slotDuration: Int!, timezone: String!): Boolean!
+            createCalendarProduct(productInput: CreateProductInput!, calendarInput: CreateCalendarInput!): Product!
             createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
-            createFundraisingCampaign(input: CreateFundraisingCampaignInput!): FundraisingCampaign!
-            createLink(input: CreateLinkInput!): Boolean!
-            createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float, type: String!, metadata: JSON, status: String!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int, discount: Int): Product!
+            createFundraisingProduct(productInput: CreateProductInput!, fundraisingInput: CreateFundraisingCampaignInput!): Product!
+            createLinkProduct(productInput: CreateProductInput!, linkInput: CreateLinkInput!): Product!
+            createProduct(input: CreateProductInput!): Product!
             createStore(name: String!, description: String, slug: String!, categories: [String!]!): Boolean!
             createTip(input: CreateTipInput!): Boolean!
             deleteProduct(ID: String!): Boolean!
             rejectQuestion(input: RejectQuestionInput!): Question!
-            updateCalendarAvailability(productID: String!, startDate: DateTime!, endDate: DateTime!, availabilityJson: JSON!, slotDuration: Int!, timezone: String!): Boolean!
             updateCalendarBookingStatus(bookingID: String!, status: String!, reasonRejected: String): Boolean!
-            updateFundraisingCampaign(input: UpdateFundraisingCampaignInput!): FundraisingCampaign!
-            updateLink(input: UpdateLinkInput!): Boolean!
-            updateProduct(ID: String!, name: String, shortDescription: String, description: String, price: Float, discount: Int, metadata: JSON, status: String, imageURL: String, ctaText: String, ctaEnabled: Boolean): Product!
+            updateCalendarProduct(productInput: UpdateProductInput!, calendarInput: UpdateCalendarInput!): Product!
+            updateFundraisingProduct(productInput: UpdateProductInput!, fundraisingInput: UpdateFundraisingCampaignInput!): Product!
+            updateLinkProduct(productInput: UpdateProductInput!, linkInput: UpdateLinkInput!): Product!
+            updateProduct(input: UpdateProductInput!): Product!
             updateProductStatus(ID: String!, status: String!): Boolean!
             updateQuestionPublicity(questionID: String!, isPublic: Boolean!): Boolean!
             updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
@@ -288,6 +288,13 @@
             answerText: String!
             questionID: ID!
           }
+          input CreateCalendarInput {
+            availabilityJson: JSON!
+            endDate: DateTime!
+            slotDuration: Int!
+            startDate: DateTime!
+            timezone: String!
+          }
           input CreateCampaignUpdateInput {
             campaignID: ID!
             content: String!
@@ -298,7 +305,6 @@
             description: String!
             goalAmount: Float!
             imageURL: String
-            productID: ID!
             status: FundraisingStatus!
             title: String!
           }
@@ -311,7 +317,21 @@
           }
           input CreateLinkInput {
             link: String!
-            productID: ID!
+          }
+          input CreateProductInput {
+            ctaEnabled: Boolean
+            ctaText: String
+            description: String
+            discount: Int
+            imageURL: Upload
+            index: Int
+            metadata: JSON
+            name: String!
+            price: Float
+            shortDescription: String
+            status: String!
+            storeID: String!
+            type: String!
           }
           input CreateTipInput {
             amount: Int!
@@ -341,6 +361,14 @@
           input SocialLinkInputs {
             socials: [SocialLinkInput]
           }
+          input UpdateCalendarInput {
+            availabilityJson: JSON!
+            endDate: DateTime!
+            productID: String!
+            slotDuration: Int!
+            startDate: DateTime!
+            timezone: String!
+          }
           input UpdateFundraisingCampaignInput {
             deadline: DateTime
             description: String
@@ -353,6 +381,19 @@
           input UpdateLinkInput {
             link: String!
             productID: ID!
+          }
+          input UpdateProductInput {
+            ID: String!
+            ctaEnabled: Boolean
+            ctaText: String
+            description: String
+            discount: Int
+            imageURL: String
+            metadata: JSON
+            name: String
+            price: Float
+            shortDescription: String
+            status: String
           }
           input UpdateStoreProfileInput {
             avatarURL: String
@@ -390,9 +431,7 @@
             buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
             buyQnA(input: BuyQnAInput!): Boolean!
             createFundraisingContribution(input: CreateFundraisingContributionInput!): FundraisingContribution!
-            createProduct(name: String!, storeID: String!, shortDescription: String, description: String, price: Float, type: String!, metadata: JSON, status: String!, imageURL: Upload, ctaText: String, ctaEnabled: Boolean, index: Int, discount: Int): Product!
             createTip(input: CreateTipInput!): Boolean!
-            deleteProduct(ID: String!): Boolean!
             uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
           type PayPerViewContent {

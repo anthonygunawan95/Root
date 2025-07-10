@@ -2,7 +2,6 @@ package fundraising
 
 import (
 	"context"
-	"log"
 	"log/slog"
 	"time"
 
@@ -21,8 +20,6 @@ type Fundraising struct {
 type DB interface {
 	db.TxCreator[DB]
 
-	CreateFundraisingCampaign(ctx context.Context, params db.CreateFundraisingCampaignParams) (db.FundraisingCampaign, error)
-	UpdateFundraisingCampaign(ctx context.Context, params db.UpdateFundraisingCampaignParams) (db.FundraisingCampaign, error)
 	UpdateFundraisingCampaignStatus(ctx context.Context, params db.UpdateFundraisingCampaignStatusParams) error
 	GetFundraisingCampaign(ctx context.Context, id dbtype.UUID) (db.FundraisingCampaign, error)
 	CreateFundraisingContribution(ctx context.Context, params db.CreateFundraisingContributionParams) (db.FundraisingContribution, error)
@@ -31,67 +28,9 @@ type DB interface {
 	GetFundraisingCampaignByStatus(ctx context.Context, status db.FundraisingStatus) ([]db.FundraisingCampaign, error)
 }
 
-// Create fundraising campaign
-func (f *Fundraising) CreateFundraisingCampaign(ctx context.Context, title string, description string, amount int, deadline *time.Time, imageURL string, status string, productID string, creatorID string) (*db.FundraisingCampaign, error) {
-	logger := f.logger.With("title", title, "description", description, "amount", amount, "deadline", deadline, "imageURL", imageURL, "status", status, "productID", productID, "creatorID", creatorID)
+// Create fundraising campaign moved into store.go
 
-	defer logger.Info("create fundraising campaign")
-
-	params := db.CreateFundraisingCampaignParams{
-		Title:       title,
-		Description: description,
-		ProductID:   dbtype.New(productID).UUID(),
-		CreatorID:   creatorID,
-		Amount:      int64(amount),
-		ImageURL:    dbtype.New(imageURL).Text(),
-		Status:      db.FundraisingStatus(status),
-	}
-
-	if deadline != nil {
-		params.Deadline = dbtype.New(*deadline).Timestamptz()
-	}
-
-	// create campaign
-	campaign, err := f.db.CreateFundraisingCampaign(ctx, params)
-
-	if err != nil {
-		log.Println("\n\nERROR: ", err, "\n\n")
-		logger.Error("failed to create fundraising campaign", "error", err)
-		return nil, err
-	}
-
-	return &campaign, nil
-}
-
-// Update fundraising campaign
-func (f *Fundraising) UpdateFundraisingCampaign(ctx context.Context, id string, title string, description string, amount int, deadline *time.Time, imageURL string, status string, productID string, creatorID string) (*db.FundraisingCampaign, error) {
-
-	logger := f.logger.With("id", id, "title", title, "description", description, "amount", amount, "deadline", deadline, "imageURL", imageURL, "status", status, "productID", productID, "creatorID", creatorID)
-
-	defer logger.Info("update fundraising campaign")
-
-	params := db.UpdateFundraisingCampaignParams{
-		ID:          dbtype.New(id).UUID(),
-		Title:       title,
-		Description: description,
-		Amount:      int64(amount),
-		ImageURL:    dbtype.New(imageURL).Text(),
-		CreatorID:   creatorID,
-		Status:      db.FundraisingStatus(status),
-	}
-
-	if deadline != nil {
-		params.Deadline = dbtype.New(*deadline).Timestamptz()
-	}
-
-	// update campaign
-	campaign, err := f.db.UpdateFundraisingCampaign(ctx, params)
-	if err != nil {
-		return nil, err
-	}
-
-	return &campaign, nil
-}
+// Update fundraising campaign moved into store.go
 
 // Update fundraising campaign status
 func (f *Fundraising) UpdateFundraisingCampaignStatus(ctx context.Context, id string, creatorID string, status string) error {

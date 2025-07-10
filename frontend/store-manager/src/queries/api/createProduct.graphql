@@ -9,36 +9,8 @@ fragment Product on Product {
   status
 }
 
-mutation CreateProduct(
-  $status: String!
-  $name: String!
-  $price: Float
-  $discount: Int
-  $storeId: String!
-  $type: String!
-  $ctaEnabled: Boolean
-  $ctaText: String
-  $shortDescription: String
-  $description: String
-  $imageUrl: Upload
-  $index: Int
-  $metadata: JSON
-) {
-  createProduct(
-    status: $status
-    name: $name
-    price: $price
-    discount: $discount
-    storeID: $storeId
-    type: $type
-    ctaEnabled: $ctaEnabled
-    ctaText: $ctaText
-    description: $description
-    shortDescription: $shortDescription
-    imageURL: $imageUrl
-    index: $index
-    metadata: $metadata
-  ) {
+mutation CreateProduct($input: CreateProductInput!) {
+  createProduct(input: $input) {
     ...Product
   }
 }
