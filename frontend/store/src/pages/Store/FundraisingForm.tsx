@@ -43,8 +43,6 @@ export const FundraisingForm = () => {
     }
   }, [selectedProduct])
 
-
-
   const onSubmit = async () => {
     try {
       if (selectedProduct && fundraisingContribution.userEmail !== '') {
@@ -54,9 +52,9 @@ export const FundraisingForm = () => {
           product_name: selectedProduct.name,
           product_type: selectedProduct.type,
           creator_slug: slug || '',
-          is_free: false
+          is_free: false,
         })
-        
+
         console.log('on submit', selectedProduct, fundraisingContribution)
         console.log('fundraisingContribution: ', fundraisingContribution)
         setPaymentPopupOpen(true)
@@ -83,57 +81,59 @@ export const FundraisingForm = () => {
 
   return (
     <>
-      <div className="bg-white rounded-t-3xl z-10 absolute max-h-[90dvh] w-screen bottom-0">
-        {/** close button */}
-        <Button
-          className="absolute -top-12 right-1 bg-white rounded-full p-3 h-9 w-9 z-[102]"
-          onClick={() => setSelectedProduct(null)}
-        >
-          <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
-        </Button>
+      <div className="bg-white absolute max-h-[90dvh] w-screen bottom-0">
+        <div className="flex flex-col gap-2 px-4 fixed bg-white bottom-0 py-4 w-full rounded-t-3xl z-10">
+          {/** close button */}
+          <Button
+            className="absolute -top-12 right-1 bg-white rounded-full p-3 h-9 w-9 z-[102]"
+            onClick={() => setSelectedProduct(null)}
+          >
+            <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
+          </Button>
 
-        <div className="relative overflow-y-auto max-h-[calc(90dvh)] pb-[320px] w-full">
-          {/** header */}
-          <div className="p-4 pb-0 flex flex-col gap-1 mb-8">
-            <div className="flex justify-between items-center mb-2 md:mb-3">
-              <h3 className="font-bold overflow-hidden text-ellipsis whitespace-nowrap">
-                {selectedProduct.campaign?.title}
-              </h3>
-              <span className="text-xs text-black-700">
-                Until{' '}
-                {formatDateDDMMYYYY(
-                  selectedProduct.campaign?.deadline,
-                  'dd MMM yy'
+          <div className="relative overflow-y-auto max-h-[calc(90dvh)] w-full">
+            {/** header */}
+            <div className="py-4 pb-0 flex flex-col gap-1 mb-8">
+              <div className="flex justify-between items-center mb-2 md:mb-3">
+                <h3 className="font-bold overflow-hidden text-ellipsis whitespace-nowrap">
+                  {selectedProduct.campaign?.title}
+                </h3>
+                {selectedProduct.campaign?.deadline && (
+                  <span className="text-xs text-black-700">
+                    Until{' '}
+                    {formatDateDDMMYYYY(
+                      selectedProduct.campaign?.deadline,
+                      'dd MMM yy'
+                    )}
+                  </span>
                 )}
-              </span>
-            </div>
+              </div>
 
-            <div className="h-2 md:h-3 bg-[#eaecf0] rounded-full mb-3">
-              <Progress
-                value={(totalFund / selectedProduct.campaign?.amount) * 100}
-              />
+              <div className="h-2 md:h-3 bg-[#eaecf0] rounded-full mb-3">
+                <Progress
+                  value={(totalFund / selectedProduct.campaign?.amount) * 100}
+                />
 
-              <div className="flex justify-between text-xs mt-2 mb-4">
-                <div>
-                  <p className="text-black-700">Have Funded</p>
-                  <p className="font-bold">{formatIDR(totalFund)}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-black-700">Targeted Fund</p>
-                  <p className="font-bold">
-                    {formatIDR(selectedProduct.campaign?.amount)}
-                  </p>
+                <div className="flex justify-between text-xs mt-2 mb-4">
+                  <div>
+                    <p className="text-black-700">Have Funded</p>
+                    <p className="font-bold">{formatIDR(totalFund)}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-black-700">Targeted Fund</p>
+                    <p className="font-bold">
+                      {formatIDR(selectedProduct.campaign?.amount)}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/** description */}
-          <div className="h-full p-4">
-            <p className="text-sm text-black-700">{description}</p>
+            {/** description */}
+            <div className="h-full py-4">
+              <p className="text-sm text-black-700">{description}</p>
+            </div>
           </div>
-        </div>
-        <div className="flex flex-col gap-2 px-4 fixed bg-white bottom-0 py-4 w-full">
           <div className="flex flex-col gap-1">
             <Input
               type="email"
