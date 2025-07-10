@@ -41,8 +41,6 @@ export const QnAForm = () => {
   // form ref
   const formRef = useRef<HTMLDivElement>(null)
 
-
-
   const onSubmit = async () => {
     try {
       if (selectedProduct) {
@@ -76,7 +74,7 @@ export const QnAForm = () => {
           product_name: selectedProduct.name,
           product_type: selectedProduct.type,
           creator_slug: slug || '',
-          is_free: selectedProduct.price === 0
+          is_free: selectedProduct.price === 0,
         })
 
         // if free, just buy it no payment needed
@@ -120,7 +118,7 @@ export const QnAForm = () => {
   if (!selectedProduct) return null
 
   return (
-    <div className="bg-white rounded-t-3xl z-10 absolute max-h-[90dvh] w-screen bottom-0">
+    <div className="bg-white rounded-t-3xl">
       {/** close button */}
       <Button
         className="absolute -top-12 right-1 bg-white rounded-full p-3 h-9 w-9 z-[102]"
@@ -130,13 +128,13 @@ export const QnAForm = () => {
       </Button>{' '}
       <div
         ref={formRef}
-        className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] pb-[84px] w-full"
+        className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] w-full p-4"
       >
         {/** image  */}
         <img
           src={selectedProduct.imageURL || '/placeholder.svg'}
           alt={selectedProduct.name}
-          className="w-full aspect-[1] object-cover rounded-t-3xl"
+          className="w-full aspect-[1] object-cover rounded-t-3xl p-4"
         />
         {/** header */}
         <div className="p-4 pb-0 flex flex-col gap-1">
@@ -222,7 +220,7 @@ export const QnAForm = () => {
             )}
           </div>
         </div>
-        <div className="flex flex-col gap-2 px-4 fixed bg-white bottom-0 py-4 w-full">
+        <div className="flex flex-col gap-2 px-4 bg-white  py-4 w-full">
           <Button
             variant="primary"
             width="full"
