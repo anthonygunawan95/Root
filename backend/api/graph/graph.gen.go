@@ -178,10 +178,11 @@ type ComplexityRoot struct {
 	}
 
 	ProductView struct {
-		Clicks  func(childComplexity int) int
-		Product func(childComplexity int) int
-		Revenue func(childComplexity int) int
-		Views   func(childComplexity int) int
+		Clicks         func(childComplexity int) int
+		Product        func(childComplexity int) int
+		Revenue        func(childComplexity int) int
+		TotalPurchases func(childComplexity int) int
+		Views          func(childComplexity int) int
 	}
 
 	ProductWithTips struct {
@@ -1179,6 +1180,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.ProductView.Revenue(childComplexity), true
+
+	case "ProductView.totalPurchases":
+		if e.complexity.ProductView.TotalPurchases == nil {
+			break
+		}
+
+		return e.complexity.ProductView.TotalPurchases(childComplexity), true
 
 	case "ProductView.views":
 		if e.complexity.ProductView.Views == nil {
@@ -9052,6 +9060,50 @@ func (ec *executionContext) fieldContext_ProductView_revenue(_ context.Context, 
 	return fc, nil
 }
 
+func (ec *executionContext) _ProductView_totalPurchases(ctx context.Context, field graphql.CollectedField, obj *model.ProductView) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ProductView_totalPurchases(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TotalPurchases, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ProductView_totalPurchases(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProductView",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _ProductWithTips_id(ctx context.Context, field graphql.CollectedField, obj *model.ProductWithTips) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_ProductWithTips_id(ctx, field)
 	if err != nil {
@@ -10467,6 +10519,8 @@ func (ec *executionContext) fieldContext_Query_productViews(ctx context.Context,
 				return ec.fieldContext_ProductView_clicks(ctx, field)
 			case "revenue":
 				return ec.fieldContext_ProductView_revenue(ctx, field)
+			case "totalPurchases":
+				return ec.fieldContext_ProductView_totalPurchases(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type ProductView", field.Name)
 		},
@@ -17165,6 +17219,11 @@ func (ec *executionContext) _ProductView(ctx context.Context, sel ast.SelectionS
 			}
 		case "revenue":
 			out.Values[i] = ec._ProductView_revenue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "totalPurchases":
+			out.Values[i] = ec._ProductView_totalPurchases(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

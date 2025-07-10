@@ -1271,16 +1271,28 @@ func (r *queryResolver) ProductViews(ctx context.Context, period int) ([]*model.
 	}
 
 	// get product views
-	analytics, err := r.analytics.GetProductViews(ctx, u.UserID, time.Now().AddDate(0, 0, -period), time.Now())
+	views, err := r.analytics.GetProductViews(ctx, u.UserID, time.Now().AddDate(0, 0, -period), time.Now())
 	if err != nil {
 		return nil, err
 	}
 
-	// get all orders
-	orders, err := r.payment.GetPaymentOrders(ctx, u.UserID, time.Now().AddDate(0, 0, -period), time.Now())
+	// get product clicks
+	clicks, err := r.analytics.GetProductClicks(ctx, u.UserID, time.Now().AddDate(0, 0, -period), time.Now())
 	if err != nil {
 		return nil, err
 	}
+
+	// get product purchases
+	purchases, err := r.analytics.GetProductPurchases(ctx, u.UserID, time.Now().AddDate(0, 0, -period), time.Now())
+	if err != nil {
+		return nil, err
+	}
+
+	// // get all orders
+	// orders, err := r.payment.GetPaymentOrders(ctx, u.UserID, time.Now().AddDate(0, 0, -period), time.Now())
+	// if err != nil {
+	// 	return nil, err
+	// }
 
 	// convert products to model.Product
 	productsModel := make([]*model.Product, 0)
@@ -1294,28 +1306,37 @@ func (r *queryResolver) ProductViews(ctx context.Context, period int) ([]*model.
 	}
 
 	// convert orders to map[productID] -> total amount
-	ordersMap := make(map[string]int)
+	purchasesMap := make(map[string]int)
+	numPurchasesMap := make(map[string]int)
 	clicksMap := make(map[string]int)
-	for _, v := range orders {
-		amt, _ := v.Amount.Int64Value()
-		if _, ok := ordersMap[UUIDToString(v.ProductID)]; !ok {
-			ordersMap[UUIDToString(v.ProductID)] = int(amt.Int64)
+	viewsMap := make(map[string]int)
+
+	// iterate through product views
+	for _, v := range views {
+		if _, ok := viewsMap[UUIDToString(v.ProductID)]; !ok {
+			viewsMap[UUIDToString(v.ProductID)] = 1
+		} else {
+			viewsMap[UUIDToString(v.ProductID)]++
+		}
+	}
+
+	// iterate through product clicks
+	for _, v := range clicks {
+		if _, ok := clicksMap[UUIDToString(v.ProductID)]; !ok {
 			clicksMap[UUIDToString(v.ProductID)] = 1
 		} else {
-			ordersMap[UUIDToString(v.ProductID)] += int(amt.Int64)
 			clicksMap[UUIDToString(v.ProductID)]++
 		}
 	}
 
-	// convert analytics to map[productID] -> total views
-	viewsMap := make(map[string]int)
-	for _, v := range analytics {
-		if _, ok := viewsMap[UUIDToString(v.ProductID)]; !ok {
-			viewsMap[UUIDToString(v.ProductID)] = 1
-			log.Println(UUIDToString(v.ProductID), "viewsMap[UUIDToString(v.ProductID)]: ", viewsMap[UUIDToString(v.ProductID)])
+	// iterate through product purchases
+	for _, v := range purchases {
+		if _, ok := purchasesMap[UUIDToString(v.ProductID)]; !ok {
+			purchasesMap[UUIDToString(v.ProductID)] = int(v.Amount)
+			numPurchasesMap[UUIDToString(v.ProductID)] = 1
 		} else {
-			viewsMap[UUIDToString(v.ProductID)]++
-			log.Println("viewsMap[UUIDToString(v.ProductID)]: ", viewsMap[UUIDToString(v.ProductID)])
+			purchasesMap[UUIDToString(v.ProductID)] += int(v.Amount)
+			numPurchasesMap[UUIDToString(v.ProductID)]++
 		}
 	}
 
@@ -1323,10 +1344,11 @@ func (r *queryResolver) ProductViews(ctx context.Context, period int) ([]*model.
 	productViewsModel := make([]*model.ProductView, 0)
 	for _, v := range productsModel {
 		productViewsModel = append(productViewsModel, &model.ProductView{
-			Product: v,
-			Views:   viewsMap[v.ID],
-			Clicks:  clicksMap[v.ID],
-			Revenue: ordersMap[v.ID],
+			Product:        v,
+			Views:          viewsMap[v.ID],
+			Clicks:         clicksMap[v.ID],
+			Revenue:        purchasesMap[v.ID],
+			TotalPurchases: numPurchasesMap[v.ID],
 		})
 	}
 

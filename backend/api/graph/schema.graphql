@@ -68,6 +68,7 @@ type ProductView {
 	views: Int!
 	clicks: Int!
 	revenue: Int!
+	totalPurchases: Int!
 }
 
 type StoreView {

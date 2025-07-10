@@ -40,11 +40,13 @@ export const Layout = () => {
   const navigate = useNavigate()
   const { setUserID } = useAuthState()
   const { data, loading, error } = useWhoami()
+  const [checkDataLoading, setCheckDataLoading] = useState(true)
   useEffect(() => {
     if (!data) return
 
     if (data) {
       setUserID(data.whoami.id)
+      setCheckDataLoading(false)
     }
 
     // if user's info not complete, navigate to onboarding page
@@ -65,7 +67,7 @@ export const Layout = () => {
   const pathname = window.location.pathname
   const isOnboarding = pathname.startsWith('/onboarding')
 
-  if (tokenLoading || loading)
+  if (tokenLoading || loading || checkDataLoading)
     return (
       <div className="fixed inset-0 h-screen w-screen flex items-center justify-center bg-white">
         <Lottie

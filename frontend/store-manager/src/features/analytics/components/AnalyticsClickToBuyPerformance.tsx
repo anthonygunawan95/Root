@@ -1,20 +1,25 @@
 import { useMemo } from 'react'
 import { useAnalyticsState } from '../hooks/useAnalyticsState'
+import { usePayments } from '@/features/earnings/hooks/usePayments'
+import { useEarningsState } from '@/features/earnings/hooks/useEarningsState'
 
 export const AnalyticsClickToBuyPerformance = () => {
   const { productViews, storeViews } = useAnalyticsState()
+  const { orders } = useEarningsState()
 
-  const totalClicks = useMemo(() => {
+  const totalVisitors = useMemo(() => {
     return productViews.reduce((acc, curr) => acc + curr.views, 0)
   }, [productViews])
 
-  const totalPurchases = useMemo(() => {
+  const totalClicks = useMemo(() => {
     return productViews.reduce((acc, curr) => acc + curr.clicks, 0)
   }, [productViews])
 
-  const totalVisitors = useMemo(() => {
-    return storeViews.length
-  }, [storeViews])
+  const totalAddedToCart = useMemo(() => {
+    return productViews.reduce((acc, curr) => acc + curr.totalPurchases, 0)
+  }, [productViews])
+
+  const totalPurchases = orders.length
 
   return (
     <div className="self-stretch h-full w-full p-4 bg-gray-100 rounded-3xl inline-flex flex-col gap-6 items-start overflow-hidden">
@@ -26,7 +31,12 @@ export const AnalyticsClickToBuyPerformance = () => {
           <div className="justify-start text-zinc-800 text-sm font-normal font-['Inter'] leading-snug">
             Visitors
           </div>
-          <div className="w-full self-stretch bg-green-800 rounded-xl h-8" />
+          <div
+            className="self-stretch bg-green-800 rounded-xl h-8"
+            style={{
+              width: totalVisitors === 0 ? 0 : '100%',
+            }}
+          />
           <div className="justify-start text-zinc-800 text-lg font-bold font-['Inter']">
             {totalVisitors}
           </div>
@@ -38,11 +48,28 @@ export const AnalyticsClickToBuyPerformance = () => {
           <div
             className=" self-stretch bg-green-700 rounded-xl h-8"
             style={{
-              width: `${(totalClicks / totalVisitors) * 100}%`,
+              width:
+                totalVisitors === 0
+                  ? 0
+                  : `${(totalClicks / totalVisitors) * 100}%`,
             }}
           />
           <div className="justify-start text-zinc-800 text-lg font-bold font-['Inter'] ">
             {totalClicks}
+          </div>
+        </div>
+        <div className="inline-flex flex-col justify-start items-start gap-2 overflow-hidden">
+          <div className="justify-start text-zinc-800 text-sm font-normal font-['Inter'] leading-snug">
+            Added to cart
+          </div>
+          <div
+            className="h-8 bg-green-400 rounded-xl"
+            style={{
+              width: `${(totalAddedToCart / totalVisitors) * 100}%`,
+            }}
+          />
+          <div className="justify-start text-zinc-800 text-lg font-bold font-['Inter'] ">
+            {totalAddedToCart}
           </div>
         </div>
         <div className="inline-flex flex-col justify-start items-start gap-2 overflow-hidden">

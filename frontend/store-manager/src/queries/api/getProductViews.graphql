@@ -8,6 +8,7 @@ fragment ProductView on ProductView {
   views
   clicks
   revenue
+  totalPurchases
 }
 
 query GetProductViews($period: Int!) {

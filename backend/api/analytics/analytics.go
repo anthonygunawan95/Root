@@ -52,6 +52,24 @@ func (a *Analytics) GetProductViews(ctx context.Context, creatorID string, start
 	})
 }
 
+// Get product clicks
+func (a *Analytics) GetProductClicks(ctx context.Context, creatorID string, startDate time.Time, endDate time.Time) ([]db.AnalyticsProductClick, error) {
+	return a.db.GetProductClicks(ctx, db.GetProductClicksParams{
+		CreatorID:   creatorID,
+		CreatedAt:   dbtype.New(startDate).Timestamptz(),
+		CreatedAt_2: dbtype.New(endDate).Timestamptz(),
+	})
+}
+
+// Get product purchases
+func (a *Analytics) GetProductPurchases(ctx context.Context, creatorID string, startDate time.Time, endDate time.Time) ([]db.AnalyticsProductPurchase, error) {
+	return a.db.GetProductPurchases(ctx, db.GetProductPurchasesParams{
+		CreatorID:   creatorID,
+		CreatedAt:   dbtype.New(startDate).Timestamptz(),
+		CreatedAt_2: dbtype.New(endDate).Timestamptz(),
+	})
+}
+
 // Create store view
 func (a *Analytics) CreateStoreView(ctx context.Context, ip string, userAgent string, slug string, referrer string, city string, country string, viewedAt string, date time.Time, region string, mixpanelDeviceID string, os string, browser string, screenHeight int, screenWidth int, device string, creatorID string, referringDomain string, url string, mpInsertID string) error {
 	logger := a.logger.With("ip", ip, "userAgent", userAgent, "slug", slug)

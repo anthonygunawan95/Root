@@ -472,6 +472,7 @@ export type ProductView = {
   clicks: Scalars['Int']['output'];
   product: Product;
   revenue: Scalars['Int']['output'];
+  totalPurchases: Scalars['Int']['output'];
   views: Scalars['Int']['output'];
 };
 
@@ -20045,14 +20046,14 @@ export type GetProductQueryVariables = Exact<{
 
 export type GetProductQuery = { __typename?: 'query_root', store_products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: string | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number, timezone?: string | null } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, description: string, imageURL?: string | null, productID: any, title: string, updatedAt: any } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }> };
 
-export type ProductViewFragment = { __typename?: 'ProductView', views: number, clicks: number, revenue: number, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } };
+export type ProductViewFragment = { __typename?: 'ProductView', views: number, clicks: number, revenue: number, totalPurchases: number, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } };
 
 export type GetProductViewsQueryVariables = Exact<{
   period: Scalars['Int']['input'];
 }>;
 
 
-export type GetProductViewsQuery = { __typename?: 'query_root', productViews: Array<{ __typename?: 'ProductView', views: number, clicks: number, revenue: number, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } }> };
+export type GetProductViewsQuery = { __typename?: 'query_root', productViews: Array<{ __typename?: 'ProductView', views: number, clicks: number, revenue: number, totalPurchases: number, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } }> };
 
 export type ProductWithTipsFragment = { __typename?: 'ProductWithTips', id: string, title: string, description: string, createdAt: any, updatedAt: any, tips?: Array<{ __typename?: 'Tip', id: string, userEmail: string, amount: number, productID: string, message: string, youtubeURL?: string | null, isAnonymous: boolean, createdAt: any, updatedAt: any }> | null };
 
@@ -20390,6 +20391,7 @@ export const ProductViewFragmentDoc = gql`
   views
   clicks
   revenue
+  totalPurchases
 }
     `;
 export const TipFragmentDoc = gql`
