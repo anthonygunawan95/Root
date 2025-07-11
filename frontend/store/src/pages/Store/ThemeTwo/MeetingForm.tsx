@@ -69,8 +69,8 @@ export default function MeetingForm() {
       return `${formatInTimeZone(
         startTime,
         userTz,
-        'd MMMM yyyy, hh.mm a'
-      )} - ${formatInTimeZone(endTime, userTz, 'hh.mm a')}`
+        'd MMMM yyyy, HH:mm'
+      )} - ${formatInTimeZone(endTime, userTz, 'HH:mm')}`
     } catch {
       return ''
     }

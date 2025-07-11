@@ -22,10 +22,13 @@ export const useBuyMeeting = () => {
     selectedMonth,
     selectedDate,
     selectedYear,
+    timeSlotOptions,
     setSelectedProduct,
     setBuyMeetingParams,
     setPaymentPopupOpen,
     setProductType,
+    setTimeSlotOptions,
+    setSelectedTimeSlot,
   } = useStoreState()
 
   const buyMeeting = async ({
@@ -51,6 +54,11 @@ export const useBuyMeeting = () => {
           title: 'Success',
           description: 'You will get meeting invite shortly via email.',
         })
+
+        setTimeSlotOptions((prev) =>
+          prev.filter((ts) => ts.value !== selectedTimeSlot)
+        )
+        setSelectedTimeSlot(timeSlotOptions[0].value)
 
         // if success, store user email for future use
         storeUserEmail(email)
