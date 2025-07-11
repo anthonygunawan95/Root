@@ -81,6 +81,7 @@ export function CurrencyFormField<
                 inputMode="decimal"
                 disabled={field.disabled || formState.isSubmitting || disabled}
                 {...props}
+                {...field}
                 value={formatCurrency(currency, fieldValue)}
                 onChange={(event) => {
                   // Remove currency and commas, leaving only numeric values

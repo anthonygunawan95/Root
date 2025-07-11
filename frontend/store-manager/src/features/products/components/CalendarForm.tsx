@@ -118,8 +118,9 @@ export default function CalendarForm({ form, formType }: CalendarFormProps) {
           pace.
         </div>
 
-        {form.formState.errors?.availability && (
-          <div className="text-red-500 text-sm font-medium">
+        {form.formState.errors?.availability?.message && (
+          // @ts-expect-error
+          <div className="text-red-500 text-sm font-medium" name="availability">
             At least one availability slot is required
           </div>
         )}
@@ -173,7 +174,11 @@ export default function CalendarForm({ form, formType }: CalendarFormProps) {
                             />
                           </div>
                           {slotError && (
-                            <div className="text-sm text-red-500 font-medium pl-1">
+                            <div
+                              className="text-sm text-red-500 font-medium pl-1"
+                              // @ts-expect-error
+                              name={`availability.${day.value}.${index}`}
+                            >
                               {slotError}
                             </div>
                           )}

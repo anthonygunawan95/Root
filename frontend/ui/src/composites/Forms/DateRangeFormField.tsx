@@ -72,7 +72,7 @@ export function DateRangeFormField<
             )}
             <FormControl>
               <Popover>
-                <PopoverTrigger asChild>
+                <PopoverTrigger asChild name={name}>
                   <Button
                     variant="outline"
                     className="w-full justify-start text-left font-normal px-4 py-3 h-auto bg-white rounded-xl outline outline-1 outline-offset-[-1px] outline-gray-300 border-0"

@@ -119,7 +119,7 @@ export function DatePickerFormField<
             )}
             <Popover>
               <div className="relative w-full">
-                <PopoverTrigger className="w-full" asChild>
+                <PopoverTrigger className="w-full" asChild name={name}>
                   <FormControl>
                     <Button
                       type="button"
