@@ -69,8 +69,8 @@ export default function MeetingForm() {
       return `${formatInTimeZone(
         startTime,
         userTz,
-        'd MMMM yyyy, hh.mm a'
-      )} - ${formatInTimeZone(endTime, userTz, 'hh.mm a')}`
+        'd MMMM yyyy, HH:mm'
+      )} - ${formatInTimeZone(endTime, userTz, 'HH:mm')}`
     } catch {
       return ''
     }
@@ -91,13 +91,13 @@ export default function MeetingForm() {
   })
 
   return (
-    <div className="bg-white rounded-t-3xl z-10 absolute max-h-[90dvh] w-screen bottom-0">
+    <div className="bg-white rounded-t-3xl">
       {/** close button */}
       <Button
-        className="absolute -top-12 right-1 bg-white rounded-full p-3 h-9 w-9 z-[102]"
+        className="absolute -top-12 right-1 bg-zinc-800 rounded-full p-3 h-9 w-9 z-[102]"
         onClick={() => setSelectedProduct(null)}
       >
-        <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
+        <XIcon className="!w-4 !h-4 min-w-4 min-h-4 text-white" />
       </Button>
       <div className="self-stretch w-full py-6 bg-zinc-800 rounded-tl-3xl rounded-tr-3xl inline-flex flex-col justify-end items-center gap-6 overflow-hidden">
         <div className="self-stretch px-6 flex flex-col justify-start items-start gap-1">

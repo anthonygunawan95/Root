@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form'
+import { FieldErrors, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
 import { PRODUCT_TYPES, productFormSchema, ProductFormType } from '../constants'
@@ -258,6 +258,44 @@ export default function useProductForm({
     }
   }
 
+  const onErrorCallback = (errors: FieldErrors<ProductFormType>) => {
+    // Recursively find the first error field path
+    const findFirstErrorField = (
+      errorObj: FieldErrors,
+      path: string[] = []
+    ): string | null => {
+      for (const key in errorObj) {
+        if (errorObj[key]) {
+          if ('message' in errorObj[key]!) {
+            return [...path, key].join('.')
+          } else {
+            const nested = findFirstErrorField(errorObj[key] as FieldErrors, [
+              ...path,
+              key,
+            ])
+            if (nested) return nested
+          }
+        }
+      }
+      return null
+    }
+
+    const firstErrorPath = findFirstErrorField(errors)
+
+    if (!firstErrorPath) return
+
+    // Convert nested path to name-compatible selector (e.g. dateRange.from)
+    const fieldSelector = `[name="${firstErrorPath}"]`
+    const el = document.querySelector<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >(fieldSelector)
+
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      el.focus?.()
+    }
+  }
+
   const handleDelete = async (productID: string) => {
     setLoading(true)
     try {
@@ -273,8 +311,11 @@ export default function useProductForm({
   return {
     form,
     loading,
-    handleSaveAndPublish: form.handleSubmit(handleSaveAndPublish),
-    handleSaveAsDraft: form.handleSubmit(handleSaveAsDraft),
+    handleSaveAndPublish: form.handleSubmit(
+      handleSaveAndPublish,
+      onErrorCallback
+    ),
+    handleSaveAsDraft: form.handleSubmit(handleSaveAsDraft, onErrorCallback),
     handleDelete,
   } as const
 }

@@ -107,6 +107,7 @@ export function SingleFileFormField<
                 accept={props.accept}
                 disabled={formState.isSubmitting || disabled}
                 {...props}
+                {...field}
                 onChange={(event) => {
                   const file = event.target.files?.[0]
                   if (file && file instanceof File) {

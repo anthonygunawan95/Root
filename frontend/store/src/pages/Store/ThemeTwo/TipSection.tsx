@@ -4,7 +4,7 @@ import { useTips } from '@/state/store/useTips'
 import {
   Button,
   classNames,
-  formatCurrency,
+  CurrencyFormField,
   formatIDR,
   formatIDRWithoutRp,
   formatSats,
@@ -14,6 +14,7 @@ import {
 import { useState, useEffect, useRef } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
+import CurrencyField from '@/components/CurrencyField'
 
 interface Props {
   fullName: string
@@ -29,6 +30,7 @@ const TipSection = ({ fullName, tip }: Props) => {
   const { createTip, loading } = useTips()
   const { setSelectedProduct, setTipsParams } = useStoreState()
   const sectionRef = useRef<HTMLElement>(null)
+  const [isCustom, setIsCustom] = useState(false)
 
   // Track Tip section view when it appears on screen
   useEffect(() => {
@@ -40,7 +42,7 @@ const TipSection = ({ fullName, tip }: Props) => {
               product_id: tip.ID,
               product_name: tip.name,
               product_type: tip.type,
-              creator_slug: slug || ''
+              creator_slug: slug || '',
             })
             observer.unobserve(entry.target)
           }
@@ -57,12 +59,18 @@ const TipSection = ({ fullName, tip }: Props) => {
   }, [tip.ID, tip.name, tip.type, slug])
 
   const selectAmount = (data: number) => {
-    if (data === amount) {
+    if (data === (amount || 0)) {
       setAmount(0)
       return
     }
 
+    setIsCustom(false)
     setAmount(data)
+  }
+
+  const handleCustom = () => {
+    setIsCustom((prev) => !prev)
+    setAmount(0)
   }
 
   const submitTip = async () => {
@@ -116,12 +124,26 @@ const TipSection = ({ fullName, tip }: Props) => {
             {formatIDRWithoutRp(data)}
           </button>
         ))}
-        <button className="border border-[#d9d9d9] rounded-xl py-2 text-sm md:py-3 md:text-base">
+        <button
+          className={classNames(
+            'border border-[#d9d9d9] rounded-xl py-2 text-sm md:py-3 md:text-base',
+            isCustom ? 'border-[#a27035] text-[#a27035]' : ''
+          )}
+          onClick={handleCustom}
+        >
           Custom
         </button>
       </div>
 
-      <div className="mt-4">
+      <div className="flex flex-col gap-2 mt-4">
+        {isCustom && (
+          <CurrencyField
+            value={amount}
+            onChange={setAmount}
+            className="w-full rounded-xl h-12"
+          />
+        )}
+
         <Input
           className="w-full rounded-xl h-12"
           placeholder="Message"
@@ -140,7 +162,7 @@ const TipSection = ({ fullName, tip }: Props) => {
             product_id: tip.ID,
             product_name: tip.name,
             product_type: tip.type,
-            creator_slug: slug || ''
+            creator_slug: slug || '',
           })
           setSelectedProduct(tip)
           setTipsParams({

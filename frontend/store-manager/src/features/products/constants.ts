@@ -317,8 +317,10 @@ export const productFormSchema = z
       data.type === ProductType.Qa ||
       data.type === ProductType.Calendar
     ) {
-      const parsedPrice = Number(data.price)
-      if (isNaN(parsedPrice)) {
+      const rawPrice = data.price
+      const parsedPrice = Number(rawPrice)
+
+      if (!rawPrice || isNaN(parsedPrice) || parsedPrice <= 0) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: 'Price must be a valid number greater than 0',
@@ -385,8 +387,6 @@ export const productFormSchema = z
         (slots) =>
           Array.isArray(slots) && slots.some((slot) => slot?.from && slot?.to)
       )
-
-      console.log('hasAtLeastOneSlot: ', hasAtLeastOneSlot, availability)
 
       if (!hasAtLeastOneSlot) {
         ctx.addIssue({
