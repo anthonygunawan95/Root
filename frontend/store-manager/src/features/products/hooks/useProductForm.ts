@@ -178,7 +178,7 @@ export default function useProductForm({
           title: data.name,
           description: data.description || '',
           goalAmount: parseInt(data.amount),
-          deadline: data.deadline,
+          deadline: data.deadline + 'Z',
           status:
             status === ProductStatus.Active
               ? FundraisingStatus.Live

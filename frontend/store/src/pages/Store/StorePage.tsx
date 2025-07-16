@@ -8,6 +8,7 @@ import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { SocialLinksPopup } from './SocialLinksPopup'
 import { tracker } from '@/utils/tracker'
+import { ThemeFive } from './ThemeFive'
 
 export const StorePage = () => {
   const { store, storeLoading } = useStore()
@@ -29,6 +30,10 @@ export const StorePage = () => {
 
     if (themeId == 2) {
       return <ThemeTwo store={store as Store_Stores} />
+    }
+
+    if (themeId == 5) {
+      return <ThemeFive store={store as Store_Stores} />
     }
   }
 

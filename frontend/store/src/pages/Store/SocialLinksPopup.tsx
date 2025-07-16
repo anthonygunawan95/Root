@@ -52,7 +52,7 @@ export const SocialLinksPopup = () => {
             />
             <div className="flex-1 inline-flex flex-col justify-start items-start gap-1">
               <div className="self-stretch justify-center text-zinc-800 text-base font-bold font-['Inter'] leading-normal">
-                {store?.user.fullName}
+                {store?.name}
               </div>
               <div className="self-stretch justify-center text-zinc-800 text-xs font-normal font-['Inter'] leading-none">
                 {store?.tagline}

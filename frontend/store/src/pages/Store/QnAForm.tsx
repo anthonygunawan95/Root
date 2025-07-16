@@ -128,13 +128,13 @@ export const QnAForm = () => {
       </Button>{' '}
       <div
         ref={formRef}
-        className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] w-full p-4"
+        className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] w-full p-0"
       >
         {/** image  */}
         <img
           src={selectedProduct.imageURL || '/placeholder.svg'}
           alt={selectedProduct.name}
-          className="w-full aspect-[1] object-cover rounded-t-3xl p-4"
+          className="w-full aspect-[1] object-cover rounded-t-3xl p-0"
         />
         {/** header */}
         <div className="p-4 pb-0 flex flex-col gap-1">

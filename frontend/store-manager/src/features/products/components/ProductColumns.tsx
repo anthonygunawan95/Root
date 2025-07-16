@@ -21,7 +21,7 @@ export const productColumns: ColumnDef<Store_Products>[] = [
           <img
             src={withTimestamp(imageURL || '') || '/placeholder.svg'}
             alt={name}
-            className="rounded-lg object-cover w-10 h-10"
+            className="rounded-lg object-cover w-10 min-w-10 min-h-10 h-10"
           />
           <div className="space-y-0.5">
             <div className="text-sm font-semibold text-black">{name}</div>

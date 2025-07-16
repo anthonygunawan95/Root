@@ -67,6 +67,7 @@ export const FundraisingForm = () => {
       console.log(e)
     }
   }
+  console.log('fundraising contribution: ', fundraisingContribution)
 
   const formRef = useRef<HTMLDivElement>(null)
 
@@ -155,12 +156,14 @@ export const FundraisingForm = () => {
         <CurrencyField
           value={amount}
           onChange={setAmount}
-          onChangeFieldValue={(e) =>
+          onChangeFieldValue={(e) => {
+            const rawValue = e.target.value.replace(/[^0-9]/g, '')
+            const numericValue = rawValue ? parseInt(rawValue) : 0
             setFundraisingContribution({
               ...fundraisingContribution,
-              amount: parseInt(e.target.value),
+              amount: numericValue,
             })
-          }
+          }}
           placeholder="Enter your amount"
           className="w-full rounded-xl !text-base"
         />

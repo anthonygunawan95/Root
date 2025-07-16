@@ -46,9 +46,10 @@ export default function CurrencyField({
       prefixClassName="!pr-1 !text-base"
       value={formatCurrency(currency, value.toString())}
       onChange={(event) => {
-        // Remove currency and commas, leaving only numeric values
-        const rawValue = event.target.value.replace(/[^0-9.]/g, '')
-        onChange(parseInt(rawValue)) // Update the field value with the raw numeric value
+        // Remove all non-numeric characters to get the raw value
+        const rawValue = event.target.value.replace(/[^0-9]/g, '')
+        const numericValue = rawValue ? parseInt(rawValue) : 0
+        onChange(numericValue)
         onChangeFieldValue?.(event)
       }}
       className={classNames(hasValueChangedFeedback && 'bg-warning', className)}

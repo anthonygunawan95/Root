@@ -11,8 +11,10 @@ export default {
         },
         primary: {
           100: '#e6f5eb',
+          200: '#1e6844',
           border: '#3E9A6F',
           DEFAULT: '#115C39',
+          600: '#115C39',
         },
         green: {
           400: '#3E9A6F',

@@ -19,6 +19,7 @@ export default {
           100: '#e6f5eb',
           300: '#198754',
           border: '#3E9A6F',
+          600: '#115C39',
           DEFAULT: '#0D462C',
         },
         gray: {
