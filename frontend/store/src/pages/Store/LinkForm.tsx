@@ -18,6 +18,7 @@ import { XIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
+import { renderDescription } from './utils'
 
 interface ContentForm {
   email: string
@@ -25,10 +26,6 @@ interface ContentForm {
 export const LinkForm = () => {
   const { slug } = useParams()
   const { selectedProduct, setSelectedProduct } = useStoreState()
-
-  // description
-  const description =
-    selectedProduct?.description || selectedProduct?.shortDescription || ''
 
   if (!selectedProduct) return null
 
@@ -57,8 +54,8 @@ export const LinkForm = () => {
         </div>
 
         {/** description */}
-        <div className="h-full p-4 overflow-auto">
-          <p className="text-sm text-black-700">{description}</p>
+        <div className="h-full p-4 overflow-auto text-sm text-black-700">
+          {renderDescription(selectedProduct)}
         </div>
         <div className="flex flex-col gap-2 px-4 bg-white py-4 w-full">
           <Button

@@ -3,7 +3,6 @@ fragment FundraisingCampaignQuery on fundraising_campaigns {
   amount
   createdAt
   deadline
-  description
   imageURL
   status
   productID

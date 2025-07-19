@@ -12,6 +12,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  RichTextFormField,
   SelectFormField,
   TextAreaFormField,
   TextFormField,
@@ -30,6 +31,7 @@ import { useState } from 'react'
 import PriceForm from './PriceForm'
 import ProductTypeField from './ProductTypeField'
 import TipsForm from './TipsForm'
+import '@/tiptap.css'
 
 type Props = {
   form: ReturnType<typeof useProductForm>['form']
@@ -38,6 +40,8 @@ type Props = {
 export default function ProductForm({ form, formType }: Props) {
   const type = form.watch('type')
   const selectedProductType = PRODUCT_TYPES[type as keyof typeof PRODUCT_TYPES]
+
+  console.log('form', form.formState.errors, form.watch('description'))
 
   return (
     <Form {...form}>
@@ -114,9 +118,8 @@ export default function ProductForm({ form, formType }: Props) {
                   {(type === ProductType.Content ||
                     type === ProductType.Fundraising ||
                     type === ProductType.Qa) && (
-                    <TextAreaFormField
+                    <RichTextFormField
                       name="description"
-                      rows={4}
                       label={selectedProductType.generalInfo.descriptionLabel}
                       placeholder={
                         selectedProductType.generalInfo.descriptionPlaceholder
@@ -125,6 +128,7 @@ export default function ProductForm({ form, formType }: Props) {
                         type === ProductType.Content ||
                         type === ProductType.Fundraising
                       }
+                      editorClassName="prose prose-sm focus:outline-none focus:ring-0 text-sm"
                     />
                   )}
 

@@ -196,7 +196,7 @@ input CreateProductInput {
 	name: String!
 	storeID: String!
 	shortDescription: String
-	description: String
+	description: JSON
 	price: Float
 	type: String!
 	metadata: JSON
@@ -212,7 +212,7 @@ input UpdateProductInput {
 	ID: String!
 	name: String
 	shortDescription: String
-	description: String
+	description: JSON
 	price: Float
 	discount: Int
 	metadata: JSON
@@ -291,7 +291,6 @@ type CampaignCategory {
 type FundraisingCampaign {
 	id: ID!
 	title: String!
-	description: String
 	productID: ID!
 	category: CampaignCategory
 	goalAmount: Float!
@@ -344,7 +343,6 @@ input CreateCampaignUpdateInput {
 input UpdateFundraisingCampaignInput {
 	id: ID!
 	title: String
-	description: String
 	goalAmount: Float
 	deadline: DateTime
 	imageURL: String
@@ -353,7 +351,6 @@ input UpdateFundraisingCampaignInput {
 
 input CreateFundraisingCampaignInput {
 	title: String!
-	description: String!
 	goalAmount: Float!
 	imageURL: String
 	deadline: DateTime
@@ -466,7 +463,7 @@ type Product {
 	storeID: ID!
 	name: String!
 	imageURL: String
-	description: String
+	description: JSON
 	shortDescription: String
 	price: Float
 	discount: Int

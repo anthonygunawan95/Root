@@ -34,16 +34,15 @@ select_permissions:
   - role: public
     permission:
       columns:
-        - amount
-        - creatorID
-        - description
-        - imageURL
-        - title
-        - createdAt
-        - deadline
-        - updatedAt
         - ID
+        - amount
+        - createdAt
+        - creatorID
+        - deadline
+        - imageURL
         - productID
+        - title
+        - updatedAt
       filter: {}
   - role: user
     permission:
@@ -53,7 +52,6 @@ select_permissions:
         - createdAt
         - creatorID
         - deadline
-        - description
         - imageURL
         - productID
         - status

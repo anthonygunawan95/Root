@@ -76,12 +76,11 @@ type CreateCampaignUpdateInput struct {
 }
 
 type CreateFundraisingCampaignInput struct {
-	Title       string            `json:"title"`
-	Description string            `json:"description"`
-	GoalAmount  float64           `json:"goalAmount"`
-	ImageURL    *string           `json:"imageURL,omitempty"`
-	Deadline    *string           `json:"deadline,omitempty"`
-	Status      FundraisingStatus `json:"status"`
+	Title      string            `json:"title"`
+	GoalAmount float64           `json:"goalAmount"`
+	ImageURL   *string           `json:"imageURL,omitempty"`
+	Deadline   *string           `json:"deadline,omitempty"`
+	Status     FundraisingStatus `json:"status"`
 }
 
 type CreateFundraisingContributionInput struct {
@@ -100,7 +99,7 @@ type CreateProductInput struct {
 	Name             string          `json:"name"`
 	StoreID          string          `json:"storeID"`
 	ShortDescription *string         `json:"shortDescription,omitempty"`
-	Description      *string         `json:"description,omitempty"`
+	Description      JSON            `json:"description,omitempty"`
 	Price            *float64        `json:"price,omitempty"`
 	Type             string          `json:"type"`
 	Metadata         JSON            `json:"metadata,omitempty"`
@@ -132,7 +131,6 @@ type CreatorAnalytics struct {
 type FundraisingCampaign struct {
 	ID            string                     `json:"id"`
 	Title         string                     `json:"title"`
-	Description   *string                    `json:"description,omitempty"`
 	ProductID     string                     `json:"productID"`
 	Category      *CampaignCategory          `json:"category,omitempty"`
 	GoalAmount    float64                    `json:"goalAmount"`
@@ -178,7 +176,7 @@ type Product struct {
 	StoreID          string        `json:"storeID"`
 	Name             string        `json:"name"`
 	ImageURL         *string       `json:"imageURL,omitempty"`
-	Description      *string       `json:"description,omitempty"`
+	Description      JSON          `json:"description,omitempty"`
 	ShortDescription *string       `json:"shortDescription,omitempty"`
 	Price            *float64      `json:"price,omitempty"`
 	Discount         *int          `json:"discount,omitempty"`
@@ -309,13 +307,12 @@ type UpdateCalendarInput struct {
 }
 
 type UpdateFundraisingCampaignInput struct {
-	ID          string             `json:"id"`
-	Title       *string            `json:"title,omitempty"`
-	Description *string            `json:"description,omitempty"`
-	GoalAmount  *float64           `json:"goalAmount,omitempty"`
-	Deadline    *string            `json:"deadline,omitempty"`
-	ImageURL    *string            `json:"imageURL,omitempty"`
-	Status      *FundraisingStatus `json:"status,omitempty"`
+	ID         string             `json:"id"`
+	Title      *string            `json:"title,omitempty"`
+	GoalAmount *float64           `json:"goalAmount,omitempty"`
+	Deadline   *string            `json:"deadline,omitempty"`
+	ImageURL   *string            `json:"imageURL,omitempty"`
+	Status     *FundraisingStatus `json:"status,omitempty"`
 }
 
 type UpdateLinkInput struct {
@@ -327,7 +324,7 @@ type UpdateProductInput struct {
 	ID               string   `json:"ID"`
 	Name             *string  `json:"name,omitempty"`
 	ShortDescription *string  `json:"shortDescription,omitempty"`
-	Description      *string  `json:"description,omitempty"`
+	Description      JSON     `json:"description,omitempty"`
 	Price            *float64 `json:"price,omitempty"`
 	Discount         *int     `json:"discount,omitempty"`
 	Metadata         JSON     `json:"metadata,omitempty"`

@@ -2,7 +2,6 @@
 -- name: CreateFundraisingCampaign :one
 INSERT INTO fundraising.campaigns (
     "title",
-    "description",
     "productID",
     "creatorID",
     "amount",
@@ -10,12 +9,12 @@ INSERT INTO fundraising.campaigns (
     "imageURL",
     "status"
 )
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
 RETURNING *;
 
 -- name: UpdateFundraisingCampaign :one
 UPDATE fundraising.campaigns
-SET "title" = $3, "description" = $4, "amount" = $5, "deadline" = $6, "imageURL" = $7, "status" = $8
+SET "title" = $3, "amount" = $4, "deadline" = $5, "imageURL" = $6, "status" = $7
 WHERE "ID" = $1 AND "creatorID" = $2
 RETURNING *;
 

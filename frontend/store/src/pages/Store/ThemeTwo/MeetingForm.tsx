@@ -13,6 +13,7 @@ import { XIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
+import { renderDescription } from '../utils'
 
 export default function MeetingForm() {
   const { slug } = useParams()
@@ -36,10 +37,6 @@ export default function MeetingForm() {
     selectedProduct.discount
 
   const showFree = selectedProduct && selectedProduct.price === 0
-
-  // description
-  const description =
-    selectedProduct.description || selectedProduct.shortDescription || ''
 
   const formattedSelectedTimeRange = useMemo(() => {
     if (
@@ -140,7 +137,7 @@ export default function MeetingForm() {
               </div>
             </div>
             <div className="self-stretch justify-center text-stone-50 text-xs font-normal leading-none">
-              {description}
+              {renderDescription(selectedProduct)}
             </div>
           </div>
         </div>

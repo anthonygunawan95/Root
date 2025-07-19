@@ -37,7 +37,6 @@ fragment ProductFields on store_products {
     createdAt
     creatorID
     deadline
-    description
     imageURL
     productID
     title

@@ -219,7 +219,7 @@ func (s *Store) GetProduct(ctx context.Context, id string) (*db.StoreProduct, er
 }
 
 // Add product
-func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, shortDescription *string, description *string, price *float64, productType string, metadata []byte, imageURL *string, productStatus string, ctaText string, ctaEnabled bool, discount *int) (*db.StoreProduct, error) {
+func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, shortDescription *string, description []byte, price *float64, productType string, metadata []byte, imageURL *string, productStatus string, ctaText string, ctaEnabled bool, discount *int) (*db.StoreProduct, error) {
 	sl := s.logger.With("store_id", storeID)
 
 	defer sl.Info("create product")
@@ -250,7 +250,7 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 	}
 
 	if description != nil {
-		params.Description = dbtype.New(*description).Text()
+		params.Description = description
 	}
 	if price != nil {
 		params.Price = dbtype.New(*price).Numeric()
@@ -311,6 +311,11 @@ func (s *Store) UpdateProduct(ctx context.Context, userID string, input model.Up
 		return nil, fmt.Errorf("failed to marshal metadata: %w", err)
 	}
 
+	descriptionBytes, err := json.Marshal(input.Description)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal description: %w", err)
+	}
+
 	// build update params
 	params := db.UpdateProductParams{
 		ID: dbtype.New(input.ID).UUID(),
@@ -323,7 +328,7 @@ func (s *Store) UpdateProduct(ctx context.Context, userID string, input model.Up
 		params.ShortDescription = dbtype.New(*input.ShortDescription).Text()
 	}
 	if input.Description != nil {
-		params.Description = dbtype.New(*input.Description).Text()
+		params.Description = descriptionBytes
 	}
 	if input.Price != nil {
 		params.Price = dbtype.New(*input.Price).Numeric()
@@ -568,6 +573,12 @@ func (s *Store) CreateCalendarProduct(ctx context.Context, userID string, produc
 			return fmt.Errorf("failed to marshal metadata: %w", err)
 		}
 
+		// marshal description
+		descriptionBytes, err := json.Marshal(productInput.Description)
+		if err != nil {
+			return fmt.Errorf("failed to marshal metadata: %w", err)
+		}
+
 		ctaText := ""
 		if productInput.CtaText != nil {
 			ctaText = *productInput.CtaText
@@ -584,7 +595,7 @@ func (s *Store) CreateCalendarProduct(ctx context.Context, userID string, produc
 			productInput.StoreID,
 			productInput.Name,
 			productInput.ShortDescription,
-			productInput.Description,
+			descriptionBytes,
 			productInput.Price,
 			string(productInput.Type),
 			metadataBytes,
@@ -628,12 +639,11 @@ func (s *Store) CreateCalendarProduct(ctx context.Context, userID string, produc
 
 		// 4. Prepare result
 		result = &model.Product{
-			ID:          s.UUIDToString(p.ID),
-			Name:        p.Name,
-			Description: &p.Description.String,
-			Type:        model.ProductType(p.Type.ProductType),
-			Metadata:    productInput.Metadata,
-			Status:      model.ProductStatus(p.Status),
+			ID:       s.UUIDToString(p.ID),
+			Name:     p.Name,
+			Type:     model.ProductType(p.Type.ProductType),
+			Metadata: productInput.Metadata,
+			Status:   model.ProductStatus(p.Status),
 		}
 
 		return nil
@@ -701,12 +711,11 @@ func (s *Store) UpdateCalendarProduct(ctx context.Context, userID string, produc
 
 		// 4. Return result
 		result = &model.Product{
-			ID:          s.UUIDToString(updatedProduct.ID),
-			Name:        updatedProduct.Name,
-			Description: &updatedProduct.Description.String,
-			Type:        model.ProductType(updatedProduct.Type.ProductType),
-			Metadata:    productInput.Metadata,
-			Status:      model.ProductStatus(updatedProduct.Status),
+			ID:       s.UUIDToString(updatedProduct.ID),
+			Name:     updatedProduct.Name,
+			Type:     model.ProductType(updatedProduct.Type.ProductType),
+			Metadata: productInput.Metadata,
+			Status:   model.ProductStatus(updatedProduct.Status),
 		}
 
 		return nil
@@ -741,13 +750,12 @@ func (s *Store) CreateFundraisingCampaign(ctx context.Context, input model.Creat
 
 	// Prepare DB params
 	params := db.CreateFundraisingCampaignParams{
-		Title:       input.Title,
-		Description: input.Description,
-		ProductID:   dbtype.New(productID).UUID(),
-		CreatorID:   userID,
-		Amount:      int64(input.GoalAmount),
-		ImageURL:    dbtype.New(imageURL).Text(),
-		Status:      db.FundraisingStatus(input.Status),
+		Title:     input.Title,
+		ProductID: dbtype.New(productID).UUID(),
+		CreatorID: userID,
+		Amount:    int64(input.GoalAmount),
+		ImageURL:  dbtype.New(imageURL).Text(),
+		Status:    db.FundraisingStatus(input.Status),
 	}
 
 	if parsedDeadline != nil {
@@ -776,9 +784,7 @@ func (s *Store) UpdateFundraisingCampaign(ctx context.Context, input model.Updat
 	if input.Title != nil {
 		params.Title = *input.Title
 	}
-	if input.Description != nil {
-		params.Description = *input.Description
-	}
+
 	if input.GoalAmount != nil {
 		params.Amount = int64(*input.GoalAmount)
 	}
@@ -827,6 +833,12 @@ func (s *Store) CreateFundraisingProduct(ctx context.Context, userID string, pro
 			return fmt.Errorf("failed to marshal metadata: %w", err)
 		}
 
+		// marshal description
+		descriptionBytes, err := json.Marshal(productInput.Description)
+		if err != nil {
+			return fmt.Errorf("failed to marshal metadata: %w", err)
+		}
+
 		ctaText := ""
 		if productInput.CtaText != nil {
 			ctaText = *productInput.CtaText
@@ -843,7 +855,7 @@ func (s *Store) CreateFundraisingProduct(ctx context.Context, userID string, pro
 			productInput.StoreID,
 			productInput.Name,
 			productInput.ShortDescription,
-			productInput.Description,
+			descriptionBytes,
 			productInput.Price,
 			string(productInput.Type),
 			metadataBytes,
@@ -865,12 +877,11 @@ func (s *Store) CreateFundraisingProduct(ctx context.Context, userID string, pro
 
 		// 3. Prepare result
 		result = &model.Product{
-			ID:          s.UUIDToString(p.ID),
-			Name:        p.Name,
-			Description: &p.Description.String,
-			Type:        model.ProductType(p.Type.ProductType),
-			Metadata:    productInput.Metadata,
-			Status:      model.ProductStatus(p.Status),
+			ID:       s.UUIDToString(p.ID),
+			Name:     p.Name,
+			Type:     model.ProductType(p.Type.ProductType),
+			Metadata: productInput.Metadata,
+			Status:   model.ProductStatus(p.Status),
 		}
 
 		return nil
@@ -903,12 +914,11 @@ func (s *Store) UpdateFundraisingProduct(ctx context.Context, userID string, pro
 
 		// 3. Build result
 		result = &model.Product{
-			ID:          s.UUIDToString(p.ID),
-			Name:        p.Name,
-			Description: &p.Description.String,
-			Type:        model.ProductType(p.Type.ProductType),
-			Metadata:    productInput.Metadata,
-			Status:      model.ProductStatus(p.Status),
+			ID:       s.UUIDToString(p.ID),
+			Name:     p.Name,
+			Type:     model.ProductType(p.Type.ProductType),
+			Metadata: productInput.Metadata,
+			Status:   model.ProductStatus(p.Status),
 		}
 
 		return nil
@@ -968,6 +978,12 @@ func (s *Store) CreateLinkProduct(ctx context.Context, userID string, productInp
 			return fmt.Errorf("failed to marshal metadata: %w", err)
 		}
 
+		// marshal description
+		descriptionBytes, err := json.Marshal(productInput.Description)
+		if err != nil {
+			return fmt.Errorf("failed to marshal metadata: %w", err)
+		}
+
 		ctaText := ""
 		if productInput.CtaText != nil {
 			ctaText = *productInput.CtaText
@@ -984,7 +1000,7 @@ func (s *Store) CreateLinkProduct(ctx context.Context, userID string, productInp
 			productInput.StoreID,
 			productInput.Name,
 			productInput.ShortDescription,
-			productInput.Description,
+			descriptionBytes,
 			productInput.Price,
 			string(productInput.Type),
 			metadataBytes,
@@ -1010,12 +1026,11 @@ func (s *Store) CreateLinkProduct(ctx context.Context, userID string, productInp
 
 		// 4. Prepare result
 		result = &model.Product{
-			ID:          s.UUIDToString(p.ID),
-			Name:        p.Name,
-			Description: &p.Description.String,
-			Type:        model.ProductType(p.Type.ProductType),
-			Metadata:    productInput.Metadata,
-			Status:      model.ProductStatus(p.Status),
+			ID:       s.UUIDToString(p.ID),
+			Name:     p.Name,
+			Type:     model.ProductType(p.Type.ProductType),
+			Metadata: productInput.Metadata,
+			Status:   model.ProductStatus(p.Status),
 		}
 
 		return nil
@@ -1065,12 +1080,11 @@ func (s *Store) UpdateLinkProduct(ctx context.Context, userID string, productInp
 
 		// 4. Return result
 		result = &model.Product{
-			ID:          s.UUIDToString(updatedProduct.ID),
-			Name:        updatedProduct.Name,
-			Description: &updatedProduct.Description.String,
-			Type:        model.ProductType(updatedProduct.Type.ProductType),
-			Metadata:    productInput.Metadata,
-			Status:      model.ProductStatus(updatedProduct.Status),
+			ID:       s.UUIDToString(updatedProduct.ID),
+			Name:     updatedProduct.Name,
+			Type:     model.ProductType(updatedProduct.Type.ProductType),
+			Metadata: productInput.Metadata,
+			Status:   model.ProductStatus(updatedProduct.Status),
 		}
 
 		return nil
