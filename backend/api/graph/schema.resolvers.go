@@ -54,18 +54,24 @@ func (r *mutationResolver) CreateProduct(ctx context.Context, input model.Create
 	if err != nil {
 		return nil, err
 	}
-	p, err := r.store.CreateProduct(ctx, input.StoreID, input.Name, input.ShortDescription, input.Description, input.Price, input.Type, metadataBytes, nil, input.Status, *input.CtaText, *input.CtaEnabled, input.Discount)
+
+	// convert JSON to string
+	descriptionBytes, err := json.Marshal(input.Description)
+	if err != nil {
+		return nil, err
+	}
+
+	p, err := r.store.CreateProduct(ctx, input.StoreID, input.Name, input.ShortDescription, descriptionBytes, input.Price, input.Type, metadataBytes, nil, input.Status, *input.CtaText, *input.CtaEnabled, input.Discount)
 	if err != nil {
 		return nil, err
 	}
 
 	return &model.Product{
-		ID:          UUIDToString(p.ID),
-		Name:        p.Name,
-		Description: &p.Description.String,
-		Type:        model.ProductType(p.Type.ProductType),
-		Metadata:    input.Metadata,
-		Status:      model.ProductStatus(p.Status),
+		ID:       UUIDToString(p.ID),
+		Name:     p.Name,
+		Type:     model.ProductType(p.Type.ProductType),
+		Metadata: input.Metadata,
+		Status:   model.ProductStatus(p.Status),
 	}, nil
 }
 
@@ -82,12 +88,11 @@ func (r *mutationResolver) UpdateProduct(ctx context.Context, input model.Update
 	}
 
 	return &model.Product{
-		ID:          UUIDToString(p.ID),
-		Name:        p.Name,
-		Description: &p.Description.String,
-		Type:        model.ProductType(p.Type.ProductType),
-		Metadata:    input.Metadata,
-		Status:      model.ProductStatus(p.Status),
+		ID:       UUIDToString(p.ID),
+		Name:     p.Name,
+		Type:     model.ProductType(p.Type.ProductType),
+		Metadata: input.Metadata,
+		Status:   model.ProductStatus(p.Status),
 	}, nil
 }
 
@@ -773,15 +778,14 @@ func (r *queryResolver) Products(ctx context.Context, slug string) ([]*model.Pro
 			metadata = model.JSON{}
 		}
 		products = append(products, &model.Product{
-			ID:          UUIDToString(v.ID),
-			Name:        v.Name,
-			Description: &v.Description.String,
-			Price:       &pf.Float64,
-			Type:        model.ProductType(v.Type.ProductType),
-			Metadata:    metadata,
-			Status:      model.ProductStatus(v.Status),
-			CreatedAt:   TimestampToString(v.CreatedAt),
-			UpdatedAt:   TimestampToString(v.UpdatedAt),
+			ID:        UUIDToString(v.ID),
+			Name:      v.Name,
+			Price:     &pf.Float64,
+			Type:      model.ProductType(v.Type.ProductType),
+			Metadata:  metadata,
+			Status:    model.ProductStatus(v.Status),
+			CreatedAt: TimestampToString(v.CreatedAt),
+			UpdatedAt: TimestampToString(v.UpdatedAt),
 		})
 	}
 	return products, nil
@@ -1041,7 +1045,6 @@ func (r *queryResolver) CreatorFundraisingCampaigns(ctx context.Context) ([]*mod
 		campaignsModel = append(campaignsModel, &model.FundraisingCampaign{
 			ID:            UUIDToString(c.ID),
 			Title:         c.Title,
-			Description:   &c.Description,
 			GoalAmount:    float64(c.Amount),
 			Deadline:      deadline,
 			ImageURL:      &c.ImageURL.String,
@@ -1094,11 +1097,10 @@ func (r *queryResolver) CreatorTips(ctx context.Context) ([]*model.ProductWithTi
 
 			// add product to productsWithTips
 			productsWithTips = append(productsWithTips, &model.ProductWithTips{
-				ID:          UUIDToString(product.ID),
-				Title:       product.Name,
-				Description: product.Description.String,
-				CreatedAt:   TimestampToString(product.CreatedAt),
-				UpdatedAt:   TimestampToString(product.UpdatedAt),
+				ID:        UUIDToString(product.ID),
+				Title:     product.Name,
+				CreatedAt: TimestampToString(product.CreatedAt),
+				UpdatedAt: TimestampToString(product.UpdatedAt),
 			})
 		}
 

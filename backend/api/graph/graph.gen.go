@@ -96,7 +96,6 @@ type ComplexityRoot struct {
 		CreatedAt     func(childComplexity int) int
 		CurrentAmount func(childComplexity int) int
 		Deadline      func(childComplexity int) int
-		Description   func(childComplexity int) int
 		GoalAmount    func(childComplexity int) int
 		ID            func(childComplexity int) int
 		ImageURL      func(childComplexity int) int
@@ -581,13 +580,6 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.FundraisingCampaign.Deadline(childComplexity), true
-
-	case "FundraisingCampaign.description":
-		if e.complexity.FundraisingCampaign.Description == nil {
-			break
-		}
-
-		return e.complexity.FundraisingCampaign.Description(childComplexity), true
 
 	case "FundraisingCampaign.goalAmount":
 		if e.complexity.FundraisingCampaign.GoalAmount == nil {
@@ -5282,47 +5274,6 @@ func (ec *executionContext) fieldContext_FundraisingCampaign_title(_ context.Con
 	return fc, nil
 }
 
-func (ec *executionContext) _FundraisingCampaign_description(ctx context.Context, field graphql.CollectedField, obj *model.FundraisingCampaign) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_FundraisingCampaign_description(ctx, field)
-	if err != nil {
-		return graphql.Null
-	}
-	ctx = graphql.WithFieldContext(ctx, fc)
-	defer func() {
-		if r := recover(); r != nil {
-			ec.Error(ctx, ec.Recover(ctx, r))
-			ret = graphql.Null
-		}
-	}()
-	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
-		ctx = rctx // use context from middleware stack in children
-		return obj.Description, nil
-	})
-	if err != nil {
-		ec.Error(ctx, err)
-		return graphql.Null
-	}
-	if resTmp == nil {
-		return graphql.Null
-	}
-	res := resTmp.(*string)
-	fc.Result = res
-	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
-}
-
-func (ec *executionContext) fieldContext_FundraisingCampaign_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "FundraisingCampaign",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
-}
-
 func (ec *executionContext) _FundraisingCampaign_productID(ctx context.Context, field graphql.CollectedField, obj *model.FundraisingCampaign) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_FundraisingCampaign_productID(ctx, field)
 	if err != nil {
@@ -8455,9 +8406,9 @@ func (ec *executionContext) _Product_description(ctx context.Context, field grap
 	if resTmp == nil {
 		return graphql.Null
 	}
-	res := resTmp.(*string)
+	res := resTmp.(model.JSON)
 	fc.Result = res
-	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
+	return ec.marshalOJSON2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Product_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -8467,7 +8418,7 @@ func (ec *executionContext) fieldContext_Product_description(_ context.Context, 
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
+			return nil, errors.New("field of type JSON does not have child fields")
 		},
 	}
 	return fc, nil
@@ -10184,8 +10135,6 @@ func (ec *executionContext) fieldContext_Query_creatorFundraisingCampaigns(_ con
 				return ec.fieldContext_FundraisingCampaign_id(ctx, field)
 			case "title":
 				return ec.fieldContext_FundraisingCampaign_title(ctx, field)
-			case "description":
-				return ec.fieldContext_FundraisingCampaign_description(ctx, field)
 			case "productID":
 				return ec.fieldContext_FundraisingCampaign_productID(ctx, field)
 			case "category":
@@ -15465,7 +15414,7 @@ func (ec *executionContext) unmarshalInputCreateFundraisingCampaignInput(ctx con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"title", "description", "goalAmount", "imageURL", "deadline", "status"}
+	fieldsInOrder := [...]string{"title", "goalAmount", "imageURL", "deadline", "status"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -15479,13 +15428,6 @@ func (ec *executionContext) unmarshalInputCreateFundraisingCampaignInput(ctx con
 				return it, err
 			}
 			it.Title = data
-		case "description":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("description"))
-			data, err := ec.unmarshalNString2string(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Description = data
 		case "goalAmount":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("goalAmount"))
 			data, err := ec.unmarshalNFloat2float64(ctx, v)
@@ -15639,7 +15581,7 @@ func (ec *executionContext) unmarshalInputCreateProductInput(ctx context.Context
 			it.ShortDescription = data
 		case "description":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("description"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			data, err := ec.unmarshalOJSON2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -16008,7 +15950,7 @@ func (ec *executionContext) unmarshalInputUpdateFundraisingCampaignInput(ctx con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "title", "description", "goalAmount", "deadline", "imageURL", "status"}
+	fieldsInOrder := [...]string{"id", "title", "goalAmount", "deadline", "imageURL", "status"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -16029,13 +15971,6 @@ func (ec *executionContext) unmarshalInputUpdateFundraisingCampaignInput(ctx con
 				return it, err
 			}
 			it.Title = data
-		case "description":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("description"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Description = data
 		case "goalAmount":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("goalAmount"))
 			data, err := ec.unmarshalOFloat2ᚖfloat64(ctx, v)
@@ -16141,7 +16076,7 @@ func (ec *executionContext) unmarshalInputUpdateProductInput(ctx context.Context
 			it.ShortDescription = data
 		case "description":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("description"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			data, err := ec.unmarshalOJSON2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐJSON(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -16639,8 +16574,6 @@ func (ec *executionContext) _FundraisingCampaign(ctx context.Context, sel ast.Se
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "description":
-			out.Values[i] = ec._FundraisingCampaign_description(ctx, field, obj)
 		case "productID":
 			out.Values[i] = ec._FundraisingCampaign_productID(ctx, field, obj)
 			if out.Values[i] == graphql.Null {

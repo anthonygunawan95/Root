@@ -1,5 +1,5 @@
-import { Bookmark, Info } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Bookmark, Info } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 
 import {
   Button,
@@ -14,82 +14,83 @@ import {
   Input,
   Progress,
   useToast,
-} from "@setia/ui";
-import { Store_Products } from "@/queries/generated/graphql";
-import { useFundraisingContributions } from "@/state/store/useFundraisingContributions";
-import { useTracking } from "@/state/analytics/useTracking";
-import { useStoreState } from "@/state";
+} from '@setia/ui'
+import { Store_Products } from '@/queries/generated/graphql'
+import { useFundraisingContributions } from '@/state/store/useFundraisingContributions'
+import { useTracking } from '@/state/analytics/useTracking'
+import { useStoreState } from '@/state'
+import { RichTextRenderer } from '@/components/RichTextRenderer'
 
 interface Props {
-  fundraising: Store_Products;
+  fundraising: Store_Products
 }
 
 const formatIDR = (number: number) => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(number);
-};
+  }).format(number)
+}
 
 const Fundraising = ({ fundraising }: Props) => {
-  const campaign = fundraising.campaign;
+  const campaign = fundraising.campaign
 
-  const amountRef = useRef<HTMLInputElement>(null);
-  const messageRef = useRef<HTMLInputElement>(null);
-  const emailRef = useRef<HTMLInputElement>(null);
+  const amountRef = useRef<HTMLInputElement>(null)
+  const messageRef = useRef<HTMLInputElement>(null)
+  const emailRef = useRef<HTMLInputElement>(null)
 
-  const [isOpen, setIsOpen] = useState(false);
-  const [isAnonymous, setIsAnonymous] = useState(false);
+  const [isOpen, setIsOpen] = useState(false)
+  const [isAnonymous, setIsAnonymous] = useState(false)
 
   const totalFund =
-    campaign?.contributions?.reduce((acc, val) => acc + val.amount, 0) || 0;
+    campaign?.contributions?.reduce((acc, val) => acc + val.amount, 0) || 0
 
   // set selected product
-  const { setSelectedProduct } = useStoreState();
+  const { setSelectedProduct } = useStoreState()
 
-  const { createContribution, loading } = useFundraisingContributions();
-  const { toast } = useToast();
+  const { createContribution, loading } = useFundraisingContributions()
+  const { toast } = useToast()
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+    e.preventDefault()
 
     if (
-      messageRef.current?.value === "" ||
-      emailRef.current?.value === "" ||
-      amountRef.current?.value === ""
+      messageRef.current?.value === '' ||
+      emailRef.current?.value === '' ||
+      amountRef.current?.value === ''
     ) {
       toast({
-        title: "Failed",
-        description: "Please fill in all fields",
-        variant: "destructive",
-      });
-      return;
+        title: 'Failed',
+        description: 'Please fill in all fields',
+        variant: 'destructive',
+      })
+      return
     }
 
     await createContribution({
-      amount: parseInt(amountRef.current?.value || "0"),
+      amount: parseInt(amountRef.current?.value || '0'),
       campaignID: campaign?.ID,
       isAnonymous,
-      message: messageRef.current?.value || "",
-      userEmail: emailRef.current?.value || "",
-    });
+      message: messageRef.current?.value || '',
+      userEmail: emailRef.current?.value || '',
+    })
 
-    setIsOpen(false);
-  };
+    setIsOpen(false)
+  }
 
   // track product view
-  const { trackProductView } = useTracking();
+  const { trackProductView } = useTracking()
   useEffect(() => {
     const track = async () => {
-      await trackProductView(fundraising.ID);
-    };
+      await trackProductView(fundraising.ID)
+    }
 
     if (isOpen) {
-      track();
+      track()
     }
-  }, [fundraising, isOpen]);
+  }, [fundraising, isOpen])
 
   return (
     <div className="bg-[#282828] rounded-2xl overflow-hidden p-6">
@@ -97,11 +98,13 @@ const Fundraising = ({ fundraising }: Props) => {
         <div className="flex items-center mb-2">
           <h3 className="font-bold text-2xl">{fundraising.name}</h3>
         </div>
-        <p className="text-xs text-white/70 mb-4">{fundraising.description}</p>
+        <div className="text-xs text-white/70 mb-4">
+          <RichTextRenderer content={fundraising.description} />
+        </div>
 
         <div className="flex justify-center">
           <img
-            src={fundraising.imageURL || "/placeholder.svg"}
+            src={fundraising.imageURL || '/placeholder.svg'}
             alt={fundraising.name}
             className="w-full object-cover rounded-xl max-h-[240px]"
           />
@@ -137,13 +140,13 @@ const Fundraising = ({ fundraising }: Props) => {
           <div className="flex gap-2 md:gap-3 justify-center items-center">
             <Button className="flex items-center justify-center rounded-md px-3 py-2 text-sm md:text-base md:py-3 flex-1 hover:bg-[#f9f9f9] transition-colors">
               More Information
-              <img src={"/arrow-right-circle.svg"} className="w-4 h-4 ml-1" />
+              <img src={'/arrow-right-circle.svg'} className="w-4 h-4 ml-1" />
             </Button>
 
             <Button
               className="flex items-center justify-center bg-[#a27035] text-white px-3 py-2 text-sm flex-1 hover:bg-[#b88040] transition-colors !h-10 !rounded-xl"
               onClick={() => {
-                setSelectedProduct(fundraising);
+                setSelectedProduct(fundraising)
               }}
             >
               {fundraising?.ctaText}
@@ -152,7 +155,7 @@ const Fundraising = ({ fundraising }: Props) => {
         </div>
       )}
     </div>
-  );
-};
+  )
+}
 
-export default Fundraising;
+export default Fundraising

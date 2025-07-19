@@ -1,5 +1,9 @@
-import { Profile_Social_Links } from '@/queries/generated/graphql'
+import {
+  Profile_Social_Links,
+  Store_Products,
+} from '@/queries/generated/graphql'
 import SocialIcon from './SocialIcon'
+import { RichTextRenderer } from '@/components/RichTextRenderer'
 
 export const renderSocialIcons = (social_links: Profile_Social_Links[]) => {
   if (social_links.length > 2) {
@@ -39,4 +43,16 @@ export const renderSocialIcons = (social_links: Profile_Social_Links[]) => {
 
     return socialIcons
   }
+}
+
+export const renderDescription = (product: Store_Products) => {
+  if (product.description) {
+    return <RichTextRenderer content={product.description} />
+  }
+
+  if (product.shortDescription) {
+    return product.shortDescription
+  }
+
+  return ''
 }

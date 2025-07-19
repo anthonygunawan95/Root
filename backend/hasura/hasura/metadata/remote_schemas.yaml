@@ -58,7 +58,6 @@
             createdAt: DateTime!
             currentAmount: Float!
             deadline: DateTime
-            description: String
             goalAmount: Float!
             id: ID!
             imageURL: String
@@ -114,7 +113,7 @@
           }
           type Product {
             createdAt: DateTime!
-            description: String
+            description: JSON
             discount: Int
             id: ID!
             imageURL: String
@@ -302,7 +301,6 @@
           }
           input CreateFundraisingCampaignInput {
             deadline: DateTime
-            description: String!
             goalAmount: Float!
             imageURL: String
             status: FundraisingStatus!
@@ -321,7 +319,7 @@
           input CreateProductInput {
             ctaEnabled: Boolean
             ctaText: String
-            description: String
+            description: JSON
             discount: Int
             imageURL: Upload
             index: Int
@@ -371,7 +369,6 @@
           }
           input UpdateFundraisingCampaignInput {
             deadline: DateTime
-            description: String
             goalAmount: Float
             id: ID!
             imageURL: String
@@ -386,7 +383,7 @@
             ID: String!
             ctaEnabled: Boolean
             ctaText: String
-            description: String
+            description: JSON
             discount: Int
             imageURL: String
             metadata: JSON
@@ -441,7 +438,7 @@
           }
           type Product {
             createdAt: DateTime!
-            description: String
+            description: JSON
             discount: Int
             id: ID!
             metadata: JSON
@@ -546,7 +543,7 @@
           }
           type Product {
             createdAt: DateTime!
-            description: String
+            description: JSON
             discount: Int
             id: ID!
             metadata: JSON

@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 13.18 (Debian 13.18-1.pgdg120+1)
--- Dumped by pg_dump version 13.18 (Debian 13.18-1.pgdg120+1)
+-- Dumped from database version 13.21 (Debian 13.21-1.pgdg120+1)
+-- Dumped by pg_dump version 13.21 (Debian 13.21-1.pgdg120+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -260,6 +260,19 @@ CREATE TYPE public.user_role AS ENUM (
 
 
 ALTER TYPE public.user_role OWNER TO postgres;
+
+--
+-- Name: product_status; Type: TYPE; Schema: store; Owner: postgres
+--
+
+CREATE TYPE store.product_status AS ENUM (
+    'active',
+    'inactive',
+    'draft'
+);
+
+
+ALTER TYPE store.product_status OWNER TO postgres;
 
 --
 -- Name: product_type; Type: TYPE; Schema: store; Owner: postgres
@@ -780,7 +793,6 @@ ALTER TABLE fundraising.campaign_updates OWNER TO postgres;
 CREATE TABLE fundraising.campaigns (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
     title character varying NOT NULL,
-    description character varying NOT NULL,
     "productID" uuid NOT NULL,
     "creatorID" character varying NOT NULL,
     "imageURL" character varying,
@@ -1214,7 +1226,6 @@ CREATE TABLE store.products (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
     "storeID" uuid NOT NULL,
     name character varying(255) NOT NULL,
-    description text,
     price numeric(10,2),
     metadata jsonb DEFAULT '{}'::jsonb,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
@@ -1227,7 +1238,8 @@ CREATE TABLE store.products (
     "shortDescription" character varying,
     status public.product_status DEFAULT 'active'::public.product_status NOT NULL,
     "publishedAt" timestamp with time zone,
-    discount numeric
+    discount numeric,
+    description jsonb
 );
 
 

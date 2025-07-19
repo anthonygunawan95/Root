@@ -34,6 +34,7 @@ import { XIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
+import { renderDescription } from '../utils'
 
 export const MeetingForm = () => {
   const { slug } = useParams()
@@ -94,10 +95,6 @@ export const MeetingForm = () => {
 
   const showFree = selectedProduct.price === 0
 
-  // description
-  const description =
-    selectedProduct?.description || selectedProduct?.shortDescription || ''
-
   return (
     <div className="bg-white rounded-t-3xl">
       {/** close button */}
@@ -147,8 +144,8 @@ export const MeetingForm = () => {
         </div>
 
         {/** description */}
-        <div className="h-full p-4 overflow-auto">
-          <p className="text-sm text-black-700">{description}</p>
+        <div className="h-full p-4 overflow-auto text-sm text-black-700">
+          {renderDescription(selectedProduct)}
         </div>
 
         <div className="px-4">

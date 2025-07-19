@@ -23,6 +23,7 @@ import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
 import CurrencyField from '@/components/CurrencyField'
 import { set } from 'date-fns'
+import { renderDescription } from './utils'
 
 interface FormErrors {
   email: string | null
@@ -103,10 +104,6 @@ export const TipsForm = () => {
     }
   }
 
-  // description
-  const description =
-    selectedProduct?.description || selectedProduct?.shortDescription || ''
-
   if (!selectedProduct) return null
 
   const totalFund =
@@ -141,8 +138,8 @@ export const TipsForm = () => {
         </div>
 
         {/** description */}
-        <div className="h-full p-4">
-          <p className="text-sm text-black-700">{description}</p>
+        <div className="h-full p-4 overflow-auto text-sm text-black-700">
+          {renderDescription(selectedProduct)}
         </div>
         <div className="flex flex-col gap-2 px-4 bg-white bottom-0 py-4 w-full">
           <div className="flex flex-col gap-1">

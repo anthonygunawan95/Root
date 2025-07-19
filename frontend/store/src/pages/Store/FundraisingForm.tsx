@@ -14,6 +14,7 @@ import { useEffect } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
 import CurrencyField from '@/components/CurrencyField'
+import { renderDescription } from './utils'
 
 export const FundraisingForm = () => {
   const { slug } = useParams()
@@ -70,10 +71,6 @@ export const FundraisingForm = () => {
   console.log('fundraising contribution: ', fundraisingContribution)
 
   const formRef = useRef<HTMLDivElement>(null)
-
-  // description
-  const description =
-    selectedProduct?.description || selectedProduct?.shortDescription || ''
 
   if (!selectedProduct) return null
 
@@ -132,8 +129,8 @@ export const FundraisingForm = () => {
         </div>
 
         {/** description */}
-        <div className="h-full py-4">
-          <p className="text-sm text-black-700">{description}</p>
+        <div className="h-full py-4 text-sm text-black-700">
+          {renderDescription(selectedProduct)}
         </div>
       </div>
       <div className="flex flex-col gap-1">

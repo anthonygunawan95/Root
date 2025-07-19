@@ -219,7 +219,7 @@ export const productFormSchema = z
     ctaEnabled: z.boolean(),
     shortDescription: z.string(),
     status: z.string().optional(),
-    description: z.string().optional(),
+    description: z.any().optional(),
     price: z.any().optional(),
     discount: z.any().optional(),
     ctaText: z.string(),
@@ -295,10 +295,19 @@ export const productFormSchema = z
       data.type === ProductType.Content ||
       data.type === ProductType.Fundraising
     ) {
-      if (!data.description) {
+      const hasText = data.description?.content?.some(
+        (node: any) =>
+          node.type === 'paragraph' &&
+          node.content?.some(
+            (child: any) =>
+              child.type === 'text' && child.text?.trim().length > 0
+          )
+      )
+
+      if (!hasText) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: 'Description is required',
+          message: 'Description must include text content',
           path: ['description'],
         })
       }

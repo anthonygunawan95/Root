@@ -176,9 +176,8 @@ export default function useProductForm({
       } else if (data.type === ProductType.Fundraising) {
         const fundraisingData = {
           title: data.name,
-          description: data.description || '',
           goalAmount: parseInt(data.amount),
-          deadline: data.deadline + 'Z',
+          deadline: data.deadline ? data.deadline + 'Z' : null,
           status:
             status === ProductStatus.Active
               ? FundraisingStatus.Live
