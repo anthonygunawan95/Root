@@ -9,7 +9,6 @@ export const ROUTES = {
   INCOME: '/income',
   ANALYTICS: '/analytics',
   SIGN_IN: '/login',
-  SIGN_UP: '/register',
   ONBOARDING_PROFILE: '/onboarding/profile',
   ONBOARDING_STORE: '/onboarding/store',
   ONBOARDING_SOCIALS: '/onboarding/socials',
@@ -23,4 +22,7 @@ export const ROUTES = {
   // Earnings
   EARNINGS: '/earnings',
   EARNINGS_WALLET: '/earnings/wallet',
+
+  // Privacy Policy
+  PRIVACY_POLICY: '/privacy-policy',
 }

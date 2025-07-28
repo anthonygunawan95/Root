@@ -24,13 +24,14 @@ import StorePage from './pages/Store/StorePage'
 import CalendarBookingPage from './pages/CalendarBooking/CalendarBookingPage'
 import { ProjectEarningsPage } from './pages/Earnings/ProjectEarningsPage'
 import { WalletEarningsPage } from './pages/Earnings/WalletEarningsPage'
+import { PrivacyPolicy } from './pages/PrivacyPolicy/PrivacyPolicy'
 export const App = () => {
   return (
     <ApolloProvider>
       <BrowserRouter>
         <Routes>
           <Route path={ROUTES.SIGN_IN} element={<SignInPage />} />
-          <Route path={ROUTES.SIGN_UP} element={<SignUpPage />} />
+          <Route path={ROUTES.PRIVACY_POLICY} element={<PrivacyPolicy />} />
 
           {/** Authenticated Routes */}
           <Route element={<Layout />}>

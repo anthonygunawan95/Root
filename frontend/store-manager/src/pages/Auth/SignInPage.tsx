@@ -1,36 +1,36 @@
-import { ROUTES } from "@/constants/routes";
-import { SignInButton, useAuth } from "@clerk/clerk-react";
-import { SignedOut } from "@clerk/clerk-react";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { FcGoogle } from "react-icons/fc"; // Google icon with colors
-import { FaFacebook } from "react-icons/fa"; // Facebook icon
-import { FaTiktok } from "react-icons/fa"; // TikTok icon
+import { ROUTES } from '@/constants/routes'
+import { SignInButton, useAuth } from '@clerk/clerk-react'
+import { SignedOut } from '@clerk/clerk-react'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { FcGoogle } from 'react-icons/fc' // Google icon with colors
+import { FaFacebook } from 'react-icons/fa' // Facebook icon
+import { FaTiktok } from 'react-icons/fa' // TikTok icon
 
 export const SignInPage = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [stayLoggedIn, setStayLoggedIn] = useState(false);
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [stayLoggedIn, setStayLoggedIn] = useState(false)
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
     // Handle login logic here
-    console.log({ email, password, stayLoggedIn });
-  };
+    console.log({ email, password, stayLoggedIn })
+  }
 
   // navigation
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
   // check auth
-  const { isSignedIn } = useAuth();
+  const { isSignedIn } = useAuth()
   useEffect(() => {
     if (isSignedIn) {
-      navigate(ROUTES.HOME);
+      navigate(ROUTES.HOME)
     }
-  }, [isSignedIn]);
+  }, [isSignedIn])
 
   return (
-    <div className="min-h-screen bg-[#ccc] flex items-center justify-center">
+    <div className="min-h-screen bg-[#ccc] flex flex-col items-center justify-center">
       {/* Main Content */}
       <div className="bg-white relative rounded-2xl rounded-tl-none container mx-auto px-8 py-6 flex flex-col md:flex-row gap-8 max-w-6xl lg:h-[520px] lg:max-h-[90%]">
         {/** Tabs */}
@@ -51,7 +51,7 @@ export const SignInPage = () => {
               </h1>
               <div className="text-5xl lg:text-7xl lg:pl-24 font-bold text-primary mb-4 flex items-center gap-4">
                 <h1>of</h1>
-                <img src={"/logo.png"} className="h-[72px]" />
+                <img src={'/logo.png'} className="h-[72px]" />
                 <h1>.</h1>
               </div>
             </div>
@@ -61,14 +61,14 @@ export const SignInPage = () => {
           </div>
 
           <div className="mt-8 flex items-center gap-4">
-            <img src={"/smile.svg"} />
+            <img src={'/smile.svg'} />
             <div>
               <p className="text-xl text-primary font-light">
                 Need more guidance?
               </p>
               <p className="text-2xl text-primary font-light">
-                Book a{" "}
-                <span className="text-primary font-semibold">call with us</span>{" "}
+                Book a{' '}
+                <span className="text-primary font-semibold">call with us</span>{' '}
                 now!
               </p>
             </div>
@@ -92,7 +92,7 @@ export const SignInPage = () => {
                     forceRedirectUrl={ROUTES.HOME}
                   >
                     <div className="flex items-center justify-center gap-2">
-                      <img src={"/google.svg"} className="w-6 h-6" />
+                      <img src={'/google.svg'} className="w-6 h-6" />
                       <p className="w-full text-center flex text-lg items-center justify-center gap-2">
                         LOG IN WITH GOOGLE
                       </p>
@@ -108,7 +108,7 @@ export const SignInPage = () => {
                     forceRedirectUrl={ROUTES.HOME}
                   >
                     <div className="flex items-center justify-center gap-2">
-                      <img src={"/facebook.svg"} className="w-6 h-6" />
+                      <img src={'/facebook.svg'} className="w-6 h-6" />
                       <p className="w-full text-center flex text-lg items-center justify-center gap-2">
                         LOG IN WITH FACEBOOK
                       </p>
@@ -124,7 +124,7 @@ export const SignInPage = () => {
                     forceRedirectUrl={ROUTES.HOME}
                   >
                     <div className="flex items-center justify-center gap-2">
-                      <img src={"/tiktok.svg"} className="w-6 h-6" />
+                      <img src={'/tiktok.svg'} className="w-6 h-6" />
                       <p className="w-full text-center flex text-lg items-center justify-center gap-2">
                         LOG IN WITH TIKTOK
                       </p>
@@ -136,6 +136,18 @@ export const SignInPage = () => {
           </div>
         </div>
       </div>
+      <div className="flex flex-col items-center justify-center mt-4">
+        <p className="text-base text-black">
+          See our{' '}
+          <a
+            href={ROUTES.PRIVACY_POLICY}
+            target="_blank"
+            className="text-primary font-semibold hover:underline underline-offset-2"
+          >
+            Privacy Policy
+          </a>
+        </p>
+      </div>
     </div>
-  );
-};
+  )
+}
