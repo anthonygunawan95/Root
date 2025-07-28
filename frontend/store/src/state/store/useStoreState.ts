@@ -5,6 +5,9 @@ import {
   Store_Products,
 } from '@/queries/generated/graphql'
 import { atom, useAtom } from 'jotai'
+import { Store_Stores } from '@/queries/generated/graphql'
+
+export const storeAtom = atom<Store_Stores | null>(null)
 
 // selected product
 const _selectedProductAtom = atom<Store_Products | null>(null)
@@ -86,6 +89,9 @@ const _onSuccessPaymentAtom = atom<() => Promise<void> | null>()
 const _socialLinksPopupOpenAtom = atom<boolean>(false)
 
 export const useStoreState = () => {
+  // store
+  const [store, setStore] = useAtom(storeAtom)
+
   // selected product
   const [selectedProduct, setSelectedProduct] = useAtom(_selectedProductAtom)
 
@@ -124,6 +130,10 @@ export const useStoreState = () => {
   )
 
   return {
+    // store
+    store,
+    setStore,
+
     // selected product
     selectedProduct,
     setSelectedProduct,

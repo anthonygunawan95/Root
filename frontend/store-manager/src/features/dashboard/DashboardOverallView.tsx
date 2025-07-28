@@ -3,54 +3,78 @@ import { formatThousandSeparator } from '@/utils/function'
 import ArrowUp from '@/assets/icons/arrow-up.svg'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@setia/ui'
 import { CartesianGrid, XAxis, YAxis, Bar, BarChart } from 'recharts'
+import { useAnalytics } from '@/hooks/analytics/useAnalytics'
+import { useEffect, useMemo } from 'react'
+import { usePayments } from '../earnings/hooks/usePayments'
 
 export const DashboardOverallView = () => {
-  const newSubscribers = {
-    increase: 28,
-    value: 10234,
-  }
+  const { getStoreViews, loading, data: storeViewsData } = useAnalytics()
+  const { getPaymentOrders, paymentOrdersData } = usePayments()
 
-  const newLikes = {
-    increase: 30,
-    value: 789234,
-  }
+  // store views
+  useEffect(() => {
+    getStoreViews(7)
+    getPaymentOrders(7)
+  }, [])
+  const filteredStoreViews = useMemo(
+    () => storeViewsData?.storeViews?.filter((view) => view?.country !== ''),
+    [storeViewsData]
+  )
+  const totalVisitors = useMemo(() => {
+    const value = filteredStoreViews?.length || 0
+    const increase = 28
+    return {
+      value,
+      increase,
+    }
+  }, [filteredStoreViews])
 
-  const newViews = {
-    increase: 10,
-    value: 100234,
-  }
+  const totalTransactions = useMemo(() => {
+    const value = paymentOrdersData?.orders?.length || 0
+    const increase = 30
+    return {
+      value,
+      increase,
+    }
+  }, [filteredStoreViews])
 
-  const data = [
-    {
-      label: 'Mon',
-      value: 100,
-    },
-    {
-      label: 'Tue',
-      value: 300,
-    },
-    {
-      label: 'Wed',
-      value: 200,
-    },
+  const conversionRate = useMemo(() => {
+    const value = (totalTransactions.value / totalVisitors.value) * 100
+    const increase = 10
+    return {
+      value,
+      increase,
+    }
+  }, [totalTransactions, totalVisitors])
 
-    {
-      label: 'Thu',
-      value: 250,
-    },
-    {
-      label: 'Fri',
-      value: 500,
-    },
-    {
-      label: 'Sat',
-      value: 700,
-    },
-    {
-      label: 'Sun',
-      value: 600,
-    },
-  ]
+  const viewsBreakdownByDay = useMemo(() => {
+    // Initialize counts for each day of the week
+    const dayCounts = {
+      Mon: 0,
+      Tue: 0,
+      Wed: 0,
+      Thu: 0,
+      Fri: 0,
+      Sat: 0,
+      Sun: 0,
+    }
+
+    // Count views for each day
+    filteredStoreViews?.forEach((view) => {
+      const date = new Date(view?.viewedAt)
+      const dayOfWeek = date.toLocaleDateString('en-US', { weekday: 'short' })
+
+      if (dayOfWeek in dayCounts) {
+        dayCounts[dayOfWeek as keyof typeof dayCounts]++
+      }
+    })
+
+    // Convert to array format for the chart
+    return Object.entries(dayCounts).map(([label, value]) => ({
+      label,
+      value,
+    }))
+  }, [filteredStoreViews])
 
   return (
     <Card className="gap-6 flex flex-col justify-between">
@@ -63,43 +87,40 @@ export const DashboardOverallView = () => {
             <div className="bg-primary rounded-full py-1 w-full text-white flex justify-center items-center gap-2">
               <img src={'/arrow-up.svg'} alt="arrow-up" />
               <p className="whitespace-nowrap text-sm">
-                {newSubscribers.increase}% increase
+                {totalVisitors.increase}% increase
               </p>
             </div>
             <p className="text-3xl text-primary-300 font-bold mt-3 mb-1">
-              +{formatThousandSeparator(newSubscribers.value)}
+              +{formatThousandSeparator(totalVisitors.value)}
             </p>
             <div className="flex flex-col">
-              <p className="text-sm">Total of new </p>
-              <p className="text-sm">subscribers</p>
+              <p className="text-sm">Total visitors</p>
             </div>
           </div>
 
           <div className="w-full flex flex-col gap-0">
             <div className="bg-primary rounded-full py-1 w-full text-white flex justify-center items-center gap-2">
               <img src={'/arrow-up.svg'} alt="arrow-up" />{' '}
-              <p className="text-sm">{newLikes.increase}% increase</p>
+              <p className="text-sm">{totalTransactions.increase}% increase</p>
             </div>
             <p className="text-3xl text-primary-300 font-bold mt-3 mb-1">
-              +{formatThousandSeparator(newLikes.value)}
+              +{formatThousandSeparator(totalTransactions.value)}
             </p>
             <div className="flex flex-col">
-              <p className="text-sm">Total of likes </p>
-              <p className="text-sm">made</p>
+              <p className="text-sm">Total transactions </p>
             </div>
           </div>
 
           <div className="w-full flex flex-col gap-0">
             <div className="bg-primary rounded-full py-1 w-full text-white flex justify-center items-center gap-2">
               <img src={'/arrow-up.svg'} alt="arrow-up" />{' '}
-              <p className="text-sm">{newViews.increase}% increase</p>
+              <p className="text-sm">{conversionRate.increase}% increase</p>
             </div>
             <p className="text-3xl text-primary-300 font-bold mt-3 mb-1">
-              +{formatThousandSeparator(newViews.value)}
+              {conversionRate.value.toFixed(2)}%
             </p>
             <div className="flex flex-col">
-              <p className="text-sm">Total of views of </p>
-              <p className="text-sm">platform</p>
+              <p className="text-sm">Conversion rate</p>
             </div>
           </div>
         </div>
@@ -118,7 +139,7 @@ export const DashboardOverallView = () => {
             <ChartContainer config={{}} className="min-h-[150px] w-full">
               <BarChart
                 accessibilityLayer
-                data={data}
+                data={viewsBreakdownByDay}
                 width={400}
                 height={350}
                 margin={{ top: 5, right: 30, left: 20, bottom: 0 }}

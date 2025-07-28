@@ -5,7 +5,7 @@ export const DashboardAdvisedStrategy = () => {
     <Card className="gap-2">
       <div className="w-full flex items-center justify-between">
         <div className="justify-start text-zinc-800 text-xl font-bold font-['Inter'] leading-9">
-          Advised Strategy
+          Tips & Tricks
         </div>
         <p className="text-primary-300">Powered by AI</p>
       </div>

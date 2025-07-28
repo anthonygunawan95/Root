@@ -21,6 +21,9 @@ import {
 } from './data'
 import { template_calendar } from './data'
 import { useStore } from '@/features/store/hooks'
+import { ThemeThree } from './themes/3/ThemeThree'
+import { ThemeFour } from './themes/4/ThemeFour'
+import { ThemeFive } from './themes/5/ThemeFive'
 
 export const ThemesPage = () => {
   const { data } = useWhoami()
@@ -47,6 +50,7 @@ export const ThemesPage = () => {
     () => themes?.store_theme.find((theme) => theme.ID.toString() === themeId),
     [themes, themeId]
   )
+
   // store
   const { store, storeLoading } = useStore()
   const isUsed = useMemo(() => {
@@ -63,7 +67,6 @@ export const ThemesPage = () => {
     [store?.products]
   )
   const displayProducts = products?.length === 0 ? template_products : products
-  console.log('displayProducts: ', displayProducts)
 
   // fundraising
   const fundraising = useMemo(
@@ -222,6 +225,9 @@ export const ThemesPage = () => {
                 user={store?.user as Oauth_Users}
               />
             )}
+            {themeId === '3' && <ThemeThree />}
+            {themeId === '4' && <ThemeFour />}
+            {themeId === '5' && <ThemeFive />}
           </div>
         </div>
       </div>
@@ -229,7 +235,6 @@ export const ThemesPage = () => {
   )
 }
 
-const url = '/themes/1-thumbnail.png'
 const ThemeItem = ({
   theme,
   onClick,

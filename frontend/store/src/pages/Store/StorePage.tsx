@@ -9,6 +9,9 @@ import { useParams } from 'react-router-dom'
 import { SocialLinksPopup } from './SocialLinksPopup'
 import { tracker } from '@/utils/tracker'
 import { ThemeFive } from './ThemeFive'
+import { SEOHead } from '@/components/SEOHead'
+import { ThemeFour } from './themes/4/ThemeFour'
+import { ThemeThree } from './themes/3/ThemeThree'
 
 export const StorePage = () => {
   const { store, storeLoading } = useStore()
@@ -32,6 +35,14 @@ export const StorePage = () => {
       return <ThemeTwo store={store as Store_Stores} />
     }
 
+    if (themeId == 3) {
+      return <ThemeThree />
+    }
+
+    if (themeId == 4) {
+      return <ThemeFour />
+    }
+
     if (themeId == 5) {
       return <ThemeFive store={store as Store_Stores} />
     }
@@ -43,6 +54,12 @@ export const StorePage = () => {
 
   return (
     <>
+      <SEOHead
+        title={`${store?.name} - Root Creator Store`}
+        description={store?.description || ''}
+        image={store?.user?.user_profile?.avatarURL || ''}
+        url={`https://store.rootnow.online/${slug}`}
+      />
       {renderStore()}
       <SocialLinksPopup />
     </>

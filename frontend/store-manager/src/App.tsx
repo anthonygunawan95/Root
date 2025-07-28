@@ -12,7 +12,6 @@ import { TipsPage } from './pages/Tips/TipsPage'
 import { Toaster } from '@setia/ui'
 import { AnalyticsPage } from './pages/Analytics/AnalyticsPage'
 import { ThemesPage } from './pages/Themes/ThemesPage'
-import { ThemeDetailsPage } from './pages/Themes/ThemeDetailsPage'
 import AddProductPage from './pages/Products/AddProductPage'
 import EditProductPage from './pages/Products/EditProductPage'
 import { OnboardingProfilePage } from './pages/Onboarding/OnboardingProfile'
@@ -74,10 +73,6 @@ export const App = () => {
             />
             <Route path={ROUTES.TIPS} element={<TipsPage />} />
             <Route path={ROUTES.THEMES} element={<ThemesPage />} />
-            <Route
-              path={`${ROUTES.THEMES}/:themeId`}
-              element={<ThemeDetailsPage />}
-            />
           </Route>
         </Routes>
       </BrowserRouter>

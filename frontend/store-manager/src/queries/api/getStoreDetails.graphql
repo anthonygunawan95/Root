@@ -17,6 +17,12 @@ query storeDetails($creatorID: String_comparison_exp!) {
     user {
       fullName
       email
+      user_profile {
+        avatarURL
+        bannerURL
+        bio
+        website
+      }
       user_profiles {
         avatarURL
         bannerURL
