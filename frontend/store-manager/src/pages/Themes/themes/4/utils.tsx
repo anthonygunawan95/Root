@@ -13,26 +13,17 @@ export const renderSocialIcons = (social_links: Profile_Social_Links[]) => {
     const tiktok = activeSocialLinks.find((link) => link.platform === 'tiktok')
 
     if (instagram) {
-      socialIcons.push(
-        <SocialIcon platform={instagram.platform} url={instagram.url} />
-      )
+      socialIcons.push(<SocialIcon platform={instagram.platform} />)
     }
 
     if (tiktok) {
-      socialIcons.push(
-        <SocialIcon platform={tiktok.platform} url={tiktok.url} />
-      )
+      socialIcons.push(<SocialIcon platform={tiktok.platform} />)
     }
 
     let i = 0
 
     while (socialIcons.length < 2) {
-      socialIcons.push(
-        <SocialIcon
-          platform={activeSocialLinks[i].platform}
-          url={activeSocialLinks[i].url}
-        />
-      )
+      socialIcons.push(<SocialIcon platform={activeSocialLinks[i].platform} />)
       i++
     }
 
