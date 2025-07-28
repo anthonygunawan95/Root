@@ -30,6 +30,12 @@ type DB interface {
 	GetAllPaymentOrders(ctx context.Context, creatorID string) ([]db.PaymentsOrder, error)
 	GetPaymentWithdrawals(ctx context.Context, params db.GetPaymentWithdrawalsParams) ([]db.PaymentsWithdrawal, error)
 	GetAllPaymentWithdrawals(ctx context.Context, userID dbtype.Text) ([]db.PaymentsWithdrawal, error)
+	CreateBankAccount(ctx context.Context, params db.CreateBankAccountParams) (db.PaymentsBankAccount, error)
+	GetBankAccounts(ctx context.Context, userID string) ([]db.PaymentsBankAccount, error)
+	GetBankAccount(ctx context.Context, id dbtype.UUID) (db.PaymentsBankAccount, error)
+	UpdateBankAccount(ctx context.Context, params db.UpdateBankAccountParams) (db.PaymentsBankAccount, error)
+	CreateWithdrawal(ctx context.Context, params db.CreateWithdrawalParams) (db.PaymentsWithdrawal, error)
+	UpdateWithdrawalStatus(ctx context.Context, params db.UpdateWithdrawalStatusParams) (db.PaymentsWithdrawal, error)
 }
 
 type ErrorResponse struct {
@@ -205,6 +211,46 @@ func (c *Payment) GetAllPaymentWithdrawals(ctx context.Context, userID string) (
 
 // 	writeJSON(w, map[string]string{"message": "ok"}, http.StatusOK)
 // }
+
+func (c *Payment) CreateBankAccount(ctx context.Context, userID string, accountNumber string, bankCode string) (db.PaymentsBankAccount, error) {
+	return c.db.CreateBankAccount(ctx, db.CreateBankAccountParams{
+		UserID:        userID,
+		AccountNumber: accountNumber,
+		BankCode:      bankCode,
+	})
+}
+
+func (c *Payment) GetBankAccounts(ctx context.Context, userID string) ([]db.PaymentsBankAccount, error) {
+	return c.db.GetBankAccounts(ctx, userID)
+}
+
+func (c *Payment) GetBankAccount(ctx context.Context, id string) (db.PaymentsBankAccount, error) {
+	return c.db.GetBankAccount(ctx, dbtype.New(id).UUID())
+}
+
+func (c *Payment) UpdateBankAccount(ctx context.Context, id string, accountNumber string, bankCode string) (db.PaymentsBankAccount, error) {
+	return c.db.UpdateBankAccount(ctx, db.UpdateBankAccountParams{
+		ID:            dbtype.New(id).UUID(),
+		AccountNumber: accountNumber,
+		BankCode:      bankCode,
+	})
+}
+
+func (c *Payment) CreateWithdrawal(ctx context.Context, userID string, amount int, status string, bankAccountID string) (db.PaymentsWithdrawal, error) {
+	return c.db.CreateWithdrawal(ctx, db.CreateWithdrawalParams{
+		UserID:        dbtype.New(userID).Text(),
+		Amount:        dbtype.New(amount).Numeric(),
+		Status:        status,
+		BankAccountID: dbtype.New(bankAccountID).UUID(),
+	})
+}
+
+func (c *Payment) UpdateWithdrawalStatus(ctx context.Context, id string, status string) (db.PaymentsWithdrawal, error) {
+	return c.db.UpdateWithdrawalStatus(ctx, db.UpdateWithdrawalStatusParams{
+		ID:     dbtype.New(id).UUID(),
+		Status: status,
+	})
+}
 
 func New(db DB, sendgrid *mailer.Sendgrid, logger *slog.Logger, xenditClient *xendit.APIClient, xenditRedirectUrl string) *Payment {
 	return &Payment{

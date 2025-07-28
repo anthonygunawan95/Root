@@ -24,6 +24,15 @@ type Answer struct {
 	UpdatedAt  string `json:"updatedAt"`
 }
 
+type BankAccount struct {
+	ID            string `json:"id"`
+	AccountNumber string `json:"accountNumber"`
+	BankCode      string `json:"bankCode"`
+	UserID        string `json:"userID"`
+	CreatedAt     string `json:"createdAt"`
+	UpdatedAt     string `json:"updatedAt"`
+}
+
 type BuyQnAInput struct {
 	UserEmail    string `json:"userEmail"`
 	ProductID    string `json:"productID"`
@@ -59,6 +68,11 @@ type ClickLinkInput struct {
 type CreateAnswerInput struct {
 	QuestionID string `json:"questionID"`
 	AnswerText string `json:"answerText"`
+}
+
+type CreateBankAccountInput struct {
+	AccountNumber string `json:"accountNumber"`
+	BankCode      string `json:"bankCode"`
 }
 
 type CreateCalendarInput struct {
@@ -118,6 +132,12 @@ type CreateTipInput struct {
 	Message     string  `json:"message"`
 	YoutubeURL  *string `json:"youtubeURL,omitempty"`
 	IsAnonymous bool    `json:"isAnonymous"`
+}
+
+type CreateWithdrawalInput struct {
+	Amount        int    `json:"amount"`
+	Status        string `json:"status"`
+	BankAccountID string `json:"bankAccountID"`
 }
 
 type CreatorAnalytics struct {
@@ -297,6 +317,12 @@ type Tip struct {
 	UpdatedAt   string  `json:"updatedAt"`
 }
 
+type UpdateBankAccountInput struct {
+	ID            string `json:"id"`
+	AccountNumber string `json:"accountNumber"`
+	BankCode      string `json:"bankCode"`
+}
+
 type UpdateCalendarInput struct {
 	ProductID        string `json:"productID"`
 	StartDate        string `json:"startDate"`
@@ -346,6 +372,11 @@ type UpdateStoreProfileInput struct {
 	AvatarURL       *string            `json:"avatarURL,omitempty"`
 }
 
+type UpdateWithdrawalStatusInput struct {
+	ID     string `json:"id"`
+	Status string `json:"status"`
+}
+
 type User struct {
 	ID          string  `json:"id"`
 	Email       string  `json:"email"`
@@ -356,11 +387,11 @@ type User struct {
 }
 
 type Withdrawal struct {
-	ID          string `json:"id"`
-	Amount      int    `json:"amount"`
-	Status      string `json:"status"`
-	Destination string `json:"destination"`
-	CreatedAt   string `json:"createdAt"`
+	ID        string `json:"id"`
+	Amount    int    `json:"amount"`
+	Status    string `json:"status"`
+	CreatedAt string `json:"createdAt"`
+	UserID    string `json:"userID"`
 }
 
 type FeeTaker string

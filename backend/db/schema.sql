@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 13.21 (Debian 13.21-1.pgdg120+1)
--- Dumped by pg_dump version 13.21 (Debian 13.21-1.pgdg120+1)
+-- Dumped from database version 13.18 (Debian 13.18-1.pgdg120+1)
+-- Dumped by pg_dump version 13.18 (Debian 13.18-1.pgdg120+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -260,19 +260,6 @@ CREATE TYPE public.user_role AS ENUM (
 
 
 ALTER TYPE public.user_role OWNER TO postgres;
-
---
--- Name: product_status; Type: TYPE; Schema: store; Owner: postgres
---
-
-CREATE TYPE store.product_status AS ENUM (
-    'active',
-    'inactive',
-    'draft'
-);
-
-
-ALTER TYPE store.product_status OWNER TO postgres;
 
 --
 -- Name: product_type; Type: TYPE; Schema: store; Owner: postgres
@@ -1011,6 +998,22 @@ CREATE TABLE oauth.users (
 ALTER TABLE oauth.users OWNER TO postgres;
 
 --
+-- Name: bank_accounts; Type: TABLE; Schema: payments; Owner: postgres
+--
+
+CREATE TABLE payments.bank_accounts (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "accountNumber" character varying NOT NULL,
+    "bankCode" character varying NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "userID" character varying NOT NULL
+);
+
+
+ALTER TABLE payments.bank_accounts OWNER TO postgres;
+
+--
 -- Name: orders; Type: TABLE; Schema: payments; Owner: postgres
 --
 
@@ -1054,9 +1057,9 @@ CREATE TABLE payments.withdrawals (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
     amount numeric(10,2) NOT NULL,
     status character varying(50) NOT NULL,
-    "bankAccount" jsonb NOT NULL,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    "userID" character varying
+    "userID" character varying,
+    "bankAccountID" uuid NOT NULL
 );
 
 
@@ -1680,6 +1683,14 @@ ALTER TABLE ONLY oauth.users
 
 
 --
+-- Name: bank_accounts bank_accounts_pkey; Type: CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.bank_accounts
+    ADD CONSTRAINT bank_accounts_pkey PRIMARY KEY ("ID");
+
+
+--
 -- Name: orders orders_pkey; Type: CONSTRAINT; Schema: payments; Owner: postgres
 --
 
@@ -2181,6 +2192,14 @@ ALTER TABLE ONLY link.details
 
 
 --
+-- Name: bank_accounts bank_accounts_userID_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.bank_accounts
+    ADD CONSTRAINT "bank_accounts_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
 -- Name: orders orders_creatorID_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
 --
 
@@ -2202,6 +2221,14 @@ ALTER TABLE ONLY payments.orders
 
 ALTER TABLE ONLY payments.subscriptions
     ADD CONSTRAINT subscription_plans_storeid_fkey FOREIGN KEY ("storeID") REFERENCES store.stores("ID");
+
+
+--
+-- Name: withdrawals withdrawals_bankAccountID_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.withdrawals
+    ADD CONSTRAINT "withdrawals_bankAccountID_fkey" FOREIGN KEY ("bankAccountID") REFERENCES payments.bank_accounts("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --
