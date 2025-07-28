@@ -40,8 +40,7 @@ SELECT *
 FROM calendar.bookings
 WHERE "productID" = $1 AND $2::date >= "start"::date AND $2::date <= "end"::date;
 
--- name: GetPendingCalendarBookingsBetween :many
+-- name: GetPendingCalendarBookingsBefore :many
 SELECT * FROM calendar.bookings
 WHERE "status" = 'pending'
-AND "start" >= $1
-AND "start" < $2;
+AND "start" < $1;

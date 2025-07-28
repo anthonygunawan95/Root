@@ -52,7 +52,7 @@ type DB interface {
 	UpdateCalendarBookingStatus(ctx context.Context, params db.UpdateCalendarBookingStatusParams) error
 	GetOAuthUser(ctx context.Context, id string) (db.OauthUser, error)
 	GetCalendarBookingsByDate(ctx context.Context, params db.GetCalendarBookingsByDateParams) ([]db.CalendarBooking, error)
-	GetPendingCalendarBookingsBetween(ctx context.Context, params db.GetPendingCalendarBookingsBetweenParams) ([]db.CalendarBooking, error)
+	GetPendingCalendarBookingsBefore(ctx context.Context, date pgtype.Timestamptz) ([]db.CalendarBooking, error)
 	GetCalendarBookingByID(ctx context.Context, bookingId dbtype.UUID) (db.CalendarBooking, error)
 }
 
@@ -379,7 +379,7 @@ func (c *Calendar) UpdateCalendarBookingStatus(
 
 		// Prepare email template data
 		templateData := mailer.TemplateData{
-			"userEmail":      creator.FullName,
+			"creatorName":    creator.FullName,
 			"reasonRejected": reasonRejectedOrFallback(reasonRejected),
 			"storeURL":       fmt.Sprintf("https://rootnow.online/store/%s", store.Slug),
 		}
@@ -410,31 +410,45 @@ func (c *Calendar) CancelStalePendingBookings(ctx context.Context) error {
 	now := time.Now().UTC()
 	cutoff := now.Add(24 * time.Hour)
 
-	// Fetch pending bookings that start between now and 24 hours from now
-	bookings, err := c.db.GetPendingCalendarBookingsBetween(ctx, db.GetPendingCalendarBookingsBetweenParams{
-		Start:   dbtype.New(now).Timestamptz(),
-		Start_2: dbtype.New(cutoff).Timestamptz(), //cutoff
-	})
+	bookings, err := c.db.GetPendingCalendarBookingsBefore(ctx, dbtype.New(cutoff).Timestamptz())
 	if err != nil {
 		logger.Error("failed to fetch pending bookings", slog.Any("error", err))
 		return err
 	}
 
+	cancelledCount := 0
+	reason := "Automatically canceled due to no confirmation within 24 hours"
+
 	for _, b := range bookings {
-		err := c.db.UpdateCalendarBookingStatus(ctx, db.UpdateCalendarBookingStatusParams{
-			ID:     b.ID,
-			Status: string(BookingStatusCanceled),
-			UserID: b.UserID, // assuming this is required for the ownership check
-		})
+		idStr, err := b.ID.Value()
 		if err != nil {
-			logger.Error("failed to cancel booking", slog.Any("booking_id", b.ID), slog.Any("error", err))
+			logger.Error("invalid booking ID", slog.Any("booking_id", b.ID), slog.Any("error", err))
+			continue
+		}
+		userIDStr, err := b.UserID.Value()
+		if err != nil {
+			logger.Error("invalid user ID", slog.Any("user_id", b.UserID), slog.Any("error", err))
+			continue
+		}
+
+		err = c.UpdateCalendarBookingStatus(
+			ctx,
+			fmt.Sprintf("%v", idStr),
+			fmt.Sprintf("%v", userIDStr),
+			string(BookingStatusCanceled),
+			&reason,
+		)
+		if err != nil {
+			logger.Error("failed to cancel booking via UpdateCalendarBookingStatus",
+				slog.Any("booking_id", b.ID), slog.Any("error", err))
 			continue
 		}
 
 		logger.Info("canceled stale booking", slog.Any("booking_id", b.ID))
+		cancelledCount++
 	}
 
-	logger.Info("completed", slog.Int("canceled_count", len(bookings)))
+	logger.Info("completed stale booking cleanup", slog.Int("canceled_count", cancelledCount))
 	return nil
 }
 

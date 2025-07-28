@@ -222,20 +222,14 @@ func (q *Queries) GetCalendarBookingsByDate(ctx context.Context, arg GetCalendar
 	return items, nil
 }
 
-const getPendingCalendarBookingsBetween = `-- name: GetPendingCalendarBookingsBetween :many
+const getPendingCalendarBookingsBefore = `-- name: GetPendingCalendarBookingsBefore :many
 SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected" FROM calendar.bookings
 WHERE "status" = 'pending'
-AND "start" >= $1
-AND "start" < $2
+AND "start" < $1
 `
 
-type GetPendingCalendarBookingsBetweenParams struct {
-	Start   pgtype.Timestamptz
-	Start_2 pgtype.Timestamptz
-}
-
-func (q *Queries) GetPendingCalendarBookingsBetween(ctx context.Context, arg GetPendingCalendarBookingsBetweenParams) ([]CalendarBooking, error) {
-	rows, err := q.db.Query(ctx, getPendingCalendarBookingsBetween, arg.Start, arg.Start_2)
+func (q *Queries) GetPendingCalendarBookingsBefore(ctx context.Context, start pgtype.Timestamptz) ([]CalendarBooking, error) {
+	rows, err := q.db.Query(ctx, getPendingCalendarBookingsBefore, start)
 	if err != nil {
 		return nil, err
 	}
