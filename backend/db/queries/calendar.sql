@@ -20,6 +20,10 @@ SELECT *
 FROM calendar.bookings
 WHERE "productID" = $1;
 
+-- name: GetCalendarBookingByID :one
+SELECT * FROM calendar.bookings
+WHERE "ID" = $1;
+
 -- name: CreateCalendarBooking :one
 INSERT INTO calendar.bookings ("productID", "userID", "start", "end", "status", "googleMeetURL", "userEmail")
 VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -35,3 +39,9 @@ RETURNING *;
 SELECT *
 FROM calendar.bookings
 WHERE "productID" = $1 AND $2::date >= "start"::date AND $2::date <= "end"::date;
+
+-- name: GetPendingCalendarBookingsBetween :many
+SELECT * FROM calendar.bookings
+WHERE "status" = 'pending'
+AND "start" >= $1
+AND "start" < $2;

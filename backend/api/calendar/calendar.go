@@ -23,6 +23,10 @@ var ErrCalendarIsNotAvailable = errors.New("calendar is not available")
 type BookingStatus string
 
 const (
+	SendgridCalendarBookingRejectedTemplateID = "d-ef57f25e13ad4cdd9ad2eb1240085e9b"
+)
+
+const (
 	BookingStatusPending   BookingStatus = "pending"
 	BookingStatusConfirmed BookingStatus = "confirmed"
 	BookingStatusCanceled  BookingStatus = "canceled"
@@ -48,6 +52,8 @@ type DB interface {
 	UpdateCalendarBookingStatus(ctx context.Context, params db.UpdateCalendarBookingStatusParams) error
 	GetOAuthUser(ctx context.Context, id string) (db.OauthUser, error)
 	GetCalendarBookingsByDate(ctx context.Context, params db.GetCalendarBookingsByDateParams) ([]db.CalendarBooking, error)
+	GetPendingCalendarBookingsBetween(ctx context.Context, params db.GetPendingCalendarBookingsBetweenParams) ([]db.CalendarBooking, error)
+	GetCalendarBookingByID(ctx context.Context, bookingId dbtype.UUID) (db.CalendarBooking, error)
 }
 
 // Get available time slots for particular day
@@ -315,27 +321,120 @@ func (c *Calendar) CheckAvailability(ctx context.Context, productID string, date
 }
 
 // Update calendar booking status
-func (c *Calendar) UpdateCalendarBookingStatus(ctx context.Context, id string, creatorID string, status string, reasonRejected *string) error {
+func (c *Calendar) UpdateCalendarBookingStatus(
+	ctx context.Context,
+	id string,
+	creatorID string,
+	status string,
+	reasonRejected *string,
+) error {
 	logger := c.logger.With("id", id, "status", status, "creatorID", creatorID)
-
 	defer logger.Info("update calendar booking status")
 
+	// Step 1: Update booking status in DB
 	params := db.UpdateCalendarBookingStatusParams{
 		ID:     dbtype.New(id).UUID(),
 		Status: string(status),
 		UserID: dbtype.New(creatorID).Text(),
 	}
-
 	if reasonRejected != nil {
 		params.ReasonRejected = dbtype.New(*reasonRejected).Text()
 	}
 
-	// update campaign status
 	err := c.db.UpdateCalendarBookingStatus(ctx, params)
 	if err != nil {
+		logger.Error("failed to update booking status", slog.Any("error", err))
 		return err
 	}
 
+	// Step 2: Send email to user if canceled or rejected
+	if status == string(BookingStatusCanceled) {
+		// Get booking info
+		booking, err := c.db.GetCalendarBookingByID(ctx, dbtype.New(id).UUID())
+		if err != nil {
+			logger.Error("failed to fetch booking by ID", slog.Any("error", err))
+			return nil // skip email on fetch failure
+		}
+
+		// Get product info
+		product, err := c.db.GetProduct(ctx, booking.ProductID)
+		if err != nil {
+			logger.Error("failed to fetch product", slog.Any("error", err))
+			return nil
+		}
+
+		// Get store info
+		store, err := c.db.GetStoreByID(ctx, product.StoreID)
+		if err != nil {
+			logger.Error("failed to fetch store", slog.Any("error", err))
+			return nil
+		}
+
+		// Get creator info
+		creator, err := c.db.GetOAuthUser(ctx, store.CreatorID)
+		if err != nil {
+			logger.Error("failed to fetch creator info", slog.Any("error", err))
+			return nil
+		}
+
+		// Prepare email template data
+		templateData := mailer.TemplateData{
+			"userEmail":      creator.FullName,
+			"reasonRejected": reasonRejectedOrFallback(reasonRejected),
+			"storeURL":       fmt.Sprintf("https://rootnow.online/store/%s", store.Slug),
+		}
+
+		// Send cancellation email to user
+		err = c.sendgrid.Send(ctx, booking.UserEmail, SendgridCalendarBookingRejectedTemplateID, templateData)
+		if err != nil {
+			logger.Error("failed to send cancellation email", slog.Any("error", err))
+			return nil
+		}
+	}
+
+	return nil
+}
+
+func reasonRejectedOrFallback(reason *string) string {
+	if reason != nil && strings.TrimSpace(*reason) != "" {
+		return *reason
+	}
+	return "unforeseen circumstances"
+}
+
+// CancelStalePendingBookings cancels pending bookings that are less than 24 hours from now
+func (c *Calendar) CancelStalePendingBookings(ctx context.Context) error {
+	logger := c.logger.With("job", "cancel stale pending bookings")
+	logger.Info("starting")
+
+	now := time.Now().UTC()
+	cutoff := now.Add(24 * time.Hour)
+
+	// Fetch pending bookings that start between now and 24 hours from now
+	bookings, err := c.db.GetPendingCalendarBookingsBetween(ctx, db.GetPendingCalendarBookingsBetweenParams{
+		Start:   dbtype.New(now).Timestamptz(),
+		Start_2: dbtype.New(cutoff).Timestamptz(), //cutoff
+	})
+	if err != nil {
+		logger.Error("failed to fetch pending bookings", slog.Any("error", err))
+		return err
+	}
+
+	for _, b := range bookings {
+		err := c.db.UpdateCalendarBookingStatus(ctx, db.UpdateCalendarBookingStatusParams{
+			ID:     b.ID,
+			Status: string(BookingStatusCanceled),
+			UserID: b.UserID, // assuming this is required for the ownership check
+		})
+		if err != nil {
+			logger.Error("failed to cancel booking", slog.Any("booking_id", b.ID), slog.Any("error", err))
+			continue
+		}
+
+		logger.Info("canceled stale booking", slog.Any("booking_id", b.ID))
+	}
+
+	logger.Info("completed", slog.Int("canceled_count", len(bookings)))
 	return nil
 }
 

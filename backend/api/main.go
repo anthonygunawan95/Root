@@ -411,7 +411,7 @@ func main() {
 	})
 
 	// cron
-	jobs := scheduler.New(ctx, qa, f) // qa is your QnA instance
+	jobs := scheduler.New(ctx, qa, f, c) // qa is your QnA instance
 
 	GracefulShutdown(jobs.Cron)
 
