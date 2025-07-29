@@ -329,10 +329,10 @@ export const productFormSchema = z
       const rawPrice = data.price
       const parsedPrice = Number(rawPrice)
 
-      if (!rawPrice || isNaN(parsedPrice) || parsedPrice <= 0) {
+      if (!rawPrice || isNaN(parsedPrice) || parsedPrice < 0) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: 'Price must be a valid number greater than 0',
+          message: 'Price must be a valid number',
           path: ['price'],
         })
       }

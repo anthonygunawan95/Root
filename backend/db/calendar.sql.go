@@ -117,6 +117,30 @@ func (q *Queries) GetCalendarAvailability(ctx context.Context, productid pgtype.
 	return i, err
 }
 
+const getCalendarBookingByID = `-- name: GetCalendarBookingByID :one
+SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected" FROM calendar.bookings
+WHERE "ID" = $1
+`
+
+func (q *Queries) GetCalendarBookingByID(ctx context.Context, id pgtype.UUID) (CalendarBooking, error) {
+	row := q.db.QueryRow(ctx, getCalendarBookingByID, id)
+	var i CalendarBooking
+	err := row.Scan(
+		&i.ID,
+		&i.ProductID,
+		&i.UserID,
+		&i.Start,
+		&i.End,
+		&i.Status,
+		&i.CreatedAt,
+		&i.GoogleMeetURL,
+		&i.UserEmail,
+		&i.Index,
+		&i.ReasonRejected,
+	)
+	return i, err
+}
+
 const getCalendarBookings = `-- name: GetCalendarBookings :many
 SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected"
 FROM calendar.bookings
@@ -168,6 +192,44 @@ type GetCalendarBookingsByDateParams struct {
 
 func (q *Queries) GetCalendarBookingsByDate(ctx context.Context, arg GetCalendarBookingsByDateParams) ([]CalendarBooking, error) {
 	rows, err := q.db.Query(ctx, getCalendarBookingsByDate, arg.ProductID, arg.Column2)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CalendarBooking
+	for rows.Next() {
+		var i CalendarBooking
+		if err := rows.Scan(
+			&i.ID,
+			&i.ProductID,
+			&i.UserID,
+			&i.Start,
+			&i.End,
+			&i.Status,
+			&i.CreatedAt,
+			&i.GoogleMeetURL,
+			&i.UserEmail,
+			&i.Index,
+			&i.ReasonRejected,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getPendingCalendarBookingsBefore = `-- name: GetPendingCalendarBookingsBefore :many
+SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected" FROM calendar.bookings
+WHERE "status" = 'pending'
+AND "start" < $1
+`
+
+func (q *Queries) GetPendingCalendarBookingsBefore(ctx context.Context, start pgtype.Timestamptz) ([]CalendarBooking, error) {
+	rows, err := q.db.Query(ctx, getPendingCalendarBookingsBefore, start)
 	if err != nil {
 		return nil, err
 	}

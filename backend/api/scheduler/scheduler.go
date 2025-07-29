@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 
+	"github.com/RootCreatorID/monorepo/backend/api/calendar"
 	"github.com/RootCreatorID/monorepo/backend/api/fundraising"
 	"github.com/RootCreatorID/monorepo/backend/api/qna"
 	"github.com/robfig/cron/v3"
@@ -13,16 +14,18 @@ type Jobs struct {
 	Cron        *cron.Cron
 	QnA         *qna.QnA
 	Fundraising *fundraising.Fundraising
+	Calendar    *calendar.Calendar
 	// Add other services if needed (e.g. analytics, email, etc.)
 }
 
-func New(ctx context.Context, qnaSvc *qna.QnA, fundraisingSvc *fundraising.Fundraising) *Jobs {
+func New(ctx context.Context, qnaSvc *qna.QnA, fundraisingSvc *fundraising.Fundraising, calendarSvc *calendar.Calendar) *Jobs {
 	c := cron.New()
 
 	j := &Jobs{
 		Cron:        c,
 		QnA:         qnaSvc,
 		Fundraising: fundraisingSvc,
+		Calendar:    calendarSvc,
 	}
 
 	j.registerJobs(ctx)
@@ -38,6 +41,10 @@ func (j *Jobs) registerJobs(ctx context.Context) {
 
 	j.addJob("@hourly", "Fundraising status update job", func() error {
 		return j.Fundraising.UpdateCampaignStatuses(ctx)
+	})
+
+	j.addJob("*/15 * * * *", "Calendar stale booking cancelation job", func() error {
+		return j.Calendar.CancelStalePendingBookings(ctx)
 	})
 }
 
