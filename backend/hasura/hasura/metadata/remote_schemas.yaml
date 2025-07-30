@@ -27,6 +27,14 @@
             questionID: ID!
             updatedAt: DateTime!
           }
+          type BankAccount {
+            accountNumber: String!
+            bankCode: String!
+            createdAt: DateTime!
+            id: ID!
+            updatedAt: DateTime!
+            userID: ID!
+          }
           type CampaignCategory {
             description: String
             id: ID!
@@ -77,6 +85,7 @@
           }
           type Mutation {
             createAnswer(input: CreateAnswerInput!): Answer!
+            createBankAccount(input: CreateBankAccountInput!): BankAccount!
             createCalendarProduct(productInput: CreateProductInput!, calendarInput: CreateCalendarInput!): Product!
             createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
             createFundraisingProduct(productInput: CreateProductInput!, fundraisingInput: CreateFundraisingCampaignInput!): Product!
@@ -84,8 +93,10 @@
             createProduct(input: CreateProductInput!): Product!
             createStore(name: String!, description: String, slug: String!, categories: [String!]!): Boolean!
             createTip(input: CreateTipInput!): Boolean!
+            createWithdrawal(input: CreateWithdrawalInput!): Withdrawal!
             deleteProduct(ID: String!): Boolean!
             rejectQuestion(input: RejectQuestionInput!): Question!
+            updateBankAccount(input: UpdateBankAccountInput!): BankAccount!
             updateCalendarBookingStatus(bookingID: String!, status: String!, reasonRejected: String): Boolean!
             updateCalendarProduct(productInput: UpdateProductInput!, calendarInput: UpdateCalendarInput!): Product!
             updateFundraisingProduct(productInput: UpdateProductInput!, fundraisingInput: UpdateFundraisingCampaignInput!): Product!
@@ -96,6 +107,7 @@
             updateStore(storeID: String!, slug: String!, name: String!, description: String, isActive: Boolean, imageURL: String, socials: SocialLinkInputs): Boolean!
             updateStoreProfile(input: UpdateStoreProfileInput!): Boolean!
             updateTheme(storeID: String!, themeID: String!): Boolean!
+            updateWithdrawalStatus(input: UpdateWithdrawalStatusInput!): Withdrawal!
             uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
           type Order {
@@ -145,6 +157,7 @@
           type Query {
             availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
             balance: Int!
+            bankAccounts: [BankAccount!]!
             campaignCategories: [CampaignCategory!]!
             categories: [Category!]!
             creatorAnalytics: CreatorAnalytics!
@@ -163,7 +176,7 @@
             storeViews(period: Int!): [StoreView!]!
             updateProfile(fullName: String!, phoneNumber: String!): Boolean!
             whoami: User!
-            withdrawals(period: Int!): [Withdrawal!]!
+            withdrawals(period: Int): [Withdrawal!]!
           }
           type Question {
             answer: Answer
@@ -236,9 +249,9 @@
           type Withdrawal {
             amount: Int!
             createdAt: DateTime!
-            destination: String!
             id: ID!
             status: String!
+            userID: ID!
           }
           enum FeeTaker {
             creator
@@ -286,6 +299,10 @@
           input CreateAnswerInput {
             answerText: String!
             questionID: ID!
+          }
+          input CreateBankAccountInput {
+            accountNumber: String!
+            bankCode: String!
           }
           input CreateCalendarInput {
             availabilityJson: JSON!
@@ -339,6 +356,11 @@
             userEmail: String!
             youtubeURL: String
           }
+          input CreateWithdrawalInput {
+            amount: Int!
+            bankAccountID: ID!
+            status: String!
+          }
           input RejectQuestionInput {
             questionID: ID!
             reasonRejected: String!
@@ -358,6 +380,11 @@
           }
           input SocialLinkInputs {
             socials: [SocialLinkInput]
+          }
+          input UpdateBankAccountInput {
+            accountNumber: String!
+            bankCode: String!
+            id: ID!
           }
           input UpdateCalendarInput {
             availabilityJson: JSON!
@@ -402,6 +429,10 @@
             storeName: String!
             tagline: String
             thankyouMessage: String
+          }
+          input UpdateWithdrawalStatusInput {
+            id: ID!
+            status: String!
           }
     - role: public
       definition:
