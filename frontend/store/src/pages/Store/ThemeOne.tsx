@@ -141,7 +141,7 @@ const ThemeOne = ({ store }: Props) => {
   const qa = store?.products?.find(
     (val) => val.type === 'qa' && val.status === ProductStatus.Active
   )
-  const calendar = store?.products?.find(
+  const calendars = store?.products?.filter(
     (val) => val.type === 'calendar' && val.status === ProductStatus.Active
   )
 
@@ -294,15 +294,16 @@ const ThemeOne = ({ store }: Props) => {
           </div>
         )}
 
-        {calendar && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1, transition: { duration: 1 } }}
-            className="my-16"
-          >
-            <MeetingSection calendar={calendar as Store_Products} />
-          </motion.div>
-        )}
+        {calendars &&
+          calendars.map((calendar) => (
+            <motion.div
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1, transition: { duration: 1 } }}
+              className="my-16"
+            >
+              <MeetingSection calendar={calendar as Store_Products} />
+            </motion.div>
+          ))}
 
         {qa && (
           <motion.div

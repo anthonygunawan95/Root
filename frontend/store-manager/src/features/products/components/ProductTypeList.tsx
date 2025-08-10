@@ -13,6 +13,7 @@ export default function ProductTypeList({
   handleTypeChange,
   existState = {},
 }: Props) {
+  console.log('existState: ', existState)
   return (
     <div className="self-stretch flex flex-col justify-center items-start gap-2">
       {Object.keys(PRODUCT_TYPES).map((productType) => {

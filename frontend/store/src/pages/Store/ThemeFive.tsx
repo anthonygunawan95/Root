@@ -142,7 +142,7 @@ export const ThemeFive = ({ store }: Props) => {
   const qa = store?.products?.find(
     (val) => val.type === 'qa' && val.status === ProductStatus.Active
   )
-  const calendar = store?.products?.find(
+  const calendars = store?.products?.filter(
     (val) => val.type === 'calendar' && val.status === ProductStatus.Active
   )
   const tip = store?.products?.find(
@@ -255,7 +255,10 @@ export const ThemeFive = ({ store }: Props) => {
           <Links />
 
           {/** Calendar */}
-          {calendar && <MeetingSection calendar={calendar as Store_Products} />}
+          {calendars &&
+            calendars.map((calendar) => (
+              <MeetingSection calendar={calendar as Store_Products} />
+            ))}
 
           {/** Tip */}
           {tip && (

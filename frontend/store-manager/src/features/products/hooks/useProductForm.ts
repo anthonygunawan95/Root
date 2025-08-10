@@ -52,7 +52,7 @@ export default function useProductForm({
     if (productData) {
       form.setValue('name', productData.name)
       form.setValue('shortDescription', productData.shortDescription || '')
-      form.setValue('description', productData.description || '')
+      form.setValue('description', productData.description)
       form.setValue('price', productData.price?.toString())
       form.setValue('discount', productData.discount?.toString())
       form.setValue('status', productData.status)

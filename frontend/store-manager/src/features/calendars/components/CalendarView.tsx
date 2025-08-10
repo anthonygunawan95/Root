@@ -12,6 +12,7 @@ type Props = {
 }
 
 export default function CalendarView({ bookings }: Props) {
+  console.log('bookings', bookings)
   const events = bookings.map((booking) => {
     return {
       id: booking.ID,
