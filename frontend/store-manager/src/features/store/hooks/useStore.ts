@@ -29,11 +29,6 @@ export const useStore = () => {
       setAvatar(data.store_stores[0]?.user.user_profiles[0]?.avatarURL || '')
       setFirstName(data.store_stores[0]?.user.fullName.split(' ')[0] || '')
       setExistState({
-        calendar: data.store_stores[0]?.products.some(
-          (product) =>
-            product.type === ProductType.Calendar &&
-            product.status === ProductStatus.Active
-        ),
         qa: data.store_stores[0]?.products.some(
           (product) =>
             product.type === ProductType.Qa &&

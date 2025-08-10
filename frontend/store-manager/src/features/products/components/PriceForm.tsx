@@ -70,6 +70,7 @@ export default function PriceForm({ type, form }: Props) {
         label="Discount (%)"
         placeholder="0"
         disabled={isFree}
+        disableMinus
       />
 
       {discountedPrice !== null && (

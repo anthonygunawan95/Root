@@ -1,4 +1,8 @@
-import React, { ChangeEventHandler, ComponentPropsWithoutRef } from 'react'
+import React, {
+  ChangeEventHandler,
+  ComponentPropsWithoutRef,
+  KeyboardEvent,
+} from 'react'
 import { FieldPath, FieldValues, useFormContext } from 'react-hook-form'
 
 import {
@@ -25,6 +29,7 @@ export type NumberFormFieldProps<
   description?: string
   hasValueChangedFeedback?: boolean
   onChangeFieldValue?: ChangeEventHandler<HTMLInputElement>
+  disableMinus?: boolean
 }
 
 export function NumberFormField<
@@ -38,10 +43,27 @@ export function NumberFormField<
   disabled,
   onChangeFieldValue,
   hasValueChangedFeedback,
+  disableMinus,
   className,
   ...props
 }: NumberFormFieldProps<TFieldValues, TName>) {
   const ctx = useFormContext<TFieldValues>()
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (disableMinus && (e.key === '-' || e.key === 'Subtract')) {
+      e.preventDefault()
+    }
+  }
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    if (disableMinus) {
+      const pasteData = e.clipboardData.getData('text')
+      if (pasteData.includes('-')) {
+        e.preventDefault()
+      }
+    }
+  }
+
   return (
     <FormField
       name={name}
@@ -59,6 +81,8 @@ export function NumberFormField<
               <Input
                 type="number"
                 disabled={formState.isSubmitting || disabled}
+                onKeyDown={handleKeyDown}
+                onPaste={handlePaste}
                 {...props}
                 onChange={(event) => {
                   onChange(event.target.value)

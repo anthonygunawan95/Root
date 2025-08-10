@@ -412,10 +412,6 @@ func (s *Store) ValidateUniqueActiveProductType(ctx context.Context, storeID dbt
 		if exist.IsQnaExist {
 			return fmt.Errorf("an active QnA product already exists")
 		}
-	case db.ProductTypeCalendar:
-		if exist.IsCalendarExist {
-			return fmt.Errorf("an active Calendar product already exists")
-		}
 	case db.ProductTypeTips:
 		if exist.IsTipsExist {
 			return fmt.Errorf("an active Tips product already exists")
