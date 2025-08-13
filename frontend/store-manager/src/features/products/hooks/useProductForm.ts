@@ -175,10 +175,20 @@ export default function useProductForm({
           })
         }
       } else if (data.type === ProductType.Fundraising) {
+        let parsedDeadline = data.deadline || null
+
+        if (
+          formType === 'create' &&
+          data.deadline &&
+          !data.deadline.endsWith('Z')
+        ) {
+          parsedDeadline = data.deadline + 'Z'
+        }
+
         const fundraisingData = {
           title: data.name,
           goalAmount: parseInt(data.amount),
-          deadline: data.deadline ? data.deadline + 'Z' : null,
+          deadline: parsedDeadline,
           status:
             status === ProductStatus.Active
               ? FundraisingStatus.Live
