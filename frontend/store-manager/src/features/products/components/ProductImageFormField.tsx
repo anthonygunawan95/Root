@@ -1,6 +1,6 @@
 import { Controller } from 'react-hook-form'
-import { Button, classNames } from '@setia/ui'
-import { useRef } from 'react'
+import { Button, classNames, toast } from '@setia/ui'
+import { useCallback, useEffect, useRef } from 'react'
 import useProductForm from '../hooks/useProductForm'
 import { X } from 'lucide-react'
 import { withTimestamp } from '@/utils/function'
@@ -12,11 +12,36 @@ type Props = {
 export default function ProductImageFormField({ form }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  // helper: show error toast exactly once per message
+  const lastToastRef = useRef<string | null>(null)
+  const showErrorToast = useCallback((msg: string) => {
+    if (!msg) return
+    if (lastToastRef.current === msg) return
+    lastToastRef.current = msg
+    toast({
+      title: 'Error uploading image',
+      description: msg,
+    })
+  }, [])
+
+  // watch for Zod/RHF errors on imageURL and toast them
+  const imageErrorMsg = form.formState.errors.imageURL?.message as
+    | string
+    | undefined
+  useEffect(() => {
+    if (imageErrorMsg) showErrorToast(imageErrorMsg)
+    else lastToastRef.current = null
+  }, [imageErrorMsg, showErrorToast])
+
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
     const file = e.dataTransfer.files?.[0]
     if (file) {
-      form.setValue('imageURL', file)
+      form.setValue('imageURL', file, {
+        shouldValidate: true,
+        shouldDirty: true,
+        shouldTouch: true,
+      })
     }
   }
 
@@ -59,6 +84,8 @@ export default function ProductImageFormField({ form }: Props) {
                     onClick={(e) => {
                       e.stopPropagation()
                       onChange(null)
+                      form.clearErrors('imageURL')
+                      lastToastRef.current = null
                     }}
                     className="absolute top-2 right-2 bg-black-50 p-2.5 rounded-xl shadow hover:opacity-80 transition-all"
                   >
@@ -86,7 +113,12 @@ export default function ProductImageFormField({ form }: Props) {
               ref={fileInputRef}
               onChange={(e) => {
                 const file = e.target.files?.[0]
-                if (file) onChange(file)
+                if (!file) return
+                form.setValue('imageURL', file, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                  shouldTouch: true,
+                })
               }}
             />
 

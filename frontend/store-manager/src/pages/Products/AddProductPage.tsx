@@ -28,7 +28,10 @@ export default function AddProductPage() {
   })
 
   return (
-    <div className="bg-black-50 rounded-3xl h-full p-6 overflow-auto scroll-smooth">
+    <div
+      className="bg-black-50 rounded-3xl h-full p-6 overflow-auto scroll-smooth"
+      id="product-form-scroll"
+    >
       <div className="text-black flex flex-col gap-8">
         <div className="flex items-center justify-between">
           <PageHeading
