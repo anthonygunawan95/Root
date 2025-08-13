@@ -18,6 +18,7 @@ import { useDeleteProduct } from './useDeleteProduct'
 import { useProductLink } from './useProductLink'
 import { useStoreState } from '@/state/useStoreState'
 import { useCalendarAvailability } from './useCalendarAvailability'
+import { toast } from '@setia/ui'
 
 export type UseProductFormProps = {
   formType: 'create' | 'update'
@@ -258,22 +259,20 @@ export default function useProductForm({
   }
 
   const onErrorCallback = (errors: FieldErrors<ProductFormType>) => {
-    // Recursively find the first error field path
+    // 1) Find first error path
     const findFirstErrorField = (
       errorObj: FieldErrors,
       path: string[] = []
     ): string | null => {
       for (const key in errorObj) {
         if (errorObj[key]) {
-          if ('message' in errorObj[key]!) {
+          if ('message' in (errorObj[key] as any))
             return [...path, key].join('.')
-          } else {
-            const nested = findFirstErrorField(errorObj[key] as FieldErrors, [
-              ...path,
-              key,
-            ])
-            if (nested) return nested
-          }
+          const nested = findFirstErrorField(errorObj[key] as FieldErrors, [
+            ...path,
+            key,
+          ])
+          if (nested) return nested
         }
       }
       return null
@@ -281,18 +280,52 @@ export default function useProductForm({
 
     const firstErrorPath = findFirstErrorField(errors)
 
+    toast({
+      title: 'Error creating product',
+      description:
+        firstErrorPath && (errors as any)[firstErrorPath]?.message
+          ? (errors as any)[firstErrorPath]?.message
+          : 'Please try again',
+    })
     if (!firstErrorPath) return
 
-    // Convert nested path to name-compatible selector (e.g. dateRange.from)
-    const fieldSelector = `[name="${firstErrorPath}"]`
+    // 2) Get the field
     const el = document.querySelector<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >(fieldSelector)
+    >(`[name="${firstErrorPath}"]`)
+    if (!el) return
 
-    if (el && typeof el.scrollIntoView === 'function') {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      el.focus?.()
+    // 3) Find the scroll container (prefer your marked one, else nearest scrollable parent)
+    const prefer = el.closest<HTMLElement>('#product-form-scroll') || undefined
+    const getScrollableAncestor = (start: Element): HTMLElement => {
+      if (prefer) return prefer
+      let p: Element | null = start.parentElement
+      while (p && p !== document.body) {
+        const s = getComputedStyle(p as HTMLElement)
+        const canScroll =
+          (s.overflowY === 'auto' ||
+            s.overflowY === 'scroll' ||
+            s.overflowY === 'overlay') &&
+          (p as HTMLElement).scrollHeight > (p as HTMLElement).clientHeight
+        if (canScroll) return p as HTMLElement
+        p = p.parentElement
+      }
+      // fallback: document scrolling element
+      return (document.scrollingElement ||
+        document.documentElement) as HTMLElement
     }
+
+    const container = getScrollableAncestor(el)
+
+    // 4) Scroll the container so the field is centered in it
+    const cRect = container.getBoundingClientRect()
+    const tRect = el.getBoundingClientRect()
+    const delta = tRect.top - cRect.top - (cRect.height / 2 - tRect.height / 2)
+
+    container.scrollBy({ top: delta, behavior: 'smooth' })
+
+    // 5) Focus without causing window scroll
+    el.focus({ preventScroll: true } as any)
   }
 
   const handleDelete = async (productID: string) => {
