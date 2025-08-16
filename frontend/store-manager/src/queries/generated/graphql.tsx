@@ -52,6 +52,16 @@ export type Answer = {
   updatedAt: Scalars['DateTime']['output'];
 };
 
+export type BankAccount = {
+  __typename?: 'BankAccount';
+  accountNumber: Scalars['String']['output'];
+  bankCode: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  userID: Scalars['ID']['output'];
+};
+
 /** Boolean expression to compare columns of type "Boolean". All fields are combined with logical 'AND'. */
 export type Boolean_Comparison_Exp = {
   _eq?: InputMaybe<Scalars['Boolean']['input']>;
@@ -103,6 +113,11 @@ export type ClickLinkInput = {
 export type CreateAnswerInput = {
   answerText: Scalars['String']['input'];
   questionID: Scalars['ID']['input'];
+};
+
+export type CreateBankAccountInput = {
+  accountNumber: Scalars['String']['input'];
+  bankCode: Scalars['String']['input'];
 };
 
 export type CreateCalendarInput = {
@@ -162,6 +177,12 @@ export type CreateTipInput = {
   productID: Scalars['ID']['input'];
   userEmail: Scalars['String']['input'];
   youtubeURL?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type CreateWithdrawalInput = {
+  amount: Scalars['Int']['input'];
+  bankAccountID: Scalars['ID']['input'];
+  status: Scalars['String']['input'];
 };
 
 export type CreatorAnalytics = {
@@ -232,6 +253,7 @@ export type Mutation = {
   buyMeeting: Scalars['Boolean']['output'];
   buyQnA: Scalars['Boolean']['output'];
   createAnswer: Answer;
+  createBankAccount: BankAccount;
   createCalendarProduct: Product;
   createCampaignUpdate: CampaignUpdate;
   createFundraisingContribution: FundraisingContribution;
@@ -240,8 +262,10 @@ export type Mutation = {
   createProduct: Product;
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
+  createWithdrawal: Withdrawal;
   deleteProduct: Scalars['Boolean']['output'];
   rejectQuestion: Question;
+  updateBankAccount: BankAccount;
   updateCalendarBookingStatus: Scalars['Boolean']['output'];
   updateCalendarProduct: Product;
   updateFundraisingCampaignStatus: Scalars['Boolean']['output'];
@@ -253,6 +277,7 @@ export type Mutation = {
   updateStore: Scalars['Boolean']['output'];
   updateStoreProfile: Scalars['Boolean']['output'];
   updateTheme: Scalars['Boolean']['output'];
+  updateWithdrawalStatus: Withdrawal;
   uploadPayPerViewContent: PayPerViewContent;
 };
 
@@ -277,6 +302,11 @@ export type MutationBuyQnAArgs = {
 
 export type MutationCreateAnswerArgs = {
   input: CreateAnswerInput;
+};
+
+
+export type MutationCreateBankAccountArgs = {
+  input: CreateBankAccountInput;
 };
 
 
@@ -326,6 +356,11 @@ export type MutationCreateTipArgs = {
 };
 
 
+export type MutationCreateWithdrawalArgs = {
+  input: CreateWithdrawalInput;
+};
+
+
 export type MutationDeleteProductArgs = {
   ID: Scalars['String']['input'];
 };
@@ -333,6 +368,11 @@ export type MutationDeleteProductArgs = {
 
 export type MutationRejectQuestionArgs = {
   input: RejectQuestionInput;
+};
+
+
+export type MutationUpdateBankAccountArgs = {
+  input: UpdateBankAccountInput;
 };
 
 
@@ -403,6 +443,11 @@ export type MutationUpdateStoreProfileArgs = {
 export type MutationUpdateThemeArgs = {
   storeID: Scalars['String']['input'];
   themeID: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateWithdrawalStatusArgs = {
+  input: UpdateWithdrawalStatusInput;
 };
 
 
@@ -488,6 +533,7 @@ export type Query = {
   __typename?: 'Query';
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
   balance: Scalars['Int']['output'];
+  bankAccounts: Array<BankAccount>;
   campaignCategories: Array<CampaignCategory>;
   categories: Array<Category>;
   creatorAnalytics: CreatorAnalytics;
@@ -569,7 +615,7 @@ export type QueryUpdateProfileArgs = {
 
 
 export type QueryWithdrawalsArgs = {
-  period: Scalars['Int']['input'];
+  period?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type Question = {
@@ -706,6 +752,12 @@ export type Tip = {
   youtubeURL?: Maybe<Scalars['String']['output']>;
 };
 
+export type UpdateBankAccountInput = {
+  accountNumber: Scalars['String']['input'];
+  bankCode: Scalars['String']['input'];
+  id: Scalars['ID']['input'];
+};
+
 export type UpdateCalendarInput = {
   availabilityJson: Scalars['JSON']['input'];
   endDate: Scalars['DateTime']['input'];
@@ -746,6 +798,7 @@ export type UpdateProductInput = {
 export type UpdateStoreProfileInput = {
   avatarURL?: InputMaybe<Scalars['String']['input']>;
   categories?: InputMaybe<Array<Scalars['String']['input']>>;
+  description?: InputMaybe<Scalars['String']['input']>;
   serviceFees?: InputMaybe<Array<InputMaybe<ServiceFeeInput>>>;
   slug: Scalars['String']['input'];
   socials?: InputMaybe<Array<InputMaybe<SocialLinkInput>>>;
@@ -753,6 +806,11 @@ export type UpdateStoreProfileInput = {
   storeName: Scalars['String']['input'];
   tagline?: InputMaybe<Scalars['String']['input']>;
   thankyouMessage?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateWithdrawalStatusInput = {
+  id: Scalars['ID']['input'];
+  status: Scalars['String']['input'];
 };
 
 export type User = {
@@ -774,9 +832,9 @@ export type Withdrawal = {
   __typename?: 'Withdrawal';
   amount: Scalars['Int']['output'];
   createdAt: Scalars['DateTime']['output'];
-  destination: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   status: Scalars['String']['output'];
+  userID: Scalars['ID']['output'];
 };
 
 /** columns and relationships of "analytics.daily_store_metrics" */
@@ -8422,6 +8480,7 @@ export type Mutation_Root = {
   buyMeeting: Scalars['Boolean']['output'];
   buyQnA: Scalars['Boolean']['output'];
   createAnswer: Answer;
+  createBankAccount: BankAccount;
   createCalendarProduct: Product;
   createCampaignUpdate: CampaignUpdate;
   createFundraisingContribution: FundraisingContribution;
@@ -8430,6 +8489,7 @@ export type Mutation_Root = {
   createProduct: Product;
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
+  createWithdrawal: Withdrawal;
   deleteProduct: Scalars['Boolean']['output'];
   /** delete data from the table: "analytics.daily_store_metrics" */
   delete_analytics_daily_store_metrics?: Maybe<Analytics_Daily_Store_Metrics_Mutation_Response>;
@@ -8523,6 +8583,10 @@ export type Mutation_Root = {
   delete_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** delete single row from the table: "oauth.users" */
   delete_oauth_users_by_pk?: Maybe<Oauth_Users>;
+  /** delete data from the table: "payments.bank_accounts" */
+  delete_payments_bank_accounts?: Maybe<Payments_Bank_Accounts_Mutation_Response>;
+  /** delete single row from the table: "payments.bank_accounts" */
+  delete_payments_bank_accounts_by_pk?: Maybe<Payments_Bank_Accounts>;
   /** delete data from the table: "payments.orders" */
   delete_payments_orders?: Maybe<Payments_Orders_Mutation_Response>;
   /** delete single row from the table: "payments.orders" */
@@ -8683,6 +8747,10 @@ export type Mutation_Root = {
   insert_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** insert a single row into the table: "oauth.users" */
   insert_oauth_users_one?: Maybe<Oauth_Users>;
+  /** insert data into the table: "payments.bank_accounts" */
+  insert_payments_bank_accounts?: Maybe<Payments_Bank_Accounts_Mutation_Response>;
+  /** insert a single row into the table: "payments.bank_accounts" */
+  insert_payments_bank_accounts_one?: Maybe<Payments_Bank_Accounts>;
   /** insert data into the table: "payments.orders" */
   insert_payments_orders?: Maybe<Payments_Orders_Mutation_Response>;
   /** insert a single row into the table: "payments.orders" */
@@ -8752,6 +8820,7 @@ export type Mutation_Root = {
   /** insert a single row into the table: "tips.tips" */
   insert_tips_tips_one?: Maybe<Tips_Tips>;
   rejectQuestion: Question;
+  updateBankAccount: BankAccount;
   updateCalendarBookingStatus: Scalars['Boolean']['output'];
   updateCalendarProduct: Product;
   updateFundraisingCampaignStatus: Scalars['Boolean']['output'];
@@ -8763,6 +8832,7 @@ export type Mutation_Root = {
   updateStore: Scalars['Boolean']['output'];
   updateStoreProfile: Scalars['Boolean']['output'];
   updateTheme: Scalars['Boolean']['output'];
+  updateWithdrawalStatus: Withdrawal;
   /** update data of the table: "analytics.daily_store_metrics" */
   update_analytics_daily_store_metrics?: Maybe<Analytics_Daily_Store_Metrics_Mutation_Response>;
   /** update single row of the table: "analytics.daily_store_metrics" */
@@ -8901,6 +8971,12 @@ export type Mutation_Root = {
   update_oauth_users_by_pk?: Maybe<Oauth_Users>;
   /** update multiples rows of table: "oauth.users" */
   update_oauth_users_many?: Maybe<Array<Maybe<Oauth_Users_Mutation_Response>>>;
+  /** update data of the table: "payments.bank_accounts" */
+  update_payments_bank_accounts?: Maybe<Payments_Bank_Accounts_Mutation_Response>;
+  /** update single row of the table: "payments.bank_accounts" */
+  update_payments_bank_accounts_by_pk?: Maybe<Payments_Bank_Accounts>;
+  /** update multiples rows of table: "payments.bank_accounts" */
+  update_payments_bank_accounts_many?: Maybe<Array<Maybe<Payments_Bank_Accounts_Mutation_Response>>>;
   /** update data of the table: "payments.orders" */
   update_payments_orders?: Maybe<Payments_Orders_Mutation_Response>;
   /** update single row of the table: "payments.orders" */
@@ -9035,6 +9111,12 @@ export type Mutation_RootCreateAnswerArgs = {
 
 
 /** mutation root */
+export type Mutation_RootCreateBankAccountArgs = {
+  input: CreateBankAccountInput;
+};
+
+
+/** mutation root */
 export type Mutation_RootCreateCalendarProductArgs = {
   calendarInput: CreateCalendarInput;
   productInput: CreateProductInput;
@@ -9085,6 +9167,12 @@ export type Mutation_RootCreateStoreArgs = {
 /** mutation root */
 export type Mutation_RootCreateTipArgs = {
   input: CreateTipInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootCreateWithdrawalArgs = {
+  input: CreateWithdrawalInput;
 };
 
 
@@ -9371,6 +9459,18 @@ export type Mutation_RootDelete_Oauth_UsersArgs = {
 /** mutation root */
 export type Mutation_RootDelete_Oauth_Users_By_PkArgs = {
   ID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Payments_Bank_AccountsArgs = {
+  where: Payments_Bank_Accounts_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Payments_Bank_Accounts_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
 };
 
 
@@ -9902,6 +10002,20 @@ export type Mutation_RootInsert_Oauth_Users_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_Payments_Bank_AccountsArgs = {
+  objects: Array<Payments_Bank_Accounts_Insert_Input>;
+  on_conflict?: InputMaybe<Payments_Bank_Accounts_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Payments_Bank_Accounts_OneArgs = {
+  object: Payments_Bank_Accounts_Insert_Input;
+  on_conflict?: InputMaybe<Payments_Bank_Accounts_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_Payments_OrdersArgs = {
   objects: Array<Payments_Orders_Insert_Input>;
   on_conflict?: InputMaybe<Payments_Orders_On_Conflict>;
@@ -10146,6 +10260,12 @@ export type Mutation_RootRejectQuestionArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdateBankAccountArgs = {
+  input: UpdateBankAccountInput;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdateCalendarBookingStatusArgs = {
   bookingID: Scalars['String']['input'];
   reasonRejected?: InputMaybe<Scalars['String']['input']>;
@@ -10223,6 +10343,12 @@ export type Mutation_RootUpdateStoreProfileArgs = {
 export type Mutation_RootUpdateThemeArgs = {
   storeID: Scalars['String']['input'];
   themeID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateWithdrawalStatusArgs = {
+  input: UpdateWithdrawalStatusInput;
 };
 
 
@@ -10739,6 +10865,26 @@ export type Mutation_RootUpdate_Oauth_Users_ManyArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdate_Payments_Bank_AccountsArgs = {
+  _set?: InputMaybe<Payments_Bank_Accounts_Set_Input>;
+  where: Payments_Bank_Accounts_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Payments_Bank_Accounts_By_PkArgs = {
+  _set?: InputMaybe<Payments_Bank_Accounts_Set_Input>;
+  pk_columns: Payments_Bank_Accounts_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Payments_Bank_Accounts_ManyArgs = {
+  updates: Array<Payments_Bank_Accounts_Updates>;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdate_Payments_OrdersArgs = {
   _append?: InputMaybe<Payments_Orders_Append_Input>;
   _delete_at_path?: InputMaybe<Payments_Orders_Delete_At_Path_Input>;
@@ -10792,12 +10938,7 @@ export type Mutation_RootUpdate_Payments_Subscriptions_ManyArgs = {
 
 /** mutation root */
 export type Mutation_RootUpdate_Payments_WithdrawalsArgs = {
-  _append?: InputMaybe<Payments_Withdrawals_Append_Input>;
-  _delete_at_path?: InputMaybe<Payments_Withdrawals_Delete_At_Path_Input>;
-  _delete_elem?: InputMaybe<Payments_Withdrawals_Delete_Elem_Input>;
-  _delete_key?: InputMaybe<Payments_Withdrawals_Delete_Key_Input>;
   _inc?: InputMaybe<Payments_Withdrawals_Inc_Input>;
-  _prepend?: InputMaybe<Payments_Withdrawals_Prepend_Input>;
   _set?: InputMaybe<Payments_Withdrawals_Set_Input>;
   where: Payments_Withdrawals_Bool_Exp;
 };
@@ -10805,12 +10946,7 @@ export type Mutation_RootUpdate_Payments_WithdrawalsArgs = {
 
 /** mutation root */
 export type Mutation_RootUpdate_Payments_Withdrawals_By_PkArgs = {
-  _append?: InputMaybe<Payments_Withdrawals_Append_Input>;
-  _delete_at_path?: InputMaybe<Payments_Withdrawals_Delete_At_Path_Input>;
-  _delete_elem?: InputMaybe<Payments_Withdrawals_Delete_Elem_Input>;
-  _delete_key?: InputMaybe<Payments_Withdrawals_Delete_Key_Input>;
   _inc?: InputMaybe<Payments_Withdrawals_Inc_Input>;
-  _prepend?: InputMaybe<Payments_Withdrawals_Prepend_Input>;
   _set?: InputMaybe<Payments_Withdrawals_Set_Input>;
   pk_columns: Payments_Withdrawals_Pk_Columns_Input;
 };
@@ -11500,6 +11636,188 @@ export type Payment_Status_Comparison_Exp = {
   _nin?: InputMaybe<Array<Scalars['payment_status']['input']>>;
 };
 
+/** columns and relationships of "payments.bank_accounts" */
+export type Payments_Bank_Accounts = {
+  __typename?: 'payments_bank_accounts';
+  ID: Scalars['uuid']['output'];
+  accountNumber: Scalars['String']['output'];
+  bankCode: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+  userID: Scalars['String']['output'];
+};
+
+/** aggregated selection of "payments.bank_accounts" */
+export type Payments_Bank_Accounts_Aggregate = {
+  __typename?: 'payments_bank_accounts_aggregate';
+  aggregate?: Maybe<Payments_Bank_Accounts_Aggregate_Fields>;
+  nodes: Array<Payments_Bank_Accounts>;
+};
+
+/** aggregate fields of "payments.bank_accounts" */
+export type Payments_Bank_Accounts_Aggregate_Fields = {
+  __typename?: 'payments_bank_accounts_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Payments_Bank_Accounts_Max_Fields>;
+  min?: Maybe<Payments_Bank_Accounts_Min_Fields>;
+};
+
+
+/** aggregate fields of "payments.bank_accounts" */
+export type Payments_Bank_Accounts_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Payments_Bank_Accounts_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "payments.bank_accounts". All fields are combined with a logical 'AND'. */
+export type Payments_Bank_Accounts_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Payments_Bank_Accounts_Bool_Exp>>;
+  _not?: InputMaybe<Payments_Bank_Accounts_Bool_Exp>;
+  _or?: InputMaybe<Array<Payments_Bank_Accounts_Bool_Exp>>;
+  accountNumber?: InputMaybe<String_Comparison_Exp>;
+  bankCode?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  userID?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "payments.bank_accounts" */
+export enum Payments_Bank_Accounts_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  BankAccountsPkey = 'bank_accounts_pkey'
+}
+
+/** input type for inserting data into table "payments.bank_accounts" */
+export type Payments_Bank_Accounts_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  accountNumber?: InputMaybe<Scalars['String']['input']>;
+  bankCode?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Payments_Bank_Accounts_Max_Fields = {
+  __typename?: 'payments_bank_accounts_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  accountNumber?: Maybe<Scalars['String']['output']>;
+  bankCode?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Payments_Bank_Accounts_Min_Fields = {
+  __typename?: 'payments_bank_accounts_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  accountNumber?: Maybe<Scalars['String']['output']>;
+  bankCode?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "payments.bank_accounts" */
+export type Payments_Bank_Accounts_Mutation_Response = {
+  __typename?: 'payments_bank_accounts_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Payments_Bank_Accounts>;
+};
+
+/** on_conflict condition type for table "payments.bank_accounts" */
+export type Payments_Bank_Accounts_On_Conflict = {
+  constraint: Payments_Bank_Accounts_Constraint;
+  update_columns?: Array<Payments_Bank_Accounts_Update_Column>;
+  where?: InputMaybe<Payments_Bank_Accounts_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "payments.bank_accounts". */
+export type Payments_Bank_Accounts_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  accountNumber?: InputMaybe<Order_By>;
+  bankCode?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: payments.bank_accounts */
+export type Payments_Bank_Accounts_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "payments.bank_accounts" */
+export enum Payments_Bank_Accounts_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AccountNumber = 'accountNumber',
+  /** column name */
+  BankCode = 'bankCode',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+/** input type for updating data in table "payments.bank_accounts" */
+export type Payments_Bank_Accounts_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  accountNumber?: InputMaybe<Scalars['String']['input']>;
+  bankCode?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "payments_bank_accounts" */
+export type Payments_Bank_Accounts_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Payments_Bank_Accounts_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Payments_Bank_Accounts_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  accountNumber?: InputMaybe<Scalars['String']['input']>;
+  bankCode?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "payments.bank_accounts" */
+export enum Payments_Bank_Accounts_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AccountNumber = 'accountNumber',
+  /** column name */
+  BankCode = 'bankCode',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+export type Payments_Bank_Accounts_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Payments_Bank_Accounts_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Payments_Bank_Accounts_Bool_Exp;
+};
+
 /** columns and relationships of "payments.orders" */
 export type Payments_Orders = {
   __typename?: 'payments_orders';
@@ -12173,16 +12491,10 @@ export type Payments_Withdrawals = {
   __typename?: 'payments_withdrawals';
   ID: Scalars['uuid']['output'];
   amount: Scalars['numeric']['output'];
-  bankAccount: Scalars['jsonb']['output'];
+  bankAccountID: Scalars['uuid']['output'];
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   status: Scalars['String']['output'];
   userID?: Maybe<Scalars['String']['output']>;
-};
-
-
-/** columns and relationships of "payments.withdrawals" */
-export type Payments_WithdrawalsBankAccountArgs = {
-  path?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** aggregated selection of "payments.withdrawals" */
@@ -12215,11 +12527,6 @@ export type Payments_Withdrawals_Aggregate_FieldsCountArgs = {
   distinct?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
-/** append existing jsonb value of filtered columns with new jsonb value */
-export type Payments_Withdrawals_Append_Input = {
-  bankAccount?: InputMaybe<Scalars['jsonb']['input']>;
-};
-
 /** aggregate avg on columns */
 export type Payments_Withdrawals_Avg_Fields = {
   __typename?: 'payments_withdrawals_avg_fields';
@@ -12233,7 +12540,7 @@ export type Payments_Withdrawals_Bool_Exp = {
   _not?: InputMaybe<Payments_Withdrawals_Bool_Exp>;
   _or?: InputMaybe<Array<Payments_Withdrawals_Bool_Exp>>;
   amount?: InputMaybe<Numeric_Comparison_Exp>;
-  bankAccount?: InputMaybe<Jsonb_Comparison_Exp>;
+  bankAccountID?: InputMaybe<Uuid_Comparison_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   status?: InputMaybe<String_Comparison_Exp>;
   userID?: InputMaybe<String_Comparison_Exp>;
@@ -12245,21 +12552,6 @@ export enum Payments_Withdrawals_Constraint {
   WithdrawalRequestsPkey = 'withdrawal_requests_pkey'
 }
 
-/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
-export type Payments_Withdrawals_Delete_At_Path_Input = {
-  bankAccount?: InputMaybe<Array<Scalars['String']['input']>>;
-};
-
-/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
-export type Payments_Withdrawals_Delete_Elem_Input = {
-  bankAccount?: InputMaybe<Scalars['Int']['input']>;
-};
-
-/** delete key/value pair or string element. key/value pairs are matched based on their key value */
-export type Payments_Withdrawals_Delete_Key_Input = {
-  bankAccount?: InputMaybe<Scalars['String']['input']>;
-};
-
 /** input type for incrementing numeric columns in table "payments.withdrawals" */
 export type Payments_Withdrawals_Inc_Input = {
   amount?: InputMaybe<Scalars['numeric']['input']>;
@@ -12269,7 +12561,7 @@ export type Payments_Withdrawals_Inc_Input = {
 export type Payments_Withdrawals_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   amount?: InputMaybe<Scalars['numeric']['input']>;
-  bankAccount?: InputMaybe<Scalars['jsonb']['input']>;
+  bankAccountID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   userID?: InputMaybe<Scalars['String']['input']>;
@@ -12280,6 +12572,7 @@ export type Payments_Withdrawals_Max_Fields = {
   __typename?: 'payments_withdrawals_max_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
   amount?: Maybe<Scalars['numeric']['output']>;
+  bankAccountID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   status?: Maybe<Scalars['String']['output']>;
   userID?: Maybe<Scalars['String']['output']>;
@@ -12290,6 +12583,7 @@ export type Payments_Withdrawals_Min_Fields = {
   __typename?: 'payments_withdrawals_min_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
   amount?: Maybe<Scalars['numeric']['output']>;
+  bankAccountID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   status?: Maybe<Scalars['String']['output']>;
   userID?: Maybe<Scalars['String']['output']>;
@@ -12315,7 +12609,7 @@ export type Payments_Withdrawals_On_Conflict = {
 export type Payments_Withdrawals_Order_By = {
   ID?: InputMaybe<Order_By>;
   amount?: InputMaybe<Order_By>;
-  bankAccount?: InputMaybe<Order_By>;
+  bankAccountID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
   userID?: InputMaybe<Order_By>;
@@ -12326,11 +12620,6 @@ export type Payments_Withdrawals_Pk_Columns_Input = {
   ID: Scalars['uuid']['input'];
 };
 
-/** prepend existing jsonb value of filtered columns with new jsonb value */
-export type Payments_Withdrawals_Prepend_Input = {
-  bankAccount?: InputMaybe<Scalars['jsonb']['input']>;
-};
-
 /** select columns of table "payments.withdrawals" */
 export enum Payments_Withdrawals_Select_Column {
   /** column name */
@@ -12338,7 +12627,7 @@ export enum Payments_Withdrawals_Select_Column {
   /** column name */
   Amount = 'amount',
   /** column name */
-  BankAccount = 'bankAccount',
+  BankAccountId = 'bankAccountID',
   /** column name */
   CreatedAt = 'createdAt',
   /** column name */
@@ -12351,7 +12640,7 @@ export enum Payments_Withdrawals_Select_Column {
 export type Payments_Withdrawals_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   amount?: InputMaybe<Scalars['numeric']['input']>;
-  bankAccount?: InputMaybe<Scalars['jsonb']['input']>;
+  bankAccountID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   userID?: InputMaybe<Scalars['String']['input']>;
@@ -12387,7 +12676,7 @@ export type Payments_Withdrawals_Stream_Cursor_Input = {
 export type Payments_Withdrawals_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
   amount?: InputMaybe<Scalars['numeric']['input']>;
-  bankAccount?: InputMaybe<Scalars['jsonb']['input']>;
+  bankAccountID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   userID?: InputMaybe<Scalars['String']['input']>;
@@ -12406,7 +12695,7 @@ export enum Payments_Withdrawals_Update_Column {
   /** column name */
   Amount = 'amount',
   /** column name */
-  BankAccount = 'bankAccount',
+  BankAccountId = 'bankAccountID',
   /** column name */
   CreatedAt = 'createdAt',
   /** column name */
@@ -12416,18 +12705,8 @@ export enum Payments_Withdrawals_Update_Column {
 }
 
 export type Payments_Withdrawals_Updates = {
-  /** append existing jsonb value of filtered columns with new jsonb value */
-  _append?: InputMaybe<Payments_Withdrawals_Append_Input>;
-  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
-  _delete_at_path?: InputMaybe<Payments_Withdrawals_Delete_At_Path_Input>;
-  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
-  _delete_elem?: InputMaybe<Payments_Withdrawals_Delete_Elem_Input>;
-  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
-  _delete_key?: InputMaybe<Payments_Withdrawals_Delete_Key_Input>;
   /** increments the numeric columns with given value of the filtered values */
   _inc?: InputMaybe<Payments_Withdrawals_Inc_Input>;
-  /** prepend existing jsonb value of filtered columns with new jsonb value */
-  _prepend?: InputMaybe<Payments_Withdrawals_Prepend_Input>;
   /** sets the columns of the filtered rows to the given values */
   _set?: InputMaybe<Payments_Withdrawals_Set_Input>;
   /** filter the rows which have to be updated */
@@ -14117,6 +14396,7 @@ export type Query_Root = {
   analytics_weekly_store_metrics_by_pk?: Maybe<Analytics_Weekly_Store_Metrics>;
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
   balance: Scalars['Int']['output'];
+  bankAccounts: Array<BankAccount>;
   /** fetch data from the table: "calendar.availability" */
   calendar_availability: Array<Calendar_Availability>;
   /** fetch aggregated fields from the table: "calendar.availability" */
@@ -14210,6 +14490,12 @@ export type Query_Root = {
   oauth_users_by_pk?: Maybe<Oauth_Users>;
   orders: Array<Order>;
   payPerViewContent: PayPerViewContent;
+  /** fetch data from the table: "payments.bank_accounts" */
+  payments_bank_accounts: Array<Payments_Bank_Accounts>;
+  /** fetch aggregated fields from the table: "payments.bank_accounts" */
+  payments_bank_accounts_aggregate: Payments_Bank_Accounts_Aggregate;
+  /** fetch data from the table: "payments.bank_accounts" using primary key columns */
+  payments_bank_accounts_by_pk?: Maybe<Payments_Bank_Accounts>;
   /** fetch data from the table: "payments.orders" */
   payments_orders: Array<Payments_Orders>;
   /** fetch aggregated fields from the table: "payments.orders" */
@@ -14880,6 +15166,29 @@ export type Query_RootPayPerViewContentArgs = {
 };
 
 
+export type Query_RootPayments_Bank_AccountsArgs = {
+  distinct_on?: InputMaybe<Array<Payments_Bank_Accounts_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Payments_Bank_Accounts_Order_By>>;
+  where?: InputMaybe<Payments_Bank_Accounts_Bool_Exp>;
+};
+
+
+export type Query_RootPayments_Bank_Accounts_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Payments_Bank_Accounts_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Payments_Bank_Accounts_Order_By>>;
+  where?: InputMaybe<Payments_Bank_Accounts_Bool_Exp>;
+};
+
+
+export type Query_RootPayments_Bank_Accounts_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
 export type Query_RootPayments_OrdersArgs = {
   distinct_on?: InputMaybe<Array<Payments_Orders_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -15309,7 +15618,7 @@ export type Query_RootUpdateProfileArgs = {
 
 
 export type Query_RootWithdrawalsArgs = {
-  period: Scalars['Int']['input'];
+  period?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** columns and relationships of "requests.requests" */
@@ -18083,6 +18392,14 @@ export type Subscription_Root = {
   oauth_users_by_pk?: Maybe<Oauth_Users>;
   /** fetch data from the table in a streaming manner: "oauth.users" */
   oauth_users_stream: Array<Oauth_Users>;
+  /** fetch data from the table: "payments.bank_accounts" */
+  payments_bank_accounts: Array<Payments_Bank_Accounts>;
+  /** fetch aggregated fields from the table: "payments.bank_accounts" */
+  payments_bank_accounts_aggregate: Payments_Bank_Accounts_Aggregate;
+  /** fetch data from the table: "payments.bank_accounts" using primary key columns */
+  payments_bank_accounts_by_pk?: Maybe<Payments_Bank_Accounts>;
+  /** fetch data from the table in a streaming manner: "payments.bank_accounts" */
+  payments_bank_accounts_stream: Array<Payments_Bank_Accounts>;
   /** fetch data from the table: "payments.orders" */
   payments_orders: Array<Payments_Orders>;
   /** fetch aggregated fields from the table: "payments.orders" */
@@ -18913,6 +19230,36 @@ export type Subscription_RootOauth_Users_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Oauth_Users_Stream_Cursor_Input>>;
   where?: InputMaybe<Oauth_Users_Bool_Exp>;
+};
+
+
+export type Subscription_RootPayments_Bank_AccountsArgs = {
+  distinct_on?: InputMaybe<Array<Payments_Bank_Accounts_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Payments_Bank_Accounts_Order_By>>;
+  where?: InputMaybe<Payments_Bank_Accounts_Bool_Exp>;
+};
+
+
+export type Subscription_RootPayments_Bank_Accounts_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Payments_Bank_Accounts_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Payments_Bank_Accounts_Order_By>>;
+  where?: InputMaybe<Payments_Bank_Accounts_Bool_Exp>;
+};
+
+
+export type Subscription_RootPayments_Bank_Accounts_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootPayments_Bank_Accounts_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Payments_Bank_Accounts_Stream_Cursor_Input>>;
+  where?: InputMaybe<Payments_Bank_Accounts_Bool_Exp>;
 };
 
 
@@ -20020,14 +20367,14 @@ export type PaymentOrdersQueryVariables = Exact<{
 
 export type PaymentOrdersQuery = { __typename?: 'query_root', orders: Array<{ __typename?: 'Order', id: string, amount: number, createdAt: any, userEmail: string, product: { __typename?: 'Product', id: string, name: string, imageURL?: string | null, type: ProductType } }> };
 
-export type PaymentWithdrawalFragment = { __typename?: 'Withdrawal', id: string, amount: number, status: string, destination: string, createdAt: any };
+export type PaymentWithdrawalFragment = { __typename?: 'Withdrawal', id: string, amount: number, status: string, createdAt: any };
 
 export type PaymentWithdrawalsQueryVariables = Exact<{
   period: Scalars['Int']['input'];
 }>;
 
 
-export type PaymentWithdrawalsQuery = { __typename?: 'query_root', withdrawals: Array<{ __typename?: 'Withdrawal', id: string, amount: number, status: string, destination: string, createdAt: any }> };
+export type PaymentWithdrawalsQuery = { __typename?: 'query_root', withdrawals: Array<{ __typename?: 'Withdrawal', id: string, amount: number, status: string, createdAt: any }> };
 
 export type ProductFieldsFragment = { __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: any | null, imageURL?: string | null, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, updatedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number, timezone?: string | null } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, imageURL?: string | null, productID: any, title: string, updatedAt: any, contributions: Array<{ __typename?: 'fundraising_contributions', amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string }>, detail?: { __typename?: 'link_details', id: any, url: string } | null };
 
@@ -20312,7 +20659,6 @@ export const PaymentWithdrawalFragmentDoc = gql`
   id
   amount
   status
-  destination
   createdAt
 }
     `;

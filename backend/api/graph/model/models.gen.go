@@ -366,6 +366,7 @@ type UpdateStoreProfileInput struct {
 	StoreName       string             `json:"storeName"`
 	Slug            string             `json:"slug"`
 	Tagline         *string            `json:"tagline,omitempty"`
+	Description     *string            `json:"description,omitempty"`
 	Socials         []*SocialLinkInput `json:"socials,omitempty"`
 	ServiceFees     []*ServiceFeeInput `json:"serviceFees,omitempty"`
 	ThankyouMessage *string            `json:"thankyouMessage,omitempty"`

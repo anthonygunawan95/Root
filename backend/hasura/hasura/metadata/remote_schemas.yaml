@@ -422,6 +422,7 @@
           input UpdateStoreProfileInput {
             avatarURL: String
             categories: [String!]
+            description: String
             serviceFees: [ServiceFeeInput]
             slug: String!
             socials: [SocialLinkInput]

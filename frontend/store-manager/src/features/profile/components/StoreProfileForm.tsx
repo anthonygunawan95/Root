@@ -1,4 +1,10 @@
-import { Button, MultiSelectFormField, TextFormField, toast } from '@setia/ui'
+import {
+  Button,
+  MultiSelectFormField,
+  TextAreaFormField,
+  TextFormField,
+  toast,
+} from '@setia/ui'
 import useProfileForm from '../hooks/useProfileForm'
 import { useCategoriesQuery } from '@/queries/generated/graphql'
 import { useEffect, useMemo, useRef } from 'react'
@@ -146,6 +152,14 @@ export default function StoreProfileForm({ form, store }: Props) {
             descriptionClassName="text-zinc-800 text-sm font-normal leading-relaxed"
             placeholder="Tagline"
             width="full"
+          />
+
+          <TextAreaFormField
+            name="description"
+            label="Give your store a description"
+            labelClassname="text-zinc-800 text-base font-semibold leading-relaxed"
+            descriptionClassName="text-zinc-800 text-sm font-normal leading-relaxed"
+            placeholder="Description"
           />
         </div>
       </div>

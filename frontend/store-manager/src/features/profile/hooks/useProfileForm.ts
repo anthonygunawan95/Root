@@ -79,6 +79,7 @@ export default function useProfileForm({
             storeName: data.storeName,
             slug: data.slug,
             thankyouMessage: data.thankyouMessage,
+            description: data.description,
             tagline: data.tagline,
             categories: data.categories.includes('others')
               ? [data.others as string]
