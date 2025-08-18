@@ -40,7 +40,7 @@ export const ProductSection = () => {
       filteredProducts?.length &&
       filteredProducts?.length > DEFAULT_DISPLAYED_PRODUCTS_COUNT &&
       !showAll,
-    [displayedProducts, showAll]
+    [filteredProducts, showAll]
   )
   return (
     <motion.section

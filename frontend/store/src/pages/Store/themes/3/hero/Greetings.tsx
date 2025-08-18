@@ -34,7 +34,7 @@ export const Greetings = () => {
         >
           {name}
         </p>
-        <p className="text-2xl text-black">{store.tagline || ''}</p>
+        <p className="text-2xl text-black text-center">{store.tagline || ''}</p>
       </div>
       <div className="flex flex-col gap-4 items-center justify-between w-full px-6">
         <Button

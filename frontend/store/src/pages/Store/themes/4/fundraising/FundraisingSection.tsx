@@ -67,16 +67,19 @@ export const FundraisingSection = () => {
       >
         <div className="flex flex-col justify-between w-full">
           <div className="flex flex-col gap-1 w-full">
-            <h3 className="font-bold text-lg text-white">{fundraising.name}</h3>
+            <h3 className="font-bold text-lg text-white leading-tight">
+              {fundraising.name}
+            </h3>
             <p className="text-sm text-white/70">
-              {formatDateDDMMYYYY(campaign?.createdAt, 'dd MMM')} -{' '}
-              {formatDateDDMMYYYY(campaign?.deadline, 'dd MMM yyyy')}
+              {formatDateDDMMYYYY(campaign?.createdAt, 'dd MMM')}
+              {campaign?.deadline &&
+                `- ${formatDateDDMMYYYY(campaign?.deadline, 'dd MMM yyyy')}`}
             </p>
             <p className="text-sm text-white/70">
               {totalFund.toLocaleString()} / {campaign?.amount.toLocaleString()}
             </p>
           </div>
-          <Button className="bg-[#333] rounded-lg flex items-center justify-between">
+          <Button className="bg-[#333] rounded-lg flex items-center justify-between mt-1">
             <p>{fundraising.ctaText}</p>
             <ArrowRightIcon className="w-4 h-4 text-white/70" />
           </Button>

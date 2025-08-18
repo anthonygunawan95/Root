@@ -34,23 +34,21 @@ const ProductCard = ({ product }: { product: Store_Products }) => {
   const { imageURL, name, shortDescription, ctaText } = product
 
   return (
-    <div className="flex flex-col p-2 gap-0 bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer">
-      <div className="flex">
-        <img
-          src={imageURL || '/placeholder.svg'}
-          alt={name}
-          className="!w-24 min-w-24 h-24 aspect-square object-cover rounded-lg mt-0.5"
-        />
-        <div className="min-w-0 pl-3">
-          <h3 className="font-bold text-md md:text-lg lg:text-xl truncate">
-            {name}
-          </h3>
-          <p className="text-xs text-[#4b4b4b] mt-1 mb-2 md:text-sm md:mt-2 md:mb-3">
-            {shortDescription}
-          </p>
+    <div className="flex flex-col w-full p-2 gap-0 border border-gray-200 rounded-xl hover:shadow-md transition-shadow cursor-pointer">
+      <div className="flex w-full">
+        <div className="w-24 min-w-24">
+          <img
+            src={imageURL || '/placeholder.svg'}
+            alt={name}
+            className="!w-24 min-w-24 h-24 aspect-square object-cover rounded-lg mt-0.5"
+          />
+        </div>
+        <div className="pl-3 flex flex-col flex-1 min-w-0">
+          <h3 className="font-bold text-md truncate">{name}</h3>
+          <p className="text-xs text-[#4b4b4b] mt-1 mb-2">{shortDescription}</p>
         </div>
       </div>
-      <div className="flex">
+      <div className="flex w-full">
         <div className="w-24 min-w-24" />
         <div className="p-3 pb-2 min-w-0 w-full flex justify-between items-center">
           <div className="text-xs font-bold md:text-sm p-0">{ctaText}</div>
@@ -166,14 +164,15 @@ const ThemeOne = ({
           </div>
         </div>
 
-        <div className="px-4 mb-8">
-          <div className="space-y-3 grid gap-4">
+        <div className="px-4 mb-8 w-full">
+          <div className="gap-4 w-full">
             {products.map((product) => (
               <motion.div
                 key={product.ID}
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1, transition: { duration: 1 } }}
                 viewport={{ amount: 'some' }}
+                className="w-full"
               >
                 <ProductCard product={product as Store_Products} />
               </motion.div>

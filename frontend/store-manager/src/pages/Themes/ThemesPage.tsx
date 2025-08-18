@@ -58,54 +58,44 @@ export const ThemesPage = () => {
   }, [store, selectedTheme])
   console.log('store: ', store)
 
+  // active products
+  const activeProducts = useMemo(() => {
+    return store?.products?.filter((val) => val.status === ProductStatus.Active)
+  }, [store?.products])
+
   // products
   const products = useMemo(
-    () =>
-      store?.products?.filter(
-        (val) => val.status === 'active' && val.type === 'content'
-      ),
-    [store?.products]
+    () => activeProducts?.filter((val) => val.type === 'content'),
+    [activeProducts]
   )
   const displayProducts = products?.length === 0 ? template_products : products
 
   // fundraising
   const fundraising = useMemo(
-    () =>
-      store?.products?.find(
-        (val) =>
-          val.type === 'fundraising' && val.status === ProductStatus.Active
-      ),
-    [store?.products]
+    () => activeProducts?.find((val) => val.type === 'fundraising'),
+    [activeProducts]
   )
   const displayFundraising = fundraising || template_fundraising
+  console.log('displayFundraising: ', displayFundraising)
 
   // tips
   const tip = useMemo(
-    () =>
-      store?.products?.find(
-        (val) => val.type === 'tips' && val.status === ProductStatus.Active
-      ),
-    [store?.products]
+    () => activeProducts?.find((val) => val.type === 'tips'),
+    [activeProducts]
   )
   const displayTip = tip || template_tips
 
   // qna
   const qa = useMemo(
-    () =>
-      store?.products?.find(
-        (val) => val.type === 'qa' && val.status === ProductStatus.Active
-      ),
-    [store?.products]
+    () => activeProducts?.find((val) => val.type === 'qa'),
+    [activeProducts]
   )
   const displayQa = qa || template_qa
 
   // calendar
   const calendar = useMemo(
-    () =>
-      store?.products?.find(
-        (val) => val.type === 'calendar' && val.status === ProductStatus.Active
-      ),
-    [store?.products]
+    () => activeProducts?.find((val) => val.type === 'calendar'),
+    [activeProducts]
   )
   const displayCalendar = calendar || template_calendar
 
@@ -202,7 +192,7 @@ export const ThemesPage = () => {
           </div>
 
           {/** Mobile live preview */}
-          <div className="w-full aspect-[1/2] rounded-3xl max-w-[420px] max-h-[600px] overflow-auto bg-white">
+          <div className="w-full aspect-[1/2] rounded-3xl max-w-[420px] max-h-[600px] h-[600px] overflow-auto bg-white">
             {themeId === '1' && (
               <ThemeOne
                 store={store as Store_Stores}

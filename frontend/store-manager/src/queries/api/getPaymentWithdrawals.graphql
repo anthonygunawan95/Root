@@ -2,7 +2,6 @@ fragment PaymentWithdrawal on Withdrawal {
   id
   amount
   status
-  destination
   createdAt
 }
 

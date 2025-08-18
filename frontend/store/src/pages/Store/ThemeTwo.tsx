@@ -22,6 +22,7 @@ import { Tagline } from './ThemeTwo/Tagline'
 import { renderSocialIcons } from './utils'
 import { tracker } from '@/utils/tracker'
 import { BetaProgramBanner } from './BetaProgramBanner'
+import { FundraisingSection } from './ThemeTwo/fundraising/FundraisingSection'
 
 interface Props {
   store: Store_Stores
@@ -140,6 +141,10 @@ export const ThemeTwo = ({ store }: Props) => {
     (val) => val.type === 'tips' && val.status === ProductStatus.Active
   )
 
+  const fundraising = store?.products?.find(
+    (val) => val.type === 'fundraising' && val.status === ProductStatus.Active
+  )
+
   const user = store?.user || null
 
   const handleClick = (product: Store_Products) => {
@@ -205,7 +210,7 @@ export const ThemeTwo = ({ store }: Props) => {
             id="current-products"
             className={classNames(
               'px-4 py-2 bg-[#282828] text-white rounded-t-3xl z-30 relative',
-              !qa && 'pb-12 rounded-b-3xl'
+              !fundraising && 'pb-12 rounded-b-3xl'
             )}
           >
             <div className="p-4">
@@ -229,6 +234,8 @@ export const ThemeTwo = ({ store }: Props) => {
               {filteredProducts.length === 0 && <EmptyProducts />}
             </div>
           </section>
+
+          <FundraisingSection />
 
           {qa && (
             <QnASection

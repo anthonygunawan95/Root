@@ -16,7 +16,7 @@ export const ThemeThree = () => {
       <ProductSection />
       <FundraisingSection />
       <TipsSection />
-      {/* <CalendarSection /> */}
+      <CalendarSection />
       <QnaSection />
       <Footer />
       {selectedProduct && <Forms />}

@@ -1,0 +1,3 @@
+query AvailableTimeSlots($productId: String!, $date: DateTime!) {
+  availableTimeSlots(productID: $productId, date: $date)
+}

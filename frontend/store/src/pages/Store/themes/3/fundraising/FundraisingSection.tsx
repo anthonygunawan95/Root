@@ -75,8 +75,9 @@ export const FundraisingSection = () => {
           <h3 className="font-bold text-lg text-black">{fundraising.name}</h3>
           <div className="flex flex-col gap-2 w-full">
             <p className="text-sm text-black">
-              {formatDateDDMMYYYY(campaign?.createdAt, 'dd MMM')} -{' '}
-              {formatDateDDMMYYYY(campaign?.deadline, 'dd MMM yyyy')}
+              {formatDateDDMMYYYY(campaign?.createdAt, 'dd MMM')}
+              {campaign?.deadline &&
+                `- ${formatDateDDMMYYYY(campaign?.deadline, 'dd MMM yyyy')}`}
             </p>
             <Progress
               value={totalFund / campaign?.amount}
@@ -92,6 +93,9 @@ export const FundraisingSection = () => {
         variant="primary"
         style={{
           backgroundColor: '#73DA7A',
+        }}
+        onClick={() => {
+          setSelectedProduct(fundraising)
         }}
       >
         <p className="text-base text-black">{fundraising.ctaText}</p>

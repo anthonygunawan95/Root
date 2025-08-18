@@ -1,6 +1,4 @@
 import { Header } from './Header'
-import { Picture } from './Picture'
-import { Socials } from '../footer/Socials'
 import { Greetings } from './Greetings'
 import * as motion from 'motion/react-client'
 

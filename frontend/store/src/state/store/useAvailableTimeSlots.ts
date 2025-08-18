@@ -92,13 +92,15 @@ export const useAvailableTimeSlots = () => {
             value: 'No time slots available',
           },
         ])
-        return
+        return null
       }
 
       setSelectedTimeSlot(options[0].value)
       setTimeSlotOptions(options)
+      return options[0]
     } catch (e) {
       console.error(e)
+      return null
     }
   }
 

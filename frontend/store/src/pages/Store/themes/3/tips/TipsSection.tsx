@@ -64,7 +64,7 @@ export const TipsSection = () => {
 
   return (
     <motion.section
-      className=" flex flex-col px-6 my-8"
+      className=" flex flex-col px-4 my-8"
       ref={sectionRef}
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1, transition: { duration: 1 } }}

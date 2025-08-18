@@ -223,7 +223,7 @@ export const OnboardingStorePage = () => {
               id="storeURL"
               inputSize="xl"
               className={classNames(
-                'w-full !text-base rounded-xl border-neutral-300 shadow-sm focus:border-primary focus:ring-primary focus:ring-opacity-50 flex items-center justify-center',
+                'w-full !text-base rounded-xl border-neutral-300 shadow-sm focus:border-primary focus:ring-primary focus:ring-opacity-50 flex items-center justify-center !pl-[171px] mb-0.5',
                 errors.storeURL && 'border-red-500'
               )}
               errorMessage={errors.storeURL}

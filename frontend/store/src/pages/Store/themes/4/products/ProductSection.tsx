@@ -164,7 +164,7 @@ const ProductCard = ({
         <img
           src={product.imageURL || '/placeholder.svg'}
           alt={product.name}
-          className="w-full aspect-square object-cover rounded-xl"
+          className="w-full aspect-square object-cover rounded-xl max-h-[200px]"
         />
       </div>
     </div>
