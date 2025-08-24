@@ -1,6 +1,6 @@
 import { ProductType } from '@/queries/generated/graphql'
 import { useBuyMeeting, useStoreState } from '@/state'
-import { useBuyContent } from '@/state/store/useBuyContent'
+
 import { useBuyQnA } from '@/state/store/useBuyQnA'
 import { useFundraisingContributions } from '@/state/store/useFundraisingContributions'
 import { useTips } from '@/state/store/useTips'
@@ -16,25 +16,28 @@ export const PaymentPopup = () => {
     productType,
     selectedProduct,
     setSelectedProduct,
-    buyContentParams,
     buyQnAParams,
     fundraisingContribution,
     setFundraisingContribution,
     tipsParams,
   } = useStoreState()
+
+  // All hooks must be called before any conditional returns
   const { buyMeeting, buyMeetingLoading } = useBuyMeeting()
-  const { buyContent, buyContentLoading } = useBuyContent()
   const { buyQnA, loading: buyQnALoading } = useBuyQnA()
   const { createContribution, loading: buyFundraisingLoading } =
     useFundraisingContributions()
   const { createTip, loading: buyTipsLoading } = useTips()
+
+  // Content purchases are now handled directly in ContentForm
+  if (productType === 'content') {
+    return null
+  }
   const handleOnSuccessPayment = async () => {
     var success = false
     if (productType === 'calendar') {
       console.log('PaymentPopup handleOnSuccessPayment calendar')
       success = await buyMeeting(buyMeetingParams)
-    } else if (productType === 'content') {
-      success = await buyContent(buyContentParams)
     } else if (productType === 'qa') {
       console.log('PaymentPopup handleOnSuccessPayment qa')
       success = await buyQnA(buyQnAParams)
@@ -63,7 +66,6 @@ export const PaymentPopup = () => {
   }
   const buttonLoading =
     buyMeetingLoading ||
-    buyContentLoading ||
     buyQnALoading ||
     buyTipsLoading ||
     buyFundraisingLoading

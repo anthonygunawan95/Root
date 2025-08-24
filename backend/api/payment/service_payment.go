@@ -1,0 +1,515 @@
+package payment
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/RootCreatorID/monorepo/backend/api/mailer"
+	"github.com/RootCreatorID/monorepo/backend/db"
+	"github.com/jackc/pgx/v5/pgtype"
+)
+
+// uuidToString converts UUID to string (helper method)
+func (s *paymentService) uuidToString(uuid pgtype.UUID) string {
+	uuidValue, err := uuid.Value()
+	if err != nil {
+		return ""
+	}
+	return uuidValue.(string)
+}
+
+// convertToPaymentOrderData converts CreatePaymentRequest to PaymentOrderData
+// It automatically derives CreatorID and fetches product information from ProductID
+func (s *paymentService) convertToPaymentOrderData(ctx context.Context, req *CreatePaymentRequest) (*PaymentOrderData, error) {
+	// Get product information from database
+	product, err := s.store.GetProduct(ctx, req.ProductID)
+	if err != nil {
+		s.logger.Error("Failed to get product", "error", err, "product_id", req.ProductID)
+		return nil, fmt.Errorf("failed to get product: %w", err)
+	}
+
+	// Get store information to get creator ID
+	store, err := s.store.GetStoreByID(ctx, s.uuidToString(product.StoreID))
+	if err != nil {
+		s.logger.Error("Failed to get store", "error", err, "store_id", product.StoreID)
+		return nil, fmt.Errorf("failed to get store: %w", err)
+	}
+
+	// Convert product price from pgtype.Numeric to int
+	originalPrice := s.numericToInt(product.Price)
+
+	// Calculate discount if applicable
+	productAmount := originalPrice
+	discount := s.numericToInt(product.Discount)
+	if discount > 0 && discount <= 100 {
+		// Apply percentage discount: final_price = original_price * (100 - discount) / 100
+		productAmount = originalPrice * (100 - discount) / 100
+		s.logger.Info("Applied discount to product",
+			"product_id", req.ProductID,
+			"original_price", originalPrice,
+			"discount_percent", discount,
+			"final_price", productAmount)
+	}
+
+	// Create item details from product information
+	itemDetails := []PaymentItemDetail{
+		{
+			ID:          req.ProductID,
+			Name:        product.Name,
+			Price:       float64(productAmount),
+			Quantity:    1,
+			Description: s.bytesToString(product.Description),
+			ImageURL:    s.textToString(product.ImageURL),
+		},
+	}
+
+	// Convert product type from db.NullProductType to string
+	productType := ""
+	if product.Type.Valid {
+		productType = string(product.Type.ProductType)
+	}
+
+	return &PaymentOrderData{
+		ProductID:   req.ProductID,
+		ProductName: product.Name,
+		ProductType: productType,
+		Amount:      productAmount,
+		CreatorID:   store.CreatorID,
+		UserEmail:   req.UserEmail,
+		UserName:    req.UserName,
+		ItemDetails: itemDetails,
+	}, nil
+}
+
+// convertToFlipPaymentRequest converts PaymentOrderData to Flip-specific request
+func (s *paymentService) convertToFlipPaymentRequest(orderData *PaymentOrderData, referenceID string) *FlipPaymentRequest {
+	// Convert PaymentItemDetail to FlipPaymentItemDetail
+	flipItems := make([]FlipPaymentItemDetail, len(orderData.ItemDetails))
+	for i, item := range orderData.ItemDetails {
+		flipItems[i] = FlipPaymentItemDetail(item)
+	}
+
+	flipRequest := &FlipPaymentRequest{
+		Title:                 orderData.ProductName,
+		Type:                  "SINGLE",
+		Amount:                orderData.Amount,
+		ExpiredDate:           time.Now().Add(24 * time.Hour).Format("2006-01-02 15:04"),
+		ReferenceID:           referenceID,
+		IsAddressRequired:     false,
+		IsPhoneNumberRequired: false,
+		Step:                  "checkout_seamless",
+		SenderName:            orderData.UserName,
+		SenderEmail:           orderData.UserEmail,
+		ItemDetails:           flipItems,
+	}
+
+	s.logger.Info("Creating Flip payment request",
+		"reference_id", referenceID)
+
+	return flipRequest
+}
+
+// CreatePayment creates a payment order and returns the payment URL
+func (s *paymentService) CreatePayment(ctx context.Context, req *CreatePaymentRequest) (*CreatePaymentResponse, error) {
+	// Convert request to payment order data (automatically derives CreatorID)
+	orderData, err := s.convertToPaymentOrderData(ctx, req)
+	if err != nil {
+		return nil, fmt.Errorf("failed to convert payment request: %w", err)
+	}
+	// Save payment order to database
+	saveParams := SavePaymentOrderParams{
+		ProductID:       orderData.ProductID,
+		Amount:          orderData.Amount,
+		PaymentProvider: "flip",
+		PaymentStatus:   "pending",
+		PaymentDetails:  []byte("{}"),
+		ProductType:     orderData.ProductType,
+		CreatorID:       orderData.CreatorID,
+		UserEmail:       orderData.UserEmail,
+	}
+
+	order, err := s.repo.SavePaymentOrder(ctx, saveParams)
+	if err != nil {
+		s.logger.Error("Failed to save payment order", "error", err)
+		return nil, fmt.Errorf("failed to save payment order: %w", err)
+	}
+
+	// reference id is the uuid of the payment order
+	referenceID := s.uuidToString(order.ID)
+
+	// Convert to Flip payment request
+	flipReq := s.convertToFlipPaymentRequest(orderData, referenceID)
+
+	// Call Flip API to create payment
+	flipResp, err := s.repo.CreateFlipPayment(ctx, flipReq)
+	if err != nil {
+		s.logger.Error("Failed to create Flip payment", "error", err)
+		return nil, fmt.Errorf("failed to create payment: %w", err)
+	}
+
+	// Marshal Flip response to JSON for storage
+	flipRespJSON, err := json.Marshal(flipResp)
+	if err != nil {
+		s.logger.Error("Failed to marshal Flip response", "error", err)
+		flipRespJSON = []byte("{}") // Use empty JSON object if marshaling fails
+	}
+
+	// update the payment details
+	err = s.repo.UpdatePaymentOrderWithDetails(ctx, referenceID, UpdatePaymentOrderParams{
+		PaymentStatus:  "pending",
+		PaymentDetails: flipRespJSON,
+	})
+	if err != nil {
+		s.logger.Error("Failed to update payment order", "error", err)
+		return nil, fmt.Errorf("failed to update payment order: %w", err)
+	}
+
+	s.logger.Info("Payment created successfully",
+		"payment_id", flipResp.LinkID,
+		"reference_id", referenceID,
+		"amount", orderData.Amount,
+		"user_email", orderData.UserEmail)
+
+	// Replace host in LinkURL with FlipBaseURL
+	// since on staging it has different url from what it's returned from the server
+	paymentURL := s.replaceURLHost(flipResp.LinkURL, s.config.FlipBaseURL)
+
+	return &CreatePaymentResponse{
+		PaymentID:  flipResp.LinkID,
+		PaymentURL: paymentURL,
+	}, nil
+}
+
+// replaceURLHost replaces the scheme and host of originalURL with values from configURL
+// while preserving the path, query parameters, and fragments
+// Handles URLs with or without schemes
+func (s *paymentService) replaceURLHost(originalURL, configURL string) string {
+	// Add scheme if missing from original URL
+	originalWithScheme := originalURL
+	if !strings.Contains(originalURL, "://") {
+		originalWithScheme = "https://" + originalURL
+	}
+
+	parsedOriginal, err := url.Parse(originalWithScheme)
+	if err != nil {
+		s.logger.Warn("Failed to parse original URL", "url", originalURL, "error", err)
+		return originalURL
+	}
+
+	// Add scheme if missing from config URL
+	configWithScheme := configURL
+	if !strings.Contains(configURL, "://") {
+		configWithScheme = "https://" + configURL
+	}
+
+	parsedConfig, err := url.Parse(configWithScheme)
+	if err != nil {
+		s.logger.Warn("Failed to parse config URL", "url", configURL, "error", err)
+		return originalURL
+	}
+
+	// Replace scheme and host while preserving path, query, and fragment
+	parsedOriginal.Scheme = parsedConfig.Scheme
+	parsedOriginal.Host = parsedConfig.Host
+
+	modifiedURL := parsedOriginal.String()
+	s.logger.Info("Modified payment URL host",
+		"original_url", originalURL,
+		"modified_url", modifiedURL)
+
+	return modifiedURL
+}
+
+// ProcessPaymentCallback handles payment status updates from gateway
+func (s *paymentService) ProcessPaymentCallback(ctx context.Context, req *PaymentCallbackRequest) error {
+	// Validate callback token
+	if !s.validateCallbackToken(req.Token) {
+		s.logger.Warn("Invalid payment callback token")
+		return fmt.Errorf("invalid callback token")
+	}
+
+	// Validate payment amount against database record
+	if err := s.validatePaymentAmount(ctx, req); err != nil {
+		s.logger.Error("Payment amount validation failed", "error", err, "reference_id", req.ReferenceID)
+		return fmt.Errorf("payment amount validation failed: %w", err)
+	}
+
+	// Marshal Flip callback data to JSON for storage
+	flipCallbackJSON, err := json.Marshal(req.FlipData)
+	if err != nil {
+		s.logger.Error("Failed to marshal Flip callback data", "error", err)
+		flipCallbackJSON = []byte("{}") // Use empty JSON object if marshaling fails
+	}
+
+	// Update payment order status and details
+	updateParams := UpdatePaymentOrderParams{
+		PaymentStatus:  req.Status,
+		PaymentDetails: flipCallbackJSON, // Store complete Flip callback as JSONB
+	}
+
+	err = s.repo.UpdatePaymentOrderWithDetails(ctx, req.ReferenceID, updateParams)
+	if err != nil {
+		s.logger.Error("Failed to update payment order", "error", err, "reference_id", req.ReferenceID)
+		return fmt.Errorf("failed to update payment order: %w", err)
+	}
+
+	// Handle different payment statuses
+	switch req.Status {
+	case "SUCCESSFUL":
+		s.handleSuccessfulPayment(ctx, req.ReferenceID)
+	case "FAILED", "CANCELLED":
+		s.handleFailedPayment(ctx, req.ReferenceID)
+	default:
+		s.logger.Info("Payment status update", "reference_id", req.ReferenceID, "status", req.Status)
+	}
+
+	return nil
+}
+
+// validateCallbackToken validates the callback token from payment gateway
+func (s *paymentService) validateCallbackToken(token string) bool {
+	// Validate empty token
+	if token == "" {
+		s.logger.Warn("Empty callback token provided")
+		return false
+	}
+
+	// Validate configuration
+	if s.config.FlipToken == "" {
+		s.logger.Error("Flip callback token not configured")
+		return false
+	}
+
+	// Simple string comparison for token validation
+	isValid := token == s.config.FlipToken
+	if !isValid {
+		s.logger.Warn("Invalid callback token provided", "provided_token", token)
+	}
+
+	return isValid
+}
+
+// handleSuccessfulPayment processes successful payment callbacks
+func (s *paymentService) handleSuccessfulPayment(ctx context.Context, referenceID string) {
+	s.logger.Info("Payment completed successfully", "reference_id", referenceID)
+
+	// Get payment order details for email notification
+	paymentOrder, err := s.repo.GetPaymentOrderByID(ctx, referenceID)
+	if err != nil {
+		s.logger.Error("Failed to get payment order for success email", "error", err, "reference_id", referenceID)
+		return
+	}
+
+	// Send success email notification
+	if err := s.sendPaymentSuccessEmail(ctx, paymentOrder); err != nil {
+		s.logger.Error("Failed to send payment success email", "error", err, "reference_id", referenceID)
+	}
+}
+
+// handleFailedPayment processes failed payment callbacks
+func (s *paymentService) handleFailedPayment(ctx context.Context, referenceID string) {
+	s.logger.Warn("Payment failed", "reference_id", referenceID)
+
+	// Get payment order details for email notification
+	paymentOrder, err := s.repo.GetPaymentOrderByID(ctx, referenceID)
+	if err != nil {
+		s.logger.Error("Failed to get payment order for failure email", "error", err, "reference_id", referenceID)
+		return
+	}
+
+	// Send failure email notification
+	if err := s.sendPaymentFailureEmail(ctx, paymentOrder); err != nil {
+		s.logger.Error("Failed to send payment failure email", "error", err, "reference_id", referenceID)
+	}
+}
+
+// sendPaymentSuccessEmail sends success notification email to user
+func (s *paymentService) sendPaymentSuccessEmail(ctx context.Context, paymentOrder *db.PaymentsOrder) error {
+	if s.mailer == nil {
+		s.logger.Warn("Mailer not configured, skipping success email")
+		return nil
+	}
+
+	if s.config.SendgridPaymentSuccessTemplateID == "" {
+		s.logger.Warn("Payment success template ID not configured, skipping email")
+		return nil
+	}
+
+	// Get product details for email
+	product, err := s.store.GetProduct(ctx, s.uuidToString(paymentOrder.ProductID))
+	productName := "Digital Content"
+	if err == nil && product != nil {
+		productName = product.Name
+	}
+
+	// Prepare template data
+	templateData := mailer.TemplateData{
+		"user_email":   paymentOrder.UserEmail,
+		"payment_id":   s.uuidToString(paymentOrder.ID),
+		"amount":       s.numericToString(paymentOrder.Amount),
+		"product_type": paymentOrder.ProductType,
+		"payment_date": s.timestampToString(paymentOrder.CreatedAt),
+		"product_name": productName,
+	}
+
+	// Send email
+	err = s.mailer.Send(ctx, paymentOrder.UserEmail, s.config.SendgridPaymentSuccessTemplateID, templateData)
+	if err != nil {
+		return fmt.Errorf("failed to send success email: %w", err)
+	}
+
+	s.logger.Info("Payment success email sent", "user_email", paymentOrder.UserEmail)
+	return nil
+}
+
+// sendPaymentFailureEmail sends failure notification email to user
+func (s *paymentService) sendPaymentFailureEmail(ctx context.Context, paymentOrder *db.PaymentsOrder) error {
+	if s.mailer == nil {
+		s.logger.Warn("Mailer not configured, skipping failure email")
+		return nil
+	}
+
+	if s.config.SendgridPaymentFailureTemplateID == "" {
+		s.logger.Warn("Payment failure template ID not configured, skipping email")
+		return nil
+	}
+
+	// Get product details for email
+	product, err := s.store.GetProduct(ctx, s.uuidToString(paymentOrder.ProductID))
+	productName := "Digital Content"
+	if err == nil && product != nil {
+		productName = product.Name
+	}
+
+	// Prepare template data
+	templateData := mailer.TemplateData{
+		"user_email":   paymentOrder.UserEmail,
+		"payment_id":   s.uuidToString(paymentOrder.ID),
+		"amount":       s.numericToString(paymentOrder.Amount),
+		"product_type": paymentOrder.ProductType,
+		"payment_date": s.timestampToString(paymentOrder.CreatedAt),
+		"product_name": productName,
+	}
+
+	// Send email
+	err = s.mailer.Send(ctx, paymentOrder.UserEmail, s.config.SendgridPaymentFailureTemplateID, templateData)
+	if err != nil {
+		return fmt.Errorf("failed to send failure email: %w", err)
+	}
+
+	s.logger.Info("Payment failure email sent", "user_email", paymentOrder.UserEmail)
+	return nil
+}
+
+// numericToString converts pgtype.Numeric to string
+func (s *paymentService) numericToString(n pgtype.Numeric) string {
+	if !n.Valid {
+		return "0"
+	}
+	return n.Int.String()
+}
+
+// numericToInt converts pgtype.Numeric to int
+// This properly handles the decimal scaling in pgtype.Numeric
+func (s *paymentService) numericToInt(n pgtype.Numeric) int {
+	if !n.Valid {
+		return 0
+	}
+
+	// pgtype.Numeric stores values as: value = Int * 10^Exp
+	// For example: 10.00 is stored as Int=1000, Exp=-2
+	// So the actual value is 1000 * 10^(-2) = 10
+	value := n.Int.Int64()
+
+	// Apply the exponent scaling
+	if n.Exp < 0 {
+		// Negative exponent means divide by 10^(-Exp)
+		for i := int32(0); i < -n.Exp; i++ {
+			value /= 10
+		}
+	} else if n.Exp > 0 {
+		// Positive exponent means multiply by 10^Exp
+		for i := int32(0); i < n.Exp; i++ {
+			value *= 10
+		}
+	}
+
+	s.logger.Debug("Converted numeric to int",
+		"raw_int", n.Int.Int64(),
+		"exp", n.Exp,
+		"final_value", value)
+
+	return int(value)
+}
+
+// textToString converts pgtype.Text to string
+func (s *paymentService) textToString(t pgtype.Text) string {
+	if !t.Valid {
+		return ""
+	}
+	return t.String
+}
+
+// bytesToString converts []byte to string
+func (s *paymentService) bytesToString(b []byte) string {
+	if b == nil {
+		return ""
+	}
+	return string(b)
+}
+
+// timestampToString converts pgtype.Timestamptz to formatted string
+func (s *paymentService) timestampToString(t pgtype.Timestamptz) string {
+	if !t.Valid {
+		return time.Now().Format("January 2, 2006")
+	}
+	return t.Time.Format("January 2, 2006")
+}
+
+// validatePaymentAmount validates that the amount in callback matches the expected amount in database
+func (s *paymentService) validatePaymentAmount(ctx context.Context, req *PaymentCallbackRequest) error {
+	// Get the payment order from database
+	paymentOrder, err := s.repo.GetPaymentOrderByID(ctx, req.ReferenceID)
+	if err != nil {
+		return fmt.Errorf("failed to get payment order: %w", err)
+	}
+
+	// Extract amount from Flip callback data
+	var callbackAmount int
+	switch flipData := req.FlipData.(type) {
+	case map[string]interface{}:
+		if amount, ok := flipData["amount"].(float64); ok {
+			callbackAmount = int(amount)
+		} else if amount, ok := flipData["amount"].(int); ok {
+			callbackAmount = amount
+		} else {
+			return fmt.Errorf("invalid amount format in callback data")
+		}
+	default:
+		return fmt.Errorf("invalid callback data format")
+	}
+
+	// Get expected amount from database (convert from pgtype.Numeric)
+	expectedAmount := s.numericToInt(paymentOrder.Amount)
+
+	// Compare amounts
+	if callbackAmount != expectedAmount {
+		s.logger.Warn("Payment amount mismatch",
+			"reference_id", req.ReferenceID,
+			"expected_amount", expectedAmount,
+			"callback_amount", callbackAmount,
+			"status", req.Status)
+		return fmt.Errorf("amount mismatch: expected %d, got %d", expectedAmount, callbackAmount)
+	}
+
+	s.logger.Info("Payment amount validation successful",
+		"reference_id", req.ReferenceID,
+		"amount", expectedAmount,
+		"status", req.Status)
+
+	return nil
+}
