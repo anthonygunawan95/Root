@@ -15,9 +15,6 @@ import {
   FormMessage,
 } from '../../primitives'
 
-import Document from '@tiptap/extension-document'
-import Paragraph from '@tiptap/extension-paragraph'
-import Text from '@tiptap/extension-text'
 import { classNames } from '../../utility'
 import RequiredLabel from './RequiredLabel'
 import Placeholder from '@tiptap/extension-placeholder'
@@ -62,9 +59,6 @@ export function RichTextFormField<
       render={({ field, fieldState }) => {
         const editor = useEditor({
           extensions: [
-            Document,
-            Paragraph,
-            Text,
             Placeholder.configure({
               placeholder: placeholder || 'Write something...', // fallback placeholder
             }),

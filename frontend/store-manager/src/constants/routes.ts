@@ -18,6 +18,7 @@ export const ROUTES = {
   FUNDRAISING: '/fundraising',
   FUNDRAISING_DETAILS: '/fundraising/:fundraisingId',
   TIPS: '/tips',
+  TIPTAP: '/tiptap',
 
   // Earnings
   EARNINGS: '/earnings',

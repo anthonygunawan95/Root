@@ -501,7 +501,7 @@ export const productFormSchema = z
             message: 'Deadline must be a valid date',
             path: ['deadline'],
           })
-        } else if (deadlineDate < new Date()) {
+        } else if (deadlineDate < new Date() && !data.ID) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'Deadline must be in the future',
