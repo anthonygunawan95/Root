@@ -36,7 +36,7 @@ import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
 import { renderDescription } from '../utils'
 
-export const MeetingForm = () => {
+export const MeetingForm = ({ color = '#A27035' }: { color?: string }) => {
   const { slug } = useParams()
   const {
     selectedProduct,
@@ -113,7 +113,7 @@ export const MeetingForm = () => {
           <div className="flex flex-col items-start">
             <p
               className={classNames(
-                'text-6xl text-[#A27035] font-bold hidden',
+                `text-6xl text-[${color}] font-bold hidden`,
                 showDiscounted && 'line-through text-black/40 text-base block'
               )}
             >
@@ -121,8 +121,8 @@ export const MeetingForm = () => {
             </p>
             <p
               className={classNames(
-                ' text-[#A27035] font-bold text-2xl flex flex-row items-center gap-2',
-                showDiscounted && 'text-[#A27035] text-2xl'
+                `text-[${color}] font-bold text-2xl flex flex-row items-center gap-2`,
+                showDiscounted && `text-[${color}] text-2xl`
               )}
             >
               {showFree
@@ -179,7 +179,7 @@ export const MeetingForm = () => {
                   rounded-lg p-2 text-center cursor-pointer border border-[#eaecf0]
                   ${
                     selectedDate === date
-                      ? 'bg-[#a27035] text-white'
+                      ? `bg-[${color}] text-white`
                       : 'bg-white'
                   }
                   ${date.status === 'Sold' ? 'opacity-70' : ''}
@@ -218,7 +218,7 @@ export const MeetingForm = () => {
                   className={classNames(
                     'text-base font-medium border rounded-lg py-2 px-4 border-neutral-300',
                     selectedTimeSlot === timeSlot.value
-                      ? 'bg-[#a27035] text-white'
+                      ? `bg-[${color}] text-white`
                       : 'bg-white text-black'
                   )}
                   onClick={() => {
@@ -272,7 +272,7 @@ export const MeetingForm = () => {
               }
               submitBuyMeeting(formProduct, showFree)
             }}
-            className="!rounded-xl !bg-[#A27035]"
+            className={classNames('!rounded-xl', `!bg-[${color}]`)}
           >
             <p className="text-base">{selectedProduct?.ctaText}</p>
           </Button>

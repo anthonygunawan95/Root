@@ -16,7 +16,7 @@ export const ThemeFour = () => {
       <ProductSection />
       <FundraisingSection />
       <TipsSection />
-      {/* <CalendarSection /> */}
+      <CalendarSection />
       <QnaSection />
       <Footer />
       {selectedProduct && <Forms />}

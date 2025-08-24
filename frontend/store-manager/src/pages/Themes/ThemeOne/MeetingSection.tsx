@@ -14,8 +14,19 @@ import {
 } from '@setia/ui'
 import { useParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { Store_Products } from '@/queries/generated/graphql'
-import { format } from 'date-fns'
+import {
+  Store_Products,
+  useAvailableTimeSlotsLazyQuery,
+} from '@/queries/generated/graphql'
+import {
+  addMilliseconds,
+  addMinutes,
+  format,
+  isAfter,
+  parseISO,
+  startOfDay,
+} from 'date-fns'
+import { formatInTimeZone, fromZonedTime, getTimezoneOffset } from 'date-fns-tz'
 
 const months = [
   { label: 'January', value: '1' },
@@ -32,84 +43,288 @@ const months = [
   { label: 'December', value: '12' },
 ]
 
-const dates = [
-  { day: 'Sun', date: 5, available: 0, status: 'Sold' },
-  { day: 'Mon', date: 6, available: 6, status: '6 available' },
-  { day: 'Tue', date: 7, available: 10, status: '10 available' },
-  { day: 'Wed', date: 8, available: 12, status: '12 available' },
-  { day: 'Thu', date: 9, available: 24, status: '24 available' },
-  { day: 'Fri', date: 10, available: 18, status: '18 available' },
-  { day: 'Sat', date: 11, available: 8, status: '8 available' },
-  { day: 'Sun', date: 12, available: 15, status: '15 available' },
-  { day: 'Mon', date: 13, available: 20, status: '20 available' },
-]
+const availableDates = {
+  January: {
+    dates: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    ],
+    timeSlots: [
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+      '23:00',
+    ],
+  },
+  February: {
+    dates: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26, 27, 28,
+    ],
+    timeSlots: [
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+      '23:00',
+    ],
+  },
+  March: {
+    dates: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    ],
+    timeSlots: [
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+      '23:00',
+    ],
+  },
+  April: {
+    dates: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26, 27, 28, 29, 30,
+    ],
+    timeSlots: [
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+      '23:00',
+    ],
+  },
+  May: {
+    dates: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    ],
+    timeSlots: [
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+      '23:00',
+    ],
+  },
+  June: {
+    dates: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26, 27, 28, 29, 30,
+    ],
+    timeSlots: [
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+      '23:00',
+    ],
+  },
+  July: {
+    dates: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    ],
+    timeSlots: [
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+      '23:00',
+    ],
+  },
+  August: {
+    dates: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    ],
+    timeSlots: [
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+      '23:00',
+    ],
+  },
+  September: {
+    dates: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26, 27, 28, 29, 30,
+    ],
+    timeSlots: [
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+      '23:00',
+    ],
+  },
+  October: {
+    dates: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    ],
+    timeSlots: [
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+      '23:00',
+    ],
+  },
+  November: {
+    dates: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26, 27, 28, 29, 30,
+    ],
+    timeSlots: [
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+      '23:00',
+    ],
+  },
+  December: {
+    dates: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    ],
+    timeSlots: [
+      '10:00',
+      '11:00',
+      '12:00',
+      '13:00',
+      '14:00',
+      '15:00',
+      '16:00',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+      '23:00',
+    ],
+  },
+}
 
 interface Props {
   calendar: Store_Products
 }
-
+interface AvailableDate {
+  [key: string]: {
+    dates: number[]
+    timeSlots: string[]
+  }
+}
 const MeetingSection = ({ calendar }: Props) => {
   const { slug } = useParams()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
-  // display available dates
-  const availableDates = useMemo(() => {
-    const currentDate = new Date()
-    const currentYear = currentDate.getFullYear()
-    const currentMonth = currentDate.getMonth()
-
-    // Generate time slots for the current year
-    const allTimeSlots = generateTimeSlotMap(
-      parseRRule(calendar.availability?.rrulePattern || ''),
-      currentYear
-    )
-
-    // Filter to only include current month and next 3 months
-    const filteredTimeSlots: Record<string, any> = {}
-
-    // Get all month names
-    const monthNames = Object.keys(allTimeSlots)
-
-    // Filter months to include only current and next 3 months
-    for (let i = currentMonth; i < currentMonth + 3 && i < 12; i++) {
-      const monthName = monthNames[i]
-      if (monthName && allTimeSlots[monthName]) {
-        // For current month, filter out past dates
-        if (i === currentMonth) {
-          const currentDay = currentDate.getDate()
-          filteredTimeSlots[monthName] = {
-            ...allTimeSlots[monthName],
-            dates: allTimeSlots[monthName].dates.filter(
-              (date) => date >= currentDay
-            ),
-          }
-        } else {
-          filteredTimeSlots[monthName] = allTimeSlots[monthName]
-        }
-      }
-    }
-
-    return filteredTimeSlots
-  }, [calendar.availability])
-  const [selectedMonth, setSelectedMonth] = useState(
-    Object.keys(availableDates)[0]
-  )
-  const [selectedDate, setSelectedDate] = useState(
-    availableDates[Object.keys(availableDates)[0]].dates[0]
-  )
-  useEffect(() => {
-    if (Object.keys(availableDates).length > 0) {
-      setSelectedMonth(Object.keys(availableDates)[0])
-
-      if (availableDates[Object.keys(availableDates)[0]].dates.length > 0) {
-        setSelectedDate(availableDates[Object.keys(availableDates)[0]].dates[0])
-      }
-    }
-  }, [availableDates])
-  const selectedMonthDates = useMemo(
-    () => availableDates[selectedMonth],
-    [availableDates, selectedMonth]
-  )
+  const selectedMonth = new Date().getMonth()
+  const selectedMonthString = months[selectedMonth].label
 
   return (
     <>
@@ -121,7 +336,7 @@ const MeetingSection = ({ calendar }: Props) => {
 
       <div className="px-4 mb-6">
         <h2 className="font-bold mb-4 text-2xl text-center">{calendar.name}</h2>
-        <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+        <Select value={months[selectedMonth].label}>
           <SelectTrigger className="w-full rounded-full h-12 px-4">
             <SelectValue placeholder="Select month" />
           </SelectTrigger>
@@ -144,36 +359,32 @@ const MeetingSection = ({ calendar }: Props) => {
             className="flex overflow-x-auto gap-4 pb-3 scrollbar-hide scroll-smooth px-4"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {selectedMonthDates.dates.map((date: any, index: any) => (
-              <div
-                key={index}
-                className={`
+            {/** @ts-ignore */}
+            {availableDates[selectedMonthString].dates.map(
+              (date: any, index: any) => (
+                <div
+                  key={index}
+                  className={`
                   flex-shrink-0 flex flex-col gap-1 w-[calc(20%-3px)] !min-w-[80px]
                   rounded-lg p-2 text-center cursor-pointer border border-[#eaecf0]
                   ${
-                    selectedDate === date
+                    selectedMonth === index
                       ? 'bg-[#a27035] text-white'
                       : 'bg-white'
                   }
                   ${date.status === 'Sold' ? 'opacity-70' : ''}
                 `}
-                onClick={() => {
-                  setSelectedDate(date)
-                }}
-              >
-                <div className="text-base font-medium">
-                  {format(
-                    new Date(
-                      new Date().getFullYear(),
-                      convertMonthToNumber(selectedMonth),
-                      date
-                    ),
-                    'eee'
-                  )}
+                >
+                  <div className="text-base font-medium">
+                    {format(
+                      new Date(new Date().getFullYear(), selectedMonth, date),
+                      'eee'
+                    )}
+                  </div>
+                  <div className="text-4xl font-bold">{date}</div>
                 </div>
-                <div className="text-4xl font-bold">{date}</div>
-              </div>
-            ))}
+              )
+            )}
           </div>
         </div>
       </div>

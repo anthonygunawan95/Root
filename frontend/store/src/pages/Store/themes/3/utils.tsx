@@ -26,6 +26,11 @@ export const renderSocialIcons = (social_links: Profile_Social_Links[]) => {
 
     let i = 0
 
+    // if there are less than 2 active social links, return the social icons
+    if (activeSocialLinks.length < 2) {
+      return socialIcons
+    }
+
     while (socialIcons.length < 2) {
       socialIcons.push(
         <SocialIcon

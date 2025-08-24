@@ -9,7 +9,7 @@ import { useStore } from '@/features/store/hooks'
 
 export const ThemeThree = () => {
   return (
-    <main className="h-screen overflow-y-auto w-full flex flex-col gap-8">
+    <main className="h-full overflow-y-auto w-full flex flex-col gap-8">
       <Hero />
       <ProductSection />
       <FundraisingSection />

@@ -20257,6 +20257,14 @@ export type CreatorAnalyticsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type CreatorAnalyticsQuery = { __typename?: 'query_root', creatorAnalytics: { __typename?: 'CreatorAnalytics', storeViews: number, productViews: number, revenues: number, orders: number, contributors: Array<{ __typename?: 'AnalyticsContributor', email: string, amount: number }> } };
 
+export type AvailableTimeSlotsQueryVariables = Exact<{
+  productId: Scalars['String']['input'];
+  date: Scalars['DateTime']['input'];
+}>;
+
+
+export type AvailableTimeSlotsQuery = { __typename?: 'query_root', availableTimeSlots: Array<any> };
+
 export type CreateAnswerMutationVariables = Exact<{
   input: CreateAnswerInput;
 }>;
@@ -20872,6 +20880,40 @@ export function useCreatorAnalyticsLazyQuery(baseOptions?: Apollo.LazyQueryHookO
 export type CreatorAnalyticsQueryHookResult = ReturnType<typeof useCreatorAnalyticsQuery>;
 export type CreatorAnalyticsLazyQueryHookResult = ReturnType<typeof useCreatorAnalyticsLazyQuery>;
 export type CreatorAnalyticsQueryResult = Apollo.QueryResult<CreatorAnalyticsQuery, CreatorAnalyticsQueryVariables>;
+export const AvailableTimeSlotsDocument = gql`
+    query AvailableTimeSlots($productId: String!, $date: DateTime!) {
+  availableTimeSlots(productID: $productId, date: $date)
+}
+    `;
+
+/**
+ * __useAvailableTimeSlotsQuery__
+ *
+ * To run a query within a React component, call `useAvailableTimeSlotsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useAvailableTimeSlotsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useAvailableTimeSlotsQuery({
+ *   variables: {
+ *      productId: // value for 'productId'
+ *      date: // value for 'date'
+ *   },
+ * });
+ */
+export function useAvailableTimeSlotsQuery(baseOptions: Apollo.QueryHookOptions<AvailableTimeSlotsQuery, AvailableTimeSlotsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<AvailableTimeSlotsQuery, AvailableTimeSlotsQueryVariables>(AvailableTimeSlotsDocument, options);
+      }
+export function useAvailableTimeSlotsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AvailableTimeSlotsQuery, AvailableTimeSlotsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<AvailableTimeSlotsQuery, AvailableTimeSlotsQueryVariables>(AvailableTimeSlotsDocument, options);
+        }
+export type AvailableTimeSlotsQueryHookResult = ReturnType<typeof useAvailableTimeSlotsQuery>;
+export type AvailableTimeSlotsLazyQueryHookResult = ReturnType<typeof useAvailableTimeSlotsLazyQuery>;
+export type AvailableTimeSlotsQueryResult = Apollo.QueryResult<AvailableTimeSlotsQuery, AvailableTimeSlotsQueryVariables>;
 export const CreateAnswerDocument = gql`
     mutation CreateAnswer($input: CreateAnswerInput!) {
   createAnswer(input: $input) {

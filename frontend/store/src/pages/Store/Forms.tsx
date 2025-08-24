@@ -9,6 +9,8 @@ import { LinkForm } from './LinkForm'
 import MeetingForm2 from './ThemeTwo/MeetingForm'
 import * as motion from 'motion/react-client'
 import { useEffect, useRef, useState } from 'react'
+import { MeetingForm3 } from './themes/3/calendar/MeetingForm'
+import { MeetingForm4 } from './themes/4/calendar/MeetingForm'
 
 const Forms = () => {
   const { selectedProduct, setSelectedProduct } = useStoreState()
@@ -47,6 +49,8 @@ const Forms = () => {
   const renderMeetingForm = () => {
     if (themeId === 1) return <MeetingForm />
     if (themeId === 2) return <MeetingForm2 />
+    if (themeId === 3) return <MeetingForm3 />
+    if (themeId === 4) return <MeetingForm4 />
   }
 
   if (!selectedProduct) return null

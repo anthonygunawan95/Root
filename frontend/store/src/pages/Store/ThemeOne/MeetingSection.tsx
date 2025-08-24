@@ -14,7 +14,7 @@ import {
 import { useParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Store_Products } from '@/queries/generated/graphql'
-import { AvailableDate, useStoreState } from '@/state'
+import { AvailableDate, useAvailableTimeSlots, useStoreState } from '@/state'
 import { format, isAfter, parseISO, startOfDay } from 'date-fns'
 import { fromZonedTime } from 'date-fns-tz'
 import { tracker } from '@/utils/tracker'
@@ -34,6 +34,7 @@ const MeetingSection = ({ calendar }: Props) => {
     selectedMonth,
     setSelectedMonth,
     setAvailableDates,
+    timeSlotOptions,
   } = useStoreState()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const sectionRef = useRef<HTMLDivElement>(null)
@@ -48,7 +49,7 @@ const MeetingSection = ({ calendar }: Props) => {
               product_id: calendar.ID,
               product_name: calendar.name,
               product_type: calendar.type,
-              creator_slug: slug || ''
+              creator_slug: slug || '',
             })
             observer.unobserve(entry.target)
           }
@@ -140,14 +141,62 @@ const MeetingSection = ({ calendar }: Props) => {
     return dateMap
   }, [calendar.availability])
 
+  const { getSelectedDayAvailableTimeSlots } = useAvailableTimeSlots()
   useEffect(() => {
+    const setDefaultDate = async (
+      date: number,
+      month: number,
+      year: number
+    ) => {
+      var selectedDate = new Date(year, month, date)
+      var isoDate = format(selectedDate, 'yyyy-MM-dd') + 'T00:00:00'
+
+      while (true) {
+        const timeSlots = await getSelectedDayAvailableTimeSlots(
+          calendar.ID,
+          isoDate,
+          calendar.availability?.timezone ?? 'UTC'
+        )
+
+        // if timeslots is null/not available, then try next date
+        if (timeSlots) {
+          setSelectedMonth(format(selectedDate, 'MMMM'))
+          setSelectedDate(selectedDate.getDate())
+          break
+        }
+
+        // calculate the next date
+        selectedDate.setDate(selectedDate.getDate() + 1)
+        isoDate = format(selectedDate, 'yyyy-MM-dd') + 'T00:00:00'
+
+        // check if next date is after available dates
+        const nextDateMonth = format(selectedDate, 'MMMM')
+
+        // check if next date month is in the available dates
+        if (!availableDates[nextDateMonth]) {
+          break
+        }
+      }
+    }
+
     const months = Object.keys(availableDates)
     if (months.length > 0) {
       const firstMonth = months[0]
-      setSelectedMonth(firstMonth)
 
+      // convert 'August' to 8
+      const monthNumber = convertMonthToNumber(firstMonth)
+
+      // get the first date of the first month
       const firstDate = availableDates[firstMonth]?.dates?.[0]
-      if (firstDate) setSelectedDate(firstDate)
+
+      setDefaultDate(firstDate, monthNumber, new Date().getFullYear()) // TODO: what if next month is new year?
+
+      // const firstMonth = months[0]
+      // setSelectedMonth(firstMonth)
+
+      // const firstDate = availableDates[firstMonth]?.dates?.[0]
+      // console.log('timeSlotOptions', timeSlotOptions)
+      // if (firstDate) setSelectedDate(firstDate)
     }
 
     setAvailableDates(availableDates)

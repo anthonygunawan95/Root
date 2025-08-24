@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 
 import { Button, formatDateDDMMYYYY, Progress } from '@setia/ui'
 import { Store_Products } from '@/queries/generated/graphql'
+import { renderDescription } from '../utils'
 
 interface Props {
   fundraising: Store_Products
@@ -18,10 +19,13 @@ const formatIDR = (number: number) => {
 }
 
 const Fundraising = ({ fundraising }: Props) => {
+  console.log('fundraising: ', fundraising)
   const campaign = fundraising.campaign
+  console.log('campaign: ', campaign)
 
   const totalFund =
     campaign?.contributions?.reduce((acc, val) => acc + val.amount, 0) || 0
+  console.log('totalFund: ', totalFund)
 
   return (
     <div className="bg-[#282828] rounded-2xl overflow-hidden p-6">
@@ -29,7 +33,9 @@ const Fundraising = ({ fundraising }: Props) => {
         <div className="flex items-center mb-2">
           <h3 className="font-bold text-2xl">{fundraising.name}</h3>
         </div>
-        <p className="text-xs text-white/70 mb-4">{fundraising.description}</p>
+        <p className="text-xs text-white/70 mb-4">
+          {fundraising.shortDescription}
+        </p>
 
         <div className="flex justify-center">
           <img

@@ -1,5 +1,9 @@
-import { Profile_Social_Links } from '@/queries/generated/graphql'
+import {
+  Profile_Social_Links,
+  Store_Products,
+} from '@/queries/generated/graphql'
 import SocialIcon from './SocialIcon'
+import { RichTextRenderer } from '@setia/ui'
 
 export const renderSocialIcons = (social_links: Profile_Social_Links[]) => {
   if (social_links.length > 2) {
@@ -24,6 +28,11 @@ export const renderSocialIcons = (social_links: Profile_Social_Links[]) => {
       )
     }
 
+    // if there are less than 2 active social links, return the social icons
+    if (activeSocialLinks.length < 2) {
+      return socialIcons
+    }
+
     for (var i = socialIcons.length; i < 2; i++) {
       socialIcons.push(
         <SocialIcon
@@ -39,4 +48,16 @@ export const renderSocialIcons = (social_links: Profile_Social_Links[]) => {
 
     return socialIcons
   }
+}
+
+export const renderDescription = (product: Store_Products) => {
+  if (product.description) {
+    return <RichTextRenderer content={product.description} />
+  }
+
+  if (product.shortDescription) {
+    return product.shortDescription
+  }
+
+  return ''
 }
