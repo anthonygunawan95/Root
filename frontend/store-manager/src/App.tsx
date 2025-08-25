@@ -25,7 +25,7 @@ import CalendarBookingPage from './pages/CalendarBooking/CalendarBookingPage'
 import { ProjectEarningsPage } from './pages/Earnings/ProjectEarningsPage'
 import { WalletEarningsPage } from './pages/Earnings/WalletEarningsPage'
 import { PrivacyPolicy } from './pages/PrivacyPolicy/PrivacyPolicy'
-import TiptapPage from './pages/TiptapPage'
+
 export const App = () => {
   return (
     <ApolloProvider>
@@ -33,7 +33,6 @@ export const App = () => {
         <Routes>
           <Route path={ROUTES.SIGN_IN} element={<SignInPage />} />
           <Route path={ROUTES.PRIVACY_POLICY} element={<PrivacyPolicy />} />
-          <Route path={ROUTES.TIPTAP} element={<TiptapPage />} />
 
           {/** Authenticated Routes */}
           <Route element={<Layout />}>
