@@ -13,13 +13,13 @@ import {
   formatDateDDMMYYYY,
   Input,
   Progress,
+  RichTextRenderer,
   useToast,
 } from '@setia/ui'
 import { Store_Products } from '@/queries/generated/graphql'
 import { useFundraisingContributions } from '@/state/store/useFundraisingContributions'
 import { useTracking } from '@/state/analytics/useTracking'
 import { useStoreState } from '@/state'
-import { RichTextRenderer } from '@/components/RichTextRenderer'
 
 interface Props {
   fundraising: Store_Products

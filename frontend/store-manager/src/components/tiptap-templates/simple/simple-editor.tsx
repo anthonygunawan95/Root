@@ -16,6 +16,7 @@ import { Highlight } from '@tiptap/extension-highlight'
 import { Subscript } from '@tiptap/extension-subscript'
 import { Superscript } from '@tiptap/extension-superscript'
 import { Placeholder, Selection } from '@tiptap/extensions'
+import Underline from '@tiptap/extension-underline'
 
 // --- UI Primitives ---
 import { Button } from '@/components/tiptap-ui-primitive/button'
@@ -208,6 +209,7 @@ export function SimpleEditor({
   >('main')
   const toolbarRef = React.useRef<HTMLDivElement>(null)
 
+  //@ts-ignore
   const editor = useEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: false,
@@ -222,6 +224,7 @@ export function SimpleEditor({
       },
     },
     extensions: [
+      //@ts-ignore
       StarterKit.configure({
         horizontalRule: false,
         link: { openOnClick: false, enableClickSelection: true },
@@ -236,6 +239,7 @@ export function SimpleEditor({
       TaskItem.configure({ nested: true }),
       Highlight.configure({ multicolor: true }),
       Image,
+      Underline,
       Typography,
       Superscript,
       Subscript,

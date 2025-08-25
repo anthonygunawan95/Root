@@ -3,7 +3,7 @@ import {
   Store_Products,
 } from '@/queries/generated/graphql'
 import SocialIcon from './SocialIcon'
-import { RichTextRenderer } from '@/components/RichTextRenderer'
+import { RichTextRenderer } from '@setia/ui'
 
 export const renderSocialIcons = (social_links: Profile_Social_Links[]) => {
   if (social_links.length > 2) {
