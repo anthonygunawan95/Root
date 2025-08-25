@@ -69,7 +69,7 @@ export const FundraisingSection = () => {
         </h3>
 
         <img
-          src={fundraising.imageURL || '/placeholder.svg'}
+          src={fundraising.imageURLs[0] || '/placeholder.svg'}
           alt={fundraising.name}
           className="absolute inset-0 rounded-2xl w-full aspect-[0.743] object-cover"
         />

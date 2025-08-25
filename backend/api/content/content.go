@@ -6,9 +6,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"log/slog"
+	"mime/multipart"
 	"net/http"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -41,6 +44,9 @@ type DB interface {
 	CreatePayPerViewContent(ctx context.Context, content db.CreatePayPerViewContentParams) error
 	UpdatePayPerViewContent(ctx context.Context, content db.UpdatePayPerViewContentParams) error
 	UpdateProduct(ctx context.Context, product db.UpdateProductParams) (db.StoreProduct, error)
+
+	UpdateProductImageURLs(ctx context.Context, params db.UpdateProductImageURLsParams) error
+
 	UpdateUserAvatar(ctx context.Context, params db.UpdateUserAvatarParams) error
 }
 
@@ -120,10 +126,7 @@ func (c *Content) BuyProduct(ctx context.Context, userEmail string, productID st
 }
 
 func formatIDR(price int) string {
-	// Convert to string first
 	priceStr := strconv.Itoa(price)
-
-	// Add dots for every 3 digits from the right
 	var result string
 	for i := len(priceStr) - 1; i >= 0; i-- {
 		if (len(priceStr)-i-1)%3 == 0 && i != len(priceStr)-1 {
@@ -131,30 +134,42 @@ func formatIDR(price int) string {
 		}
 		result = string(priceStr[i]) + result
 	}
-
 	return fmt.Sprintf("Rp %s", result)
 }
 
-// Add these new types for the API
-type UploadResponse struct {
+// =========================
+// Upload API payload/response
+// =========================
+
+type MultiUploadResponse struct {
+	FileURLs []string `json:"fileUrls"`
+}
+
+type SingleUploadResponse struct {
 	FileURL string `json:"fileUrl"`
 }
+
+var (
+	maxPerFileBytes int64 = 5 << 20 // 5 MB each
+	allowedExt            = map[string]bool{".jpg": true, ".jpeg": true, ".png": true}
+)
 
 type ErrorResponse struct {
 	Error string `json:"error"`
 }
 
-// Add this new method to handle file uploads
+// =========================
+// Single-file (PPV content) upload (kept as-is)
+// =========================
+
 func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
 	// TODO: Check Authorization header
 
-	// Only allow POST method
 	if r.Method != http.MethodPost {
 		writeJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	// Get product ID from form
 	productID := r.FormValue("productID")
 	log.Println("productID", productID)
 	if productID == "" {
@@ -162,7 +177,6 @@ func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Get user ID from Authorization header
 	userID := r.FormValue("userID")
 	if userID == "" {
 		writeJSONError(w, "Bearer token cannot be empty", http.StatusUnauthorized)
@@ -172,8 +186,7 @@ func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
 	// 10 MB limit
 	r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
 
-	err := r.ParseMultipartForm(10 << 20)
-	if err != nil {
+	if err := r.ParseMultipartForm(10 << 20); err != nil {
 		if errors.Is(err, http.ErrMissingFile) {
 			writeJSONError(w, "No file uploaded", http.StatusBadRequest)
 			return
@@ -182,7 +195,6 @@ func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// file
 	file, fileHeader, err := r.FormFile("file")
 	if err != nil {
 		writeJSONError(w, "Error retrieving file", http.StatusBadRequest)
@@ -190,11 +202,8 @@ func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
 	}
 	defer file.Close()
 
-	// Get original file name
-	originalFileName := fileHeader.Filename
-	originalFileName = strings.Replace(originalFileName, " ", "%20", -1)
+	originalFileName := strings.Replace(fileHeader.Filename, " ", "%20", -1)
 
-	// Use the existing Upload method
 	fileURL, err := c.Upload(r.Context(), userID, productID, file, originalFileName)
 	if err != nil {
 		c.logger.Error("failed to upload file", "error", err)
@@ -203,13 +212,13 @@ func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Println("fileURL", fileURL)
 
-	// Return success response
-	writeJSON(w, UploadResponse{
-		FileURL: fileURL,
-	}, http.StatusOK)
+	writeJSON(w, SingleUploadResponse{FileURL: fileURL}, http.StatusOK)
 }
 
-// JWKCache caches JWK for better performance
+// =========================
+// Clerk JWK cache (unchanged)
+// =========================
+
 type JWKCache struct {
 	keySet   jwk.Set
 	expiry   time.Time
@@ -217,7 +226,6 @@ type JWKCache struct {
 	duration time.Duration
 }
 
-// ClerkClaims extends jwt.RegisteredClaims with Clerk-specific fields
 type ClerkClaims struct {
 	jwt.RegisteredClaims
 	Azp           string   `json:"azp,omitempty"`
@@ -232,12 +240,11 @@ type ClerkClaims struct {
 	UserID        string   `json:"sub,omitempty"`
 }
 
-// GetKey gets the RSA public key from JWK
 func (c *JWKCache) GetKey(kid string) (*rsa.PublicKey, error) {
 	log.Println("GetKey", kid)
 	log.Println("c.keyset", c.keySet)
 	log.Println("c.expiry", c.expiry)
-	// Refresh the key set if needed
+
 	if c.keySet == nil || time.Now().After(c.expiry) {
 		keySet, err := jwk.Fetch(context.Background(), c.jwksURL)
 		if err != nil {
@@ -249,20 +256,19 @@ func (c *JWKCache) GetKey(kid string) (*rsa.PublicKey, error) {
 		c.expiry = time.Now().Add(c.duration)
 	}
 	log.Println("c.keySet", c.keySet)
-	// Get the key with the matching kid
+
 	key, found := c.keySet.LookupKeyID(kid)
 	if !found {
 		return nil, fmt.Errorf("key with ID %q not found", kid)
 	}
 	log.Println("key", key)
 
-	// Get the raw key
 	var rawKey interface{}
 	if err := key.Raw(&rawKey); err != nil {
 		return nil, err
 	}
 	log.Println("rawKey", rawKey)
-	// Convert to RSA public key
+
 	rsaKey, ok := rawKey.(*rsa.PublicKey)
 	if !ok {
 		return nil, fmt.Errorf("key is not an RSA public key")
@@ -272,85 +278,236 @@ func (c *JWKCache) GetKey(kid string) (*rsa.PublicKey, error) {
 	return rsaKey, nil
 }
 
-func (c *Content) HandleUploadImage(w http.ResponseWriter, r *http.Request) {
-	// TODO: Check Authorization header
+// =========================
+// Multi-image upload (Option B manifest)
+// Replaces the previous single-image product endpoint
+// FE: POST /api/images/upload with: productID, userID, manifest JSON, and file parts keyed by manifest
+// =========================
 
-	// Only allow POST method
+type manifestItem struct {
+	Kind  string `json:"kind"`            // "file" | "url"
+	Key   string `json:"key,omitempty"`   // when kind === "file"
+	Value string `json:"value,omitempty"` // when kind === "url"
+}
+type manifestPayload struct {
+	Items []manifestItem `json:"items"`
+}
+
+func (c *Content) HandleUploadImage(w http.ResponseWriter, r *http.Request) {
+	// TODO: Check Authorization header (derive userID from JWT instead of form when ready)
+
 	if r.Method != http.MethodPost {
 		writeJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	// Get product ID from form
-	productID := r.FormValue("productID")
+	productID := strings.TrimSpace(r.FormValue("productID"))
 	if productID == "" {
 		writeJSONError(w, "Product ID is required", http.StatusBadRequest)
 		return
 	}
 
-	// Get user ID from Authorization header
-	userID := r.FormValue("userID")
+	userID := strings.TrimSpace(r.FormValue("userID"))
 	if userID == "" {
 		writeJSONError(w, "Bearer token cannot be empty", http.StatusUnauthorized)
 		return
 	}
 
-	// 5 MB limit
-	r.Body = http.MaxBytesReader(w, r.Body, 5<<20)
+	// Larger cap for multiple images (e.g., 20MB total)
+	const maxBytes = 20 << 20
+	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
 
-	err := r.ParseMultipartForm(5 << 20)
-	if err != nil {
+	if err := r.ParseMultipartForm(maxBytes); err != nil {
 		if errors.Is(err, http.ErrMissingFile) {
-			writeJSONError(w, "No file uploaded", http.StatusBadRequest)
+			// It's fine to have no files if the manifest is empty,
+			// so don't fail here solely for missing files.
+			// We'll continue and let the manifest logic handle it.
+		} else {
+			writeJSONError(w, "Payload too large (max 20MB)", http.StatusRequestEntityTooLarge)
 			return
 		}
-		writeJSONError(w, "File too large. Maximum size is 10MB", http.StatusRequestEntityTooLarge)
+	}
+
+	manifestStr := r.FormValue("manifest")
+	if strings.TrimSpace(manifestStr) == "" {
+		writeJSONError(w, "manifest is required", http.StatusBadRequest)
 		return
 	}
 
-	file, _, err := r.FormFile("file")
+	var mf manifestPayload
+	if err := json.Unmarshal([]byte(manifestStr), &mf); err != nil {
+		writeJSONError(w, "invalid manifest JSON", http.StatusBadRequest)
+		return
+	}
+
+	ctx := r.Context()
+
+	// Authorization: ensure user owns the product
+	product, err := c.db.GetProduct(ctx, dbtype.New(productID).UUID())
 	if err != nil {
-		writeJSONError(w, "Error retrieving file", http.StatusBadRequest)
+		c.logger.Error("failed to get product", "error", err)
+		writeJSONError(w, "failed to load product", http.StatusNotFound)
 		return
 	}
-	defer file.Close()
-
-	// Use the existing Upload method
-	fileURL, err := c.UploadImage(r.Context(), userID, productID, file)
+	store, err := c.db.GetStoreByID(ctx, product.StoreID)
 	if err != nil {
-		c.logger.Error("failed to upload file", "error", err)
-		writeJSONError(w, "Failed to upload file", http.StatusInternalServerError)
+		c.logger.Error("failed to get store", "error", err)
+		writeJSONError(w, "failed to load store", http.StatusInternalServerError)
 		return
 	}
-	log.Println("fileURL", fileURL)
+	if store.CreatorID != userID {
+		writeJSONError(w, "unauthorized", http.StatusForbidden)
+		return
+	}
 
-	// Return success response
-	writeJSON(w, UploadResponse{
-		FileURL: fileURL,
-	}, http.StatusOK)
+	// If manifest is intentionally empty, clear all product images
+	if len(mf.Items) == 0 {
+		if err := c.db.UpdateProductImageURLs(ctx, db.UpdateProductImageURLsParams{
+			ID:        dbtype.New(productID).UUID(),
+			ImageURLs: []string{},
+		}); err != nil {
+			c.logger.Error("failed to clear image urls", "error", err)
+			writeJSONError(w, "failed to update product images", http.StatusInternalServerError)
+			return
+		}
+		writeJSON(w, MultiUploadResponse{FileURLs: []string{}}, http.StatusOK)
+		return
+	}
+
+	// Collect file parts into a map for quick lookup
+	filePartMap := map[string]*multipart.FileHeader{}
+	if r.MultipartForm != nil {
+		for key, headers := range r.MultipartForm.File {
+			if len(headers) > 0 {
+				filePartMap[key] = headers[0]
+			}
+		}
+	}
+
+	finalURLs := make([]string, 0, len(mf.Items))
+
+	// Process items in the exact order of the manifest
+	for i, it := range mf.Items {
+		switch it.Kind {
+		case "url":
+			val := strings.TrimSpace(it.Value)
+			if val == "" {
+				writeJSONError(w, fmt.Sprintf("manifest: empty url at index %d", i), http.StatusBadRequest)
+				return
+			}
+			finalURLs = append(finalURLs, val)
+
+		case "file":
+			if it.Key == "" {
+				writeJSONError(w, fmt.Sprintf("manifest: missing file key at index %d", i), http.StatusBadRequest)
+				return
+			}
+			fh, ok := filePartMap[it.Key]
+			if !ok {
+				writeJSONError(w, fmt.Sprintf("manifest: no file part for key %q", it.Key), http.StatusBadRequest)
+				return
+			}
+			if fh.Size > maxPerFileBytes {
+				writeJSONError(w, fmt.Sprintf("file %q too large (max %d bytes)", fh.Filename, maxPerFileBytes), http.StatusRequestEntityTooLarge)
+				return
+			}
+
+			ext := strings.ToLower(filepath.Ext(fh.Filename))
+			if ext == "" {
+				ext = ".jpg"
+			}
+			if !allowedExt[ext] {
+				writeJSONError(w, fmt.Sprintf("file %q has unsupported extension %q", fh.Filename, ext), http.StatusBadRequest)
+				return
+			}
+
+			file, err := fh.Open()
+			if err != nil {
+				writeJSONError(w, "failed to open uploaded file", http.StatusBadRequest)
+				return
+			}
+			defer file.Close()
+
+			// Index is 1-based for the deterministic key (/1, /2, /3, ...)
+			url, err := c.uploadAtIndex(ctx, userID, productID, i+1, ext, file)
+			if err != nil {
+				c.logger.Error("failed to upload image", "index", i+1, "error", err)
+				writeJSONError(w, "failed to upload image", http.StatusInternalServerError)
+				return
+			}
+			finalURLs = append(finalURLs, url)
+
+		default:
+			writeJSONError(w, fmt.Sprintf("manifest: invalid kind %q at index %d", it.Kind, i), http.StatusBadRequest)
+			return
+		}
+	}
+
+	// Persist final ordered URLs in one statement
+	if err := c.db.UpdateProductImageURLs(ctx, db.UpdateProductImageURLsParams{
+		ID:        dbtype.New(productID).UUID(),
+		ImageURLs: finalURLs,
+	}); err != nil {
+		c.logger.Error("failed to update image urls", "error", err)
+		writeJSONError(w, "failed to update product images", http.StatusInternalServerError)
+		return
+	}
+
+	// Success response
+	writeJSON(w, MultiUploadResponse{FileURLs: finalURLs}, http.StatusOK)
 }
+
+// uploadAtIndex writes the blob to a deterministic key:
+//
+//	images/<creatorID>/<productID>/<index><ext>
+//
+// Passing an io.Reader keeps R2 memory usage low.
+func (c *Content) uploadAtIndex(
+	ctx context.Context,
+	creatorID, productID string,
+	index int,
+	ext string,
+	r io.Reader,
+) (string, error) {
+	logger := c.logger.With(
+		"creatorID", creatorID,
+		"productID", productID,
+		"index", index,
+	)
+
+	defer logger.Info("upload image at index")
+
+	key := fmt.Sprintf("images/%s/%s/%d%s", creatorID, productID, index, ext)
+
+	url, err := c.r2client.Upload(ctx, key, r)
+	if err != nil {
+		logger.Error("failed to upload to R2", "error", err)
+		return "", err
+	}
+	return url, nil
+}
+
+// =========================
+// Avatar & PPV upload helpers (unchanged logic)
+// =========================
 
 func (c *Content) HandleUploadAvatar(w http.ResponseWriter, r *http.Request) {
 	// TODO: Check Authorization header
 
-	// Only allow POST method
 	if r.Method != http.MethodPost {
 		writeJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	// Get user ID from Authorization header
 	userID := r.FormValue("userID")
 	if userID == "" {
 		writeJSONError(w, "Bearer token cannot be empty", http.StatusUnauthorized)
 		return
 	}
 
-	// 5 MB limit
 	r.Body = http.MaxBytesReader(w, r.Body, 5<<20)
 
-	err := r.ParseMultipartForm(5 << 20)
-	if err != nil {
+	if err := r.ParseMultipartForm(5 << 20); err != nil {
 		if errors.Is(err, http.ErrMissingFile) {
 			writeJSONError(w, "No file uploaded", http.StatusBadRequest)
 			return
@@ -366,7 +523,6 @@ func (c *Content) HandleUploadAvatar(w http.ResponseWriter, r *http.Request) {
 	}
 	defer file.Close()
 
-	// Use the existing Upload method
 	fileURL, err := c.UploadAvatarImage(r.Context(), userID, file)
 	if err != nil {
 		c.logger.Error("failed to upload file", "error", err)
@@ -375,22 +531,23 @@ func (c *Content) HandleUploadAvatar(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Println("fileURL", fileURL)
 
-	// Return success response
-	writeJSON(w, UploadResponse{
-		FileURL: fileURL,
-	}, http.StatusOK)
+	writeJSON(w, SingleUploadResponse{FileURL: fileURL}, http.StatusOK)
 }
 
-// Helper functions for JSON responses
+// JSON helpers
 func writeJSON(w http.ResponseWriter, data interface{}, status int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(data)
+	_ = json.NewEncoder(w).Encode(data)
 }
 
 func writeJSONError(w http.ResponseWriter, message string, status int) {
 	writeJSON(w, ErrorResponse{Error: message}, status)
 }
+
+// =========================
+// Existing PPV content uploaders (unchanged)
+// =========================
 
 func (c *Content) Upload(ctx context.Context, creatorID string, productID string, content any, filename string) (string, error) {
 	logger := c.logger.With("creatorID", creatorID, "productID", productID)
@@ -459,6 +616,7 @@ func (c *Content) Upload(ctx context.Context, creatorID string, productID string
 	return fileURL, nil
 }
 
+// (Kept for backward-compat uses; not used by the new multi-image route)
 func (c *Content) UploadImage(ctx context.Context, creatorID string, productID string, content any) (string, error) {
 	logger := c.logger.With("creatorID", creatorID, "productID", productID)
 
@@ -491,7 +649,7 @@ func (c *Content) UploadImage(ctx context.Context, creatorID string, productID s
 
 	log.Println("Uploaded to R2")
 
-	// update product
+	// update product (legacy single image)
 	_, err = c.db.UpdateProduct(ctx, db.UpdateProductParams{
 		ID:               dbtype.New(productID).UUID(),
 		Name:             product.Name,
@@ -504,7 +662,6 @@ func (c *Content) UploadImage(ctx context.Context, creatorID string, productID s
 		Status:           product.Status,
 		CtaEnabled:       product.CtaEnabled,
 		CtaText:          product.CtaText,
-		ImageURL:         dbtype.New(fileURL).Text(),
 	})
 	if err != nil {
 		logger.Error("failed to update product", "error", err)

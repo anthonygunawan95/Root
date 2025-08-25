@@ -262,9 +262,7 @@ func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, 
 	if metadata != nil {
 		params.Metadata = metadata
 	}
-	if imageURL != nil {
-		params.ImageURL = dbtype.New(*imageURL).Text()
-	}
+
 	if db.ProductStatus(productStatus) == db.ProductStatusActive {
 		params.PublishedAt = dbtype.New(time.Now()).Timestamptz()
 	}
@@ -335,9 +333,6 @@ func (s *Store) UpdateProduct(ctx context.Context, userID string, input model.Up
 	}
 	if input.Discount != nil {
 		params.Discount = dbtype.New(*input.Discount).Numeric()
-	}
-	if input.ImageURL != nil {
-		params.ImageURL = dbtype.New(*input.ImageURL).Text()
 	}
 	if input.Status != nil {
 		params.Status = db.ProductStatus(*input.Status)
@@ -739,18 +734,12 @@ func (s *Store) CreateFundraisingCampaign(ctx context.Context, input model.Creat
 		parsedDeadline = &date
 	}
 
-	var imageURL string
-	if input.ImageURL != nil {
-		imageURL = *input.ImageURL
-	}
-
 	// Prepare DB params
 	params := db.CreateFundraisingCampaignParams{
 		Title:     input.Title,
 		ProductID: dbtype.New(productID).UUID(),
 		CreatorID: userID,
 		Amount:    int64(input.GoalAmount),
-		ImageURL:  dbtype.New(imageURL).Text(),
 		Status:    db.FundraisingStatus(input.Status),
 	}
 
@@ -783,9 +772,6 @@ func (s *Store) UpdateFundraisingCampaign(ctx context.Context, input model.Updat
 
 	if input.GoalAmount != nil {
 		params.Amount = int64(*input.GoalAmount)
-	}
-	if input.ImageURL != nil {
-		params.ImageURL = dbtype.New(*input.ImageURL).Text()
 	}
 	if input.Status != nil {
 		params.Status = db.FundraisingStatus(*input.Status)

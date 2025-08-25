@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
 import { renderDescription } from './utils'
+import ImageCarousel from './ImageCarousel'
 
 interface QnAForm {
   email: string
@@ -128,11 +129,11 @@ export const QnAForm = () => {
         className="relative rounded-t-3xl overflow-y-auto max-h-[calc(90dvh)] w-full p-0"
       >
         {/** image  */}
-        <img
-          src={selectedProduct.imageURL || '/placeholder.svg'}
-          alt={selectedProduct.name}
-          className="w-full aspect-[1] object-cover rounded-t-3xl p-0"
+        <ImageCarousel
+          images={selectedProduct.imageURLs}
+          name={selectedProduct.name}
         />
+
         {/** header */}
         <div className="p-4 pb-0 flex flex-col gap-1">
           <p className="text-base text-black-700 font-bold">

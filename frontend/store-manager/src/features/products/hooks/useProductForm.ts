@@ -46,6 +46,7 @@ export default function useProductForm({
       ctaText: '',
       type: undefined,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      imageURLs: [],
     },
   })
 
@@ -59,7 +60,7 @@ export default function useProductForm({
       form.setValue('status', productData.status)
       form.setValue('ctaText', productData.ctaText || '')
       form.setValue('type', productData.type)
-      form.setValue('imageURL', productData.imageURL || '')
+      form.setValue('imageURLs', productData.imageURLs || [])
       form.setValue('ID', productData.ID)
 
       if (productData.type === ProductType.Calendar) {
@@ -99,7 +100,7 @@ export default function useProductForm({
   const { createProduct } = useCreateProduct()
   const { updateProduct } = useUpdateProduct()
   const { deleteProduct } = useDeleteProduct()
-  const { uploadImage, uploadPayPerViewContentFile } = useUploadImage()
+  const { uploadImages, uploadPayPerViewContentFile } = useUploadImage()
   const { createCalendarProduct, updateCalendarProduct } =
     useCalendarAvailability()
   const { createFundraisingProduct, updateFundraisingProduct } =
@@ -132,7 +133,6 @@ export default function useProductForm({
         discount: parseInt(data.discount),
         type: data.type as ProductType,
         status: status as ProductStatus,
-        imageURL: data.imageURL instanceof File ? undefined : data.imageURL,
         ctaText: data.ctaText,
         ctaEnabled: true,
         index: 0,
@@ -246,9 +246,12 @@ export default function useProductForm({
         )
       }
 
-      if (data.imageURL && data.imageURL instanceof File) {
-        const result = await uploadImage(data.imageURL, response.id)
-        data.imageURL = result
+      // ----- Upload any new Files + existing URLs together to preserve FE order -----
+      // We do this AFTER we have productID (keeps your /1.. /5 path pattern)
+      if (Array.isArray(data.imageURLs)) {
+        const finalUrls = await uploadImages(data.imageURLs, response.id)
+        // keep local form state in sync (optional)
+        if (finalUrls?.length) form.setValue('imageURLs', finalUrls as any)
       }
 
       if (data.type === ProductType.Content && data.file instanceof File) {

@@ -2,7 +2,7 @@ fragment ProductFields on store_products {
   ID
   shortDescription
   description
-  imageURL
+  imageURLs
   status
   name
   price
@@ -38,7 +38,6 @@ fragment ProductFields on store_products {
     createdAt
     creatorID
     deadline
-    imageURL
     productID
     title
     updatedAt

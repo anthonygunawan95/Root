@@ -42,37 +42,42 @@ export const useUploadImage = () => {
     }
   }
 
-  const uploadImage = async (file: File, productID: string) => {
+  // accepts a mix of Files (to upload) and existing URLs (string)
+  // returns the final array of URLs (existing + newly uploaded) in the stored order
+  const uploadImages = async (items: (File | string)[], productID: string) => {
     try {
+      setLoading(true)
       const formData = new FormData()
-      formData.append('file', file)
       formData.append('productID', productID)
       formData.append('userID', userID || '')
 
-      const response = await fetch(`${BACKEND_URL}/api/images/upload`, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-        // The auth header will be added by your API client automatically
-      })
+      const manifest: Array<
+        { kind: 'url'; value: string } | { kind: 'file'; key: string }
+      > = []
 
-      if (!response.ok) {
-        const errorData = await response.json()
-        console.error('Upload failed:', errorData.error)
-        // Optionally show error to user
-        return
+      let fileIdx = 0
+      for (const it of items) {
+        if (it instanceof File) {
+          const key = `file-${fileIdx++}`
+          manifest.push({ kind: 'file', key })
+          formData.append(key, it) // attach the blob under its key
+        } else {
+          manifest.push({ kind: 'url', value: it })
+        }
       }
 
-      const data = await response.json()
-      console.log('Upload successful:', data.fileUrl)
-      // Optionally update UI with new file URL
-      setLoading(false)
-      return data.fileUrl
-    } catch (error) {
-      console.error('Upload error:', error)
-      // Optionally show error to user
+      formData.append('manifest', JSON.stringify({ items: manifest }))
+
+      const res = await fetch(`${BACKEND_URL}/api/images/upload`, {
+        method: 'POST',
+        body: formData,
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      if (!res.ok) return
+
+      const data: { fileUrls: string[] } = await res.json()
+      return data.fileUrls
+    } finally {
       setLoading(false)
     }
   }
@@ -120,7 +125,7 @@ export const useUploadImage = () => {
   return {
     loading,
     uploadProfilePicture,
-    uploadImage,
+    uploadImages,
     uploadPayPerViewContentFile,
   }
 }

@@ -2,7 +2,7 @@ fragment ProductView on ProductView {
   product {
     id
     name
-    imageURL
+    imageURLs
     type
   }
   views

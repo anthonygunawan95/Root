@@ -39,7 +39,6 @@ select_permissions:
         - createdAt
         - creatorID
         - deadline
-        - imageURL
         - productID
         - title
         - updatedAt
@@ -52,7 +51,6 @@ select_permissions:
         - createdAt
         - creatorID
         - deadline
-        - imageURL
         - productID
         - status
         - title

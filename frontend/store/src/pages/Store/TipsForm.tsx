@@ -24,6 +24,7 @@ import { useParams } from 'react-router-dom'
 import CurrencyField from '@/components/CurrencyField'
 import { set } from 'date-fns'
 import { renderDescription } from './utils'
+import ImageCarousel from './ImageCarousel'
 
 interface FormErrors {
   email: string | null
@@ -124,10 +125,9 @@ export const TipsForm = () => {
 
       <div ref={formRef} className="relative overflow-y-auto p-4 w-full">
         {/** image  */}
-        <img
-          src={selectedProduct.imageURL || '/placeholder.svg'}
-          alt={selectedProduct.name}
-          className="w-full aspect-[1] object-cover rounded-t-3xl"
+        <ImageCarousel
+          images={selectedProduct.imageURLs}
+          name={selectedProduct.name}
         />
 
         {/** header */}

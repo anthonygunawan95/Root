@@ -214,7 +214,7 @@ export const productFormSchema = z
   .object({
     ID: z.string().optional(),
     name: z.string(),
-    imageURL: z.any(),
+    imageURLs: z.array(z.any()),
     storeID: z.string(),
     ctaEnabled: z.boolean(),
     shortDescription: z.string(),
@@ -350,24 +350,24 @@ export const productFormSchema = z
       }
     }
 
-    // imageURL (cover image)
-    if (data.imageURL instanceof File) {
-      const validImageTypes = ['image/png', 'image/jpg', 'image/jpeg']
-      if (!validImageTypes.includes(data.imageURL.type)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Image must be PNG, JPG, or JPEG',
-          path: ['imageURL'],
-        })
-      }
-      if (data.imageURL.size > 5 * 1024 * 1024) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Image size must be less than 5MB',
-          path: ['imageURL'],
-        })
-      }
-    }
+    // // imageURL (cover image)
+    // if (data.imageURL instanceof File) {
+    //   const validImageTypes = ['image/png', 'image/jpg', 'image/jpeg']
+    //   if (!validImageTypes.includes(data.imageURL.type)) {
+    //     ctx.addIssue({
+    //       code: z.ZodIssueCode.custom,
+    //       message: 'Image must be PNG, JPG, or JPEG',
+    //       path: ['imageURL'],
+    //     })
+    //   }
+    //   if (data.imageURL.size > 5 * 1024 * 1024) {
+    //     ctx.addIssue({
+    //       code: z.ZodIssueCode.custom,
+    //       message: 'Image size must be less than 5MB',
+    //       path: ['imageURL'],
+    //     })
+    //   }
+    // }
 
     // calendar
     if (data.type === ProductType.Calendar) {

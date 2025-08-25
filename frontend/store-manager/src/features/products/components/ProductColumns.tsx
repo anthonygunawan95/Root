@@ -15,11 +15,11 @@ export const productColumns: ColumnDef<Store_Products>[] = [
     accessorKey: 'product',
     header: 'Product',
     cell: ({ row }) => {
-      const { imageURL, name, type } = row.original
+      const { imageURLs, name, type } = row.original
       return (
         <div className="flex items-center gap-3">
           <img
-            src={withTimestamp(imageURL || '') || '/placeholder.svg'}
+            src={withTimestamp(imageURLs[0] || '') || '/placeholder.svg'}
             alt={name}
             className="rounded-lg object-cover w-10 min-w-10 min-h-10 h-10"
           />

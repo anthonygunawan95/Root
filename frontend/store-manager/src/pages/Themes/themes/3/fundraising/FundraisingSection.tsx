@@ -30,7 +30,7 @@ export const FundraisingSection = () => {
       </div>
       <div className="flex gap-4 mb-6">
         <img
-          src={fundraising.imageURL || '/placeholder.svg'}
+          src={fundraising.imageURLs[0] || '/placeholder.svg'}
           alt={fundraising.name}
           className="rounded-2xl w-24 aspect-square object-cover"
         />

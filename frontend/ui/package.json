@@ -73,6 +73,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.0",
     "date-fns": "^4.1.0",
+    "embla-carousel-react": "^8.6.0",
     "jsbarcode": "^3.11.6",
     "lucide-react": "^0.302.0",
     "react": "^18.2.0",

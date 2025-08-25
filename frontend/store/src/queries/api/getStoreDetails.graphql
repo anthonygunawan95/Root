@@ -3,7 +3,7 @@ query storeDetails($slug: String_comparison_exp!) {
     products {
       shortDescription
       description
-      imageURL
+      imageURLs
       status
       name
       price
@@ -28,7 +28,6 @@ query storeDetails($slug: String_comparison_exp!) {
         createdAt
         creatorID
         deadline
-        imageURL
         productID
         title
         updatedAt

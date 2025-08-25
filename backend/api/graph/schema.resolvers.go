@@ -1150,7 +1150,6 @@ func (r *queryResolver) CreatorFundraisingCampaigns(ctx context.Context) ([]*mod
 			Title:         c.Title,
 			GoalAmount:    float64(c.Amount),
 			Deadline:      deadline,
-			ImageURL:      &c.ImageURL.String,
 			ProductID:     UUIDToString(c.ProductID),
 			CreatedAt:     TimestampToString(c.CreatedAt),
 			UpdatedAt:     TimestampToString(c.UpdatedAt),
@@ -1403,10 +1402,10 @@ func (r *queryResolver) ProductViews(ctx context.Context, period int) ([]*model.
 	productsModel := make([]*model.Product, 0)
 	for _, v := range products {
 		productsModel = append(productsModel, &model.Product{
-			ID:       UUIDToString(v.ID),
-			Name:     v.Name,
-			ImageURL: &v.ImageURL.String,
-			Type:     model.ProductType(v.Type.ProductType),
+			ID:        UUIDToString(v.ID),
+			Name:      v.Name,
+			ImageURLs: v.ImageURLs,
+			Type:      model.ProductType(v.Type.ProductType),
 		})
 	}
 
@@ -1484,10 +1483,10 @@ func (r *queryResolver) Orders(ctx context.Context, period int) ([]*model.Order,
 	productsMap := make(map[string]*model.Product)
 	for _, v := range products {
 		productsMap[UUIDToString(v.ID)] = &model.Product{
-			ID:       UUIDToString(v.ID),
-			Name:     v.Name,
-			ImageURL: &v.ImageURL.String,
-			Type:     model.ProductType(v.Type.ProductType),
+			ID:        UUIDToString(v.ID),
+			Name:      v.Name,
+			ImageURLs: v.ImageURLs,
+			Type:      model.ProductType(v.Type.ProductType),
 		}
 	}
 
@@ -1508,10 +1507,10 @@ func (r *queryResolver) Orders(ctx context.Context, period int) ([]*model.Order,
 		ordersModel = append(ordersModel, &model.Order{
 			ID: UUIDToString(v.ID),
 			Product: &model.Product{
-				ID:       UUIDToString(v.ProductID),
-				Name:     productsMap[UUIDToString(v.ProductID)].Name,
-				ImageURL: productsMap[UUIDToString(v.ProductID)].ImageURL,
-				Type:     productsMap[UUIDToString(v.ProductID)].Type,
+				ID:        UUIDToString(v.ProductID),
+				Name:      productsMap[UUIDToString(v.ProductID)].Name,
+				ImageURLs: productsMap[UUIDToString(v.ProductID)].ImageURLs,
+				Type:      productsMap[UUIDToString(v.ProductID)].Type,
 			},
 			Amount:      int(amt.Int64),
 			CreatedAt:   TimestampToString(v.CreatedAt),

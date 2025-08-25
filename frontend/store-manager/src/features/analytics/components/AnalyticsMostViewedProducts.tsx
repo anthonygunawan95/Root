@@ -23,9 +23,9 @@ export const AnalyticsMostViewedProducts = () => {
         header: 'Product',
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            {row.original.product.imageURL && (
+            {row.original.product.imageURLs.length > 0 && (
               <img
-                src={row.original.product.imageURL}
+                src={row.original.product.imageURLs[0]}
                 alt={row.original.product.name}
                 className="w-10 h-10 rounded-lg object-cover bg-gray-200"
               />

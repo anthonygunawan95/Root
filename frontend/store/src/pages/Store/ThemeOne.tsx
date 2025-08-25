@@ -39,7 +39,7 @@ const ProductCard = ({
   creatorSlug: string
 }) => {
   const { setSelectedProduct } = useStoreState()
-  const { imageURL, name, shortDescription, ctaText } = product
+  const { imageURLs, name, shortDescription, ctaText } = product
   const cardRef = useRef<HTMLDivElement>(null)
   const [hasBeenViewed, setHasBeenViewed] = useState(false)
 
@@ -93,7 +93,7 @@ const ProductCard = ({
     >
       <div className="flex">
         <img
-          src={imageURL || '/placeholder.svg'}
+          src={imageURLs[0] || '/placeholder.svg'}
           alt={name}
           className="!w-24 min-w-24 h-24 aspect-square object-cover rounded-lg mt-0.5"
         />

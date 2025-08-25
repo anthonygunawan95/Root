@@ -39,7 +39,7 @@ const Fundraising = ({ fundraising }: Props) => {
 
         <div className="flex justify-center">
           <img
-            src={fundraising.imageURL || '/placeholder.svg'}
+            src={fundraising.imageURLs[0] || '/placeholder.svg'}
             alt={fundraising.name}
             className="w-full object-cover rounded-xl max-h-[240px]"
           />
