@@ -126,6 +126,7 @@ func (q *Queries) DeleteBankAccount(ctx context.Context, id pgtype.UUID) error {
 const getAllPaymentOrders = `-- name: GetAllPaymentOrders :many
 SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail" FROM payments.orders
 WHERE "creatorID" = $1
+ORDER BY "createdAt" DESC
 `
 
 func (q *Queries) GetAllPaymentOrders(ctx context.Context, creatorid string) ([]PaymentsOrder, error) {
@@ -162,6 +163,7 @@ func (q *Queries) GetAllPaymentOrders(ctx context.Context, creatorid string) ([]
 const getAllPaymentWithdrawals = `-- name: GetAllPaymentWithdrawals :many
 SELECT "ID", amount, status, "createdAt", "userID", "bankAccountID" FROM payments.withdrawals
 WHERE "userID" = $1
+ORDER BY "createdAt" DESC
 `
 
 func (q *Queries) GetAllPaymentWithdrawals(ctx context.Context, userid pgtype.Text) ([]PaymentsWithdrawal, error) {
@@ -247,6 +249,7 @@ SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDe
 WHERE "creatorID" = $1
 AND "createdAt" >= $2
 AND "createdAt" <= $3
+ORDER BY "createdAt" DESC
 `
 
 type GetPaymentOrdersParams struct {
@@ -291,6 +294,7 @@ SELECT "ID", amount, status, "createdAt", "userID", "bankAccountID" FROM payment
 WHERE "userID" = $1
 AND "createdAt" >= $2
 AND "createdAt" <= $3
+ORDER BY "createdAt" DESC
 `
 
 type GetPaymentWithdrawalsParams struct {

@@ -3,8 +3,10 @@ package auth
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log"
+	"math/rand"
 	"net/http"
 	"strings"
 
@@ -24,6 +26,7 @@ type DB interface {
 	CreateServiceFee(ctx context.Context, params db.CreateServiceFeeParams) error
 	CreateUserProfile(ctx context.Context, params db.CreateUserProfileParams) error
 	GetUserProfileByUsername(ctx context.Context, username dbtype.Text) (db.ProfileUserProfile, error)
+	CreateReferrer(ctx context.Context, params db.CreateReferrerParams) (db.ReferralsReferrer, error)
 }
 
 type Middleware struct {
@@ -105,7 +108,7 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 		log.Printf("\n\nFailed to create IG social link: %v\n\n", err)
 	}
 
-	// create IG entry
+	// create linkedin entry
 	err = a.db.CreateSocialLink(r.Context(), db.CreateSocialLinkParams{
 		UserID:   event.Data.ID,
 		Platform: "linkedin",
@@ -182,6 +185,44 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 		log.Printf("\n\nFailed to create Personal Website 3 social link: %v\n\n", err)
 	}
 
+	// generate randomized code based on user name
+	suffixNumber := rand.Intn(9999) + 1 // generate random number between 1 - 9999
+
+	// pad suffix number with 0s
+	suffixNumberStr := fmt.Sprintf("%04d", suffixNumber)
+
+	// prefix with first 3 letters of first name
+	referrerCode := fmt.Sprintf("%s%s", firstName[:3], suffixNumberStr)
+
+	// create referrer entry
+	_, err = a.db.CreateReferrer(r.Context(), db.CreateReferrerParams{
+		ID:   event.Data.ID,
+		Code: referrerCode,
+	})
+	if err != nil {
+		// TODO: if in rare cases that the referrer code is already taken, we should generate a new one
+		// and try again
+		suffixNumber := rand.Intn(9999) + 1 // generate random number between 1 - 9999
+
+		// pad suffix number with 0s
+		suffixNumberStr := fmt.Sprintf("%04d", suffixNumber)
+
+		// prefix with first 3 letters of first name
+		referrerCode := fmt.Sprintf("%s%s", firstName[:3], suffixNumberStr)
+
+		// create referrer entry
+		_, err = a.db.CreateReferrer(r.Context(), db.CreateReferrerParams{
+			ID:   event.Data.ID,
+			Code: referrerCode,
+		})
+		if err != nil {
+			log.Printf("\n\nThis should NOT happen!! Failed to create referrer AGAIN: %v\n\n", err)
+		}
+
+		log.Printf("\n\nFailed to create referrer: %v\n\n", err)
+	}
+
+	// create service fees
 	serviceFees := []db.CreateServiceFeeParams{
 		{UserID: event.Data.ID, ProductType: db.ProductType("content"), FeeTaker: db.FeeTaker("supporter")},
 		{UserID: event.Data.ID, ProductType: db.ProductType("qa"), FeeTaker: db.FeeTaker("supporter")},

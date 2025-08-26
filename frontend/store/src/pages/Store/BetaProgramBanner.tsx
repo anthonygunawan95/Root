@@ -1,9 +1,18 @@
+import { useStoreState } from '@/state'
+
 export const BetaProgramBanner = () => {
+  const { referralCode } = useStoreState()
+
   return (
     <div
       className="w-full px-4 py-2 bg-black flex flex-row items-center justify-between"
       onClick={() => {
-        window.open('https://dashboard.rootnow.online', '_blank')
+        window.open(
+          `https://dashboard.rootnow.online?code=${encodeURIComponent(
+            referralCode || ''
+          )}`,
+          '_blank'
+        )
       }}
     >
       <div>

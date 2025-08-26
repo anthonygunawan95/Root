@@ -1,0 +1,3 @@
+mutation RegisterReferral($code: String!) {
+  registerReferral(code: $code)
+}

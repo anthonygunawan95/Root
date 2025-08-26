@@ -12,21 +12,25 @@ WHERE "ID" = $1;
 SELECT * FROM payments.orders
 WHERE "creatorID" = $1
 AND "createdAt" >= $2
-AND "createdAt" <= $3;
+AND "createdAt" <= $3
+ORDER BY "createdAt" DESC;
 
 -- name: GetAllPaymentOrders :many
 SELECT * FROM payments.orders
-WHERE "creatorID" = $1;
+WHERE "creatorID" = $1
+ORDER BY "createdAt" DESC;
 
 -- name: GetPaymentWithdrawals :many
 SELECT * FROM payments.withdrawals
 WHERE "userID" = $1
 AND "createdAt" >= $2
-AND "createdAt" <= $3;
+AND "createdAt" <= $3
+ORDER BY "createdAt" DESC;
 
 -- name: GetAllPaymentWithdrawals :many
 SELECT * FROM payments.withdrawals
-WHERE "userID" = $1;
+WHERE "userID" = $1
+ORDER BY "createdAt" DESC;
 
 -- name: CreateBankAccount :one
 INSERT INTO payments.bank_accounts ("userID", "accountNumber", "bankCode")

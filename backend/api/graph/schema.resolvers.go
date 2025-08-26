@@ -9,7 +9,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"math"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/99designs/gqlgen/graphql"
@@ -339,14 +341,36 @@ func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, dat
 		return false, err
 	}
 
+	// get price
+	price, _ := product.Price.Float64Value()
+
+	// check if user is registered via referral code
+	referral, _ := r.referrals.GetReferralByUserID(ctx, creatorID)
+	isReferral := referral.ReferrerID != "" && referral.ExpiresAt.Time.After(time.Now())
+	rewardPctBips, _ := referral.PercentageBips.Float64Value()
+
 	// add to payment.orders
 	priceInt, err := product.Price.Int64Value()
 	if err != nil {
 		return false, err
 	}
-	_, err = r.payment.CreatePaymentOrderEntry(ctx, productID, int(priceInt.Int64), "xendit", "pending", []byte{}, "calendar", creatorID, email)
+	income := int(priceInt.Int64)
+	if isReferral {
+		income = int(math.Floor((100 - rewardPctBips.Float64) / 100 * price.Float64))
+	}
+	_, err = r.payment.CreatePaymentOrderEntry(ctx, productID, income, "flip", "pending", []byte{}, "calendar", creatorID, email)
 	if err != nil {
 		return false, err
+	}
+
+	// if referral, then reward the referrer by percentage bips
+	if isReferral {
+		// if referrer exists and not expired, then reward the referrer by percentage bips
+		rewardFloat, _ := referral.PercentageBips.Float64Value()
+		rewardAmount := math.Floor(price.Float64 * rewardFloat.Float64 / 100)
+
+		// add to payment.orders
+		r.payment.CreatePaymentOrderEntry(ctx, productID, int(rewardAmount), "referral", "pending", []byte{}, "calendar", referral.ReferrerID, email)
 	}
 
 	return true, nil
@@ -429,14 +453,36 @@ func (r *mutationResolver) BuyContent(ctx context.Context, productID string, ema
 		return false, err
 	}
 
+	// get price
+	price, _ := product.Price.Float64Value()
+
+	// check if user is registered via referral code
+	referral, _ := r.referrals.GetReferralByUserID(ctx, creatorID)
+	isReferral := referral.ReferrerID != "" && referral.ExpiresAt.Time.After(time.Now())
+	rewardPctBips, _ := referral.PercentageBips.Float64Value()
+
 	// add to payment.orders
 	priceInt, err := product.Price.Int64Value()
 	if err != nil {
 		return false, err
 	}
-	_, err = r.payment.CreatePaymentOrderEntry(ctx, productID, int(priceInt.Int64), "xendit", "pending", []byte{}, "calendar", creatorID, email)
+	income := int(priceInt.Int64)
+	if isReferral {
+		income = int(math.Floor((100 - rewardPctBips.Float64) / 100 * price.Float64))
+	}
+	_, err = r.payment.CreatePaymentOrderEntry(ctx, productID, income, "flip", "pending", []byte{}, "content", creatorID, email)
 	if err != nil {
 		return false, err
+	}
+
+	// if referral, then reward the referrer by percentage bips
+	if isReferral {
+		// if referrer exists and not expired, then reward the referrer by percentage bips
+		rewardFloat, _ := referral.PercentageBips.Float64Value()
+		rewardAmount := math.Floor(price.Float64 * rewardFloat.Float64 / 100)
+
+		// add to payment.orders
+		r.payment.CreatePaymentOrderEntry(ctx, productID, int(rewardAmount), "referral", "pending", []byte{}, "content", referral.ReferrerID, email)
 	}
 
 	return true, nil
@@ -496,14 +542,36 @@ func (r *mutationResolver) BuyQnA(ctx context.Context, input model.BuyQnAInput) 
 		return false, err
 	}
 
+	// get price
+	price, _ := product.Price.Float64Value()
+
+	// check if user is registered via referral code
+	referral, _ := r.referrals.GetReferralByUserID(ctx, creatorID)
+	isReferral := referral.ReferrerID != "" && referral.ExpiresAt.Time.After(time.Now())
+	rewardPctBips, _ := referral.PercentageBips.Float64Value()
+
 	// add to payment.orders
 	priceInt, err := product.Price.Int64Value()
 	if err != nil {
 		return false, err
 	}
-	_, err = r.payment.CreatePaymentOrderEntry(ctx, input.ProductID, int(priceInt.Int64), "xendit", "pending", []byte{}, "calendar", creatorID, input.UserEmail)
+	income := int(priceInt.Int64)
+	if isReferral {
+		income = int(math.Floor((100 - rewardPctBips.Float64) / 100 * price.Float64))
+	}
+	_, err = r.payment.CreatePaymentOrderEntry(ctx, UUIDToString(product.ID), income, "flip", "pending", []byte{}, "qna", creatorID, input.UserEmail)
 	if err != nil {
 		return false, err
+	}
+
+	// if referral, then reward the referrer by percentage bips
+	if isReferral {
+		// if referrer exists and not expired, then reward the referrer by percentage bips
+		rewardFloat, _ := referral.PercentageBips.Float64Value()
+		rewardAmount := math.Floor(price.Float64 * rewardFloat.Float64 / 100)
+
+		// add to payment.orders
+		r.payment.CreatePaymentOrderEntry(ctx, UUIDToString(product.ID), int(rewardAmount), "referral", "pending", []byte{}, "qna", referral.ReferrerID, input.UserEmail)
 	}
 
 	return true, nil
@@ -599,24 +667,40 @@ func (r *mutationResolver) CreateFundraisingContribution(ctx context.Context, in
 		log.Println("no store found")
 		return nil, err
 	}
+	creatorID := store.CreatorID
+
+	// check if user is registered via referral code
+	referral, _ := r.referrals.GetReferralByUserID(ctx, creatorID)
+	isReferral := referral.ReferrerID != "" && referral.ExpiresAt.Time.After(time.Now())
+	rewardPctBips, _ := referral.PercentageBips.Float64Value()
+
+	// calculate income
+	income := int(input.Amount)
+	if isReferral {
+		income = int(math.Floor((100 - rewardPctBips.Float64) / 100 * float64(input.Amount)))
+	}
 
 	// create contribution
-	contribution, err := r.fundraising.CreateFundraisingContribution(ctx, input.CampaignID, input.Amount, input.UserEmail, input.IsAnonymous, input.Message)
+	contribution, err := r.fundraising.CreateFundraisingContribution(ctx, input.CampaignID, income, input.UserEmail, input.IsAnonymous, input.Message)
 	if err != nil {
 		log.Println("error creating contribution")
 		return nil, err
 	}
 
 	// add to payment.orders
-	priceInt, err := product.Price.Int64Value()
+	_, err = r.payment.CreatePaymentOrderEntry(ctx, UUIDToString(product.ID), income, "flip", "pending", []byte{}, "fundraising", creatorID, input.UserEmail)
 	if err != nil {
-		log.Println("error getting price")
 		return nil, err
 	}
-	_, err = r.payment.CreatePaymentOrderEntry(ctx, UUIDToString(product.ID), int(priceInt.Int64), "xendit", "pending", []byte{}, "calendar", store.CreatorID, input.UserEmail)
-	if err != nil {
-		log.Println("error creating payment order entry")
-		return nil, err
+
+	// if referral, then reward the referrer by percentage bips
+	if isReferral {
+		// if referrer exists and not expired, then reward the referrer by percentage bips
+		rewardFloat, _ := referral.PercentageBips.Float64Value()
+		rewardAmount := math.Floor(float64(input.Amount) * rewardFloat.Float64 / 100)
+
+		// add to payment.orders
+		r.payment.CreatePaymentOrderEntry(ctx, UUIDToString(product.ID), int(rewardAmount), "referral", "pending", []byte{}, "fundraising", referral.ReferrerID, input.UserEmail)
 	}
 
 	return &model.FundraisingContribution{
@@ -699,19 +783,41 @@ func (r *mutationResolver) CreateTip(ctx context.Context, input model.CreateTipI
 		log.Println("no store found")
 		return false, err
 	}
+	creatorID := store.CreatorID
+
+	// check if user is registered via referral code
+	referral, _ := r.referrals.GetReferralByUserID(ctx, creatorID)
+	isReferral := referral.ReferrerID != "" && referral.ExpiresAt.Time.After(time.Now())
+	rewardPctBips, _ := referral.PercentageBips.Float64Value()
+
+	// calculate income
+	income := int(input.Amount)
+	if isReferral {
+		income = int(math.Floor((100 - rewardPctBips.Float64) / 100 * float64(input.Amount)))
+	}
 
 	// create tip
-	_, err = r.tips.CreateTip(ctx, store.CreatorID, input.UserEmail, input.Amount, input.ProductID, input.Message, input.IsAnonymous)
+	_, err = r.tips.CreateTip(ctx, store.CreatorID, input.UserEmail, income, input.ProductID, input.Message, input.IsAnonymous)
 	if err != nil {
 		log.Println("error creating tip")
 		return false, err
 	}
 
 	// add to payment.orders
-	_, err = r.payment.CreatePaymentOrderEntry(ctx, input.ProductID, int(input.Amount), "xendit", "pending", []byte{}, "calendar", store.CreatorID, input.UserEmail)
+	_, err = r.payment.CreatePaymentOrderEntry(ctx, input.ProductID, income, "xendit", "pending", []byte{}, "tips", store.CreatorID, input.UserEmail)
 	if err != nil {
 		log.Println("error creating payment order entry")
 		return false, err
+	}
+
+	// if referral, then reward the referrer by percentage bips
+	if isReferral {
+		// if referrer exists and not expired, then reward the referrer by percentage bips
+		rewardFloat, _ := referral.PercentageBips.Float64Value()
+		rewardAmount := math.Floor(float64(input.Amount) * rewardFloat.Float64 / 100)
+
+		// add to payment.orders
+		r.payment.CreatePaymentOrderEntry(ctx, UUIDToString(product.ID), int(rewardAmount), "referral", "pending", []byte{}, "tips", referral.ReferrerID, input.UserEmail)
 	}
 
 	return true, nil
@@ -852,6 +958,29 @@ func (r *mutationResolver) UpdateWithdrawalStatus(ctx context.Context, input mod
 		CreatedAt: TimestampToString(withdrawal.CreatedAt),
 		UserID:    withdrawal.UserID.String,
 	}, nil
+}
+
+// RegisterReferral is the resolver for the registerReferral field.
+func (r *mutationResolver) RegisterReferral(ctx context.Context, code string) (bool, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	// get referrer from code
+	referrer, err := r.referrals.GetReferrerByCode(ctx, strings.ToLower(code))
+	if err != nil {
+		return false, err
+	}
+
+	// register referral
+	_, err = r.referrals.CreateReferral(ctx, u.UserID, referrer.ID, code)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
 }
 
 // Ping is the resolver for the ping field.
@@ -1491,6 +1620,11 @@ func (r *queryResolver) Orders(ctx context.Context, period int) ([]*model.Order,
 		}
 	}
 
+	productsMap["referral"] = &model.Product{
+		ID:   "referral",
+		Name: "Referral",
+	}
+
 	// get orders
 	orders, err := r.payment.GetPaymentOrders(ctx, u.UserID, time.Now().AddDate(0, 0, -period), time.Now())
 	if err != nil {
@@ -1505,8 +1639,27 @@ func (r *queryResolver) Orders(ctx context.Context, period int) ([]*model.Order,
 			return nil, err
 		}
 
+		id := UUIDToString(v.ID)
+		if v.PaymentProvider == "referral" {
+
+			ordersModel = append(ordersModel, &model.Order{
+				ID: fmt.Sprintf("ref-%s", id),
+				Product: &model.Product{
+					ID:       "referral",
+					Name:     "Referral",
+					ImageURL: nil,
+					Type:     "referral",
+				},
+				Amount:      int(amt.Int64),
+				CreatedAt:   TimestampToString(v.CreatedAt),
+				UserEmail:   v.UserEmail,
+				ProductType: "referral",
+			})
+			continue
+		}
+
 		ordersModel = append(ordersModel, &model.Order{
-			ID: UUIDToString(v.ID),
+			ID: id,
 			Product: &model.Product{
 				ID:       UUIDToString(v.ProductID),
 				Name:     productsMap[UUIDToString(v.ProductID)].Name,
@@ -1619,6 +1772,39 @@ func (r *queryResolver) Withdrawals(ctx context.Context, period *int) ([]*model.
 	}
 
 	return withdrawalsModel, nil
+}
+
+// ReferralCode is the resolver for the referralCode field.
+func (r *queryResolver) ReferralCode(ctx context.Context) (string, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return "", err
+	}
+
+	// get referral code
+	referrer, err := r.referrals.GetReferrerByUserID(ctx, u.UserID)
+	if err != nil {
+		return "", err
+	}
+
+	return referrer.Code, nil
+}
+
+// ReferralCodeByStoreSlug is the resolver for the referralCodeByStoreSlug field.
+func (r *queryResolver) ReferralCodeByStoreSlug(ctx context.Context, slug string) (string, error) {
+	// get store
+	store, err := r.store.GetStore(ctx, slug)
+	if err != nil {
+		return "", err
+	}
+
+	referrer, err := r.referrals.GetReferrerByUserID(ctx, store.CreatorID)
+	if err != nil {
+		return "", err
+	}
+
+	return referrer.Code, nil
 }
 
 // Mutation returns MutationResolver implementation.

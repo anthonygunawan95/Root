@@ -1,11 +1,14 @@
-import { useStore } from '@/state'
-import { Store_Stores } from '@/queries/generated/graphql'
+import { useStore, useStoreState } from '@/state'
+import {
+  Store_Stores,
+  useGetReferralCodeQuery,
+} from '@/queries/generated/graphql'
 
 import LoadingStore from './LoadingStore'
 import ThemeOne from './ThemeOne'
 import { ThemeTwo } from './ThemeTwo'
 import { useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { SocialLinksPopup } from './SocialLinksPopup'
 import { tracker } from '@/utils/tracker'
 import { ThemeFive } from './ThemeFive'
@@ -16,6 +19,20 @@ import { ThemeThree } from './themes/3/ThemeThree'
 export const StorePage = () => {
   const { store, storeLoading } = useStore()
   const themeId = store?.themeID
+
+  // get referral code
+  const { setReferralCode } = useStoreState()
+  const location = useLocation()
+  const { data } = useGetReferralCodeQuery({
+    variables: {
+      slug: location.pathname.split('/')[1],
+    },
+  })
+  useEffect(() => {
+    if (data?.referralCodeByStoreSlug) {
+      setReferralCode(data.referralCodeByStoreSlug)
+    }
+  }, [data])
 
   // track store view
   const { slug } = useParams()

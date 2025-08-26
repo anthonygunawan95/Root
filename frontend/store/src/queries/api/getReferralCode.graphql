@@ -1,0 +1,3 @@
+query getReferralCode($slug: String!) {
+  referralCodeByStoreSlug(slug: $slug)
+}

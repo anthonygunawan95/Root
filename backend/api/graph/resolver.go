@@ -22,6 +22,7 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/api/payment"
 	"github.com/RootCreatorID/monorepo/backend/api/profile"
 	"github.com/RootCreatorID/monorepo/backend/api/qna"
+	"github.com/RootCreatorID/monorepo/backend/api/referrals"
 	"github.com/RootCreatorID/monorepo/backend/api/social_link"
 	"github.com/RootCreatorID/monorepo/backend/api/store"
 	"github.com/RootCreatorID/monorepo/backend/api/tips"
@@ -46,6 +47,7 @@ type Resolver struct {
 	analytics   *analytics.Analytics
 	link        *link.Link
 	profile     *profile.Profile
+	referrals   *referrals.Referrals
 	logger      *slog.Logger
 	auth        *auth.Auth
 	DB          *db.Queries
@@ -61,9 +63,9 @@ var SafeErrors = []error{
 	calendar.ErrCalendarIsNotAvailable,
 }
 
-func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, qna *qna.QnA, fundraising *fundraising.Fundraising, tips *tips.Tip, payment *payment.Payment, analytics *analytics.Analytics, link *link.Link, auth *auth.Auth, profile *profile.Profile, logger *slog.Logger, dbQueries *db.Queries, connPool *pgxpool.Pool) *handler.Server {
+func New(store *store.Store, social_link *social_link.SocialLink, calendar *calendar.Calendar, content *content.Content, qna *qna.QnA, fundraising *fundraising.Fundraising, tips *tips.Tip, payment *payment.Payment, analytics *analytics.Analytics, link *link.Link, auth *auth.Auth, profile *profile.Profile, referrals *referrals.Referrals, logger *slog.Logger, dbQueries *db.Queries, connPool *pgxpool.Pool) *handler.Server {
 	srv := handler.NewDefaultServer(NewExecutableSchema(Config{
-		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, qna: qna, fundraising: fundraising, tips: tips, payment: payment, analytics: analytics, link: link, auth: auth, profile: profile, logger: logger, DB: dbQueries, ConnPool: connPool},
+		Resolvers: &Resolver{store: store, social: social_link, calendar: calendar, content: content, qna: qna, fundraising: fundraising, tips: tips, payment: payment, analytics: analytics, link: link, auth: auth, profile: profile, referrals: referrals, logger: logger, DB: dbQueries, ConnPool: connPool},
 	}))
 
 	srv.AddTransport(&transport.MultipartForm{

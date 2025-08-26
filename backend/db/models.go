@@ -878,6 +878,24 @@ type QnaQuestion struct {
 	ReasonRejected pgtype.Text
 }
 
+type ReferralsReferral struct {
+	UserID         string
+	ReferrerID     string
+	Code           string
+	ExpiresAt      pgtype.Timestamptz
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+	PercentageBips pgtype.Numeric
+}
+
+type ReferralsReferrer struct {
+	ID            string
+	Code          string
+	LowercaseCode string
+	CreatedAt     pgtype.Timestamptz
+	UpdatedAt     pgtype.Timestamptz
+}
+
 type RequestsRequest struct {
 	ID          pgtype.UUID
 	UserEmail   string

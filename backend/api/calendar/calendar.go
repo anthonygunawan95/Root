@@ -198,7 +198,7 @@ func (c *Calendar) Book(ctx context.Context, userEmail string, productID string,
 	creatorID := store.CreatorID
 
 	// get creator email
-	creator, err := c.db.GetOAuthUser(ctx, creatorID)
+	_, err = c.db.GetOAuthUser(ctx, creatorID)
 	if err != nil {
 		*logger = *logger.With("error", err)
 		return err
@@ -224,7 +224,7 @@ func (c *Calendar) Book(ctx context.Context, userEmail string, productID string,
 	}
 
 	// Store in DB
-	b, err := c.db.CreateCalendarBooking(ctx, db.CreateCalendarBookingParams{
+	_, err = c.db.CreateCalendarBooking(ctx, db.CreateCalendarBookingParams{
 		ProductID:     dbtype.New(productID).UUID(),
 		UserID:        dbtype.New(creatorID).Text(),
 		Start:         dbtype.New(start).Timestamptz(),
@@ -239,35 +239,35 @@ func (c *Calendar) Book(ctx context.Context, userEmail string, productID string,
 	}
 
 	// Send email notification to creator about the GMeet link so their email is not exposed
-	creatorTemplateData := mailer.TemplateData{
-		"orderID":       fmt.Sprintf("%d", b.Index),
-		"productName":   product.Name,
-		"date":          start.Format("Monday, 2 Jan 2006 at 15:04"),
-		"userEmail":     userEmail,
-		"googleMeetURL": meetLink,
-	}
-	err = c.sendgrid.Send(ctx, creator.Email, c.creatorEmailTemplateID, creatorTemplateData)
-	if err != nil {
-		*logger = *logger.With("error", err)
-		return err
-	}
+	// creatorTemplateData := mailer.TemplateData{
+	// 	"orderID":       fmt.Sprintf("%d", b.Index),
+	// 	"productName":   product.Name,
+	// 	"date":          start.Format("Monday, 2 Jan 2006 at 15:04"),
+	// 	"userEmail":     userEmail,
+	// 	"googleMeetURL": meetLink,
+	// }
+	// err = c.sendgrid.Send(ctx, creator.Email, c.creatorEmailTemplateID, creatorTemplateData)
+	// if err != nil {
+	// 	*logger = *logger.With("error", err)
+	// 	return err
+	// }
 
-	// Send order confirmation email to user
-	price, err := product.Price.Int64Value()
-	if err != nil {
-		*logger = *logger.With("error", err)
-		return err
-	}
-	templateData := mailer.TemplateData{
-		"orderID":     fmt.Sprintf("%d", b.Index),
-		"productName": product.Name,
-		"price":       formatIDR((int(price.Int64))),
-	}
-	err = c.sendgrid.Send(ctx, userEmail, c.emailTemplateID, templateData)
-	if err != nil {
-		*logger = *logger.With("error", err)
-		return err
-	}
+	// // Send order confirmation email to user
+	// price, err := product.Price.Int64Value()
+	// if err != nil {
+	// 	*logger = *logger.With("error", err)
+	// 	return err
+	// }
+	// templateData := mailer.TemplateData{
+	// 	"orderID":     fmt.Sprintf("%d", b.Index),
+	// 	"productName": product.Name,
+	// 	"price":       formatIDR((int(price.Int64))),
+	// }
+	// err = c.sendgrid.Send(ctx, userEmail, c.emailTemplateID, templateData)
+	// if err != nil {
+	// 	*logger = *logger.With("error", err)
+	// 	return err
+	// }
 
 	return nil
 }

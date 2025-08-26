@@ -31,6 +31,8 @@
 - "!include profile_user_profiles.yaml"
 - "!include qna_answers.yaml"
 - "!include qna_questions.yaml"
+- "!include referrals_referrals.yaml"
+- "!include referrals_referrers.yaml"
 - "!include requests_requests.yaml"
 - "!include requests_responses.yaml"
 - "!include store_categories.yaml"

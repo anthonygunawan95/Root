@@ -6,6 +6,7 @@ import ServiceFeeForm from './ServiceFeeForm'
 import { useStore } from '@/features/store/hooks'
 import ThankYouMessageForm from './ThankYouMessageForm'
 import AvatarForm from './AvatarForm'
+import { ReferralCodeCard } from './ReferralCodeCard'
 
 type Props = {
   form: ReturnType<typeof useProfileForm>['form']
@@ -22,6 +23,9 @@ export default function ProfileForm({ form }: Props) {
             <div className="flex flex-col gap-6">
               {/* Store */}
               <StoreProfileForm form={form} store={store} />
+
+              {/* Referral code */}
+              <ReferralCodeCard />
 
               {/* social link */}
               <SocialLinkForm form={form} store={store} />
