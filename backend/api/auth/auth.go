@@ -83,7 +83,7 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 	firstName := event.Data.FirstName
 	lastName := event.Data.LastName
 
-	log.Printf("\n\nCreating user: %v\n\n", email, firstName, lastName)
+	log.Printf("\n\nCreating user: %v %v %v\n\n", email, firstName, lastName)
 
 	// create the user
 	err = a.db.CreateCreator(r.Context(), db.CreateCreatorParams{

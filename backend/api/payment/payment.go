@@ -10,6 +10,7 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/api/mailer"
 	"github.com/RootCreatorID/monorepo/backend/db"
 	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/xendit/xendit-go/v6"
 )
 
@@ -19,13 +20,19 @@ type Payment struct {
 	logger            *slog.Logger
 	xenditClient      *xendit.APIClient
 	xenditRedirectUrl string
+	// New layered architecture components
+	repo    PaymentRepository
+	service PaymentService
+	handler *PaymentHandler
 }
 
 type DB interface {
 	db.TxCreator[DB]
 
 	CreatePaymentOrder(ctx context.Context, params db.CreatePaymentOrderParams) (db.PaymentsOrder, error)
+	GetPaymentOrderByID(ctx context.Context, id pgtype.UUID) (db.PaymentsOrder, error)
 	UpdatePaymentOrderStatus(ctx context.Context, params db.UpdatePaymentOrderStatusParams) error
+	UpdatePaymentOrderWithDetails(ctx context.Context, params db.UpdatePaymentOrderWithDetailsParams) error
 	GetPaymentOrders(ctx context.Context, params db.GetPaymentOrdersParams) ([]db.PaymentsOrder, error)
 	GetAllPaymentOrders(ctx context.Context, creatorID string) ([]db.PaymentsOrder, error)
 	GetPaymentWithdrawals(ctx context.Context, params db.GetPaymentWithdrawalsParams) ([]db.PaymentsWithdrawal, error)
@@ -40,20 +47,6 @@ type DB interface {
 
 type ErrorResponse struct {
 	Error string `json:"error"`
-}
-
-func StrPtr(s string) *string {
-	return &s
-}
-
-func writeJSON(w http.ResponseWriter, data any, status int) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(data)
-}
-
-func writeJSONError(w http.ResponseWriter, message string, status int) {
-	writeJSON(w, ErrorResponse{Error: message}, status)
 }
 
 func MapToJSONB(m map[string]any) ([]byte, error) {
@@ -209,9 +202,8 @@ func (c *Payment) GetAllPaymentWithdrawals(ctx context.Context, userID string) (
 // 		return
 // 	}
 
-// 	writeJSON(w, map[string]string{"message": "ok"}, http.StatusOK)
-// }
-
+//		writeJSON(w, map[string]string{"message": "ok"}, http.StatusOK)
+//	}
 func (c *Payment) CreateBankAccount(ctx context.Context, userID string, accountNumber string, bankCode string) (db.PaymentsBankAccount, error) {
 	return c.db.CreateBankAccount(ctx, db.CreateBankAccountParams{
 		UserID:        userID,
@@ -250,6 +242,32 @@ func (c *Payment) UpdateWithdrawalStatus(ctx context.Context, id string, status 
 		ID:     dbtype.New(id).UUID(),
 		Status: status,
 	})
+}
+
+// NewPaymentComponents creates all payment layer components
+func NewPaymentComponents(db DB, store StoreService, httpClient *http.Client, sendgrid *mailer.Sendgrid, logger *slog.Logger, xenditClient *xendit.APIClient, xenditRedirectUrl string, config *PaymentConfig) (*Payment, *PaymentHandler) {
+	// Create repository
+	repo := NewPaymentRepository(db, httpClient, config.FlipBaseURL, config.FlipAPIKey)
+
+	// Create service
+	service := NewPaymentService(repo, store, sendgrid, config, logger)
+
+	// Create handler
+	handler := NewPaymentHandler(service, logger)
+
+	// Create legacy Payment struct for backward compatibility
+	payment := &Payment{
+		db:                db,
+		sendgrid:          sendgrid,
+		logger:            logger,
+		xenditClient:      xenditClient,
+		xenditRedirectUrl: xenditRedirectUrl,
+		repo:              repo,
+		service:           service,
+		handler:           handler,
+	}
+
+	return payment, handler
 }
 
 func New(db DB, sendgrid *mailer.Sendgrid, logger *slog.Logger, xenditClient *xendit.APIClient, xenditRedirectUrl string) *Payment {

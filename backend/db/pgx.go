@@ -51,7 +51,8 @@ func NewPGX[T any](conn PGX) *DB[T] {
 			AccessMode: am,
 		})
 		if err != nil {
-			return any(nil).(T), err
+			var tnil T
+			return tnil, err
 		}
 
 		// wrap the transaction.
@@ -59,7 +60,7 @@ func NewPGX[T any](conn PGX) *DB[T] {
 	}
 
 	// wrap the connection.
-	*db = *NewDB[T](conn, begin, commit, rollback)
+	*db = *NewDB(conn, begin, commit, rollback)
 
 	return db
 }

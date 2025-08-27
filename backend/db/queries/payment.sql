@@ -8,6 +8,15 @@ UPDATE payments.orders
 SET "paymentStatus" = $2
 WHERE "ID" = $1;
 
+-- name: UpdatePaymentOrderWithDetails :exec
+UPDATE payments.orders
+SET "paymentStatus" = $2, "paymentDetails" = $3
+WHERE "ID" = $1;
+
+-- name: GetPaymentOrderByID :one
+SELECT * FROM payments.orders
+WHERE "ID" = $1;
+
 -- name: GetPaymentOrders :many
 SELECT * FROM payments.orders
 WHERE "creatorID" = $1

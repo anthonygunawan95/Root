@@ -44,9 +44,11 @@ const _availableDatesAtom = atom<AvailableDate>({})
 const _buyContentParamsAtom = atom<{
   productID: string
   email: string
+  name: string
 }>({
   productID: '',
   email: '',
+  name: '',
 })
 
 // qna

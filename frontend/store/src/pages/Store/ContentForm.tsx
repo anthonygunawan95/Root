@@ -2,7 +2,8 @@ import { DatePicker } from '@/components'
 import { useStoreState } from '@/state'
 import { useTracking } from '@/state/analytics/useTracking'
 import { useBuyContent } from '@/state/store/useBuyContent'
-import { getUserEmail, isValidEmail } from '@/utils/userEmail'
+import { getUserEmail, getUserName, isValidEmail } from '@/utils/userEmail'
+import { usePaymentAPI } from '@/state/store/usePaymentAPI'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import {
   Button,
@@ -24,6 +25,7 @@ import { renderDescription } from './utils'
 
 interface ContentForm {
   email: string
+  name: string
 }
 
 interface FormErrors {
@@ -35,14 +37,12 @@ export const ContentForm = () => {
   const {
     selectedProduct,
     setSelectedProduct,
-    setOnSuccessPayment,
-    setProductType,
-    setBuyContentParams,
-    setPaymentPopupOpen,
   } = useStoreState()
   const { buyContent, buyContentLoading } = useBuyContent()
+  const { createPayment, loading: paymentLoading } = usePaymentAPI()
   const [formProduct, setFormProduct] = useState<ContentForm>({
     email: getUserEmail(), // prefill user email
+    name: getUserName(), // prefill user name from localStorage
   })
   const [errors, setErrors] = useState<FormErrors>({
     email: null,
@@ -101,12 +101,20 @@ export const ContentForm = () => {
           return
         }
 
-        setPaymentPopupOpen(true)
-        setProductType('content')
-        setBuyContentParams({
+        // Create payment directly
+        const result = await createPayment({
           productID: selectedProduct.ID,
           email: formProduct.email,
+          name: formProduct.name,
         })
+
+        if (result.success && result.paymentUrl) {
+          // Redirect to payment gateway
+          window.open(result.paymentUrl, '_blank')
+          
+          // Close form after successful payment creation
+          setSelectedProduct(null)
+        }
       }
     } catch (e) {
       console.log(e)
@@ -184,6 +192,20 @@ export const ContentForm = () => {
         <div className="flex flex-col gap-2 px-4 bg-white w-full">
           <div className="flex flex-col gap-1">
             <Input
+              type="text"
+              value={formProduct.name}
+              onChange={(e) => {
+                setFormProduct({ ...formProduct, name: e.target.value })
+              }}
+              disabled={buyContentLoading}
+              placeholder="Enter your name"
+              width="full"
+              inputSize="xl"
+              className="rounded-xl !text-base"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Input
               type="email"
               value={formProduct.email}
               onChange={(e) => {
@@ -210,8 +232,8 @@ export const ContentForm = () => {
           variant="primary"
           width="full"
           size="xl"
-          disabled={buyContentLoading}
-          loading={buyContentLoading}
+          disabled={buyContentLoading || paymentLoading}
+          loading={buyContentLoading || paymentLoading}
           onClick={() => onSubmit()}
           className="!rounded-xl !bg-[#A27035]"
         >
