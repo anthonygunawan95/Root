@@ -9,20 +9,22 @@ select_permissions:
   - role: public
     permission:
       columns:
-        - index
-        - fileURL
-        - createdAt
-        - updatedAt
         - ID
+        - createdAt
+        - fileURL
+        - index
         - productID
+        - stock
+        - updatedAt
       filter: {}
   - role: user
     permission:
       columns:
-        - index
-        - fileURL
-        - createdAt
-        - updatedAt
         - ID
+        - createdAt
+        - fileURL
+        - index
         - productID
+        - stock
+        - updatedAt
       filter: {}

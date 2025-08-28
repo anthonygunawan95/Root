@@ -45,6 +45,7 @@ export default function useProductForm({
       price: undefined,
       ctaText: '',
       type: undefined,
+      stock: '∞',
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       imageURLs: [],
     },
@@ -87,6 +88,10 @@ export default function useProductForm({
 
       if (productData.type === ProductType.Content) {
         form.setValue('file', productData.pay_per_view_contents[0].fileURL)
+        form.setValue(
+          'stock',
+          productData.pay_per_view_contents[0].stock?.toString() || '∞'
+        )
       }
 
       if (productData.type === ProductType.Link) {
@@ -254,10 +259,11 @@ export default function useProductForm({
         if (finalUrls?.length) form.setValue('imageURLs', finalUrls as any)
       }
 
-      if (data.type === ProductType.Content && data.file instanceof File) {
+      if (data.type === ProductType.Content) {
         await uploadPayPerViewContentFile({
           productID: response.id,
-          file: data.file,
+          file: data.file || '',
+          stock: data.stock === '∞' ? null : parseInt(data.stock || '', 10),
         })
       }
 

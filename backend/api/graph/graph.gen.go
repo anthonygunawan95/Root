@@ -153,7 +153,7 @@ type ComplexityRoot struct {
 		UpdateStoreProfile              func(childComplexity int, input model.UpdateStoreProfileInput) int
 		UpdateTheme                     func(childComplexity int, storeID string, themeID string) int
 		UpdateWithdrawalStatus          func(childComplexity int, input model.UpdateWithdrawalStatusInput) int
-		UploadPayPerViewContent         func(childComplexity int, productID string, file graphql.Upload) int
+		UploadPayPerViewContent         func(childComplexity int, contentInput model.PayPerViewContentInput) int
 	}
 
 	Order struct {
@@ -169,6 +169,7 @@ type ComplexityRoot struct {
 		FileURL   func(childComplexity int) int
 		ID        func(childComplexity int) int
 		ProductID func(childComplexity int) int
+		Stock     func(childComplexity int) int
 	}
 
 	Product struct {
@@ -327,7 +328,7 @@ type MutationResolver interface {
 	CreateCalendarProduct(ctx context.Context, productInput model.CreateProductInput, calendarInput model.CreateCalendarInput) (*model.Product, error)
 	UpdateCalendarProduct(ctx context.Context, productInput model.UpdateProductInput, calendarInput model.UpdateCalendarInput) (*model.Product, error)
 	BuyContent(ctx context.Context, productID string, email string) (bool, error)
-	UploadPayPerViewContent(ctx context.Context, productID string, file graphql.Upload) (*model.PayPerViewContent, error)
+	UploadPayPerViewContent(ctx context.Context, contentInput model.PayPerViewContentInput) (*model.PayPerViewContent, error)
 	BuyQnA(ctx context.Context, input model.BuyQnAInput) (bool, error)
 	CreateAnswer(ctx context.Context, input model.CreateAnswerInput) (*model.Answer, error)
 	RejectQuestion(ctx context.Context, input model.RejectQuestionInput) (*model.Question, error)
@@ -1090,7 +1091,7 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 			return 0, false
 		}
 
-		return e.complexity.Mutation.UploadPayPerViewContent(childComplexity, args["productID"].(string), args["file"].(graphql.Upload)), true
+		return e.complexity.Mutation.UploadPayPerViewContent(childComplexity, args["contentInput"].(model.PayPerViewContentInput)), true
 
 	case "Order.amount":
 		if e.complexity.Order.Amount == nil {
@@ -1154,6 +1155,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.PayPerViewContent.ProductID(childComplexity), true
+
+	case "PayPerViewContent.stock":
+		if e.complexity.PayPerViewContent.Stock == nil {
+			break
+		}
+
+		return e.complexity.PayPerViewContent.Stock(childComplexity), true
 
 	case "Product.createdAt":
 		if e.complexity.Product.CreatedAt == nil {
@@ -1991,6 +1999,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputCreateProductInput,
 		ec.unmarshalInputCreateTipInput,
 		ec.unmarshalInputCreateWithdrawalInput,
+		ec.unmarshalInputPayPerViewContentInput,
 		ec.unmarshalInputRejectQuestionInput,
 		ec.unmarshalInputServiceFeeInput,
 		ec.unmarshalInputSocialLinkInput,
@@ -3698,59 +3707,32 @@ func (ec *executionContext) field_Mutation_updateWithdrawalStatus_argsInput(
 func (ec *executionContext) field_Mutation_uploadPayPerViewContent_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
 	var err error
 	args := map[string]interface{}{}
-	arg0, err := ec.field_Mutation_uploadPayPerViewContent_argsProductID(ctx, rawArgs)
+	arg0, err := ec.field_Mutation_uploadPayPerViewContent_argsContentInput(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
-	args["productID"] = arg0
-	arg1, err := ec.field_Mutation_uploadPayPerViewContent_argsFile(ctx, rawArgs)
-	if err != nil {
-		return nil, err
-	}
-	args["file"] = arg1
+	args["contentInput"] = arg0
 	return args, nil
 }
-func (ec *executionContext) field_Mutation_uploadPayPerViewContent_argsProductID(
+func (ec *executionContext) field_Mutation_uploadPayPerViewContent_argsContentInput(
 	ctx context.Context,
 	rawArgs map[string]interface{},
-) (string, error) {
+) (model.PayPerViewContentInput, error) {
 	// We won't call the directive if the argument is null.
 	// Set call_argument_directives_with_null to true to call directives
 	// even if the argument is null.
-	_, ok := rawArgs["productID"]
+	_, ok := rawArgs["contentInput"]
 	if !ok {
-		var zeroVal string
+		var zeroVal model.PayPerViewContentInput
 		return zeroVal, nil
 	}
 
-	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("productID"))
-	if tmp, ok := rawArgs["productID"]; ok {
-		return ec.unmarshalNString2string(ctx, tmp)
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("contentInput"))
+	if tmp, ok := rawArgs["contentInput"]; ok {
+		return ec.unmarshalNPayPerViewContentInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐPayPerViewContentInput(ctx, tmp)
 	}
 
-	var zeroVal string
-	return zeroVal, nil
-}
-
-func (ec *executionContext) field_Mutation_uploadPayPerViewContent_argsFile(
-	ctx context.Context,
-	rawArgs map[string]interface{},
-) (graphql.Upload, error) {
-	// We won't call the directive if the argument is null.
-	// Set call_argument_directives_with_null to true to call directives
-	// even if the argument is null.
-	_, ok := rawArgs["file"]
-	if !ok {
-		var zeroVal graphql.Upload
-		return zeroVal, nil
-	}
-
-	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("file"))
-	if tmp, ok := rawArgs["file"]; ok {
-		return ec.unmarshalNUpload2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, tmp)
-	}
-
-	var zeroVal graphql.Upload
+	var zeroVal model.PayPerViewContentInput
 	return zeroVal, nil
 }
 
@@ -7348,7 +7330,7 @@ func (ec *executionContext) _Mutation_uploadPayPerViewContent(ctx context.Contex
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().UploadPayPerViewContent(rctx, fc.Args["productID"].(string), fc.Args["file"].(graphql.Upload))
+		return ec.resolvers.Mutation().UploadPayPerViewContent(rctx, fc.Args["contentInput"].(model.PayPerViewContentInput))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -7379,6 +7361,8 @@ func (ec *executionContext) fieldContext_Mutation_uploadPayPerViewContent(ctx co
 				return ec.fieldContext_PayPerViewContent_productID(ctx, field)
 			case "fileURL":
 				return ec.fieldContext_PayPerViewContent_fileURL(ctx, field)
+			case "stock":
+				return ec.fieldContext_PayPerViewContent_stock(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type PayPerViewContent", field.Name)
 		},
@@ -8945,6 +8929,47 @@ func (ec *executionContext) fieldContext_PayPerViewContent_fileURL(_ context.Con
 	return fc, nil
 }
 
+func (ec *executionContext) _PayPerViewContent_stock(ctx context.Context, field graphql.CollectedField, obj *model.PayPerViewContent) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_PayPerViewContent_stock(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Stock, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_PayPerViewContent_stock(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PayPerViewContent",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Product_id(ctx context.Context, field graphql.CollectedField, obj *model.Product) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Product_id(ctx, field)
 	if err != nil {
@@ -10408,6 +10433,8 @@ func (ec *executionContext) fieldContext_Query_payPerViewContent(ctx context.Con
 				return ec.fieldContext_PayPerViewContent_productID(ctx, field)
 			case "fileURL":
 				return ec.fieldContext_PayPerViewContent_fileURL(ctx, field)
+			case "stock":
+				return ec.fieldContext_PayPerViewContent_stock(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type PayPerViewContent", field.Name)
 		},
@@ -16572,6 +16599,47 @@ func (ec *executionContext) unmarshalInputCreateWithdrawalInput(ctx context.Cont
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputPayPerViewContentInput(ctx context.Context, obj interface{}) (model.PayPerViewContentInput, error) {
+	var it model.PayPerViewContentInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"productID", "file", "stock"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "productID":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("productID"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ProductID = data
+		case "file":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("file"))
+			data, err := ec.unmarshalNUpload2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.File = data
+		case "stock":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("stock"))
+			data, err := ec.unmarshalOInt2ᚖint(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Stock = data
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputRejectQuestionInput(ctx context.Context, obj interface{}) (model.RejectQuestionInput, error) {
 	var it model.RejectQuestionInput
 	asMap := map[string]interface{}{}
@@ -18031,6 +18099,8 @@ func (ec *executionContext) _PayPerViewContent(ctx context.Context, sel ast.Sele
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "stock":
+			out.Values[i] = ec._PayPerViewContent_stock(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -20191,6 +20261,11 @@ func (ec *executionContext) marshalNPayPerViewContent2ᚖgithubᚗcomᚋRootCrea
 		return graphql.Null
 	}
 	return ec._PayPerViewContent(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNPayPerViewContentInput2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐPayPerViewContentInput(ctx context.Context, v interface{}) (model.PayPerViewContentInput, error) {
+	res, err := ec.unmarshalInputPayPerViewContentInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) marshalNProduct2githubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐProduct(ctx context.Context, sel ast.SelectionSet, v model.Product) graphql.Marshaler {

@@ -199,13 +199,16 @@ export default function ProductForm({ form, formType }: Props) {
           </div>
 
           <div className="col-span-4">
-            <div className="p-6 w-full bg-white rounded-3xl outline outline-1 outline-offset-[-1px] outline-gray-200 inline-flex flex-col justify-center items-start gap-6 overflow-hidden">
-              <div className="self-stretch flex flex-col justify-start items-start gap-3">
-                <div className="self-stretch justify-start text-zinc-800 text-xl font-bold  leading-9">
-                  Product
+            <div className="flex flex-col gap-6">
+              <div className="p-6 w-full bg-white rounded-3xl outline outline-1 outline-offset-[-1px] outline-gray-200 inline-flex flex-col justify-center items-start gap-6 overflow-hidden">
+                <div className="self-stretch flex flex-col justify-start items-start gap-3">
+                  <div className="self-stretch justify-start text-zinc-800 text-xl font-bold  leading-9">
+                    Product
+                  </div>
+                  <ProductImageFormField form={form} />
                 </div>
-                <ProductImageFormField form={form} />
               </div>
+
               {type === ProductType.Content && (
                 <ExclusiveContentForm form={form} />
               )}

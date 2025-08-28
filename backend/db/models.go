@@ -662,6 +662,7 @@ type ContentPayPerViewContent struct {
 	CreatedAt pgtype.Timestamp
 	Index     int32
 	UpdatedAt pgtype.Timestamptz
+	Stock     pgtype.Int4
 }
 
 type FundraisingCampaign struct {

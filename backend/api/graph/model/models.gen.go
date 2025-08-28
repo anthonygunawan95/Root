@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+
+	"github.com/99designs/gqlgen/graphql"
 )
 
 type AnalyticsContributor struct {
@@ -184,6 +186,13 @@ type PayPerViewContent struct {
 	ID        string `json:"id"`
 	ProductID string `json:"productID"`
 	FileURL   string `json:"fileURL"`
+	Stock     *int   `json:"stock,omitempty"`
+}
+
+type PayPerViewContentInput struct {
+	ProductID string         `json:"productID"`
+	File      graphql.Upload `json:"file"`
+	Stock     *int           `json:"stock,omitempty"`
 }
 
 type Product struct {

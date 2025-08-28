@@ -12,7 +12,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/99designs/gqlgen/graphql"
 	"github.com/RootCreatorID/monorepo/backend/api/auth"
 	"github.com/RootCreatorID/monorepo/backend/api/graph/model"
 	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
@@ -443,7 +442,7 @@ func (r *mutationResolver) BuyContent(ctx context.Context, productID string, ema
 }
 
 // UploadPayPerViewContent is the resolver for the uploadPayPerViewContent field.
-func (r *mutationResolver) UploadPayPerViewContent(ctx context.Context, productID string, file graphql.Upload) (*model.PayPerViewContent, error) {
+func (r *mutationResolver) UploadPayPerViewContent(ctx context.Context, contentInput model.PayPerViewContentInput) (*model.PayPerViewContent, error) {
 	// Get user from context
 	u, err := auth.UserFromContext(ctx)
 	if err != nil {
@@ -451,7 +450,7 @@ func (r *mutationResolver) UploadPayPerViewContent(ctx context.Context, productI
 	}
 
 	// Check if product exists and user is owner
-	isOwner, err := r.store.IsProductOwner(ctx, productID, u.UserID)
+	isOwner, err := r.store.IsProductOwner(ctx, contentInput.ProductID, u.UserID)
 	if err != nil {
 		return nil, err
 	}
@@ -459,10 +458,10 @@ func (r *mutationResolver) UploadPayPerViewContent(ctx context.Context, productI
 		return nil, fmt.Errorf("user is not the owner")
 	}
 	log.Println("user is owner")
-	log.Println("Uploading file:", file.File)
+	log.Println("Uploading file:", contentInput.File.File)
 
 	// Get the uploaded content
-	content, err := r.content.GetPayPerViewContent(ctx, productID)
+	content, err := r.content.GetPayPerViewContent(ctx, contentInput.ProductID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get uploaded content: %w", err)
 	}

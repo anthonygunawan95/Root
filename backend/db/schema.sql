@@ -715,7 +715,9 @@ CREATE TABLE content.pay_per_view_content (
     "fileURL" text NOT NULL,
     "createdAt" timestamp without time zone DEFAULT now() NOT NULL,
     index integer NOT NULL,
-    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    stock integer,
+    CONSTRAINT content_stock_nonnegative CHECK (((stock IS NULL) OR (stock >= 0)))
 );
 
 

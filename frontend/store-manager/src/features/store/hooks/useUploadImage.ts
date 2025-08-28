@@ -85,14 +85,17 @@ export const useUploadImage = () => {
   const uploadPayPerViewContentFile = async ({
     file,
     productID,
+    stock = null,
   }: {
-    file: File
+    file: File | string
     productID: string
+    stock: number | null
   }) => {
     try {
       const formData = new FormData()
       formData.append('file', file)
       formData.append('productID', productID)
+      if (stock) formData.append('stock', stock.toString())
       formData.append('userID', userID || '')
 
       const response = await fetch(`${BACKEND_URL}/api/content/upload`, {

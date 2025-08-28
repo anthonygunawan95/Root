@@ -271,6 +271,7 @@ export const productFormSchema = z
         { message: 'File size must be less than 20MB' }
       )
       .optional(),
+    stock: z.string().optional(),
   })
   .superRefine((data, ctx) => {
     // required field validations
@@ -512,12 +513,22 @@ export const productFormSchema = z
     }
 
     // content file (for pay-per-view)
-    if (data.type === ProductType.Content && !data.file) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'File is required',
-        path: ['file'],
-      })
+    if (data.type === ProductType.Content) {
+      if (!data.file) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'File or URL is required',
+          path: ['file'],
+        })
+      }
+
+      if (typeof data.file === 'string' && !data.file.startsWith('http')) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'File must be a valid URL',
+          path: ['file'],
+        })
+      }
     }
 
     // link

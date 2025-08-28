@@ -39,6 +39,9 @@ query storeDetails($slug: String_comparison_exp!) {
           userEmail
         }
       }
+      pay_per_view_contents {
+        stock
+      }
       detail {
         url
       }

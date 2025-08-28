@@ -125,6 +125,11 @@ export const ContentForm = () => {
 
   console.log('selectedProduct: ', selectedProduct)
 
+  const isAvailable =
+    selectedProduct.pay_per_view_contents[0].stock === null ||
+    (selectedProduct.pay_per_view_contents[0].stock &&
+      selectedProduct.pay_per_view_contents[0].stock > 0)
+
   return (
     <div className="bg-white rounded-t-3xl p-4 overflow-y-auto">
       {/** close button */}
@@ -175,6 +180,15 @@ export const ContentForm = () => {
                 -{selectedProduct.discount}%
               </span>
             </p>
+
+            {/* stock */}
+            {
+              <p className="text-sm text-black">
+                {selectedProduct.pay_per_view_contents[0].stock === null
+                  ? 'Unlimited'
+                  : `Available: ${selectedProduct.pay_per_view_contents[0].stock}`}
+              </p>
+            }
           </div>
         </div>
         {/** description */}
@@ -210,7 +224,7 @@ export const ContentForm = () => {
           variant="primary"
           width="full"
           size="xl"
-          disabled={buyContentLoading}
+          disabled={buyContentLoading || !isAvailable}
           loading={buyContentLoading}
           onClick={() => onSubmit()}
           className="!rounded-xl !bg-[#A27035]"

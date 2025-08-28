@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"mime/multipart"
 	"net/http"
+	"net/url"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -20,6 +21,7 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/db"
 	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
 	"github.com/golang-jwt/jwt/v4"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/lestrrat-go/jwx/jwk"
 )
 
@@ -158,59 +160,160 @@ type ErrorResponse struct {
 	Error string `json:"error"`
 }
 
+// SaveOrUpdateContentURL creates pay_per_view_content if missing, else updates it.
+// It reuses the same ownership checks as Upload.
+func (c *Content) SaveOrUpdateContentURL(
+	ctx context.Context,
+	creatorID string,
+	productID string,
+	fileURL string,
+	stock *int,
+) (string, error) {
+	logger := c.logger.With("creatorID", creatorID, "productID", productID)
+
+	// Ownership check (same as Upload)
+	product, err := c.db.GetProduct(ctx, dbtype.New(productID).UUID())
+	if err != nil {
+		logger.Error("failed to get product", "error", err)
+		return "", fmt.Errorf("failed to get product: %w", err)
+	}
+	store, err := c.db.GetStoreByID(ctx, product.StoreID)
+	if err != nil {
+		logger.Error("failed to get store", "error", err)
+		return "", fmt.Errorf("failed to get store: %w", err)
+	}
+	if store.CreatorID != creatorID {
+		return "", fmt.Errorf("unauthorized: creator does not own this product")
+	}
+
+	// Create or update PPV record
+	if _, err := c.db.GetPayPerViewContentByProductID(ctx, dbtype.New(productID).UUID()); err != nil {
+		if err == dbtype.ErrNoRows {
+			// create
+			params := db.CreatePayPerViewContentParams{
+				ProductID: dbtype.New(productID).UUID(),
+				FileURL:   fileURL,
+			}
+			if stock != nil {
+				params.Stock = pgtype.Int4{Int32: int32(*stock), Valid: true}
+			}
+			if err := c.db.CreatePayPerViewContent(ctx, params); err != nil {
+				logger.Error("failed to save content record", "error", err)
+				return "", fmt.Errorf("failed to save content record: %w", err)
+			}
+			return fileURL, nil
+		}
+		logger.Error("failed to get pay per view content", "error", err)
+		return "", fmt.Errorf("failed to get pay per view content: %w", err)
+	}
+
+	// update
+	params := db.UpdatePayPerViewContentParams{
+		ProductID: dbtype.New(productID).UUID(),
+		FileURL:   fileURL,
+	}
+	if stock != nil {
+		params.Stock = pgtype.Int4{Int32: int32(*stock), Valid: true}
+	}
+	if err := c.db.UpdatePayPerViewContent(ctx, params); err != nil {
+		logger.Error("failed to update pay per view content", "error", err)
+		return "", fmt.Errorf("failed to update pay per view content: %w", err)
+	}
+	return fileURL, nil
+}
+
 // =========================
 // Single-file (PPV content) upload (kept as-is)
 // =========================
 
 func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
-	// TODO: Check Authorization header
-
 	if r.Method != http.MethodPost {
 		writeJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	productID := r.FormValue("productID")
-	log.Println("productID", productID)
+	// 10 MB limit — set BEFORE any reads
+	r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
+
+	productID := strings.TrimSpace(r.FormValue("productID"))
 	if productID == "" {
 		writeJSONError(w, "Product ID is required", http.StatusBadRequest)
 		return
 	}
 
-	userID := r.FormValue("userID")
+	userID := strings.TrimSpace(r.FormValue("userID"))
 	if userID == "" {
 		writeJSONError(w, "Bearer token cannot be empty", http.StatusUnauthorized)
 		return
 	}
 
-	// 10 MB limit
-	r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
-
-	if err := r.ParseMultipartForm(10 << 20); err != nil {
-		if errors.Is(err, http.ErrMissingFile) {
-			writeJSONError(w, "No file uploaded", http.StatusBadRequest)
+	// Optional stock (NULL = untracked/infinite)
+	var stockPtr *int
+	if stockStr := strings.TrimSpace(r.FormValue("stock")); stockStr != "" {
+		stockInt, err := strconv.Atoi(stockStr)
+		if err != nil || stockInt < 0 {
+			writeJSONError(w, "Invalid stock value", http.StatusBadRequest)
 			return
 		}
-		writeJSONError(w, "File too large. Maximum size is 10MB", http.StatusRequestEntityTooLarge)
+		stockPtr = &stockInt
+	}
+
+	// If client sent a string URL instead of a binary file, upsert it.
+	if fileURLText := strings.TrimSpace(r.FormValue("file")); fileURLText != "" {
+		// basic URL validation
+		u, err := url.ParseRequestURI(fileURLText)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
+			writeJSONError(w, "Invalid URL", http.StatusBadRequest)
+			return
+		}
+
+		fileURL, err := c.SaveOrUpdateContentURL(r.Context(), userID, productID, fileURLText, stockPtr)
+		if err != nil {
+			c.logger.Error("failed to upsert link content", "error", err)
+			writeJSONError(w, "Failed to save content link", http.StatusInternalServerError)
+			return
+		}
+
+		writeJSON(w, SingleUploadResponse{FileURL: fileURL}, http.StatusOK)
 		return
 	}
 
+	// Otherwise expect multipart file upload
+	if err := r.ParseMultipartForm(10 << 20); err != nil {
+		// Not a multipart request → no file was sent
+		if errors.Is(err, http.ErrNotMultipart) {
+			writeJSONError(w, "No file uploaded", http.StatusBadRequest)
+			return
+		}
+		// Likely too large (capped by MaxBytesReader)
+		writeJSONError(w, "File too large. Maximum size is 10MB", http.StatusRequestEntityTooLarge)
+		return
+	}
+	defer func() {
+		if r.MultipartForm != nil {
+			_ = r.MultipartForm.RemoveAll()
+		}
+	}()
+
 	file, fileHeader, err := r.FormFile("file")
 	if err != nil {
-		writeJSONError(w, "Error retrieving file", http.StatusBadRequest)
+		if errors.Is(err, http.ErrMissingFile) {
+			writeJSONError(w, "No file uploaded", http.StatusBadRequest)
+		} else {
+			writeJSONError(w, "Error retrieving file", http.StatusBadRequest)
+		}
 		return
 	}
 	defer file.Close()
 
-	originalFileName := strings.Replace(fileHeader.Filename, " ", "%20", -1)
+	originalFileName := strings.ReplaceAll(fileHeader.Filename, " ", "%20")
 
-	fileURL, err := c.Upload(r.Context(), userID, productID, file, originalFileName)
+	fileURL, err := c.Upload(r.Context(), userID, productID, file, originalFileName, stockPtr)
 	if err != nil {
 		c.logger.Error("failed to upload file", "error", err)
 		writeJSONError(w, "Failed to upload file", http.StatusInternalServerError)
 		return
 	}
-	log.Println("fileURL", fileURL)
 
 	writeJSON(w, SingleUploadResponse{FileURL: fileURL}, http.StatusOK)
 }
@@ -549,10 +652,17 @@ func writeJSONError(w http.ResponseWriter, message string, status int) {
 // Existing PPV content uploaders (unchanged)
 // =========================
 
-func (c *Content) Upload(ctx context.Context, creatorID string, productID string, content any, filename string) (string, error) {
+func (c *Content) Upload(
+	ctx context.Context,
+	creatorID string,
+	productID string,
+	content any,
+	filename string,
+	stock *int,
+) (string, error) {
 	logger := c.logger.With("creatorID", creatorID, "productID", productID)
 
-	// Check if the creator is the owner of the product
+	// Ownership check BEFORE uploading to R2
 	product, err := c.db.GetProduct(ctx, dbtype.New(productID).UUID())
 	if err != nil {
 		logger.Error("failed to get product", "error", err)
@@ -566,8 +676,7 @@ func (c *Content) Upload(ctx context.Context, creatorID string, productID string
 	if store.CreatorID != creatorID {
 		return "", fmt.Errorf("unauthorized: creator does not own this product")
 	}
-
-	log.Println("user is owner")
+	logger.Info("user is owner")
 
 	// Upload to Cloudflare R2
 	key := fmt.Sprintf("content/%s/%s", creatorID, filename)
@@ -576,44 +685,17 @@ func (c *Content) Upload(ctx context.Context, creatorID string, productID string
 		logger.Error("failed to upload to R2", "error", err)
 		return "", fmt.Errorf("failed to upload content: %w", err)
 	}
+	logger.Info("uploaded to R2", "key", key, "url", fileURL)
 
-	log.Println("Uploaded to R2")
-
-	// Check if content.pay_per_view_content already exists
-	_, err = c.db.GetPayPerViewContentByProductID(ctx, dbtype.New(productID).UUID())
+	// Reuse helper to create-or-update PPV record
+	savedURL, err := c.SaveOrUpdateContentURL(ctx, creatorID, productID, fileURL, stock)
 	if err != nil {
-		if err == dbtype.ErrNoRows {
-			// create new
-			nppv := db.CreatePayPerViewContentParams{
-				ProductID: dbtype.New(productID).UUID(),
-				FileURL:   fileURL,
-			}
-			err = c.db.CreatePayPerViewContent(ctx, nppv)
-			if err != nil {
-				logger.Error("failed to save content record", "error", err)
-				return "", fmt.Errorf("failed to save content record: %w", err)
-			}
-			return fileURL, nil
-		}
-		logger.Error("failed to get pay per view content", "error", err)
-		return "", fmt.Errorf("failed to get pay per view content: %w", err)
+		logger.Error("failed to upsert pay-per-view content", "error", err)
+		return "", fmt.Errorf("failed to save content record: %w", err)
 	}
 
-	log.Println("Saving content record")
-
-	// if ppv exists, update it
-	err = c.db.UpdatePayPerViewContent(ctx, db.UpdatePayPerViewContentParams{
-		ProductID: dbtype.New(productID).UUID(),
-		FileURL:   fileURL,
-	})
-	if err != nil {
-		logger.Error("failed to update pay per view content", "error", err)
-		return "", fmt.Errorf("failed to update pay per view content: %w", err)
-	}
-
-	log.Println("Saved content record")
-
-	return fileURL, nil
+	logger.Info("saved content record")
+	return savedURL, nil
 }
 
 // (Kept for backward-compat uses; not used by the new multi-image route)

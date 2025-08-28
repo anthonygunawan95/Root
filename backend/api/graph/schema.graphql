@@ -153,7 +153,9 @@ type Mutation {
 
 	# content
 	buyContent(productID: String!, email: String!): Boolean!
-	uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
+	uploadPayPerViewContent(
+		contentInput: PayPerViewContentInput!
+	): PayPerViewContent!
 
 	# qna
 	buyQnA(input: BuyQnAInput!): Boolean!
@@ -461,6 +463,13 @@ type PayPerViewContent {
 	id: ID!
 	productID: ID!
 	fileURL: String!
+	stock: Int
+}
+
+input PayPerViewContentInput {
+	productID: ID!
+	file: Upload!
+	stock: Int
 }
 
 input SocialLinkInputs {

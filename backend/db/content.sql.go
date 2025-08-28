@@ -12,22 +12,41 @@ import (
 )
 
 const createPayPerViewContent = `-- name: CreatePayPerViewContent :exec
-INSERT INTO content.pay_per_view_content ("productID", "fileURL")
-VALUES ($1, $2)
+INSERT INTO content.pay_per_view_content ("productID", "fileURL", "stock")
+VALUES ($1, $2, $3)
 `
 
 type CreatePayPerViewContentParams struct {
 	ProductID pgtype.UUID
 	FileURL   string
+	Stock     pgtype.Int4
 }
 
 func (q *Queries) CreatePayPerViewContent(ctx context.Context, arg CreatePayPerViewContentParams) error {
-	_, err := q.db.Exec(ctx, createPayPerViewContent, arg.ProductID, arg.FileURL)
+	_, err := q.db.Exec(ctx, createPayPerViewContent, arg.ProductID, arg.FileURL, arg.Stock)
 	return err
 }
 
+const decrementPayPerViewStock = `-- name: DecrementPayPerViewStock :one
+UPDATE content.pay_per_view_content
+SET "stock" = CASE
+                WHEN "stock" IS NULL THEN NULL        -- unlimited: no-op
+                WHEN "stock" > 0 THEN "stock" - 1     -- decrement
+                ELSE 0                                 -- already 0
+              END
+WHERE "productID" = $1
+RETURNING "stock"
+`
+
+func (q *Queries) DecrementPayPerViewStock(ctx context.Context, productid pgtype.UUID) (pgtype.Int4, error) {
+	row := q.db.QueryRow(ctx, decrementPayPerViewStock, productid)
+	var stock pgtype.Int4
+	err := row.Scan(&stock)
+	return stock, err
+}
+
 const getPayPerViewContentByProductID = `-- name: GetPayPerViewContentByProductID :one
-SELECT "ID", "productID", "fileURL", "createdAt", index, "updatedAt" 
+SELECT "ID", "productID", "fileURL", "createdAt", index, "updatedAt", stock 
 FROM content.pay_per_view_content
 WHERE "productID" = $1
 `
@@ -43,22 +62,24 @@ func (q *Queries) GetPayPerViewContentByProductID(ctx context.Context, productid
 		&i.CreatedAt,
 		&i.Index,
 		&i.UpdatedAt,
+		&i.Stock,
 	)
 	return i, err
 }
 
 const updatePayPerViewContent = `-- name: UpdatePayPerViewContent :exec
 UPDATE content.pay_per_view_content
-SET "fileURL" = $2
+SET "fileURL" = $2, "stock" = $3
 WHERE "productID" = $1
 `
 
 type UpdatePayPerViewContentParams struct {
 	ProductID pgtype.UUID
 	FileURL   string
+	Stock     pgtype.Int4
 }
 
 func (q *Queries) UpdatePayPerViewContent(ctx context.Context, arg UpdatePayPerViewContentParams) error {
-	_, err := q.db.Exec(ctx, updatePayPerViewContent, arg.ProductID, arg.FileURL)
+	_, err := q.db.Exec(ctx, updatePayPerViewContent, arg.ProductID, arg.FileURL, arg.Stock)
 	return err
 }
