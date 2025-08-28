@@ -78,6 +78,7 @@ import { handleImageUpload, MAX_FILE_SIZE } from '@/lib/tiptap-utils'
 import '@/components/tiptap-templates/simple/simple-editor.scss'
 
 import content from '@/components/tiptap-templates/simple/data/content.json'
+import { useUploadImage } from '@/features/store/hooks/useUploadImage'
 
 const MainToolbarContent = ({
   onHighlighterClick,
@@ -194,6 +195,13 @@ type SimpleEditorProps = {
   className?: string
 }
 
+// (optional) local type to make TS happy
+type UploadFunction = (
+  file: File,
+  onProgress?: (e: { progress: number }) => void,
+  abortSignal?: AbortSignal
+) => Promise<string>
+
 export function SimpleEditor({
   value,
   onChange,
@@ -202,6 +210,15 @@ export function SimpleEditor({
   placeholder = 'Write something…',
   className,
 }: SimpleEditorProps) {
+  const { uploadRTEImage } = useUploadImage()
+
+  // inject the uploader from the hook into the util with the extra param
+  const uploadFn = React.useCallback<UploadFunction>(
+    (file, onProgress, abortSignal) =>
+      handleImageUpload(file, uploadRTEImage, onProgress, abortSignal),
+    [uploadRTEImage]
+  )
+
   const isMobile = useIsMobile()
   const { height } = useWindowSize()
   const [mobileView, setMobileView] = React.useState<
@@ -247,8 +264,8 @@ export function SimpleEditor({
       ImageUploadNode.configure({
         accept: 'image/*',
         maxSize: MAX_FILE_SIZE,
-        limit: 3,
-        upload: handleImageUpload,
+        limit: 1,
+        upload: uploadFn,
         onError: (error) => console.error('Upload failed:', error),
       }),
     ],

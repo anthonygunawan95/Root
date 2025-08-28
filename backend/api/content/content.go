@@ -21,6 +21,7 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/db"
 	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
 	"github.com/golang-jwt/jwt/v4"
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/lestrrat-go/jwx/jwk"
 )
@@ -54,6 +55,96 @@ type DB interface {
 
 func (c *Content) GetPayPerViewContent(ctx context.Context, productID string) (db.ContentPayPerViewContent, error) {
 	return c.db.GetPayPerViewContentByProductID(ctx, dbtype.New(productID).UUID())
+}
+
+// UploadRTEImage uploads a rich-text-editor image to:
+//
+//	rte/<userID>/<uuid><ext>
+//
+// and returns the public URL.
+func (c *Content) UploadRTEImage(ctx context.Context, userID string, r io.Reader, ext string) (string, error) {
+	logger := c.logger.With("userID", userID)
+
+	uuidStr := uuid.NewString()
+	key := fmt.Sprintf("rte/%s/%s%s", userID, uuidStr, ext)
+
+	url, err := c.r2client.Upload(ctx, key, r)
+	if err != nil {
+		logger.Error("failed to upload RTE image to R2", "key", key, "error", err)
+		return "", fmt.Errorf("failed to upload RTE image: %w", err)
+	}
+	return url, nil
+}
+
+// HandleUploadRTEImage handles RTE image upload.
+// POST multipart/form-data with fields:
+//   - userID (string)
+//   - file (image/png | image/jpg | image/jpeg)
+//
+// Response: { "fileUrl": "<public-url>" }
+func (c *Content) HandleUploadRTEImage(w http.ResponseWriter, r *http.Request) {
+	// TODO: Check Authorization header (derive userID from JWT instead of form when ready)
+
+	if r.Method != http.MethodPost {
+		writeJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID := strings.TrimSpace(r.FormValue("userID"))
+	if userID == "" {
+		writeJSONError(w, "Bearer token cannot be empty", http.StatusUnauthorized)
+		return
+	}
+
+	// 5 MB cap (matches maxPerFileBytes)
+	const maxBytes = 5 << 20
+	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
+
+	if err := r.ParseMultipartForm(maxBytes); err != nil {
+		if errors.Is(err, http.ErrMissingFile) {
+			writeJSONError(w, "No file uploaded", http.StatusBadRequest)
+			return
+		}
+		writeJSONError(w, "File too large. Maximum size is 5MB", http.StatusRequestEntityTooLarge)
+		return
+	}
+	defer func() {
+		if r.MultipartForm != nil {
+			_ = r.MultipartForm.RemoveAll()
+		}
+	}()
+
+	f, fh, err := r.FormFile("file")
+	if err != nil {
+		writeJSONError(w, "Error retrieving file", http.StatusBadRequest)
+		return
+	}
+	defer f.Close()
+
+	// Validate size
+	if fh.Size > maxPerFileBytes {
+		writeJSONError(w, "File too large. Maximum size is 5MB", http.StatusRequestEntityTooLarge)
+		return
+	}
+
+	// Validate extension (fallback to .jpg if none)
+	ext := strings.ToLower(filepath.Ext(fh.Filename))
+	if ext == "" {
+		ext = ".jpg"
+	}
+	if !allowedExt[ext] {
+		writeJSONError(w, "Unsupported file type. Allowed: JPG, JPEG, PNG", http.StatusBadRequest)
+		return
+	}
+
+	url, err := c.UploadRTEImage(r.Context(), userID, f, ext)
+	if err != nil {
+		c.logger.Error("failed to upload rte image", "error", err)
+		writeJSONError(w, "Failed to upload image", http.StatusInternalServerError)
+		return
+	}
+
+	writeJSON(w, SingleUploadResponse{FileURL: url}, http.StatusOK)
 }
 
 func (c *Content) BuyProduct(ctx context.Context, userEmail string, productID string) error {

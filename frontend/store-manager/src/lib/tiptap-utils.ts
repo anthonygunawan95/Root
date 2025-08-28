@@ -281,17 +281,20 @@ export function isNodeTypeSelected(
   return false
 }
 
+type ProgressEvt = { progress: number }
+type UploadJSON = { fileUrl?: string; error?: string }
+
 /**
- * Handles image upload with progress tracking and abort capability
- * @param file The file to upload
- * @param onProgress Optional callback for tracking upload progress
- * @param abortSignal Optional AbortSignal for cancelling the upload
- * @returns Promise resolving to the URL of the uploaded image
+ * Generic image upload handler for TipTap.
+ * You pass in the uploader (from the hook) so utils don't need auth/env.
  */
-// Always return PNG data URL
 export const handleImageUpload = async (
   file: File,
-  onProgress?: (e: { progress: number }) => void,
+  uploader: (
+    file: File,
+    opts?: { onProgress?: (e: ProgressEvt) => void; signal?: AbortSignal }
+  ) => Promise<string>,
+  onProgress?: (e: ProgressEvt) => void,
   abortSignal?: AbortSignal
 ): Promise<string> => {
   if (!file) throw new Error('No file provided')
@@ -305,89 +308,18 @@ export const handleImageUpload = async (
     )
   }
 
-  const tick = (p: number) =>
-    onProgress?.({ progress: Math.max(0, Math.min(100, Math.round(p))) })
-  if (abortSignal?.aborted) throw new Error('Upload cancelled')
+  // Optional initial tick
+  onProgress?.({ progress: 5 })
 
-  tick(5)
-  const src = await loadBitmapOrImage(file, abortSignal) // load & auto-orient if possible
-  tick(40)
+  const url = await uploader(file, {
+    onProgress: (e) =>
+      onProgress?.({ progress: Math.max(5, Math.min(100, e.progress)) }),
+    signal: abortSignal,
+  })
 
-  // Optional: clamp very large images (reduce Base64 size). Set MAX_SIDE to Infinity for original size.
-  const MAX_SIDE = 3000
-  const { width, height } = src
-  const scale = Math.min(1, MAX_SIDE / Math.max(width, height))
-  const targetW = Math.max(1, Math.round(width * scale))
-  const targetH = Math.max(1, Math.round(height * scale))
-
-  const canvas = document.createElement('canvas')
-  canvas.width = targetW
-  canvas.height = targetH
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Canvas 2D context unavailable')
-
-  if ('bitmap' in src) {
-    ctx.drawImage(src.bitmap, 0, 0, targetW, targetH)
-    src.bitmap.close?.() // release ImageBitmap
-  } else {
-    ctx.drawImage(src.image, 0, 0, targetW, targetH)
-  }
-
-  tick(85)
-  // ALWAYS PNG
-  const dataUrl = canvas.toDataURL('image/png')
-  tick(100)
-
-  console.log('Image uploaded:', dataUrl)
-  return dataUrl
+  onProgress?.({ progress: 100 })
+  return url
 }
-
-type LoadedSource =
-  | { bitmap: ImageBitmap; width: number; height: number }
-  | { image: HTMLImageElement; width: number; height: number }
-
-// Prefer ImageBitmap with EXIF orientation; fallback to HTMLImageElement
-async function loadBitmapOrImage(
-  file: File,
-  signal?: AbortSignal
-): Promise<LoadedSource> {
-  // ImageBitmap path (auto-orients on many browsers)
-  if ('createImageBitmap' in window) {
-    try {
-      // Some browsers support the options object; if not, plain call still works.
-      const bitmap = await (createImageBitmap as any)(file, {
-        imageOrientation: 'from-image',
-      })
-      return { bitmap, width: bitmap.width, height: bitmap.height }
-    } catch {
-      /* fall through to HTMLImageElement */
-    }
-  }
-
-  // Fallback: HTMLImageElement via object URL
-  const objectUrl = URL.createObjectURL(file)
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image()
-      const onAbort = () => {
-        el.src = ''
-        reject(new Error('Upload cancelled'))
-      }
-      if (signal) {
-        if (signal.aborted) return onAbort()
-        signal.addEventListener('abort', onAbort, { once: true })
-      }
-      el.onload = () => resolve(el)
-      el.onerror = () => reject(new Error('Failed to load image'))
-      el.src = objectUrl
-    })
-    return { image: img, width: img.naturalWidth, height: img.naturalHeight }
-  } finally {
-    // Cleanup object URL regardless of load success/failure
-    URL.revokeObjectURL(objectUrl)
-  }
-}
-
 type ProtocolOptions = {
   /**
    * The protocol scheme to be registered.
