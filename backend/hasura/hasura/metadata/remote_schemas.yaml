@@ -1,6 +1,6 @@
 - name: API
   definition:
-    url: '{{API_URL}}/graphql'
+    url: "{{API_URL}}/graphql"
     timeout_seconds: 60
     customization: {}
     forward_client_headers: true
@@ -497,6 +497,7 @@
             referralCodeByStoreSlug(slug: String!): String!
             updateProfile(fullName: String!, phoneNumber: String!): Boolean!
             whoami: User!
+            contentURL(orderID: String!, email: String!): String!
           }
           type Tip {
             amount: Int!
