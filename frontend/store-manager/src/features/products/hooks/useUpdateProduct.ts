@@ -14,7 +14,6 @@ export const useUpdateProduct = () => {
     price,
     discount,
     status,
-    imageURL,
     ctaEnabled,
     ctaText,
   }: {
@@ -25,7 +24,6 @@ export const useUpdateProduct = () => {
     price?: number
     discount?: number
     status?: ProductStatus
-    imageURL?: string
     ctaEnabled?: boolean
     ctaText?: string
   }) => {
@@ -40,7 +38,6 @@ export const useUpdateProduct = () => {
             price,
             discount,
             status,
-            imageURL,
             ctaEnabled,
             ctaText,
           },

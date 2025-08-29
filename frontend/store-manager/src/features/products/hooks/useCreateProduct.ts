@@ -17,7 +17,6 @@ export const useCreateProduct = () => {
     type,
     metadata,
     status,
-    imageURL,
     ctaText,
     ctaEnabled,
     index,
@@ -31,7 +30,6 @@ export const useCreateProduct = () => {
     type: ProductType
     metadata?: any
     status: ProductStatus
-    imageURL?: string
     ctaText?: string
     ctaEnabled?: boolean
     index: number
@@ -48,7 +46,6 @@ export const useCreateProduct = () => {
             discount,
             metadata,
             status,
-            imageURL,
             ctaText,
             ctaEnabled,
             index,
