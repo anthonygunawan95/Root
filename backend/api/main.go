@@ -377,6 +377,7 @@ func main() {
 	mux.HandleFunc("/api/content/upload", cn.HandleUpload)
 	mux.HandleFunc("/api/images/upload", cn.HandleUploadImage)
 	mux.HandleFunc("/api/avatar/upload", cn.HandleUploadAvatar)
+	mux.HandleFunc("/api/rte/upload", cn.HandleUploadRTEImage)
 
 	// store
 	s := store.New(db.NewPGX[store.DB](pool), sl)

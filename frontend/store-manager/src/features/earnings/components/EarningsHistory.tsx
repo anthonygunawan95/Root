@@ -32,9 +32,9 @@ export const EarningsHistory = () => {
         ),
         cell: ({ getValue }) => (
           <div className="flex items-center gap-2">
-            {getValue<any>()?.imageURL && (
+            {getValue<any>()?.imageURLs.length > 0 && (
               <img
-                src={getValue<any>()?.imageURL}
+                src={getValue<any>()?.imageURLs[0]}
                 alt={getValue<any>()?.name}
                 className="w-10 h-10 rounded-lg"
               />

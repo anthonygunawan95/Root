@@ -46,19 +46,25 @@ SELECT * FROM store.products WHERE "ID" = $1;
 
 -- name: CreateProduct :one
 INSERT INTO store.products
-    ("storeID", name, "shortDescription", description, price, type, metadata, "imageURL", status, "ctaText", "ctaEnabled", "publishedAt", discount)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+    ("storeID", name, "shortDescription", description, price, type, metadata, status, "ctaText", "ctaEnabled", "publishedAt", discount)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
 RETURNING *;
 
 -- name: UpdateProduct :one
 UPDATE store.products
-SET name = $2, "shortDescription" = $3, description = $4, price = $5, metadata = $6, "imageURL" = $7, status = $8, "ctaText" = $9, "ctaEnabled" = $10, "publishedAt" = $11, discount = $12
+SET name = $2, "shortDescription" = $3, description = $4, price = $5, metadata = $6, status = $7, "ctaText" = $8, "ctaEnabled" = $9, "publishedAt" = $10, discount = $11
 WHERE "ID" = $1
 RETURNING *;
 
 -- name: UpdateProductStatus :exec
 UPDATE store.products
 SET status = $2, "publishedAt" = $3
+WHERE "ID" = $1;
+
+
+-- name: UpdateProductImageURLs :exec
+UPDATE store.products
+SET "imageURLs" = $2
 WHERE "ID" = $1;
 
 

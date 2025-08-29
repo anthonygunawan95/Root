@@ -68,7 +68,6 @@
             deadline: DateTime
             goalAmount: Float!
             id: ID!
-            imageURL: String
             productID: ID!
             title: String!
             updatedAt: DateTime!
@@ -100,6 +99,7 @@
             updateBankAccount(input: UpdateBankAccountInput!): BankAccount!
             updateCalendarBookingStatus(bookingID: String!, status: String!, reasonRejected: String): Boolean!
             updateCalendarProduct(productInput: UpdateProductInput!, calendarInput: UpdateCalendarInput!): Product!
+            updateFundraisingCampaignStatus(campaignID: String!, status: String!): Boolean!
             updateFundraisingProduct(productInput: UpdateProductInput!, fundraisingInput: UpdateFundraisingCampaignInput!): Product!
             updateLinkProduct(productInput: UpdateProductInput!, linkInput: UpdateLinkInput!): Product!
             updateProduct(input: UpdateProductInput!): Product!
@@ -109,7 +109,7 @@
             updateStoreProfile(input: UpdateStoreProfileInput!): Boolean!
             updateTheme(storeID: String!, themeID: String!): Boolean!
             updateWithdrawalStatus(input: UpdateWithdrawalStatusInput!): Withdrawal!
-            uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
+            uploadPayPerViewContent(contentInput: PayPerViewContentInput!): PayPerViewContent!
           }
           type Order {
             amount: Int!
@@ -123,13 +123,14 @@
             fileURL: String!
             id: ID!
             productID: ID!
+            stock: Int
           }
           type Product {
             createdAt: DateTime!
             description: JSON
             discount: Int
             id: ID!
-            imageURL: String
+            imageURLs: [String!]!
             metadata: JSON
             name: String!
             price: Float
@@ -321,7 +322,6 @@
           input CreateFundraisingCampaignInput {
             deadline: DateTime
             goalAmount: Float!
-            imageURL: String
             status: FundraisingStatus!
             title: String!
           }
@@ -340,7 +340,6 @@
             ctaText: String
             description: JSON
             discount: Int
-            imageURL: Upload
             index: Int
             metadata: JSON
             name: String!
@@ -362,6 +361,11 @@
             amount: Int!
             bankAccountID: ID!
             status: String!
+          }
+          input PayPerViewContentInput {
+            file: Upload!
+            productID: ID!
+            stock: Int
           }
           input RejectQuestionInput {
             questionID: ID!
@@ -400,7 +404,6 @@
             deadline: DateTime
             goalAmount: Float
             id: ID!
-            imageURL: String
             status: FundraisingStatus
             title: String
           }
@@ -414,7 +417,6 @@
             ctaText: String
             description: JSON
             discount: Int
-            imageURL: String
             metadata: JSON
             name: String
             price: Float
@@ -424,6 +426,7 @@
           input UpdateStoreProfileInput {
             avatarURL: String
             categories: [String!]
+            description: String
             serviceFees: [ServiceFeeInput]
             slug: String!
             socials: [SocialLinkInput]
@@ -462,7 +465,6 @@
             buyQnA(input: BuyQnAInput!): Boolean!
             createFundraisingContribution(input: CreateFundraisingContributionInput!): FundraisingContribution!
             createTip(input: CreateTipInput!): Boolean!
-            uploadPayPerViewContent(productID: String!, file: Upload!): PayPerViewContent!
           }
           type PayPerViewContent {
             fileURL: String!
@@ -474,6 +476,7 @@
             description: JSON
             discount: Int
             id: ID!
+            imageURLs: [String!]!
             metadata: JSON
             name: String!
             price: Float

@@ -214,7 +214,7 @@ export const productFormSchema = z
   .object({
     ID: z.string().optional(),
     name: z.string(),
-    imageURL: z.any(),
+    imageURLs: z.array(z.any()),
     storeID: z.string(),
     ctaEnabled: z.boolean(),
     shortDescription: z.string(),
@@ -271,6 +271,7 @@ export const productFormSchema = z
         { message: 'File size must be less than 20MB' }
       )
       .optional(),
+    stock: z.string().optional(),
   })
   .superRefine((data, ctx) => {
     // required field validations
@@ -350,24 +351,24 @@ export const productFormSchema = z
       }
     }
 
-    // imageURL (cover image)
-    if (data.imageURL instanceof File) {
-      const validImageTypes = ['image/png', 'image/jpg', 'image/jpeg']
-      if (!validImageTypes.includes(data.imageURL.type)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Image must be PNG, JPG, or JPEG',
-          path: ['imageURL'],
-        })
-      }
-      if (data.imageURL.size > 5 * 1024 * 1024) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Image size must be less than 5MB',
-          path: ['imageURL'],
-        })
-      }
-    }
+    // // imageURL (cover image)
+    // if (data.imageURL instanceof File) {
+    //   const validImageTypes = ['image/png', 'image/jpg', 'image/jpeg']
+    //   if (!validImageTypes.includes(data.imageURL.type)) {
+    //     ctx.addIssue({
+    //       code: z.ZodIssueCode.custom,
+    //       message: 'Image must be PNG, JPG, or JPEG',
+    //       path: ['imageURL'],
+    //     })
+    //   }
+    //   if (data.imageURL.size > 5 * 1024 * 1024) {
+    //     ctx.addIssue({
+    //       code: z.ZodIssueCode.custom,
+    //       message: 'Image size must be less than 5MB',
+    //       path: ['imageURL'],
+    //     })
+    //   }
+    // }
 
     // calendar
     if (data.type === ProductType.Calendar) {
@@ -501,7 +502,7 @@ export const productFormSchema = z
             message: 'Deadline must be a valid date',
             path: ['deadline'],
           })
-        } else if (deadlineDate < new Date()) {
+        } else if (deadlineDate < new Date() && !data.ID) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'Deadline must be in the future',
@@ -512,12 +513,22 @@ export const productFormSchema = z
     }
 
     // content file (for pay-per-view)
-    if (data.type === ProductType.Content && !data.file) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'File is required',
-        path: ['file'],
-      })
+    if (data.type === ProductType.Content) {
+      if (!data.file) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'File or URL is required',
+          path: ['file'],
+        })
+      }
+
+      if (typeof data.file === 'string' && !data.file.startsWith('http')) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'File must be a valid URL',
+          path: ['file'],
+        })
+      }
     }
 
     // link

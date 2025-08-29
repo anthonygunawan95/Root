@@ -31,14 +31,14 @@ interface Props {
 }
 
 const ProductCard = ({ product }: { product: Store_Products }) => {
-  const { imageURL, name, shortDescription, ctaText } = product
+  const { imageURLs, name, shortDescription, ctaText } = product
 
   return (
     <div className="flex flex-col w-full p-2 gap-0 border border-gray-200 rounded-xl hover:shadow-md transition-shadow cursor-pointer">
       <div className="flex w-full">
         <div className="w-24 min-w-24">
           <img
-            src={imageURL || '/placeholder.svg'}
+            src={imageURLs[0] || '/placeholder.svg'}
             alt={name}
             className="!w-24 min-w-24 h-24 aspect-square object-cover rounded-lg mt-0.5"
           />

@@ -45,7 +45,9 @@ export default function useProductForm({
       price: undefined,
       ctaText: '',
       type: undefined,
+      stock: '∞',
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      imageURLs: [],
     },
   })
 
@@ -59,7 +61,7 @@ export default function useProductForm({
       form.setValue('status', productData.status)
       form.setValue('ctaText', productData.ctaText || '')
       form.setValue('type', productData.type)
-      form.setValue('imageURL', productData.imageURL || '')
+      form.setValue('imageURLs', productData.imageURLs || [])
       form.setValue('ID', productData.ID)
 
       if (productData.type === ProductType.Calendar) {
@@ -86,6 +88,10 @@ export default function useProductForm({
 
       if (productData.type === ProductType.Content) {
         form.setValue('file', productData.pay_per_view_contents[0].fileURL)
+        form.setValue(
+          'stock',
+          productData.pay_per_view_contents[0].stock?.toString() || '∞'
+        )
       }
 
       if (productData.type === ProductType.Link) {
@@ -99,7 +105,7 @@ export default function useProductForm({
   const { createProduct } = useCreateProduct()
   const { updateProduct } = useUpdateProduct()
   const { deleteProduct } = useDeleteProduct()
-  const { uploadImage, uploadPayPerViewContentFile } = useUploadImage()
+  const { uploadImages, uploadPayPerViewContentFile } = useUploadImage()
   const { createCalendarProduct, updateCalendarProduct } =
     useCalendarAvailability()
   const { createFundraisingProduct, updateFundraisingProduct } =
@@ -132,7 +138,6 @@ export default function useProductForm({
         discount: parseInt(data.discount),
         type: data.type as ProductType,
         status: status as ProductStatus,
-        imageURL: data.imageURL instanceof File ? undefined : data.imageURL,
         ctaText: data.ctaText,
         ctaEnabled: true,
         index: 0,
@@ -246,15 +251,19 @@ export default function useProductForm({
         )
       }
 
-      if (data.imageURL && data.imageURL instanceof File) {
-        const result = await uploadImage(data.imageURL, response.id)
-        data.imageURL = result
+      // ----- Upload any new Files + existing URLs together to preserve FE order -----
+      // We do this AFTER we have productID (keeps your /1.. /5 path pattern)
+      if (Array.isArray(data.imageURLs)) {
+        const finalUrls = await uploadImages(data.imageURLs, response.id)
+        // keep local form state in sync (optional)
+        if (finalUrls?.length) form.setValue('imageURLs', finalUrls as any)
       }
 
-      if (data.type === ProductType.Content && data.file instanceof File) {
+      if (data.type === ProductType.Content) {
         await uploadPayPerViewContentFile({
           productID: response.id,
-          file: data.file,
+          file: data.file || '',
+          stock: data.stock === '∞' ? null : parseInt(data.stock || '', 10),
         })
       }
 

@@ -109,7 +109,7 @@ const ProductCard = ({
     >
       <div className="flex flex-col">
         <img
-          src={product.imageURL || '/placeholder.svg'}
+          src={product.imageURLs[0] || '/placeholder.svg'}
           alt={product.name}
           className="w-full aspect-square object-cover rounded-xl"
         />

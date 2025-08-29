@@ -45,7 +45,7 @@ export const FundraisingSection = () => {
           </Button>
         </div>
         <img
-          src={fundraising.imageURL || '/placeholder.svg'}
+          src={fundraising.imageURLs[0] || '/placeholder.svg'}
           alt={fundraising.name}
           className="rounded-2xl w-[128px] !aspect-square object-cover"
         />

@@ -5,6 +5,11 @@ import { useBuyContent } from '@/state/store/useBuyContent'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import {
   Button,
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
   formatCurrency,
   formatIDR,
   Input,
@@ -19,6 +24,7 @@ import { useEffect, useState } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
 import { renderDescription } from './utils'
+import ImageCarousel from './ImageCarousel'
 
 interface ContentForm {
   email: string
@@ -40,10 +46,9 @@ export const LinkForm = () => {
       </Button>
       <div className="relative rounded-t-3xl overflow-y-auto w-full">
         {/** image  */}
-        <img
-          src={selectedProduct.imageURL || '/placeholder.svg'}
-          alt={selectedProduct.name}
-          className="w-full aspect-[1] object-cover rounded-t-3xl"
+        <ImageCarousel
+          images={selectedProduct.imageURLs}
+          name={selectedProduct.name}
         />
 
         {/** header */}

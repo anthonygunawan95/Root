@@ -12,7 +12,9 @@ type Props = {
 export default function PriceForm({ type, form }: Props) {
   const price = form.watch('price')
   const discount = form.watch('discount')
+  const stock = form.watch('stock')
   const [isFree, setIsFree] = useState(false)
+  const [isUnlimited, setIsUnlimited] = useState(stock === '∞')
 
   const handleSetAsFreeChange = (checked: boolean) => {
     if (checked) {
@@ -21,6 +23,15 @@ export default function PriceForm({ type, form }: Props) {
       setIsFree(true)
     } else {
       setIsFree(false)
+    }
+  }
+
+  const handleSetAsUnlimitedChange = (checked: boolean) => {
+    if (checked) {
+      form.setValue('stock', '∞')
+      setIsUnlimited(true)
+    } else {
+      setIsUnlimited(false)
     }
   }
 
@@ -83,6 +94,26 @@ export default function PriceForm({ type, form }: Props) {
           </div>
         </div>
       )}
+
+      <div className="flex items-center gap-4 relative">
+        <NumberFormField
+          name="stock"
+          label="Stock"
+          placeholder="0"
+          disabled={isUnlimited}
+          disableMinus
+        />
+
+        <div className="flex items-center gap-2 absolute top-[45px] left-[250px]">
+          <Checkbox
+            checked={isUnlimited}
+            onCheckedChange={(checked) =>
+              handleSetAsUnlimitedChange(Boolean(checked))
+            }
+          />
+          <span className="text-sm text-zinc-800">Unlimited</span>
+        </div>
+      </div>
     </div>
   )
 }

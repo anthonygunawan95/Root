@@ -20,11 +20,14 @@ export const fundraisingsColumns: ColumnDef<FundraisingCampaignQueryFragment>[] 
       accessorKey: 'product',
       header: 'Product',
       cell: ({ row }) => {
-        const { imageURL, title } = row.original
+        const {
+          product: { imageURLs },
+          title,
+        } = row.original
         return (
           <div className="flex items-center gap-3">
             <img
-              src={withTimestamp(imageURL || '') || '/placeholder.svg'}
+              src={withTimestamp(imageURLs[0] || '') || '/placeholder.svg'}
               alt={title}
               className="rounded-lg object-cover w-10 h-10"
             />

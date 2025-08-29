@@ -63,7 +63,7 @@ func (s *paymentService) convertToPaymentOrderData(ctx context.Context, req *Cre
 			Price:       float64(productAmount),
 			Quantity:    1,
 			Description: s.bytesToString(product.Description),
-			ImageURL:    s.textToString(product.ImageURL),
+			ImageURL:    product.ImageURLs[0],
 		},
 	}
 

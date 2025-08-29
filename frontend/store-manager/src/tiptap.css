@@ -1,5 +1,36 @@
+:root {
+  --tt-brand-color-50: rgb(232, 242, 237, 1); /* very light */
+  --tt-brand-color-100: rgb(209, 230, 220, 1);
+  --tt-brand-color-200: rgb(163, 206, 185, 1);
+  --tt-brand-color-300: rgb(117, 182, 150, 1);
+  --tt-brand-color-400: rgb(71, 158, 115, 1);
+  --tt-brand-color-500: rgb(13, 70, 44, 1); /* your primary */
+  --tt-brand-color-600: rgb(11, 60, 38, 1);
+  --tt-brand-color-700: rgb(9, 50, 32, 1);
+  --tt-brand-color-800: rgb(7, 40, 26, 1);
+  --tt-brand-color-900: rgb(5, 30, 20, 1);
+  --tt-brand-color-950: rgb(3, 20, 13, 1); /* very dark */
+}
+
 .tiptap {
   border: 0;
   outline: 0;
   min-height: 100px;
+}
+
+.tiptap-wrapper.simple-editor-wrapper {
+  width: auto;
+  height: auto;
+}
+
+.tiptap-toolbar {
+  flex-wrap: wrap;
+}
+
+.tiptap-wrapper .simple-editor-content {
+  max-width: 800px;
+}
+
+.tiptap-wrapper .simple-editor-content .tiptap.ProseMirror.simple-editor {
+  padding: 1rem 1rem 30vh;
 }

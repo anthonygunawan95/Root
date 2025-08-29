@@ -13,13 +13,13 @@ import {
   formatDateDDMMYYYY,
   Input,
   Progress,
+  RichTextRenderer,
   useToast,
 } from '@setia/ui'
 import { Store_Products } from '@/queries/generated/graphql'
 import { useFundraisingContributions } from '@/state/store/useFundraisingContributions'
 import { useTracking } from '@/state/analytics/useTracking'
 import { useStoreState } from '@/state'
-import { RichTextRenderer } from '@/components/RichTextRenderer'
 
 interface Props {
   fundraising: Store_Products
@@ -104,7 +104,7 @@ const Fundraising = ({ fundraising }: Props) => {
 
         <div className="flex justify-center">
           <img
-            src={fundraising.imageURL || '/placeholder.svg'}
+            src={fundraising.imageURLs[0] || '/placeholder.svg'}
             alt={fundraising.name}
             className="w-full object-cover rounded-xl max-h-[240px]"
           />

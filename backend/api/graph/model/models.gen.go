@@ -92,7 +92,6 @@ type CreateCampaignUpdateInput struct {
 type CreateFundraisingCampaignInput struct {
 	Title      string            `json:"title"`
 	GoalAmount float64           `json:"goalAmount"`
-	ImageURL   *string           `json:"imageURL,omitempty"`
 	Deadline   *string           `json:"deadline,omitempty"`
 	Status     FundraisingStatus `json:"status"`
 }
@@ -110,19 +109,18 @@ type CreateLinkInput struct {
 }
 
 type CreateProductInput struct {
-	Name             string          `json:"name"`
-	StoreID          string          `json:"storeID"`
-	ShortDescription *string         `json:"shortDescription,omitempty"`
-	Description      JSON            `json:"description,omitempty"`
-	Price            *float64        `json:"price,omitempty"`
-	Type             string          `json:"type"`
-	Metadata         JSON            `json:"metadata,omitempty"`
-	Status           string          `json:"status"`
-	ImageURL         *graphql.Upload `json:"imageURL,omitempty"`
-	CtaText          *string         `json:"ctaText,omitempty"`
-	CtaEnabled       *bool           `json:"ctaEnabled,omitempty"`
-	Index            *int            `json:"index,omitempty"`
-	Discount         *int            `json:"discount,omitempty"`
+	Name             string   `json:"name"`
+	StoreID          string   `json:"storeID"`
+	ShortDescription *string  `json:"shortDescription,omitempty"`
+	Description      JSON     `json:"description,omitempty"`
+	Price            *float64 `json:"price,omitempty"`
+	Type             string   `json:"type"`
+	Metadata         JSON     `json:"metadata,omitempty"`
+	Status           string   `json:"status"`
+	CtaText          *string  `json:"ctaText,omitempty"`
+	CtaEnabled       *bool    `json:"ctaEnabled,omitempty"`
+	Index            *int     `json:"index,omitempty"`
+	Discount         *int     `json:"discount,omitempty"`
 }
 
 type CreateTipInput struct {
@@ -158,7 +156,6 @@ type FundraisingCampaign struct {
 	Deadline      *string                    `json:"deadline,omitempty"`
 	CreatedAt     string                     `json:"createdAt"`
 	UpdatedAt     string                     `json:"updatedAt"`
-	ImageURL      *string                    `json:"imageURL,omitempty"`
 	Contributions []*FundraisingContribution `json:"contributions,omitempty"`
 }
 
@@ -189,13 +186,20 @@ type PayPerViewContent struct {
 	ID        string `json:"id"`
 	ProductID string `json:"productID"`
 	FileURL   string `json:"fileURL"`
+	Stock     *int   `json:"stock,omitempty"`
+}
+
+type PayPerViewContentInput struct {
+	ProductID string         `json:"productID"`
+	File      graphql.Upload `json:"file"`
+	Stock     *int           `json:"stock,omitempty"`
 }
 
 type Product struct {
 	ID               string        `json:"id"`
 	StoreID          string        `json:"storeID"`
 	Name             string        `json:"name"`
-	ImageURL         *string       `json:"imageURL,omitempty"`
+	ImageURLs        []string      `json:"imageURLs"`
 	Description      JSON          `json:"description,omitempty"`
 	ShortDescription *string       `json:"shortDescription,omitempty"`
 	Price            *float64      `json:"price,omitempty"`
@@ -337,7 +341,6 @@ type UpdateFundraisingCampaignInput struct {
 	Title      *string            `json:"title,omitempty"`
 	GoalAmount *float64           `json:"goalAmount,omitempty"`
 	Deadline   *string            `json:"deadline,omitempty"`
-	ImageURL   *string            `json:"imageURL,omitempty"`
 	Status     *FundraisingStatus `json:"status,omitempty"`
 }
 
@@ -355,7 +358,6 @@ type UpdateProductInput struct {
 	Discount         *int     `json:"discount,omitempty"`
 	Metadata         JSON     `json:"metadata,omitempty"`
 	Status           *string  `json:"status,omitempty"`
-	ImageURL         *string  `json:"imageURL,omitempty"`
 	CtaText          *string  `json:"ctaText,omitempty"`
 	CtaEnabled       *bool    `json:"ctaEnabled,omitempty"`
 }
@@ -366,6 +368,7 @@ type UpdateStoreProfileInput struct {
 	StoreName       string             `json:"storeName"`
 	Slug            string             `json:"slug"`
 	Tagline         *string            `json:"tagline,omitempty"`
+	Description     *string            `json:"description,omitempty"`
 	Socials         []*SocialLinkInput `json:"socials,omitempty"`
 	ServiceFees     []*ServiceFeeInput `json:"serviceFees,omitempty"`
 	ThankyouMessage *string            `json:"thankyouMessage,omitempty"`

@@ -66,7 +66,7 @@ export const DashboardMostPopular = () => {
       </div>
       <div className="flex flex-col gap-2 w-full">
         <img
-          src={topProduct?.product.imageURL || '/placeholder.svg'}
+          src={topProduct?.product.imageURLs[0] || '/placeholder.svg'}
           className="rounded-xl max-w-20 aspect-square"
         />
         <p className="text-xl font-bold">{topProduct?.product.name}</p>

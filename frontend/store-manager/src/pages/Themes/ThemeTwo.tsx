@@ -114,7 +114,7 @@ export const ThemeTwo = ({
                 <div className="flex flex-col bg-white p-2 rounded-lg border border-[#444444] overflow-hidden cursor-pointer w-full">
                   <div className="flex">
                     <img
-                      src={product.imageURL || '/placeholder.svg'}
+                      src={product.imageURLs[0] || '/placeholder.svg'}
                       alt="Weight loss program"
                       className="w-24 h-24 object-cover rounded-lg mt-0.5"
                     />

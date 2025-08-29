@@ -22,6 +22,7 @@ import { useEffect, useRef, useState } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
 import { renderDescription } from './utils'
+import ImageCarousel from './ImageCarousel'
 
 interface ContentForm {
   email: string
@@ -34,10 +35,7 @@ interface FormErrors {
 
 export const ContentForm = () => {
   const { slug } = useParams()
-  const {
-    selectedProduct,
-    setSelectedProduct,
-  } = useStoreState()
+  const { selectedProduct, setSelectedProduct } = useStoreState()
   const { buyContent, buyContentLoading } = useBuyContent()
   const { createPayment, loading: paymentLoading } = usePaymentAPI()
   const [formProduct, setFormProduct] = useState<ContentForm>({
@@ -111,7 +109,7 @@ export const ContentForm = () => {
         if (result.success && result.paymentUrl) {
           // Redirect to payment gateway
           window.open(result.paymentUrl, '_blank')
-          
+
           // Close form after successful payment creation
           setSelectedProduct(null)
         }
@@ -130,6 +128,13 @@ export const ContentForm = () => {
 
   if (!selectedProduct) return null
 
+  console.log('selectedProduct: ', selectedProduct)
+
+  const isAvailable =
+    selectedProduct.pay_per_view_contents[0].stock === null ||
+    (selectedProduct.pay_per_view_contents[0].stock &&
+      selectedProduct.pay_per_view_contents[0].stock > 0)
+
   return (
     <div className="bg-white rounded-t-3xl p-4 overflow-y-auto">
       {/** close button */}
@@ -141,12 +146,10 @@ export const ContentForm = () => {
       </Button>
       <div ref={formRef} className="relative w-full">
         {/** image  */}
-        <img
-          src={selectedProduct.imageURL || '/placeholder.svg'}
-          alt={selectedProduct.name}
-          className="w-full aspect-[1] object-cover rounded-t-3xl"
+        <ImageCarousel
+          images={selectedProduct.imageURLs}
+          name={selectedProduct.name}
         />
-
         {/** header */}
         <div className="p-4 pb-0 flex flex-col gap-1">
           <p className="text-base text-black-700 font-bold">
@@ -182,9 +185,17 @@ export const ContentForm = () => {
                 -{selectedProduct.discount}%
               </span>
             </p>
+
+            {/* stock */}
+            {
+              <p className="text-sm text-black">
+                {selectedProduct.pay_per_view_contents[0].stock === null
+                  ? 'Unlimited'
+                  : `Available: ${selectedProduct.pay_per_view_contents[0].stock}`}
+              </p>
+            }
           </div>
         </div>
-
         {/** description */}
         <div className="h-full p-4 overflow-auto text-sm text-black-700">
           {renderDescription(selectedProduct)}
@@ -232,7 +243,7 @@ export const ContentForm = () => {
           variant="primary"
           width="full"
           size="xl"
-          disabled={buyContentLoading || paymentLoading}
+          disabled={buyContentLoading || paymentLoading || !isAvailable}
           loading={buyContentLoading || paymentLoading}
           onClick={() => onSubmit()}
           className="!rounded-xl !bg-[#A27035]"
