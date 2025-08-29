@@ -25,56 +25,58 @@ import CalendarBookingPage from './pages/CalendarBooking/CalendarBookingPage'
 import { ProjectEarningsPage } from './pages/Earnings/ProjectEarningsPage'
 import { WalletEarningsPage } from './pages/Earnings/WalletEarningsPage'
 import { PrivacyPolicy } from './pages/PrivacyPolicy/PrivacyPolicy'
-
+import { AppLayout } from './layout/AppLayout'
 export const App = () => {
   return (
     <ApolloProvider>
       <BrowserRouter>
         <Routes>
-          <Route path={ROUTES.SIGN_IN} element={<SignInPage />} />
-          <Route path={ROUTES.PRIVACY_POLICY} element={<PrivacyPolicy />} />
+          <Route element={<AppLayout />}>
+            <Route path={ROUTES.SIGN_IN} element={<SignInPage />} />
+            <Route path={ROUTES.PRIVACY_POLICY} element={<PrivacyPolicy />} />
 
-          {/** Authenticated Routes */}
-          <Route element={<Layout />}>
-            <Route
-              path={ROUTES.ONBOARDING_PROFILE}
-              element={<OnboardingProfilePage />}
-            />
-            <Route
-              path={ROUTES.ONBOARDING_STORE}
-              element={<OnboardingStorePage />}
-            />
-            <Route
-              path={ROUTES.ONBOARDING_SOCIALS}
-              element={<OnboardingSocialMediaPage />}
-            />
-            <Route
-              path={ROUTES.ONBOARDING_SUCCESS}
-              element={<OnboardingSuccessPage />}
-            />
-            <Route path={ROUTES.HOME} element={<Homepage />} />
-            <Route path={ROUTES.STORE} element={<StorePage />} />
-            <Route path={ROUTES.ADD_PRODUCT} element={<AddProductPage />} />
-            <Route path={ROUTES.EDIT_PRODUCT} element={<EditProductPage />} />
-            <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
-            <Route
-              path={ROUTES.CALENDAR_BOOKING}
-              element={<CalendarBookingPage />}
-            />
-            <Route path={ROUTES.EARNINGS} element={<ProjectEarningsPage />} />
-            <Route
-              path={ROUTES.EARNINGS_WALLET}
-              element={<WalletEarningsPage />}
-            />
-            <Route path={ROUTES.ANALYTICS} element={<AnalyticsPage />} />
-            <Route path={ROUTES.QUESTIONS} element={<QuestionsPage />} />
-            <Route path={ROUTES.FUNDRAISING} element={<FundraisingPage />} />
-            <Route
-              path={ROUTES.FUNDRAISING_DETAILS}
-              element={<FundraisingDetailPage />}
-            />
-            <Route path={ROUTES.TIPS} element={<TipsPage />} />
-            <Route path={ROUTES.THEMES} element={<ThemesPage />} />
+            {/** Authenticated Routes */}
+            <Route element={<Layout />}>
+              <Route
+                path={ROUTES.ONBOARDING_PROFILE}
+                element={<OnboardingProfilePage />}
+              />
+              <Route
+                path={ROUTES.ONBOARDING_STORE}
+                element={<OnboardingStorePage />}
+              />
+              <Route
+                path={ROUTES.ONBOARDING_SOCIALS}
+                element={<OnboardingSocialMediaPage />}
+              />
+              <Route
+                path={ROUTES.ONBOARDING_SUCCESS}
+                element={<OnboardingSuccessPage />}
+              />
+              <Route path={ROUTES.HOME} element={<Homepage />} />
+              <Route path={ROUTES.STORE} element={<StorePage />} />
+              <Route path={ROUTES.ADD_PRODUCT} element={<AddProductPage />} />
+              <Route path={ROUTES.EDIT_PRODUCT} element={<EditProductPage />} />
+              <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
+              <Route
+                path={ROUTES.CALENDAR_BOOKING}
+                element={<CalendarBookingPage />}
+              />
+              <Route path={ROUTES.EARNINGS} element={<ProjectEarningsPage />} />
+              <Route
+                path={ROUTES.EARNINGS_WALLET}
+                element={<WalletEarningsPage />}
+              />
+              <Route path={ROUTES.ANALYTICS} element={<AnalyticsPage />} />
+              <Route path={ROUTES.QUESTIONS} element={<QuestionsPage />} />
+              <Route path={ROUTES.FUNDRAISING} element={<FundraisingPage />} />
+              <Route
+                path={ROUTES.FUNDRAISING_DETAILS}
+                element={<FundraisingDetailPage />}
+              />
+              <Route path={ROUTES.TIPS} element={<TipsPage />} />
+              <Route path={ROUTES.THEMES} element={<ThemesPage />} />
+            </Route>
           </Route>
         </Routes>
       </BrowserRouter>

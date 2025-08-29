@@ -126,6 +126,7 @@ func (q *Queries) DeleteBankAccount(ctx context.Context, id pgtype.UUID) error {
 const getAllPaymentOrders = `-- name: GetAllPaymentOrders :many
 SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail" FROM payments.orders
 WHERE "creatorID" = $1
+ORDER BY "createdAt" DESC
 `
 
 func (q *Queries) GetAllPaymentOrders(ctx context.Context, creatorid string) ([]PaymentsOrder, error) {
@@ -162,6 +163,7 @@ func (q *Queries) GetAllPaymentOrders(ctx context.Context, creatorid string) ([]
 const getAllPaymentWithdrawals = `-- name: GetAllPaymentWithdrawals :many
 SELECT "ID", amount, status, "createdAt", "userID", "bankAccountID" FROM payments.withdrawals
 WHERE "userID" = $1
+ORDER BY "createdAt" DESC
 `
 
 func (q *Queries) GetAllPaymentWithdrawals(ctx context.Context, userid pgtype.Text) ([]PaymentsWithdrawal, error) {
@@ -242,11 +244,35 @@ func (q *Queries) GetBankAccounts(ctx context.Context, userid string) ([]Payment
 	return items, nil
 }
 
+const getPaymentOrderByID = `-- name: GetPaymentOrderByID :one
+SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail" FROM payments.orders
+WHERE "ID" = $1
+`
+
+func (q *Queries) GetPaymentOrderByID(ctx context.Context, id pgtype.UUID) (PaymentsOrder, error) {
+	row := q.db.QueryRow(ctx, getPaymentOrderByID, id)
+	var i PaymentsOrder
+	err := row.Scan(
+		&i.ID,
+		&i.ProductID,
+		&i.Amount,
+		&i.PaymentProvider,
+		&i.PaymentStatus,
+		&i.PaymentDetails,
+		&i.CreatedAt,
+		&i.CreatorID,
+		&i.ProductType,
+		&i.UserEmail,
+	)
+	return i, err
+}
+
 const getPaymentOrders = `-- name: GetPaymentOrders :many
 SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail" FROM payments.orders
 WHERE "creatorID" = $1
 AND "createdAt" >= $2
 AND "createdAt" <= $3
+ORDER BY "createdAt" DESC
 `
 
 type GetPaymentOrdersParams struct {
@@ -291,6 +317,7 @@ SELECT "ID", amount, status, "createdAt", "userID", "bankAccountID" FROM payment
 WHERE "userID" = $1
 AND "createdAt" >= $2
 AND "createdAt" <= $3
+ORDER BY "createdAt" DESC
 `
 
 type GetPaymentWithdrawalsParams struct {
@@ -366,6 +393,23 @@ type UpdatePaymentOrderStatusParams struct {
 
 func (q *Queries) UpdatePaymentOrderStatus(ctx context.Context, arg UpdatePaymentOrderStatusParams) error {
 	_, err := q.db.Exec(ctx, updatePaymentOrderStatus, arg.ID, arg.PaymentStatus)
+	return err
+}
+
+const updatePaymentOrderWithDetails = `-- name: UpdatePaymentOrderWithDetails :exec
+UPDATE payments.orders
+SET "paymentStatus" = $2, "paymentDetails" = $3
+WHERE "ID" = $1
+`
+
+type UpdatePaymentOrderWithDetailsParams struct {
+	ID             pgtype.UUID
+	PaymentStatus  PaymentsPaymentStatus
+	PaymentDetails []byte
+}
+
+func (q *Queries) UpdatePaymentOrderWithDetails(ctx context.Context, arg UpdatePaymentOrderWithDetailsParams) error {
+	_, err := q.db.Exec(ctx, updatePaymentOrderWithDetails, arg.ID, arg.PaymentStatus, arg.PaymentDetails)
 	return err
 }
 

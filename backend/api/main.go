@@ -27,6 +27,7 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/api/payment"
 	"github.com/RootCreatorID/monorepo/backend/api/profile"
 	"github.com/RootCreatorID/monorepo/backend/api/qna"
+	"github.com/RootCreatorID/monorepo/backend/api/referrals"
 	"github.com/RootCreatorID/monorepo/backend/api/scheduler"
 	"github.com/RootCreatorID/monorepo/backend/api/social_link"
 	"github.com/RootCreatorID/monorepo/backend/api/store"
@@ -50,6 +51,8 @@ var (
 	SendgridCreatorCalendarInviteTemplateID string
 	SendgridCreatorOrderTemplateID          string
 	SendgridContentOrderStatusTemplateID    string
+	SendgridPaymentSuccessTemplateID        string
+	SendgridPaymentFailureTemplateID        string
 
 	// cloudflare R2
 	CloudflareAccountID   string
@@ -76,7 +79,23 @@ var (
 	// Xendit
 	XenditApiKey      string
 	XenditRedirectUrl string
+
+	// Flip
+	FlipBaseURL string
+	FlipAPIKey  string
+	FlipToken   string
 )
+
+// maskSecret masks sensitive values for logging, showing only first 4 and last 4 characters
+func maskSecret(secret string) string {
+	if secret == "" {
+		return "<empty>"
+	}
+	if len(secret) <= 8 {
+		return "****"
+	}
+	return secret[:4] + "****" + secret[len(secret)-4:]
+}
 
 func init() {
 	// hasura.
@@ -103,6 +122,8 @@ func init() {
 	flag.StringVar(&SendgridCreatorCalendarInviteTemplateID, "sendgrid-creator-calendar-invite-template-id", "your-sendgrid-creator-calendar-invite-template-id", "Sendgrid creator calendar invite template ID")
 	flag.StringVar(&SendgridCreatorOrderTemplateID, "sendgrid-creator-order-template-id", "your-sendgrid-creator-order-template-id", "Sendgrid creator order template ID")
 	flag.StringVar(&SendgridContentOrderStatusTemplateID, "sendgrid-content-order-status-template-id", "your-sendgrid-content-order-status-template-id", "Sendgrid content order status template ID")
+	flag.StringVar(&SendgridPaymentSuccessTemplateID, "sendgrid-payment-success-template-id", "your-sendgrid-payment-success-template-id", "Sendgrid payment success template ID")
+	flag.StringVar(&SendgridPaymentFailureTemplateID, "sendgrid-payment-failure-template-id", "your-sendgrid-payment-failure-template-id", "Sendgrid payment failure template ID")
 
 	// clerk
 	flag.StringVar(&ClerkIssuer, "clerk-issuer", "your-clerk-issuer", "Clerk issuer")
@@ -115,6 +136,11 @@ func init() {
 	// xendit
 	flag.StringVar(&XenditApiKey, "xendit-api-key", "your-xendit-api-key", "Xendit API Key")
 	flag.StringVar(&XenditRedirectUrl, "xendit-redirect-url", "xendit-redirect-url", "Xendit Redirect URL")
+
+	// flip
+	flag.StringVar(&FlipBaseURL, "flip-base-url", "https://fm-dev-box.flip.id", "Flip Base URL")
+	flag.StringVar(&FlipAPIKey, "flip-api-key", "your-flip-api-key", "Flip API Key")
+	flag.StringVar(&FlipToken, "flip-token", "your-flip-token", "Flip Token")
 
 	flag.Parse()
 
@@ -225,6 +251,16 @@ func main() {
 		SendgridContentOrderStatusTemplateID = "your-sendgrid-content-order-status-template-id"
 	}
 
+	SendgridPaymentSuccessTemplateID = os.Getenv("SENDGRID_PAYMENT_SUCCESS_TEMPLATE_ID")
+	if SendgridPaymentSuccessTemplateID == "" {
+		SendgridPaymentSuccessTemplateID = "your-sendgrid-payment-success-template-id"
+	}
+
+	SendgridPaymentFailureTemplateID = os.Getenv("SENDGRID_PAYMENT_FAILURE_TEMPLATE_ID")
+	if SendgridPaymentFailureTemplateID == "" {
+		SendgridPaymentFailureTemplateID = "your-sendgrid-payment-failure-template-id"
+	}
+
 	// clerk
 	ClerkIssuer = os.Getenv("CLERK_ISSUER")
 	if ClerkIssuer == "" {
@@ -240,6 +276,47 @@ func main() {
 	XenditRedirectUrl = os.Getenv("XENDIT_REDIRECT_URL")
 	if XenditRedirectUrl == "" {
 		XenditRedirectUrl = "xendit-redirect-url"
+	}
+
+	// flip
+	FlipBaseURL = os.Getenv("FLIP_BASE_URL")
+	if FlipBaseURL == "" {
+		FlipBaseURL = "https://fm-dev-box.flip.id"
+	}
+
+	FlipAPIKey = os.Getenv("FLIP_API_KEY")
+	if FlipAPIKey == "" {
+		FlipAPIKey = "your-flip-api-key"
+	}
+
+	FlipToken = os.Getenv("FLIP_TOKEN")
+	if FlipToken == "" {
+		FlipToken = "your-flip-callback-token"
+	}
+
+	// Print all configuration values in local environment
+	if os.Getenv("ENVIRONMENT") == "local" {
+		fmt.Println("=== CONFIGURATION VALUES (LOCAL ENVIRONMENT) ===")
+		fmt.Printf("HASURA_URL: %s\n", HasuraURL)
+		fmt.Printf("POSTGRES_URL: %s\n", PostgresURL)
+		fmt.Printf("JWT_SECRET: %s\n", maskSecret(JWTSecret))
+		fmt.Printf("GOOGLE_PROJECT_ID: %s\n", GoogleProjectID)
+		fmt.Printf("GOOGLE_CRED_KEY: %s\n", GoogleCredKey)
+		fmt.Printf("SENDGRID_SECRET: %s\n", maskSecret(SendgridSecret))
+		fmt.Printf("SENDGRID_PAYMENT_SUCCESS_TEMPLATE_ID: %s\n", SendgridPaymentSuccessTemplateID)
+		fmt.Printf("SENDGRID_PAYMENT_FAILURE_TEMPLATE_ID: %s\n", SendgridPaymentFailureTemplateID)
+		fmt.Printf("CLOUDFLARE_ACCOUNT_ID: %s\n", CloudflareAccountID)
+		fmt.Printf("CLOUDFLARE_SECRET_KEY: %s\n", maskSecret(CloudflareSecretKey))
+		fmt.Printf("CLOUDFLARE_BUCKET_NAME: %s\n", CloudflareBucketName)
+		fmt.Printf("CLOUDFLARE_PUBLIC_R2_URL: %s\n", CloudflarePublicR2URL)
+		fmt.Printf("CLERK_ISSUER: %s\n", ClerkIssuer)
+		fmt.Printf("XENDIT_API_KEY: %s\n", maskSecret(XenditApiKey))
+		fmt.Printf("XENDIT_REDIRECT_URL: %s\n", XenditRedirectUrl)
+		fmt.Printf("FLIP_BASE_URL: %s\n", FlipBaseURL)
+		fmt.Printf("FLIP_API_KEY: %s\n", maskSecret(FlipAPIKey))
+		fmt.Printf("FLIP_TOKEN: %s\n", maskSecret(FlipToken))
+		fmt.Println("=================================================")
+		fmt.Println()
 	}
 
 	pool, err := pgxpool.New(ctx, PostgresURL)
@@ -317,14 +394,27 @@ func main() {
 	// tips
 	t := tips.New(db.NewPGX[tips.DB](pool), sg, sl)
 
-	// payment
-	p := payment.New(db.NewPGX[payment.DB](pool), sg, sl, nil, "")
+	// payment - using new layered architecture
+	paymentConfig := payment.PaymentConfig{
+		FlipBaseURL:                      FlipBaseURL,
+		FlipAPIKey:                       FlipAPIKey,
+		FlipToken:                        FlipToken,
+		SendgridPaymentSuccessTemplateID: SendgridPaymentSuccessTemplateID,
+		SendgridPaymentFailureTemplateID: SendgridPaymentFailureTemplateID,
+	}
+
+	// http client should be created once and reused across all modules
+	httpClient := &http.Client{Timeout: 30 * time.Second}
+	p, paymentHandler := payment.NewPaymentComponents(db.NewPGX[payment.DB](pool), s, httpClient, sg, sl, nil, "", &paymentConfig)
 
 	// link
 	l := link.New(db.NewPGX[link.DB](pool), sl)
 
 	// profile
 	profile := profile.New(db.NewPGX[profile.DB](pool), sl)
+
+	// referrals
+	r := referrals.New(db.NewPGX[referrals.DB](pool), sl)
 
 	// register the graphQL handler
 	srv := graph.New(
@@ -340,6 +430,7 @@ func main() {
 		l,
 		auth,
 		profile,
+		r,
 		sl.WithGroup("graphQL"),
 		queries,
 		pool,
@@ -356,6 +447,11 @@ func main() {
 	// mux.HandleFunc("/api/payment-callback", p.UpdatePaymentOrderStatus)
 
 	mux.Handle("/graphql", auth.AuthMiddleware(srv, jwkCache))
+
+	// Payment API endpoints
+	mux.HandleFunc("/api/payment/create", paymentHandler.CreatePayment)
+	mux.HandleFunc("/api/payment/callback", paymentHandler.PaymentCallback)
+	mux.HandleFunc("/api/disbursement/callback", paymentHandler.DisbursementCallback)
 
 	_ = httplog.NewLogger(sl)
 

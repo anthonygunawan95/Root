@@ -107,6 +107,15 @@ CREATE SCHEMA qna;
 ALTER SCHEMA qna OWNER TO postgres;
 
 --
+-- Name: referrals; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA referrals;
+
+
+ALTER SCHEMA referrals OWNER TO postgres;
+
+--
 -- Name: requests; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
@@ -1188,6 +1197,38 @@ CREATE TABLE qna.questions (
 ALTER TABLE qna.questions OWNER TO postgres;
 
 --
+-- Name: referrals; Type: TABLE; Schema: referrals; Owner: postgres
+--
+
+CREATE TABLE referrals.referrals (
+    "userID" character varying NOT NULL,
+    "referrerID" character varying NOT NULL,
+    code character varying NOT NULL,
+    "expiresAt" timestamp with time zone NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "percentageBips" numeric NOT NULL
+);
+
+
+ALTER TABLE referrals.referrals OWNER TO postgres;
+
+--
+-- Name: referrers; Type: TABLE; Schema: referrals; Owner: postgres
+--
+
+CREATE TABLE referrals.referrers (
+    "ID" character varying NOT NULL,
+    code character varying NOT NULL,
+    "lowercaseCode" character varying NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE referrals.referrers OWNER TO postgres;
+
+--
 -- Name: requests; Type: TABLE; Schema: requests; Owner: postgres
 --
 
@@ -1785,6 +1826,30 @@ ALTER TABLE ONLY qna.questions
 
 
 --
+-- Name: referrals referrals_pkey; Type: CONSTRAINT; Schema: referrals; Owner: postgres
+--
+
+ALTER TABLE ONLY referrals.referrals
+    ADD CONSTRAINT referrals_pkey PRIMARY KEY ("userID");
+
+
+--
+-- Name: referrers referrers_lowercaseCode_key; Type: CONSTRAINT; Schema: referrals; Owner: postgres
+--
+
+ALTER TABLE ONLY referrals.referrers
+    ADD CONSTRAINT "referrers_lowercaseCode_key" UNIQUE ("lowercaseCode");
+
+
+--
+-- Name: referrers referrers_pkey; Type: CONSTRAINT; Schema: referrals; Owner: postgres
+--
+
+ALTER TABLE ONLY referrals.referrers
+    ADD CONSTRAINT referrers_pkey PRIMARY KEY ("ID");
+
+
+--
 -- Name: requests requests_pkey; Type: CONSTRAINT; Schema: requests; Owner: postgres
 --
 
@@ -2299,6 +2364,30 @@ ALTER TABLE ONLY qna.questions
 
 ALTER TABLE ONLY qna.questions
     ADD CONSTRAINT "questions_productID_fkey" FOREIGN KEY ("productID") REFERENCES store.products("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: referrals referrals_referrerID_fkey; Type: FK CONSTRAINT; Schema: referrals; Owner: postgres
+--
+
+ALTER TABLE ONLY referrals.referrals
+    ADD CONSTRAINT "referrals_referrerID_fkey" FOREIGN KEY ("referrerID") REFERENCES referrals.referrers("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: referrals referrals_userID_fkey; Type: FK CONSTRAINT; Schema: referrals; Owner: postgres
+--
+
+ALTER TABLE ONLY referrals.referrals
+    ADD CONSTRAINT "referrals_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: referrers referrers_ID_fkey; Type: FK CONSTRAINT; Schema: referrals; Owner: postgres
+--
+
+ALTER TABLE ONLY referrals.referrers
+    ADD CONSTRAINT "referrers_ID_fkey" FOREIGN KEY ("ID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

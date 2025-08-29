@@ -44,7 +44,8 @@ type DB[T any] struct {
 
 func (db *DB[T]) Begin(ctx context.Context, mode Mode) (T, error) {
 	if db.tx {
-		return any(nil).(T), ErrDriverDB
+		var zero T
+		return zero, ErrDriverDB
 	}
 
 	return db.begin(ctx, mode)

@@ -1,0 +1,1 @@
+CREATE TABLE "referrals"."referrers" ("ID" varchar NOT NULL, "code" varchar NOT NULL, "lowercaseCode" varchar NOT NULL, "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now(), PRIMARY KEY ("ID") , FOREIGN KEY ("ID") REFERENCES "oauth"."users"("ID") ON UPDATE restrict ON DELETE restrict, UNIQUE ("ID"), UNIQUE ("lowercaseCode"));

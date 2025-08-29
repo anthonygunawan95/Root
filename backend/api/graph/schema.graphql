@@ -39,75 +39,10 @@ type Query {
 	# withdrawals
 	bankAccounts: [BankAccount!]!
 	withdrawals(period: Int): [Withdrawal!]!
-}
 
-type CreatorAnalytics {
-	storeViews: Int!
-	productViews: Int!
-	revenues: Int!
-	orders: Int!
-	contributors: [AnalyticsContributor!]!
-}
-
-type Order {
-	id: ID!
-	product: Product!
-	amount: Int!
-	createdAt: DateTime!
-	userEmail: String!
-	productType: ProductType!
-}
-
-type ProductView {
-	product: Product!
-	views: Int!
-	clicks: Int!
-	revenue: Int!
-	totalPurchases: Int!
-}
-
-type StoreView {
-	ID: String!
-	storeID: String!
-	creatorID: String!
-	referrer: String
-	viewedAt: DateTime!
-	date: DateTime!
-	durationSeconds: Int
-	country: String
-	city: String
-	region: String
-	os: String
-	browser: String
-	device: String
-	screenHeight: Int
-	screenWidth: Int
-	mixpanelDeviceID: String
-	referringDomain: String
-	url: String
-	mpInsertID: String
-}
-
-type AnalyticsContributor {
-	email: String!
-	amount: Int!
-}
-
-type BankAccount {
-	id: ID!
-	accountNumber: String!
-	bankCode: String!
-	userID: ID!
-	createdAt: DateTime!
-	updatedAt: DateTime!
-}
-
-type Withdrawal {
-	id: ID!
-	amount: Int!
-	status: String!
-	createdAt: DateTime!
-	userID: ID!
+	# referrals
+	referralCode: String!
+	referralCodeByStoreSlug(slug: String!): String!
 }
 
 type Mutation {
@@ -199,6 +134,78 @@ type Mutation {
 	updateBankAccount(input: UpdateBankAccountInput!): BankAccount!
 	createWithdrawal(input: CreateWithdrawalInput!): Withdrawal!
 	updateWithdrawalStatus(input: UpdateWithdrawalStatusInput!): Withdrawal!
+
+	# referrals
+	registerReferral(code: String!): Boolean!
+}
+
+type CreatorAnalytics {
+	storeViews: Int!
+	productViews: Int!
+	revenues: Int!
+	orders: Int!
+	contributors: [AnalyticsContributor!]!
+}
+
+type Order {
+	id: ID!
+	product: Product!
+	amount: Int!
+	createdAt: DateTime!
+	userEmail: String!
+	productType: ProductType!
+}
+
+type ProductView {
+	product: Product!
+	views: Int!
+	clicks: Int!
+	revenue: Int!
+	totalPurchases: Int!
+}
+
+type StoreView {
+	ID: String!
+	storeID: String!
+	creatorID: String!
+	referrer: String
+	viewedAt: DateTime!
+	date: DateTime!
+	durationSeconds: Int
+	country: String
+	city: String
+	region: String
+	os: String
+	browser: String
+	device: String
+	screenHeight: Int
+	screenWidth: Int
+	mixpanelDeviceID: String
+	referringDomain: String
+	url: String
+	mpInsertID: String
+}
+
+type AnalyticsContributor {
+	email: String!
+	amount: Int!
+}
+
+type BankAccount {
+	id: ID!
+	accountNumber: String!
+	bankCode: String!
+	userID: ID!
+	createdAt: DateTime!
+	updatedAt: DateTime!
+}
+
+type Withdrawal {
+	id: ID!
+	amount: Int!
+	status: String!
+	createdAt: DateTime!
+	userID: ID!
 }
 
 input CreateBankAccountInput {

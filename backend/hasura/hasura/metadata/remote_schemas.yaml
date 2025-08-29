@@ -94,6 +94,7 @@
             createTip(input: CreateTipInput!): Boolean!
             createWithdrawal(input: CreateWithdrawalInput!): Withdrawal!
             deleteProduct(ID: String!): Boolean!
+            registerReferral(code: String!): Boolean!
             rejectQuestion(input: RejectQuestionInput!): Question!
             updateBankAccount(input: UpdateBankAccountInput!): BankAccount!
             updateCalendarBookingStatus(bookingID: String!, status: String!, reasonRejected: String): Boolean!
@@ -172,6 +173,7 @@
             product(ID: String!): Product!
             productViews(period: Int!): [ProductView!]!
             products(slug: String!): [Product!]!
+            referralCode: String!
             store(slug: String!): Store!
             storeCategories(storeID: String!): [StoreCategory!]!
             storeViews(period: Int!): [StoreView!]!
@@ -492,6 +494,7 @@
             ping: String!
             product(ID: String!): Product!
             products(slug: String!): [Product!]!
+            referralCodeByStoreSlug(slug: String!): String!
             updateProfile(fullName: String!, phoneNumber: String!): Boolean!
             whoami: User!
           }

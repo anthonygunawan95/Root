@@ -1,9 +1,7 @@
 import { useStoreState } from '@/state'
-import { useLocation } from 'react-router-dom'
 
 export const BetaProgramBanner = () => {
-  const { store } = useStoreState()
-  const location = useLocation()
+  const { store, referralCode } = useStoreState()
 
   if (!store) return null
 
@@ -12,8 +10,8 @@ export const BetaProgramBanner = () => {
       className="w-full px-6 py-2 flex flex-row mb-2"
       onClick={() => {
         window.open(
-          `https://dashboard.rootnow.online?ref=${encodeURIComponent(
-            location.pathname.split('/')[1]
+          `https://dashboard.rootnow.online?code=${encodeURIComponent(
+            referralCode || ''
           )}`,
           '_blank'
         )

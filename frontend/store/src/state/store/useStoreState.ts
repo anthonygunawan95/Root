@@ -44,9 +44,11 @@ const _availableDatesAtom = atom<AvailableDate>({})
 const _buyContentParamsAtom = atom<{
   productID: string
   email: string
+  name: string
 }>({
   productID: '',
   email: '',
+  name: '',
 })
 
 // qna
@@ -88,6 +90,9 @@ const _onSuccessPaymentAtom = atom<() => Promise<void> | null>()
 // social links popup
 const _socialLinksPopupOpenAtom = atom<boolean>(false)
 
+// referral code
+const _referralCodeAtom = atom<string | null>(null)
+
 export const useStoreState = () => {
   // store
   const [store, setStore] = useAtom(storeAtom)
@@ -128,6 +133,9 @@ export const useStoreState = () => {
   const [socialLinksPopupOpen, setSocialLinksPopupOpen] = useAtom(
     _socialLinksPopupOpenAtom
   )
+
+  // referral code
+  const [referralCode, setReferralCode] = useAtom(_referralCodeAtom)
 
   return {
     // store
@@ -181,5 +189,9 @@ export const useStoreState = () => {
     // social links popup
     socialLinksPopupOpen,
     setSocialLinksPopupOpen,
+
+    // referral code
+    referralCode,
+    setReferralCode,
   }
 }

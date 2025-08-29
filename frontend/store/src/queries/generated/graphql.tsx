@@ -262,6 +262,7 @@ export type Mutation = {
   createTip: Scalars['Boolean']['output'];
   createWithdrawal: Withdrawal;
   deleteProduct: Scalars['Boolean']['output'];
+  registerReferral: Scalars['Boolean']['output'];
   rejectQuestion: Question;
   updateBankAccount: BankAccount;
   updateCalendarBookingStatus: Scalars['Boolean']['output'];
@@ -361,6 +362,11 @@ export type MutationCreateWithdrawalArgs = {
 
 export type MutationDeleteProductArgs = {
   ID: Scalars['String']['input'];
+};
+
+
+export type MutationRegisterReferralArgs = {
+  code: Scalars['String']['input'];
 };
 
 
@@ -551,6 +557,8 @@ export type Query = {
   product: Product;
   productViews: Array<ProductView>;
   products: Array<Product>;
+  referralCode: Scalars['String']['output'];
+  referralCodeByStoreSlug: Scalars['String']['output'];
   store: Store;
   storeCategories: Array<StoreCategory>;
   storeViews: Array<StoreView>;
@@ -593,6 +601,11 @@ export type QueryProductViewsArgs = {
 
 
 export type QueryProductsArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
+export type QueryReferralCodeByStoreSlugArgs = {
   slug: Scalars['String']['input'];
 };
 
@@ -8657,6 +8670,14 @@ export type Mutation_Root = {
   delete_qna_questions?: Maybe<Qna_Questions_Mutation_Response>;
   /** delete single row from the table: "qna.questions" */
   delete_qna_questions_by_pk?: Maybe<Qna_Questions>;
+  /** delete data from the table: "referrals.referrals" */
+  delete_referrals_referrals?: Maybe<Referrals_Referrals_Mutation_Response>;
+  /** delete single row from the table: "referrals.referrals" */
+  delete_referrals_referrals_by_pk?: Maybe<Referrals_Referrals>;
+  /** delete data from the table: "referrals.referrers" */
+  delete_referrals_referrers?: Maybe<Referrals_Referrers_Mutation_Response>;
+  /** delete single row from the table: "referrals.referrers" */
+  delete_referrals_referrers_by_pk?: Maybe<Referrals_Referrers>;
   /** delete data from the table: "requests.requests" */
   delete_requests_requests?: Maybe<Requests_Requests_Mutation_Response>;
   /** delete single row from the table: "requests.requests" */
@@ -8821,6 +8842,14 @@ export type Mutation_Root = {
   insert_qna_questions?: Maybe<Qna_Questions_Mutation_Response>;
   /** insert a single row into the table: "qna.questions" */
   insert_qna_questions_one?: Maybe<Qna_Questions>;
+  /** insert data into the table: "referrals.referrals" */
+  insert_referrals_referrals?: Maybe<Referrals_Referrals_Mutation_Response>;
+  /** insert a single row into the table: "referrals.referrals" */
+  insert_referrals_referrals_one?: Maybe<Referrals_Referrals>;
+  /** insert data into the table: "referrals.referrers" */
+  insert_referrals_referrers?: Maybe<Referrals_Referrers_Mutation_Response>;
+  /** insert a single row into the table: "referrals.referrers" */
+  insert_referrals_referrers_one?: Maybe<Referrals_Referrers>;
   /** insert data into the table: "requests.requests" */
   insert_requests_requests?: Maybe<Requests_Requests_Mutation_Response>;
   /** insert a single row into the table: "requests.requests" */
@@ -8853,6 +8882,7 @@ export type Mutation_Root = {
   insert_tips_tips?: Maybe<Tips_Tips_Mutation_Response>;
   /** insert a single row into the table: "tips.tips" */
   insert_tips_tips_one?: Maybe<Tips_Tips>;
+  registerReferral: Scalars['Boolean']['output'];
   rejectQuestion: Question;
   updateBankAccount: BankAccount;
   updateCalendarBookingStatus: Scalars['Boolean']['output'];
@@ -9065,6 +9095,18 @@ export type Mutation_Root = {
   update_qna_questions_by_pk?: Maybe<Qna_Questions>;
   /** update multiples rows of table: "qna.questions" */
   update_qna_questions_many?: Maybe<Array<Maybe<Qna_Questions_Mutation_Response>>>;
+  /** update data of the table: "referrals.referrals" */
+  update_referrals_referrals?: Maybe<Referrals_Referrals_Mutation_Response>;
+  /** update single row of the table: "referrals.referrals" */
+  update_referrals_referrals_by_pk?: Maybe<Referrals_Referrals>;
+  /** update multiples rows of table: "referrals.referrals" */
+  update_referrals_referrals_many?: Maybe<Array<Maybe<Referrals_Referrals_Mutation_Response>>>;
+  /** update data of the table: "referrals.referrers" */
+  update_referrals_referrers?: Maybe<Referrals_Referrers_Mutation_Response>;
+  /** update single row of the table: "referrals.referrers" */
+  update_referrals_referrers_by_pk?: Maybe<Referrals_Referrers>;
+  /** update multiples rows of table: "referrals.referrers" */
+  update_referrals_referrers_many?: Maybe<Array<Maybe<Referrals_Referrers_Mutation_Response>>>;
   /** update data of the table: "requests.requests" */
   update_requests_requests?: Maybe<Requests_Requests_Mutation_Response>;
   /** update single row of the table: "requests.requests" */
@@ -9613,6 +9655,30 @@ export type Mutation_RootDelete_Qna_QuestionsArgs = {
 /** mutation root */
 export type Mutation_RootDelete_Qna_Questions_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Referrals_ReferralsArgs = {
+  where: Referrals_Referrals_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Referrals_Referrals_By_PkArgs = {
+  userID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Referrals_ReferrersArgs = {
+  where: Referrals_Referrers_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Referrals_Referrers_By_PkArgs = {
+  ID: Scalars['String']['input'];
 };
 
 
@@ -10176,6 +10242,34 @@ export type Mutation_RootInsert_Qna_Questions_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_Referrals_ReferralsArgs = {
+  objects: Array<Referrals_Referrals_Insert_Input>;
+  on_conflict?: InputMaybe<Referrals_Referrals_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Referrals_Referrals_OneArgs = {
+  object: Referrals_Referrals_Insert_Input;
+  on_conflict?: InputMaybe<Referrals_Referrals_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Referrals_ReferrersArgs = {
+  objects: Array<Referrals_Referrers_Insert_Input>;
+  on_conflict?: InputMaybe<Referrals_Referrers_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Referrals_Referrers_OneArgs = {
+  object: Referrals_Referrers_Insert_Input;
+  on_conflict?: InputMaybe<Referrals_Referrers_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_Requests_RequestsArgs = {
   objects: Array<Requests_Requests_Insert_Input>;
   on_conflict?: InputMaybe<Requests_Requests_On_Conflict>;
@@ -10284,6 +10378,12 @@ export type Mutation_RootInsert_Tips_TipsArgs = {
 export type Mutation_RootInsert_Tips_Tips_OneArgs = {
   object: Tips_Tips_Insert_Input;
   on_conflict?: InputMaybe<Tips_Tips_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootRegisterReferralArgs = {
+  code: Scalars['String']['input'];
 };
 
 
@@ -11111,6 +11211,48 @@ export type Mutation_RootUpdate_Qna_Questions_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Qna_Questions_ManyArgs = {
   updates: Array<Qna_Questions_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Referrals_ReferralsArgs = {
+  _inc?: InputMaybe<Referrals_Referrals_Inc_Input>;
+  _set?: InputMaybe<Referrals_Referrals_Set_Input>;
+  where: Referrals_Referrals_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Referrals_Referrals_By_PkArgs = {
+  _inc?: InputMaybe<Referrals_Referrals_Inc_Input>;
+  _set?: InputMaybe<Referrals_Referrals_Set_Input>;
+  pk_columns: Referrals_Referrals_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Referrals_Referrals_ManyArgs = {
+  updates: Array<Referrals_Referrals_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Referrals_ReferrersArgs = {
+  _set?: InputMaybe<Referrals_Referrers_Set_Input>;
+  where: Referrals_Referrers_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Referrals_Referrers_By_PkArgs = {
+  _set?: InputMaybe<Referrals_Referrers_Set_Input>;
+  pk_columns: Referrals_Referrers_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Referrals_Referrers_ManyArgs = {
+  updates: Array<Referrals_Referrers_Updates>;
 };
 
 
@@ -14587,6 +14729,20 @@ export type Query_Root = {
   qna_questions_aggregate: Qna_Questions_Aggregate;
   /** fetch data from the table: "qna.questions" using primary key columns */
   qna_questions_by_pk?: Maybe<Qna_Questions>;
+  referralCode: Scalars['String']['output'];
+  referralCodeByStoreSlug: Scalars['String']['output'];
+  /** fetch data from the table: "referrals.referrals" */
+  referrals_referrals: Array<Referrals_Referrals>;
+  /** fetch aggregated fields from the table: "referrals.referrals" */
+  referrals_referrals_aggregate: Referrals_Referrals_Aggregate;
+  /** fetch data from the table: "referrals.referrals" using primary key columns */
+  referrals_referrals_by_pk?: Maybe<Referrals_Referrals>;
+  /** fetch data from the table: "referrals.referrers" */
+  referrals_referrers: Array<Referrals_Referrers>;
+  /** fetch aggregated fields from the table: "referrals.referrers" */
+  referrals_referrers_aggregate: Referrals_Referrers_Aggregate;
+  /** fetch data from the table: "referrals.referrers" using primary key columns */
+  referrals_referrers_by_pk?: Maybe<Referrals_Referrers>;
   /** fetch data from the table: "requests.requests" */
   requests_requests: Array<Requests_Requests>;
   /** fetch aggregated fields from the table: "requests.requests" */
@@ -15444,6 +15600,57 @@ export type Query_RootQna_Questions_By_PkArgs = {
 };
 
 
+export type Query_RootReferralCodeByStoreSlugArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
+export type Query_RootReferrals_ReferralsArgs = {
+  distinct_on?: InputMaybe<Array<Referrals_Referrals_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Referrals_Referrals_Order_By>>;
+  where?: InputMaybe<Referrals_Referrals_Bool_Exp>;
+};
+
+
+export type Query_RootReferrals_Referrals_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Referrals_Referrals_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Referrals_Referrals_Order_By>>;
+  where?: InputMaybe<Referrals_Referrals_Bool_Exp>;
+};
+
+
+export type Query_RootReferrals_Referrals_By_PkArgs = {
+  userID: Scalars['String']['input'];
+};
+
+
+export type Query_RootReferrals_ReferrersArgs = {
+  distinct_on?: InputMaybe<Array<Referrals_Referrers_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Referrals_Referrers_Order_By>>;
+  where?: InputMaybe<Referrals_Referrers_Bool_Exp>;
+};
+
+
+export type Query_RootReferrals_Referrers_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Referrals_Referrers_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Referrals_Referrers_Order_By>>;
+  where?: InputMaybe<Referrals_Referrers_Bool_Exp>;
+};
+
+
+export type Query_RootReferrals_Referrers_By_PkArgs = {
+  ID: Scalars['String']['input'];
+};
+
+
 export type Query_RootRequests_RequestsArgs = {
   distinct_on?: InputMaybe<Array<Requests_Requests_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -15652,6 +15859,435 @@ export type Query_RootUpdateProfileArgs = {
 
 export type Query_RootWithdrawalsArgs = {
   period?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** columns and relationships of "referrals.referrals" */
+export type Referrals_Referrals = {
+  __typename?: 'referrals_referrals';
+  code: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  expiresAt: Scalars['timestamptz']['output'];
+  percentageBips: Scalars['numeric']['output'];
+  referrerID: Scalars['String']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+  userID: Scalars['String']['output'];
+};
+
+/** aggregated selection of "referrals.referrals" */
+export type Referrals_Referrals_Aggregate = {
+  __typename?: 'referrals_referrals_aggregate';
+  aggregate?: Maybe<Referrals_Referrals_Aggregate_Fields>;
+  nodes: Array<Referrals_Referrals>;
+};
+
+/** aggregate fields of "referrals.referrals" */
+export type Referrals_Referrals_Aggregate_Fields = {
+  __typename?: 'referrals_referrals_aggregate_fields';
+  avg?: Maybe<Referrals_Referrals_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Referrals_Referrals_Max_Fields>;
+  min?: Maybe<Referrals_Referrals_Min_Fields>;
+  stddev?: Maybe<Referrals_Referrals_Stddev_Fields>;
+  stddev_pop?: Maybe<Referrals_Referrals_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Referrals_Referrals_Stddev_Samp_Fields>;
+  sum?: Maybe<Referrals_Referrals_Sum_Fields>;
+  var_pop?: Maybe<Referrals_Referrals_Var_Pop_Fields>;
+  var_samp?: Maybe<Referrals_Referrals_Var_Samp_Fields>;
+  variance?: Maybe<Referrals_Referrals_Variance_Fields>;
+};
+
+
+/** aggregate fields of "referrals.referrals" */
+export type Referrals_Referrals_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Referrals_Referrals_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Referrals_Referrals_Avg_Fields = {
+  __typename?: 'referrals_referrals_avg_fields';
+  percentageBips?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "referrals.referrals". All fields are combined with a logical 'AND'. */
+export type Referrals_Referrals_Bool_Exp = {
+  _and?: InputMaybe<Array<Referrals_Referrals_Bool_Exp>>;
+  _not?: InputMaybe<Referrals_Referrals_Bool_Exp>;
+  _or?: InputMaybe<Array<Referrals_Referrals_Bool_Exp>>;
+  code?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  expiresAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  percentageBips?: InputMaybe<Numeric_Comparison_Exp>;
+  referrerID?: InputMaybe<String_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  userID?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "referrals.referrals" */
+export enum Referrals_Referrals_Constraint {
+  /** unique or primary key constraint on columns "userID" */
+  ReferralsPkey = 'referrals_pkey'
+}
+
+/** input type for incrementing numeric columns in table "referrals.referrals" */
+export type Referrals_Referrals_Inc_Input = {
+  percentageBips?: InputMaybe<Scalars['numeric']['input']>;
+};
+
+/** input type for inserting data into table "referrals.referrals" */
+export type Referrals_Referrals_Insert_Input = {
+  code?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  percentageBips?: InputMaybe<Scalars['numeric']['input']>;
+  referrerID?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Referrals_Referrals_Max_Fields = {
+  __typename?: 'referrals_referrals_max_fields';
+  code?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  percentageBips?: Maybe<Scalars['numeric']['output']>;
+  referrerID?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Referrals_Referrals_Min_Fields = {
+  __typename?: 'referrals_referrals_min_fields';
+  code?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  percentageBips?: Maybe<Scalars['numeric']['output']>;
+  referrerID?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "referrals.referrals" */
+export type Referrals_Referrals_Mutation_Response = {
+  __typename?: 'referrals_referrals_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Referrals_Referrals>;
+};
+
+/** on_conflict condition type for table "referrals.referrals" */
+export type Referrals_Referrals_On_Conflict = {
+  constraint: Referrals_Referrals_Constraint;
+  update_columns?: Array<Referrals_Referrals_Update_Column>;
+  where?: InputMaybe<Referrals_Referrals_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "referrals.referrals". */
+export type Referrals_Referrals_Order_By = {
+  code?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  expiresAt?: InputMaybe<Order_By>;
+  percentageBips?: InputMaybe<Order_By>;
+  referrerID?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: referrals.referrals */
+export type Referrals_Referrals_Pk_Columns_Input = {
+  userID: Scalars['String']['input'];
+};
+
+/** select columns of table "referrals.referrals" */
+export enum Referrals_Referrals_Select_Column {
+  /** column name */
+  Code = 'code',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  ExpiresAt = 'expiresAt',
+  /** column name */
+  PercentageBips = 'percentageBips',
+  /** column name */
+  ReferrerId = 'referrerID',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+/** input type for updating data in table "referrals.referrals" */
+export type Referrals_Referrals_Set_Input = {
+  code?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  percentageBips?: InputMaybe<Scalars['numeric']['input']>;
+  referrerID?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Referrals_Referrals_Stddev_Fields = {
+  __typename?: 'referrals_referrals_stddev_fields';
+  percentageBips?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Referrals_Referrals_Stddev_Pop_Fields = {
+  __typename?: 'referrals_referrals_stddev_pop_fields';
+  percentageBips?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Referrals_Referrals_Stddev_Samp_Fields = {
+  __typename?: 'referrals_referrals_stddev_samp_fields';
+  percentageBips?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "referrals_referrals" */
+export type Referrals_Referrals_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Referrals_Referrals_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Referrals_Referrals_Stream_Cursor_Value_Input = {
+  code?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  percentageBips?: InputMaybe<Scalars['numeric']['input']>;
+  referrerID?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Referrals_Referrals_Sum_Fields = {
+  __typename?: 'referrals_referrals_sum_fields';
+  percentageBips?: Maybe<Scalars['numeric']['output']>;
+};
+
+/** update columns of table "referrals.referrals" */
+export enum Referrals_Referrals_Update_Column {
+  /** column name */
+  Code = 'code',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  ExpiresAt = 'expiresAt',
+  /** column name */
+  PercentageBips = 'percentageBips',
+  /** column name */
+  ReferrerId = 'referrerID',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+export type Referrals_Referrals_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Referrals_Referrals_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Referrals_Referrals_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Referrals_Referrals_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Referrals_Referrals_Var_Pop_Fields = {
+  __typename?: 'referrals_referrals_var_pop_fields';
+  percentageBips?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Referrals_Referrals_Var_Samp_Fields = {
+  __typename?: 'referrals_referrals_var_samp_fields';
+  percentageBips?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Referrals_Referrals_Variance_Fields = {
+  __typename?: 'referrals_referrals_variance_fields';
+  percentageBips?: Maybe<Scalars['Float']['output']>;
+};
+
+/** columns and relationships of "referrals.referrers" */
+export type Referrals_Referrers = {
+  __typename?: 'referrals_referrers';
+  ID: Scalars['String']['output'];
+  code: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  lowercaseCode: Scalars['String']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+};
+
+/** aggregated selection of "referrals.referrers" */
+export type Referrals_Referrers_Aggregate = {
+  __typename?: 'referrals_referrers_aggregate';
+  aggregate?: Maybe<Referrals_Referrers_Aggregate_Fields>;
+  nodes: Array<Referrals_Referrers>;
+};
+
+/** aggregate fields of "referrals.referrers" */
+export type Referrals_Referrers_Aggregate_Fields = {
+  __typename?: 'referrals_referrers_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Referrals_Referrers_Max_Fields>;
+  min?: Maybe<Referrals_Referrers_Min_Fields>;
+};
+
+
+/** aggregate fields of "referrals.referrers" */
+export type Referrals_Referrers_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Referrals_Referrers_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "referrals.referrers". All fields are combined with a logical 'AND'. */
+export type Referrals_Referrers_Bool_Exp = {
+  ID?: InputMaybe<String_Comparison_Exp>;
+  _and?: InputMaybe<Array<Referrals_Referrers_Bool_Exp>>;
+  _not?: InputMaybe<Referrals_Referrers_Bool_Exp>;
+  _or?: InputMaybe<Array<Referrals_Referrers_Bool_Exp>>;
+  code?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  lowercaseCode?: InputMaybe<String_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "referrals.referrers" */
+export enum Referrals_Referrers_Constraint {
+  /** unique or primary key constraint on columns "lowercaseCode" */
+  ReferrersLowercaseCodeKey = 'referrers_lowercaseCode_key',
+  /** unique or primary key constraint on columns "ID" */
+  ReferrersPkey = 'referrers_pkey'
+}
+
+/** input type for inserting data into table "referrals.referrers" */
+export type Referrals_Referrers_Insert_Input = {
+  ID?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  lowercaseCode?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** aggregate max on columns */
+export type Referrals_Referrers_Max_Fields = {
+  __typename?: 'referrals_referrers_max_fields';
+  ID?: Maybe<Scalars['String']['output']>;
+  code?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  lowercaseCode?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** aggregate min on columns */
+export type Referrals_Referrers_Min_Fields = {
+  __typename?: 'referrals_referrers_min_fields';
+  ID?: Maybe<Scalars['String']['output']>;
+  code?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  lowercaseCode?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+};
+
+/** response of any mutation on the table "referrals.referrers" */
+export type Referrals_Referrers_Mutation_Response = {
+  __typename?: 'referrals_referrers_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Referrals_Referrers>;
+};
+
+/** on_conflict condition type for table "referrals.referrers" */
+export type Referrals_Referrers_On_Conflict = {
+  constraint: Referrals_Referrers_Constraint;
+  update_columns?: Array<Referrals_Referrers_Update_Column>;
+  where?: InputMaybe<Referrals_Referrers_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "referrals.referrers". */
+export type Referrals_Referrers_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  code?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  lowercaseCode?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: referrals.referrers */
+export type Referrals_Referrers_Pk_Columns_Input = {
+  ID: Scalars['String']['input'];
+};
+
+/** select columns of table "referrals.referrers" */
+export enum Referrals_Referrers_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Code = 'code',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  LowercaseCode = 'lowercaseCode',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+/** input type for updating data in table "referrals.referrers" */
+export type Referrals_Referrers_Set_Input = {
+  ID?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  lowercaseCode?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** Streaming cursor of the table "referrals_referrers" */
+export type Referrals_Referrers_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Referrals_Referrers_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Referrals_Referrers_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['String']['input']>;
+  code?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  lowercaseCode?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+};
+
+/** update columns of table "referrals.referrers" */
+export enum Referrals_Referrers_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  Code = 'code',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  LowercaseCode = 'lowercaseCode',
+  /** column name */
+  UpdatedAt = 'updatedAt'
+}
+
+export type Referrals_Referrers_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Referrals_Referrers_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Referrals_Referrers_Bool_Exp;
 };
 
 /** columns and relationships of "requests.requests" */
@@ -18501,6 +19137,22 @@ export type Subscription_Root = {
   qna_questions_by_pk?: Maybe<Qna_Questions>;
   /** fetch data from the table in a streaming manner: "qna.questions" */
   qna_questions_stream: Array<Qna_Questions>;
+  /** fetch data from the table: "referrals.referrals" */
+  referrals_referrals: Array<Referrals_Referrals>;
+  /** fetch aggregated fields from the table: "referrals.referrals" */
+  referrals_referrals_aggregate: Referrals_Referrals_Aggregate;
+  /** fetch data from the table: "referrals.referrals" using primary key columns */
+  referrals_referrals_by_pk?: Maybe<Referrals_Referrals>;
+  /** fetch data from the table in a streaming manner: "referrals.referrals" */
+  referrals_referrals_stream: Array<Referrals_Referrals>;
+  /** fetch data from the table: "referrals.referrers" */
+  referrals_referrers: Array<Referrals_Referrers>;
+  /** fetch aggregated fields from the table: "referrals.referrers" */
+  referrals_referrers_aggregate: Referrals_Referrers_Aggregate;
+  /** fetch data from the table: "referrals.referrers" using primary key columns */
+  referrals_referrers_by_pk?: Maybe<Referrals_Referrers>;
+  /** fetch data from the table in a streaming manner: "referrals.referrers" */
+  referrals_referrers_stream: Array<Referrals_Referrers>;
   /** fetch data from the table: "requests.requests" */
   requests_requests: Array<Requests_Requests>;
   /** fetch aggregated fields from the table: "requests.requests" */
@@ -19562,6 +20214,66 @@ export type Subscription_RootQna_Questions_StreamArgs = {
 };
 
 
+export type Subscription_RootReferrals_ReferralsArgs = {
+  distinct_on?: InputMaybe<Array<Referrals_Referrals_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Referrals_Referrals_Order_By>>;
+  where?: InputMaybe<Referrals_Referrals_Bool_Exp>;
+};
+
+
+export type Subscription_RootReferrals_Referrals_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Referrals_Referrals_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Referrals_Referrals_Order_By>>;
+  where?: InputMaybe<Referrals_Referrals_Bool_Exp>;
+};
+
+
+export type Subscription_RootReferrals_Referrals_By_PkArgs = {
+  userID: Scalars['String']['input'];
+};
+
+
+export type Subscription_RootReferrals_Referrals_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Referrals_Referrals_Stream_Cursor_Input>>;
+  where?: InputMaybe<Referrals_Referrals_Bool_Exp>;
+};
+
+
+export type Subscription_RootReferrals_ReferrersArgs = {
+  distinct_on?: InputMaybe<Array<Referrals_Referrers_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Referrals_Referrers_Order_By>>;
+  where?: InputMaybe<Referrals_Referrers_Bool_Exp>;
+};
+
+
+export type Subscription_RootReferrals_Referrers_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Referrals_Referrers_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Referrals_Referrers_Order_By>>;
+  where?: InputMaybe<Referrals_Referrers_Bool_Exp>;
+};
+
+
+export type Subscription_RootReferrals_Referrers_By_PkArgs = {
+  ID: Scalars['String']['input'];
+};
+
+
+export type Subscription_RootReferrals_Referrers_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Referrals_Referrers_Stream_Cursor_Input>>;
+  where?: InputMaybe<Referrals_Referrers_Bool_Exp>;
+};
+
+
 export type Subscription_RootRequests_RequestsArgs = {
   distinct_on?: InputMaybe<Array<Requests_Requests_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -20336,6 +21048,13 @@ export type ProductsQueryVariables = Exact<{
 
 export type ProductsQuery = { __typename?: 'query_root', products: Array<{ __typename?: 'Product', id: string, name: string, description?: any | null, price?: number | null, type: ProductType, metadata?: any | null, status: ProductStatus, discount?: number | null }> };
 
+export type GetReferralCodeQueryVariables = Exact<{
+  slug: Scalars['String']['input'];
+}>;
+
+
+export type GetReferralCodeQuery = { __typename?: 'query_root', referralCodeByStoreSlug: string };
+
 export type StoreFragment = { __typename?: 'Store', id: string, creatorID: string, name: string, description?: string | null, slug: string, settings?: any | null, isActive?: boolean | null };
 
 export type StoreQueryVariables = Exact<{
@@ -20615,6 +21334,39 @@ export function useProductsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<P
 export type ProductsQueryHookResult = ReturnType<typeof useProductsQuery>;
 export type ProductsLazyQueryHookResult = ReturnType<typeof useProductsLazyQuery>;
 export type ProductsQueryResult = Apollo.QueryResult<ProductsQuery, ProductsQueryVariables>;
+export const GetReferralCodeDocument = gql`
+    query getReferralCode($slug: String!) {
+  referralCodeByStoreSlug(slug: $slug)
+}
+    `;
+
+/**
+ * __useGetReferralCodeQuery__
+ *
+ * To run a query within a React component, call `useGetReferralCodeQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetReferralCodeQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetReferralCodeQuery({
+ *   variables: {
+ *      slug: // value for 'slug'
+ *   },
+ * });
+ */
+export function useGetReferralCodeQuery(baseOptions: Apollo.QueryHookOptions<GetReferralCodeQuery, GetReferralCodeQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetReferralCodeQuery, GetReferralCodeQueryVariables>(GetReferralCodeDocument, options);
+      }
+export function useGetReferralCodeLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetReferralCodeQuery, GetReferralCodeQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetReferralCodeQuery, GetReferralCodeQueryVariables>(GetReferralCodeDocument, options);
+        }
+export type GetReferralCodeQueryHookResult = ReturnType<typeof useGetReferralCodeQuery>;
+export type GetReferralCodeLazyQueryHookResult = ReturnType<typeof useGetReferralCodeLazyQuery>;
+export type GetReferralCodeQueryResult = Apollo.QueryResult<GetReferralCodeQuery, GetReferralCodeQueryVariables>;
 export const StoreDocument = gql`
     query store($slug: String!) {
   store(slug: $slug) {
