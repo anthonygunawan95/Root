@@ -28,7 +28,7 @@ import (
 
 type Content struct {
 	db                     DB
-	r2client               *R2Client
+	R2client               *R2Client
 	sendgrid               *mailer.Sendgrid
 	orderTemplateID        string
 	creatorOrderTemplateID string
@@ -68,7 +68,7 @@ func (c *Content) UploadRTEImage(ctx context.Context, userID string, r io.Reader
 	uuidStr := uuid.NewString()
 	key := fmt.Sprintf("rte/%s/%s%s", userID, uuidStr, ext)
 
-	url, err := c.r2client.Upload(ctx, key, r)
+	url, err := c.R2client.Upload(ctx, key, r)
 	if err != nil {
 		logger.Error("failed to upload RTE image to R2", "key", key, "error", err)
 		return "", fmt.Errorf("failed to upload RTE image: %w", err)
@@ -200,13 +200,13 @@ func (c *Content) BuyProduct(ctx context.Context, userEmail string, productID st
 	}
 
 	// send order confirmation email to user
-	downloadURL := strings.Replace(cn.FileURL, " ", "%20", -1)
+	// downloadURL := strings.Replace(cn.FileURL, " ", "%20", -1)
 	templateData := mailer.TemplateData{
 		"orderID":         fmt.Sprintf("%d", cn.Index),
 		"productName":     product.Name,
 		"price":           formatIDR((int(price.Int64))),
 		"creatorName":     creator.FullName,
-		"downloadURL":     downloadURL,
+		"downloadURL":     fmt.Sprintf("https://viewer.rootnow.online/?order_id=%s", UUIDToString(cn.ID)),
 		"thankyouMessage": store.ThankyouMessage.String,
 	}
 	err = c.sendgrid.Send(ctx, userEmail, c.orderTemplateID, templateData)
@@ -673,7 +673,7 @@ func (c *Content) uploadAtIndex(
 
 	key := fmt.Sprintf("images/%s/%s/%d%s", creatorID, productID, index, ext)
 
-	url, err := c.r2client.Upload(ctx, key, r)
+	url, err := c.R2client.Upload(ctx, key, r)
 	if err != nil {
 		logger.Error("failed to upload to R2", "error", err)
 		return "", err
@@ -771,7 +771,7 @@ func (c *Content) Upload(
 
 	// Upload to Cloudflare R2
 	key := fmt.Sprintf("content/%s/%s", creatorID, filename)
-	fileURL, err := c.r2client.Upload(ctx, key, content)
+	fileURL, err := c.R2client.Upload(ctx, key, content)
 	if err != nil {
 		logger.Error("failed to upload to R2", "error", err)
 		return "", fmt.Errorf("failed to upload content: %w", err)
@@ -814,7 +814,7 @@ func (c *Content) UploadImage(ctx context.Context, creatorID string, productID s
 
 	// Upload to Cloudflare R2
 	key := fmt.Sprintf("images/%s/%s", creatorID, productID)
-	fileURL, err := c.r2client.Upload(ctx, key, content)
+	fileURL, err := c.R2client.Upload(ctx, key, content)
 	if err != nil {
 		logger.Error("failed to upload to R2", "error", err)
 		return "", fmt.Errorf("failed to upload content: %w", err)
@@ -860,7 +860,7 @@ func (c *Content) UploadAvatarImage(ctx context.Context, userID string, content 
 
 	// Upload to Cloudflare R2
 	key := fmt.Sprintf("avatar/%s", user.ID)
-	fileURL, err := c.r2client.Upload(ctx, key, content)
+	fileURL, err := c.R2client.Upload(ctx, key, content)
 	if err != nil {
 		logger.Error("failed to upload to R2", "error", err)
 		return "", fmt.Errorf("failed to upload content: %w", err)
@@ -889,7 +889,7 @@ func New(db DB, R2AccountID string, R2AccessKey string, R2SecretKey string, R2Bu
 
 	return &Content{
 		db:                     db,
-		r2client:               r2client,
+		R2client:               r2client,
 		sendgrid:               sendgrid,
 		creatorOrderTemplateID: creatorOrderTemplateID,
 		orderTemplateID:        orderTemplateID,
@@ -903,4 +903,8 @@ func (c *Content) NewJWKCache(jwksURL string, duration time.Duration) *JWKCache 
 		jwksURL:  jwksURL,
 		duration: duration,
 	}
+}
+
+func UUIDToString(uuid dbtype.UUID) string {
+	return fmt.Sprintf("%x-%x-%x-%x-%x", uuid.Bytes[0:4], uuid.Bytes[4:6], uuid.Bytes[6:8], uuid.Bytes[8:10], uuid.Bytes[10:16])
 }

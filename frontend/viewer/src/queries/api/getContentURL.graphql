@@ -1,0 +1,3 @@
+query GetContentURL($orderID: String!, $email: String!) {
+  contentURL(orderID: $orderID, email: $email)
+}

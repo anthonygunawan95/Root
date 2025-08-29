@@ -113,3 +113,19 @@ func UUIDToString(uuid dbtype.UUID) string {
 func TimestampToString(value pgtype.Timestamptz) string {
 	return value.Time.Format(time.RFC3339)
 }
+
+func OriginFromContext(ctx context.Context) string {
+	if origin := ctx.Value("origin"); origin != nil {
+		return origin.(string)
+	}
+	return ""
+}
+
+func IsValidDomain(origin string, allowedDomains []string) bool {
+	for _, domain := range allowedDomains {
+		if origin == domain {
+			return true
+		}
+	}
+	return false
+}

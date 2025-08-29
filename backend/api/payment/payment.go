@@ -65,6 +65,10 @@ type CreatePaymentBody struct {
 	UserID        string  `json:"user_id"`
 }
 
+func (c *Payment) GetPaymentOrderByID(ctx context.Context, id string) (db.PaymentsOrder, error) {
+	return c.db.GetPaymentOrderByID(ctx, dbtype.New(id).UUID())
+}
+
 func (c *Payment) CreatePaymentOrderEntry(ctx context.Context, productID string, amount int, paymentProvider string, paymentStatus string, paymentDetails []byte, productType string, creatorID string, userEmail string) (db.PaymentsOrder, error) {
 	return c.db.CreatePaymentOrder(ctx, db.CreatePaymentOrderParams{
 		ProductID:       dbtype.New(productID).UUID(),

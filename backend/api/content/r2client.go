@@ -9,6 +9,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
@@ -178,4 +179,36 @@ func (c *R2Client) PurgeCache(url string) error {
 	}
 
 	return nil
+}
+
+// GeneratePresignedURL generates a presigned URL for the given object key
+func (c *R2Client) GeneratePresignedURL(key string, expiration time.Duration) (string, error) {
+	presignClient := s3.NewPresignClient(c.client)
+
+	request, err := presignClient.PresignGetObject(context.Background(), &s3.GetObjectInput{
+		Bucket: aws.String(c.bucket),
+		Key:    aws.String(key),
+	}, s3.WithPresignExpires(expiration))
+
+	if err != nil {
+		return "", fmt.Errorf("failed to generate presigned URL: %w", err)
+	}
+
+	return request.URL, nil
+}
+
+// GeneratePresignedUploadURL generates a presigned URL for uploading
+func (c *R2Client) GeneratePresignedUploadURL(key string, expiration time.Duration) (string, error) {
+	presignClient := s3.NewPresignClient(c.client)
+
+	request, err := presignClient.PresignPutObject(context.Background(), &s3.PutObjectInput{
+		Bucket: aws.String(c.bucket),
+		Key:    aws.String(key),
+	}, s3.WithPresignExpires(expiration))
+
+	if err != nil {
+		return "", fmt.Errorf("failed to generate presigned upload URL: %w", err)
+	}
+
+	return request.URL, nil
 }

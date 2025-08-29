@@ -446,7 +446,7 @@ func main() {
 	// mux.HandleFunc("/api/create-payment", p.CreatePayment)
 	// mux.HandleFunc("/api/payment-callback", p.UpdatePaymentOrderStatus)
 
-	mux.Handle("/graphql", auth.AuthMiddleware(srv, jwkCache))
+	mux.Handle("/graphql", HeadersMiddleware(auth.AuthMiddleware(srv, jwkCache)))
 
 	// Payment API endpoints
 	mux.HandleFunc("/api/payment/create", paymentHandler.CreatePayment)
@@ -555,6 +555,19 @@ func getIP(r *http.Request) string {
 	}
 
 	return ip
+}
+
+func HeadersMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+
+		// Add headers to context
+		ctx = context.WithValue(ctx, "origin", r.Header.Get("X-Forwarded-Origin"))
+
+		// Pass the modified context
+		r = r.WithContext(ctx)
+		next.ServeHTTP(w, r)
+	})
 }
 
 func getOriginatingURL(r *http.Request) string {
