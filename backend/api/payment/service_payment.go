@@ -62,7 +62,7 @@ func (s *paymentService) convertToPaymentOrderData(ctx context.Context, req *Cre
 			Name:        product.Name,
 			Price:       float64(productAmount),
 			Quantity:    1,
-			Description: s.bytesToString(product.Description),
+			Description: s.trimDescription(product.ShortDescription.String),
 			ImageURL:    product.ImageURLs[0],
 		},
 	}
@@ -446,22 +446,6 @@ func (s *paymentService) numericToInt(n pgtype.Numeric) int {
 	return int(value)
 }
 
-// textToString converts pgtype.Text to string
-func (s *paymentService) textToString(t pgtype.Text) string {
-	if !t.Valid {
-		return ""
-	}
-	return t.String
-}
-
-// bytesToString converts []byte to string
-func (s *paymentService) bytesToString(b []byte) string {
-	if b == nil {
-		return ""
-	}
-	return string(b)
-}
-
 // timestampToString converts pgtype.Timestamptz to formatted string
 func (s *paymentService) timestampToString(t pgtype.Timestamptz) string {
 	if !t.Valid {
@@ -512,4 +496,14 @@ func (s *paymentService) validatePaymentAmount(ctx context.Context, req *Payment
 		"status", req.Status)
 
 	return nil
+}
+
+// trimDescription trims the description to 255 characters including ellipsis if needed
+func (s *paymentService) trimDescription(description string) string {
+	if len(description) <= 255 {
+		return description
+	}
+
+	// Trim to 252 characters and add ellipsis to make total 255
+	return description[:252] + "..."
 }
