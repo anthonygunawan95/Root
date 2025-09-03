@@ -192,12 +192,19 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 	suffixNumberStr := fmt.Sprintf("%04d", suffixNumber)
 
 	// prefix with first 3 letters of first name
-	referrerCode := fmt.Sprintf("%s%s", firstName[:3], suffixNumberStr)
+	var namePrefix string
+	if len(firstName) < 4 {
+		namePrefix = firstName
+	} else {
+		namePrefix = firstName[:3]
+	}
+	referrerCode := fmt.Sprintf("%s%s", namePrefix, suffixNumberStr)
 
 	// create referrer entry
 	_, err = a.db.CreateReferrer(r.Context(), db.CreateReferrerParams{
-		ID:   event.Data.ID,
-		Code: referrerCode,
+		ID:            event.Data.ID,
+		Code:          strings.ToUpper(referrerCode),
+		LowercaseCode: strings.ToLower(referrerCode),
 	})
 	if err != nil {
 		// TODO: if in rare cases that the referrer code is already taken, we should generate a new one
@@ -208,18 +215,23 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 		suffixNumberStr := fmt.Sprintf("%04d", suffixNumber)
 
 		// prefix with first 3 letters of first name
-		referrerCode := fmt.Sprintf("%s%s", firstName[:3], suffixNumberStr)
+		var namePrefix string
+		if len(firstName) < 4 {
+			namePrefix = firstName
+		} else {
+			namePrefix = firstName[:3]
+		}
+		referrerCode := fmt.Sprintf("%s%s", namePrefix, suffixNumberStr)
 
 		// create referrer entry
 		_, err = a.db.CreateReferrer(r.Context(), db.CreateReferrerParams{
-			ID:   event.Data.ID,
-			Code: referrerCode,
+			ID:            event.Data.ID,
+			Code:          strings.ToUpper(referrerCode),
+			LowercaseCode: strings.ToLower(referrerCode),
 		})
 		if err != nil {
 			log.Printf("\n\nThis should NOT happen!! Failed to create referrer AGAIN: %v\n\n", err)
 		}
-
-		log.Printf("\n\nFailed to create referrer: %v\n\n", err)
 	}
 
 	// create service fees
