@@ -72,6 +72,26 @@ export default function useProfileForm({
         data.avatarURL = imageURL
       }
 
+      const newSocials = []
+      for (const social of data.socials) {
+        const username = removePrefix(social.platform, social.url || '')
+        newSocials.push({
+          id: social.ID || '',
+          username: username || '',
+          platform: social.platform,
+          isActive: social.isActive || false,
+          url: social.url || '',
+        })
+      }
+      // const newSocials = data.socials.map((social) => ({
+      //   id: social.ID || '',
+      //   username:
+      //     (social.url ? removePrefix(social.platform, social.url) : '') || '',
+      //   platform: social.platform,
+      //   isActive: social.isActive || false,
+      //   url: social.url || '',
+      // }))
+      console.log('newSocials', newSocials)
       response = await _updateStoreProfile({
         variables: {
           input: {
@@ -84,18 +104,7 @@ export default function useProfileForm({
             categories: data.categories.includes('others')
               ? [data.others as string]
               : data.categories,
-            socials: data.socials.map((social) => ({
-              id: social.ID || '',
-              username:
-                (social.username
-                  ? removePrefix(social.platform, social.username)
-                  : '') || '',
-              platform: social.platform,
-              isActive: social.isActive || false,
-              url:
-                getPrefix(social.platform) +
-                removePrefix(social.platform, social.username || ''),
-            })),
+            socials: newSocials,
             serviceFees: data.serviceFees.map((fee) => ({
               ID: fee.ID,
               productType: fee.productType as ProductType,

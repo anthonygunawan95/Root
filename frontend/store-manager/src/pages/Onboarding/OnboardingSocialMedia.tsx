@@ -141,7 +141,7 @@ export const OnboardingSocialMediaPage = () => {
                 ...social,
                 username: value,
                 isActive: active,
-                url: getPrefix(platform) + value,
+                url: value,
                 id: social.id || '',
               }
             : social

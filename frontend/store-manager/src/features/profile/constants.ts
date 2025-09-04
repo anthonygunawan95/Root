@@ -14,20 +14,20 @@ export const profileFormSchema = z
       z
         .object({
           ID: z.string().optional(),
-          username: z.string().optional(),
+          url: z.string().optional(),
           platform: z.string(),
           isActive: z.boolean().default(false).optional(),
         })
         .refine(
           (data) => {
             if (data.isActive) {
-              return !!data.username && data.username.length > 0
+              return !!data.url && data.url.length > 0
             }
             return true
           },
           {
-            message: 'Username is required',
-            path: ['username'],
+            message: 'URL is required',
+            path: ['url'],
           }
         )
     ),

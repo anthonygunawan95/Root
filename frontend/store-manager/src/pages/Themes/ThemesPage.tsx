@@ -246,7 +246,7 @@ const ThemeItem = ({
         )}
       >
         <img
-          src={`/themes/${theme.ID}-thumbnail.png`}
+          src={`/themes/${theme.ID}-thumbnail.webp`}
           className="group-hover:-translate-y-[12.5%] transition-all duration-1000 ease-in-out"
         />
       </div>

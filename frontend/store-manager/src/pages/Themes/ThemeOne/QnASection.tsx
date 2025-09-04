@@ -7,6 +7,8 @@ interface Props {
 }
 
 const QnASection = ({ qa, avatarURL }: Props) => {
+  if (!qa) return null
+
   return (
     <>
       {/** Header */}
@@ -30,7 +32,11 @@ const QnASection = ({ qa, avatarURL }: Props) => {
           <div className="flex items-center gap-4">
             <div className="relative w-12 h-12 overflow-hidden rounded-full">
               <img
-                src={qa.imageURLs[0] || avatarURL || '/placeholder.svg'}
+                src={
+                  (qa.imageURLs && qa.imageURLs[0]) ||
+                  avatarURL ||
+                  '/placeholder.svg'
+                }
                 alt="Profile"
                 className="w-full h-full object-cover"
               />

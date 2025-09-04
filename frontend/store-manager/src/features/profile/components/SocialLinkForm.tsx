@@ -29,13 +29,14 @@ export default function SocialLinkForm({ form, store }: Props) {
     socials.find((item) => item.platform === platform) ?? {
       ID: '',
       platform,
+      url: '',
       username: '',
       isActive: false,
     }
 
   const handleInputChange = (
     platform: string,
-    field: 'username' | 'isActive',
+    field: 'username' | 'isActive' | 'url',
     value: string | boolean
   ) => {
     const updated = socialLinkTypes.map((type) => {
@@ -74,7 +75,8 @@ export default function SocialLinkForm({ form, store }: Props) {
       return {
         ID: match?.ID || '',
         platform,
-        username: getPrefix(platform) + match?.username || '',
+        url: match?.url || '',
+        username: match?.username || '',
         isActive: match?.isActive || false,
       }
     })
@@ -107,21 +109,16 @@ export default function SocialLinkForm({ form, store }: Props) {
                             width="full"
                             className={classNames(
                               'rounded-xl !text-base',
-                              form.formState.errors?.socials?.[idx]?.username
+                              form.formState.errors?.socials?.[idx]?.url
                                 ? 'border-red-500'
                                 : '',
                               social.isActive &&
                                 'cursor-pointer hover:bg-gray-50'
                             )}
-                            placeholder={getPrefix(platform)}
                             inputSize="xl"
-                            value={social.username || ''}
+                            value={social.url || ''}
                             onChange={(e) =>
-                              handleInputChange(
-                                platform,
-                                'username',
-                                e.target.value
-                              )
+                              handleInputChange(platform, 'url', e.target.value)
                             }
                             disabled={!social.isActive}
                             prefixClassName="!text-base text-zinc-800"
@@ -133,10 +130,7 @@ export default function SocialLinkForm({ form, store }: Props) {
                             }
                             onClick={() =>
                               social.isActive &&
-                              handleCopyToClipboard(
-                                platform,
-                                social.username || ''
-                              )
+                              handleCopyToClipboard(platform, social.url || '')
                             }
                             onFocus={() =>
                               social.isActive && handleFocus(platform)
@@ -144,7 +138,7 @@ export default function SocialLinkForm({ form, store }: Props) {
                           />
                         </div>
                       </TooltipTrigger>
-                      {social.isActive && social.username && (
+                      {social.isActive && social.url && (
                         <TooltipContent>
                           <p>
                             {copiedPlatform === platform
@@ -162,9 +156,9 @@ export default function SocialLinkForm({ form, store }: Props) {
                     }
                   />
                 </div>
-                {form.formState.errors?.socials?.[idx]?.username && (
+                {form.formState.errors?.socials?.[idx]?.url && (
                   <p className="text-red-500 text-sm">
-                    {form.formState.errors?.socials?.[idx]?.username.message}
+                    {form.formState.errors?.socials?.[idx]?.url.message}
                   </p>
                 )}
               </div>

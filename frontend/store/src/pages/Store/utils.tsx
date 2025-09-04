@@ -28,13 +28,21 @@ export const renderSocialIcons = (social_links: Profile_Social_Links[]) => {
       )
     }
 
-    for (var i = socialIcons.length; i < 2; i++) {
+    let i = 0
+
+    // if there are less than 2 active social links, return the social icons
+    if (activeSocialLinks.length < 2) {
+      return socialIcons
+    }
+
+    while (socialIcons.length < 2) {
       socialIcons.push(
         <SocialIcon
-          platform={social_links[i].platform}
-          url={social_links[i].url}
+          platform={activeSocialLinks[i].platform}
+          url={activeSocialLinks[i].url}
         />
       )
+      i++
     }
 
     if (activeSocialLinks.length > 2) {
