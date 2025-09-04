@@ -117,6 +117,7 @@ export default function SocialLinkForm({ form, store }: Props) {
                             )}
                             inputSize="xl"
                             value={social.url || ''}
+                            placeholder={getPrefix(platform)}
                             onChange={(e) =>
                               handleInputChange(platform, 'url', e.target.value)
                             }
