@@ -8,6 +8,13 @@ import (
 	"github.com/RootCreatorID/monorepo/backend/db"
 )
 
+const (
+	// Flip callback statuses
+	FlipStatusSuccessful = "SUCCESSFUL"
+	FlipStatusFailed     = "FAILED"
+	FlipStatusCancelled  = "CANCELLED"
+)
+
 // PaymentRepository interface defines what the service needs from the repository
 type PaymentRepository interface {
 	// API calls to payment gateways
@@ -129,7 +136,7 @@ type PaymentCallbackRequest struct {
 	ReferenceID string
 	Status      string
 	Token       string
-	FlipData    interface{} // Will be defined in handler
+	FlipData    FlipCallbackData
 }
 
 // Disbursement callback types

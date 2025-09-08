@@ -125,7 +125,7 @@ func (s *paymentService) CreatePayment(ctx context.Context, req *CreatePaymentRe
 		ProductID:       orderData.ProductID,
 		Amount:          orderData.Amount,
 		PaymentProvider: "flip",
-		PaymentStatus:   "pending",
+		PaymentStatus:   string(db.PaymentStatusPending),
 		PaymentDetails:  []byte("{}"),
 		ProductType:     orderData.ProductType,
 		CreatorID:       orderData.CreatorID,
@@ -160,7 +160,7 @@ func (s *paymentService) CreatePayment(ctx context.Context, req *CreatePaymentRe
 
 	// update the payment details
 	err = s.repo.UpdatePaymentOrderWithDetails(ctx, referenceID, UpdatePaymentOrderParams{
-		PaymentStatus:  "pending",
+		PaymentStatus:  string(db.PaymentStatusPending),
 		PaymentDetails: flipRespJSON,
 	})
 	if err != nil {
@@ -234,7 +234,7 @@ func (s *paymentService) ProcessPaymentCallback(ctx context.Context, req *Paymen
 
 	// Validate payment amount against database record
 	if err := s.validatePaymentAmount(ctx, req); err != nil {
-		s.logger.Error("Payment amount validation failed", "error", err, "reference_id", req.ReferenceID)
+		s.logger.Error("Payment amount validation failed", "error", err, "reference_id", req.ReferenceID, "payload", req)
 		return fmt.Errorf("payment amount validation failed: %w", err)
 	}
 
@@ -245,9 +245,18 @@ func (s *paymentService) ProcessPaymentCallback(ctx context.Context, req *Paymen
 		flipCallbackJSON = []byte("{}") // Use empty JSON object if marshaling fails
 	}
 
+	// Determine payment status based on Flip callback status
+	// if payment success it's processing to send the content, after email sent we can set to completed
+	var paymentStatus string
+	if req.Status == FlipStatusSuccessful {
+		paymentStatus = string(db.PaymentStatusProcessing)
+	} else {
+		paymentStatus = string(db.PaymentStatusFailed)
+	}
+
 	// Update payment order status and details
 	updateParams := UpdatePaymentOrderParams{
-		PaymentStatus:  req.Status,
+		PaymentStatus:  paymentStatus,
 		PaymentDetails: flipCallbackJSON, // Store complete Flip callback as JSONB
 	}
 
@@ -259,9 +268,9 @@ func (s *paymentService) ProcessPaymentCallback(ctx context.Context, req *Paymen
 
 	// Handle different payment statuses
 	switch req.Status {
-	case "SUCCESSFUL":
+	case FlipStatusSuccessful:
 		s.handleSuccessfulPayment(ctx, req.ReferenceID)
-	case "FAILED", "CANCELLED":
+	case FlipStatusFailed, FlipStatusCancelled:
 		s.handleFailedPayment(ctx, req.ReferenceID)
 	default:
 		s.logger.Info("Payment status update", "reference_id", req.ReferenceID, "status", req.Status)
@@ -287,7 +296,7 @@ func (s *paymentService) validateCallbackToken(token string) bool {
 	// Simple string comparison for token validation
 	isValid := token == s.config.FlipToken
 	if !isValid {
-		s.logger.Warn("Invalid callback token provided", "provided_token", token)
+		s.logger.Warn("Invalid callback token provided", "provided_token", token, "expected_token", s.config.FlipToken)
 	}
 
 	return isValid
@@ -463,19 +472,7 @@ func (s *paymentService) validatePaymentAmount(ctx context.Context, req *Payment
 	}
 
 	// Extract amount from Flip callback data
-	var callbackAmount int
-	switch flipData := req.FlipData.(type) {
-	case map[string]interface{}:
-		if amount, ok := flipData["amount"].(float64); ok {
-			callbackAmount = int(amount)
-		} else if amount, ok := flipData["amount"].(int); ok {
-			callbackAmount = amount
-		} else {
-			return fmt.Errorf("invalid amount format in callback data")
-		}
-	default:
-		return fmt.Errorf("invalid callback data format")
-	}
+	callbackAmount := req.FlipData.Amount
 
 	// Get expected amount from database (convert from pgtype.Numeric)
 	expectedAmount := s.numericToInt(paymentOrder.Amount)
