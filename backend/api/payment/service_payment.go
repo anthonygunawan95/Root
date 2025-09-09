@@ -418,18 +418,20 @@ func (s *paymentService) sendPaymentFailureEmail(ctx context.Context, paymentOrd
 	// Get product details for email
 	product, err := s.store.GetProduct(ctx, s.uuidToString(paymentOrder.ProductID))
 	productName := "Digital Content"
+	creatorName := "Content Creator"
 	if err == nil && product != nil {
 		productName = product.Name
+		store, storeErr := s.store.GetStoreByID(ctx, s.uuidToString(product.StoreID))
+		if storeErr == nil && store != nil {
+			creatorName = store.Name
+		}
 	}
 
-	// Prepare template data
 	templateData := mailer.TemplateData{
-		"user_email":   paymentOrder.UserEmail,
-		"payment_id":   s.uuidToString(paymentOrder.ID),
-		"amount":       s.numericToString(paymentOrder.Amount),
-		"product_type": paymentOrder.ProductType,
-		"payment_date": s.timestampToString(paymentOrder.CreatedAt),
-		"product_name": productName,
+		"creatorName": creatorName,
+		"orderID":     s.uuidToString(paymentOrder.ID),
+		"price":       s.numericToString(paymentOrder.Amount),
+		"productName": productName,
 	}
 
 	// Send email
@@ -447,7 +449,7 @@ func (s *paymentService) numericToString(n pgtype.Numeric) string {
 	if !n.Valid {
 		return "0"
 	}
-	
+
 	// pgtype.Numeric stores values as: value = Int * 10^Exp
 	// We need to apply the exponent scaling to get the correct value
 	value := n.Int.Int64()
