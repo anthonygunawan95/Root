@@ -348,22 +348,44 @@ func (s *paymentService) sendPaymentSuccessEmail(ctx context.Context, paymentOrd
 		return nil
 	}
 
-	// Get product details for email
+	// Get product and store details for email
 	product, err := s.store.GetProduct(ctx, s.uuidToString(paymentOrder.ProductID))
-	productName := "Digital Content"
+	productName := product.Name
+	price := "Rp " + s.numericToString(paymentOrder.Amount)
+	downloadURL := ""
+	creatorName := paymentOrder.CreatorID             // Use creator ID from payment data as fallback
+	thankyouMessage := "Thank you for your purchase!" // fallback if no thank you message set on store
+
 	if err == nil && product != nil {
 		productName = product.Name
+
+		// Check if product has downloadable content (for content type products)
+		if paymentOrder.ProductType == "content" {
+			downloadURL = s.config.ViewerBaseURL + "/?order_id=" + s.uuidToString(paymentOrder.ID)
+		}
+
+		// Get store details for creator name and thank you message
+		store, storeErr := s.store.GetStoreByID(ctx, s.uuidToString(product.StoreID))
+		if storeErr == nil && store != nil {
+			creatorName = store.Name
+			if store.ThankyouMessage.Valid && store.ThankyouMessage.String != "" {
+				thankyouMessage = store.ThankyouMessage.String
+			}
+		}
 	}
 
 	// Prepare template data
 	templateData := mailer.TemplateData{
-		"user_email":   paymentOrder.UserEmail,
-		"payment_id":   s.uuidToString(paymentOrder.ID),
-		"amount":       s.numericToString(paymentOrder.Amount),
-		"product_type": paymentOrder.ProductType,
-		"payment_date": s.timestampToString(paymentOrder.CreatedAt),
-		"product_name": productName,
+		// New template variables for SendGrid HTML
+		"orderID":         s.uuidToString(paymentOrder.ID),
+		"productName":     productName,
+		"thankyouMessage": thankyouMessage,
+		"creatorName":     creatorName,
+		"price":           price,
+		"downloadURL":     downloadURL,
 	}
+
+	s.logger.Info("Payment success email template data", "template_data", templateData)
 
 	// Send email
 	err = s.mailer.Send(ctx, paymentOrder.UserEmail, s.config.SendgridPaymentSuccessTemplateID, templateData)
@@ -372,6 +394,12 @@ func (s *paymentService) sendPaymentSuccessEmail(ctx context.Context, paymentOrd
 	}
 
 	s.logger.Info("Payment success email sent", "user_email", paymentOrder.UserEmail)
+	// implement change payment status to completed if email already sent
+	err = s.repo.UpdatePaymentOrderStatus(ctx, s.uuidToString(paymentOrder.ID), string(db.PaymentStatusCompleted))
+	if err != nil {
+		s.logger.Error("Failed to update payment order status", "error", err)
+		return fmt.Errorf("failed to update payment order status: %w", err)
+	}
 	return nil
 }
 
@@ -419,7 +447,25 @@ func (s *paymentService) numericToString(n pgtype.Numeric) string {
 	if !n.Valid {
 		return "0"
 	}
-	return n.Int.String()
+	
+	// pgtype.Numeric stores values as: value = Int * 10^Exp
+	// We need to apply the exponent scaling to get the correct value
+	value := n.Int.Int64()
+
+	// Apply the exponent scaling
+	if n.Exp < 0 {
+		// Negative exponent means divide by 10^(-Exp)
+		for i := int32(0); i < -n.Exp; i++ {
+			value /= 10
+		}
+	} else if n.Exp > 0 {
+		// Positive exponent means multiply by 10^Exp
+		for i := int32(0); i < n.Exp; i++ {
+			value *= 10
+		}
+	}
+
+	return fmt.Sprintf("%d", value)
 }
 
 // numericToInt converts pgtype.Numeric to int

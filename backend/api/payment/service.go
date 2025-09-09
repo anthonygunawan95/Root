@@ -197,6 +197,7 @@ type PaymentConfig struct {
 	FlipRedirectURL                  string
 	SendgridPaymentSuccessTemplateID string
 	SendgridPaymentFailureTemplateID string
+	ViewerBaseURL                    string
 }
 
 // paymentService implements PaymentService interface

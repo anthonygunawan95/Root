@@ -81,9 +81,13 @@ var (
 	XenditRedirectUrl string
 
 	// Flip
-	FlipBaseURL string
-	FlipAPIKey  string
-	FlipToken   string
+	FlipBaseURL     string
+	FlipAPIKey      string
+	FlipToken       string
+	FlipRedirectURL string
+
+	// Viewer
+	ViewerBaseURL string
 )
 
 // maskSecret masks sensitive values for logging, showing only first 4 and last 4 characters
@@ -294,6 +298,17 @@ func main() {
 		FlipToken = "your-flip-callback-token"
 	}
 
+	FlipRedirectURL = os.Getenv("FLIP_REDIRECT_URL")
+	if FlipRedirectURL == "" {
+		FlipRedirectURL = "https://store.rootnow.online"
+	}
+
+	// viewer
+	ViewerBaseURL = os.Getenv("VIEWER_BASE_URL")
+	if ViewerBaseURL == "" {
+		ViewerBaseURL = "https://viewer.rootnow.online"
+	}
+
 	// Print all configuration values in local environment
 	if os.Getenv("ENVIRONMENT") == "local" {
 		fmt.Println("=== CONFIGURATION VALUES (LOCAL ENVIRONMENT) ===")
@@ -315,6 +330,8 @@ func main() {
 		fmt.Printf("FLIP_BASE_URL: %s\n", FlipBaseURL)
 		fmt.Printf("FLIP_API_KEY: %s\n", maskSecret(FlipAPIKey))
 		fmt.Printf("FLIP_TOKEN: %s\n", maskSecret(FlipToken))
+		fmt.Printf("FLIP_REDIRECT_URL: %s\n", FlipRedirectURL)
+		fmt.Printf("VIEWER_BASE_URL: %s\n", ViewerBaseURL)
 		fmt.Println("=================================================")
 		fmt.Println()
 	}
@@ -399,8 +416,10 @@ func main() {
 		FlipBaseURL:                      FlipBaseURL,
 		FlipAPIKey:                       FlipAPIKey,
 		FlipToken:                        FlipToken,
+		FlipRedirectURL:                  FlipRedirectURL,
 		SendgridPaymentSuccessTemplateID: SendgridPaymentSuccessTemplateID,
 		SendgridPaymentFailureTemplateID: SendgridPaymentFailureTemplateID,
+		ViewerBaseURL:                    ViewerBaseURL,
 	}
 
 	// http client should be created once and reused across all modules
