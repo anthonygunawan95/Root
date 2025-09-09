@@ -1,6 +1,6 @@
 import SortableHeader from '@/components/SortableHeader'
 import { formatThousandSeparator } from '@/utils/function'
-import { DataTable } from '@setia/ui'
+import { Badge, DataTable } from '@setia/ui'
 import { ColumnDef } from '@tanstack/react-table'
 import { format } from 'date-fns'
 import { useMemo } from 'react'
@@ -9,7 +9,24 @@ import { useEarningsState } from '../hooks/useEarningsState'
 import { PRODUCT_TYPES } from '@/features/products/constants'
 
 export const EarningsHistory = () => {
-  const { orders } = useEarningsState()
+  const { orders, orderStatus } = useEarningsState()
+
+  const filteredOrders = useMemo(() => {
+    if (orderStatus === 'all') return orders
+    return orders.filter((order) => order.paymentStatus === orderStatus)
+  }, [orders, orderStatus])
+
+  const getStatusVariant = (status: string) => {
+    if (status === 'pending' || status === 'processing') {
+      return 'warning'
+    } else if (status === 'completed') {
+      return 'success'
+    } else if (status === 'failed') {
+      return 'error'
+    } else {
+      return 'info'
+    }
+  }
 
   const columns = useMemo<ColumnDef<any, any>[]>(
     () => [
@@ -81,7 +98,7 @@ export const EarningsHistory = () => {
           <SortableHeader column={column} label="Amount (IDR)" />
         ),
         cell: ({ getValue }) => (
-          <span className="font-semibold text-black text-base text-left block">
+          <span className=" text-black text-base text-left block">
             {formatThousandSeparator(getValue<number>() ?? 0)}
           </span>
         ),
@@ -91,6 +108,18 @@ export const EarningsHistory = () => {
           const b = rowB.original.value ?? 0
           return a < b ? -1 : a > b ? 1 : 0
         },
+      },
+      {
+        accessorKey: 'paymentStatus',
+        header: 'Status',
+        cell: ({ row }) => (
+          <Badge
+            variant={getStatusVariant(row.original.paymentStatus)}
+            className="capitalize"
+          >
+            {row.original.paymentStatus}
+          </Badge>
+        ),
       },
     ],
     []
@@ -102,7 +131,7 @@ export const EarningsHistory = () => {
       <p className="text-xl font-bold">Activity</p>
 
       <DataTable
-        data={orders}
+        data={filteredOrders}
         columns={columns}
         tableRowClassName="bg-white last:rounded-b-3xl"
         paginationClassName="bg-white border-t border-t-gray-200"

@@ -1,6 +1,6 @@
 - name: API
   definition:
-    url: "{{API_URL}}/graphql"
+    url: '{{API_URL}}/graphql'
     timeout_seconds: 60
     customization: {}
     forward_client_headers: true
@@ -115,6 +115,7 @@
             amount: Int!
             createdAt: DateTime!
             id: ID!
+            paymentStatus: PaymentStatus!
             product: Product!
             productType: ProductType!
             userEmail: String!
@@ -167,7 +168,7 @@
             creatorQuestions: [Question!]!
             creatorTips: [ProductWithTips!]!
             isStoreSlugAvailable(slug: String!, storeID: String): Boolean!
-            orders(period: Int!): [Order!]!
+            orders(startDate: DateTime!, endDate: DateTime!): [Order!]!
             payPerViewContent(productID: String!): PayPerViewContent!
             ping: String!
             product(ID: String!): Product!
@@ -266,6 +267,13 @@
             failed
             live
             succeed
+          }
+          enum PaymentStatus {
+            completed
+            failed
+            pending
+            processing
+            refunded
           }
           enum ProductStatus {
             active
@@ -489,6 +497,7 @@
           }
           type Query {
             availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
+            contentURL(orderID: String!, email: String!): String!
             isStoreSlugAvailable(slug: String!, storeID: String): Boolean!
             payPerViewContent(productID: String!): PayPerViewContent!
             ping: String!
@@ -497,7 +506,6 @@
             referralCodeByStoreSlug(slug: String!): String!
             updateProfile(fullName: String!, phoneNumber: String!): Boolean!
             whoami: User!
-            contentURL(orderID: String!, email: String!): String!
           }
           type Tip {
             amount: Int!

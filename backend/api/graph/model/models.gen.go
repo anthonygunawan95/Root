@@ -174,12 +174,13 @@ type Mutation struct {
 }
 
 type Order struct {
-	ID          string      `json:"id"`
-	Product     *Product    `json:"product"`
-	Amount      int         `json:"amount"`
-	CreatedAt   string      `json:"createdAt"`
-	UserEmail   string      `json:"userEmail"`
-	ProductType ProductType `json:"productType"`
+	ID            string        `json:"id"`
+	Product       *Product      `json:"product"`
+	Amount        int           `json:"amount"`
+	CreatedAt     string        `json:"createdAt"`
+	UserEmail     string        `json:"userEmail"`
+	ProductType   ProductType   `json:"productType"`
+	PaymentStatus PaymentStatus `json:"paymentStatus"`
 }
 
 type PayPerViewContent struct {
@@ -482,6 +483,53 @@ func (e *FundraisingStatus) UnmarshalGQL(v interface{}) error {
 }
 
 func (e FundraisingStatus) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+type PaymentStatus string
+
+const (
+	PaymentStatusPending    PaymentStatus = "pending"
+	PaymentStatusProcessing PaymentStatus = "processing"
+	PaymentStatusFailed     PaymentStatus = "failed"
+	PaymentStatusCompleted  PaymentStatus = "completed"
+	PaymentStatusRefunded   PaymentStatus = "refunded"
+)
+
+var AllPaymentStatus = []PaymentStatus{
+	PaymentStatusPending,
+	PaymentStatusProcessing,
+	PaymentStatusFailed,
+	PaymentStatusCompleted,
+	PaymentStatusRefunded,
+}
+
+func (e PaymentStatus) IsValid() bool {
+	switch e {
+	case PaymentStatusPending, PaymentStatusProcessing, PaymentStatusFailed, PaymentStatusCompleted, PaymentStatusRefunded:
+		return true
+	}
+	return false
+}
+
+func (e PaymentStatus) String() string {
+	return string(e)
+}
+
+func (e *PaymentStatus) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = PaymentStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid PaymentStatus", str)
+	}
+	return nil
+}
+
+func (e PaymentStatus) MarshalGQL(w io.Writer) {
 	fmt.Fprint(w, strconv.Quote(e.String()))
 }
 

@@ -8,11 +8,12 @@ fragment PaymentOrder on Order {
   }
   amount
   createdAt
+  paymentStatus
   userEmail
 }
 
-query PaymentOrders($period: Int!) {
-  orders(period: $period) {
+query PaymentOrders($startDate: DateTime!, $endDate: DateTime!) {
+  orders(startDate: $startDate, endDate: $endDate) {
     ...PaymentOrder
   }
 }

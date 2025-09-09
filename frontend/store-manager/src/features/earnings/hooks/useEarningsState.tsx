@@ -6,6 +6,7 @@ import {
 } from '@/queries/generated/graphql'
 import { atom, useAtom } from 'jotai'
 import { useState } from 'react'
+import type { DateRange } from 'react-day-picker'
 
 // orders
 const _ordersAtom = atom<Order[]>([])
@@ -25,6 +26,15 @@ const _timeframeAtom = atom('7')
 
 // balance
 const _balanceAtom = atom<number>(0)
+
+// date range (for custom mode)
+const _customDateRangeAtom = atom<DateRange | undefined>(undefined)
+
+// filter mode: preset or custom
+const _filterModeAtom = atom<'preset' | 'custom'>('preset')
+
+// order status filter
+const _orderStatusAtom = atom<string>('all') // 'all', 'success', 'cancelled', 'expired'
 
 export const useEarningsState = () => {
   // orders
@@ -58,6 +68,10 @@ export const useEarningsState = () => {
 
   // balance
   const [balance, setBalance] = useAtom(_balanceAtom)
+
+  const [customDateRange, setCustomDateRange] = useAtom(_customDateRangeAtom)
+  const [filterMode, setFilterMode] = useAtom(_filterModeAtom)
+  const [orderStatus, setOrderStatus] = useAtom(_orderStatusAtom)
 
   return {
     // orders
@@ -95,5 +109,12 @@ export const useEarningsState = () => {
     // withdrawal success popup
     withdrawalSuccessPopupVisible,
     setWithdrawalSuccessPopupVisible,
+
+    customDateRange,
+    setCustomDateRange,
+    filterMode,
+    setFilterMode,
+    orderStatus,
+    setOrderStatus,
   }
 }

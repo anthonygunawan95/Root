@@ -17,6 +17,8 @@ const badgeVariants = cva(
         success: 'bg-green-100 text-green-800',
         warning: 'bg-amber-50 text-amber-700',
         error: 'bg-red-50 text-red-700',
+        neutral: 'bg-neutral-100 text-gray-700',
+        info: 'bg-blue-50 text-blue-700',
       },
     },
     defaultVariants: {

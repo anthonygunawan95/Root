@@ -30,12 +30,43 @@ export const usePayments = () => {
     { data: balanceData, loading: balanceLoading, error: balanceError },
   ] = useBalanceLazyQuery()
 
-  const getPaymentOrders = async (period: number) => {
+  const getPaymentOrders = async (periodInDays: number) => {
     try {
-      console.log('getPaymentOrders', period)
+      console.log('getPaymentOrders', periodInDays)
+
+      const now = new Date()
+      const start = new Date(now.getTime() - periodInDays * 24 * 60 * 60 * 1000)
+
       const { data } = await _getPaymentOrders({
         variables: {
-          period,
+          startDate: start.toISOString(),
+          endDate: now.toISOString(),
+        },
+      })
+
+      const orders = data?.orders ?? []
+      if (orders) {
+        setOrders(orders as Order[])
+      }
+      return orders
+    } catch (error) {
+      console.error(error)
+      return []
+    }
+  }
+
+  const getPaymentOrdersByDate = async ({
+    startDate,
+    endDate,
+  }: {
+    startDate: Date
+    endDate: Date
+  }) => {
+    try {
+      const { data } = await _getPaymentOrders({
+        variables: {
+          startDate: startDate.toISOString(),
+          endDate: endDate.toISOString(),
         },
       })
 
@@ -79,6 +110,7 @@ export const usePayments = () => {
 
   return {
     getPaymentOrders,
+    getPaymentOrdersByDate,
     paymentOrdersData,
     paymentOrdersLoading,
     paymentOrdersError,

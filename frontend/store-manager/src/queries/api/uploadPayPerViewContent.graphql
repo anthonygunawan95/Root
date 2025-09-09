@@ -1,5 +1,5 @@
-mutation UploadPayPerViewContent($productID: String!, $file: Upload!) {
-  uploadPayPerViewContent(productID: $productID, file: $file) {
+mutation UploadPayPerViewContent($contentInput: PayPerViewContentInput!) {
+  uploadPayPerViewContent(contentInput: $contentInput) {
     id
     productID
     fileURL
