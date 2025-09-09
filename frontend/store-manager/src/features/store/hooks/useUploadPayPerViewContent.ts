@@ -15,8 +15,10 @@ export const useUploadPayPerViewContent = () => {
     try {
       const { data } = await uploadContent({
         variables: {
-          productID,
-          file,
+          contentInput: {
+            productID,
+            file,
+          },
         },
         context: {
           hasUpload: true,
