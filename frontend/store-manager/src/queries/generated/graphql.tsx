@@ -464,6 +464,7 @@ export type Order = {
   amount: Scalars['Int']['output'];
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['ID']['output'];
+  paymentStatus: PaymentStatus;
   product: Product;
   productType: ProductType;
   userEmail: Scalars['String']['output'];
@@ -482,6 +483,14 @@ export type PayPerViewContentInput = {
   productID: Scalars['ID']['input'];
   stock?: InputMaybe<Scalars['Int']['input']>;
 };
+
+export enum PaymentStatus {
+  Completed = 'completed',
+  Failed = 'failed',
+  Pending = 'pending',
+  Processing = 'processing',
+  Refunded = 'refunded'
+}
 
 export type Product = {
   __typename?: 'Product';
@@ -546,6 +555,7 @@ export type Query = {
   bankAccounts: Array<BankAccount>;
   campaignCategories: Array<CampaignCategory>;
   categories: Array<Category>;
+  contentURL: Scalars['String']['output'];
   creatorAnalytics: CreatorAnalytics;
   creatorFundraisingCampaigns: Array<FundraisingCampaign>;
   creatorQuestions: Array<Question>;
@@ -574,6 +584,12 @@ export type QueryAvailableTimeSlotsArgs = {
 };
 
 
+export type QueryContentUrlArgs = {
+  email: Scalars['String']['input'];
+  orderID: Scalars['String']['input'];
+};
+
+
 export type QueryIsStoreSlugAvailableArgs = {
   slug: Scalars['String']['input'];
   storeID?: InputMaybe<Scalars['String']['input']>;
@@ -581,7 +597,8 @@ export type QueryIsStoreSlugAvailableArgs = {
 
 
 export type QueryOrdersArgs = {
-  period: Scalars['Int']['input'];
+  endDate: Scalars['DateTime']['input'];
+  startDate: Scalars['DateTime']['input'];
 };
 
 
@@ -11446,8 +11463,7 @@ export type Mutation_RootUpdate_Tips_Tips_ManyArgs = {
 
 /** mutation root */
 export type Mutation_RootUploadPayPerViewContentArgs = {
-  file: Scalars['Upload']['input'];
-  productID: Scalars['String']['input'];
+  contentInput: PayPerViewContentInput;
 };
 
 /** Boolean expression to compare columns of type "numeric". All fields are combined with logical 'AND'. */
@@ -14593,6 +14609,7 @@ export type Query_Root = {
   calendar_exceptions_by_pk?: Maybe<Calendar_Exceptions>;
   campaignCategories: Array<CampaignCategory>;
   categories: Array<Category>;
+  contentURL: Scalars['String']['output'];
   /** fetch data from the table: "content.course_details" */
   content_course_details: Array<Content_Course_Details>;
   /** fetch aggregated fields from the table: "content.course_details" */
@@ -15086,6 +15103,12 @@ export type Query_RootCalendar_Exceptions_By_PkArgs = {
 };
 
 
+export type Query_RootContentUrlArgs = {
+  email: Scalars['String']['input'];
+  orderID: Scalars['String']['input'];
+};
+
+
 export type Query_RootContent_Course_DetailsArgs = {
   distinct_on?: InputMaybe<Array<Content_Course_Details_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -15347,7 +15370,8 @@ export type Query_RootOauth_Users_By_PkArgs = {
 
 
 export type Query_RootOrdersArgs = {
-  period: Scalars['Int']['input'];
+  endDate: Scalars['DateTime']['input'];
+  startDate: Scalars['DateTime']['input'];
 };
 
 
@@ -21108,14 +21132,15 @@ export type PayPerViewContentQueryVariables = Exact<{
 
 export type PayPerViewContentQuery = { __typename?: 'query_root', payPerViewContent: { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string } };
 
-export type PaymentOrderFragment = { __typename?: 'Order', id: string, amount: number, createdAt: any, userEmail: string, product: { __typename?: 'Product', id: string, name: string, imageURLs: Array<string>, type: ProductType } };
+export type PaymentOrderFragment = { __typename?: 'Order', id: string, amount: number, createdAt: any, paymentStatus: PaymentStatus, userEmail: string, product: { __typename?: 'Product', id: string, name: string, imageURLs: Array<string>, type: ProductType } };
 
 export type PaymentOrdersQueryVariables = Exact<{
-  period: Scalars['Int']['input'];
+  startDate: Scalars['DateTime']['input'];
+  endDate: Scalars['DateTime']['input'];
 }>;
 
 
-export type PaymentOrdersQuery = { __typename?: 'query_root', orders: Array<{ __typename?: 'Order', id: string, amount: number, createdAt: any, userEmail: string, product: { __typename?: 'Product', id: string, name: string, imageURLs: Array<string>, type: ProductType } }> };
+export type PaymentOrdersQuery = { __typename?: 'query_root', orders: Array<{ __typename?: 'Order', id: string, amount: number, createdAt: any, paymentStatus: PaymentStatus, userEmail: string, product: { __typename?: 'Product', id: string, name: string, imageURLs: Array<string>, type: ProductType } }> };
 
 export type PaymentWithdrawalFragment = { __typename?: 'Withdrawal', id: string, amount: number, status: string, createdAt: any };
 
@@ -21314,8 +21339,7 @@ export type UpdateThemeMutationVariables = Exact<{
 export type UpdateThemeMutation = { __typename?: 'mutation_root', updateTheme: boolean };
 
 export type UploadPayPerViewContentMutationVariables = Exact<{
-  productID: Scalars['String']['input'];
-  file: Scalars['Upload']['input'];
+  contentInput: PayPerViewContentInput;
 }>;
 
 
@@ -21415,6 +21439,7 @@ export const PaymentOrderFragmentDoc = gql`
   }
   amount
   createdAt
+  paymentStatus
   userEmail
 }
     `;
@@ -22124,8 +22149,8 @@ export type PayPerViewContentQueryHookResult = ReturnType<typeof usePayPerViewCo
 export type PayPerViewContentLazyQueryHookResult = ReturnType<typeof usePayPerViewContentLazyQuery>;
 export type PayPerViewContentQueryResult = Apollo.QueryResult<PayPerViewContentQuery, PayPerViewContentQueryVariables>;
 export const PaymentOrdersDocument = gql`
-    query PaymentOrders($period: Int!) {
-  orders(period: $period) {
+    query PaymentOrders($startDate: DateTime!, $endDate: DateTime!) {
+  orders(startDate: $startDate, endDate: $endDate) {
     ...PaymentOrder
   }
 }
@@ -22143,7 +22168,8 @@ export const PaymentOrdersDocument = gql`
  * @example
  * const { data, loading, error } = usePaymentOrdersQuery({
  *   variables: {
- *      period: // value for 'period'
+ *      startDate: // value for 'startDate'
+ *      endDate: // value for 'endDate'
  *   },
  * });
  */
@@ -23031,8 +23057,8 @@ export type UpdateThemeMutationHookResult = ReturnType<typeof useUpdateThemeMuta
 export type UpdateThemeMutationResult = Apollo.MutationResult<UpdateThemeMutation>;
 export type UpdateThemeMutationOptions = Apollo.BaseMutationOptions<UpdateThemeMutation, UpdateThemeMutationVariables>;
 export const UploadPayPerViewContentDocument = gql`
-    mutation UploadPayPerViewContent($productID: String!, $file: Upload!) {
-  uploadPayPerViewContent(productID: $productID, file: $file) {
+    mutation UploadPayPerViewContent($contentInput: PayPerViewContentInput!) {
+  uploadPayPerViewContent(contentInput: $contentInput) {
     id
     productID
     fileURL
@@ -23054,8 +23080,7 @@ export type UploadPayPerViewContentMutationFn = Apollo.MutationFunction<UploadPa
  * @example
  * const [uploadPayPerViewContentMutation, { data, loading, error }] = useUploadPayPerViewContentMutation({
  *   variables: {
- *      productID: // value for 'productID'
- *      file: // value for 'file'
+ *      contentInput: // value for 'contentInput'
  *   },
  * });
  */

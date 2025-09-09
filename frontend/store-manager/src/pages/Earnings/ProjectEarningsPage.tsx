@@ -13,14 +13,38 @@ import { useEarningsState } from '@/features/earnings/hooks/useEarningsState'
 export const ProjectEarningsPage = () => {
   const { firstName } = useAuthState()
 
-  const { getPaymentOrders, getPaymentWithdrawals, getBalance } = usePayments()
-  const { orders, withdrawals, selectedTimeframe, balance } = useEarningsState()
+  const {
+    getPaymentOrders,
+    getPaymentWithdrawals,
+    getBalance,
+    getPaymentOrdersByDate,
+  } = usePayments()
+  const {
+    orders,
+    withdrawals,
+    selectedTimeframe,
+    balance,
+    customDateRange,
+    filterMode,
+    orderStatus,
+  } = useEarningsState()
 
   useEffect(() => {
-    getPaymentOrders(Number(selectedTimeframe))
-    getPaymentWithdrawals(Number(selectedTimeframe))
+    if (filterMode === 'preset') {
+      getPaymentOrders(Number(selectedTimeframe))
+      getPaymentWithdrawals(Number(selectedTimeframe))
+    } else if (
+      filterMode === 'custom' &&
+      customDateRange?.from &&
+      customDateRange?.to
+    ) {
+      getPaymentOrdersByDate({
+        startDate: customDateRange.from,
+        endDate: customDateRange.to,
+      })
+    }
     getBalance()
-  }, [selectedTimeframe])
+  }, [selectedTimeframe, customDateRange, filterMode])
 
   // const balance = useMemo(() => {
   //   return orders.reduce((acc, curr) => acc + curr.amount, 0) || 0
