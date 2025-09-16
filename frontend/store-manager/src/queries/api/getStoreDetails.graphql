@@ -43,6 +43,18 @@ query storeDetails($creatorID: String_comparison_exp!) {
         productType
         feeTaker
       }
+      emails {
+        ID
+        email
+        isActive
+        label
+      }
+      whatsapps {
+        ID
+        label
+        isActive
+        number
+      }
     }
   }
 }

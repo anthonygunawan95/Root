@@ -1,12 +1,26 @@
 import {
+  Profile_Email,
   Profile_Social_Links,
+  Profile_Whatsapp,
   Store_Products,
 } from '@/queries/generated/graphql'
 import SocialIcon from './SocialIcon'
 import { RichTextRenderer } from '@setia/ui'
 
-export const renderSocialIcons = (social_links: Profile_Social_Links[]) => {
+export const renderSocialIcons = (
+  social_links: Profile_Social_Links[],
+  whatsapp: Profile_Whatsapp | null,
+  email: Profile_Email | null
+) => {
   if (social_links.length > 2) {
+    var activeWhatsapp
+    var activeEmail
+    if (whatsapp) {
+      activeWhatsapp = whatsapp.isActive ? whatsapp : null
+    }
+    if (email) {
+      activeEmail = email.isActive ? email : null
+    }
     const activeSocialLinks = social_links.filter((link) => link.isActive)
     const socialIcons: React.ReactNode[] = []
 
@@ -28,29 +42,54 @@ export const renderSocialIcons = (social_links: Profile_Social_Links[]) => {
       )
     }
 
-    let i = 0
-
     // if there are less than 2 active social links, return the social icons
-    if (activeSocialLinks.length < 2) {
+    if ([activeWhatsapp, activeEmail, ...activeSocialLinks].length < 2) {
       return socialIcons
     }
 
+    let i = 0
+    let whatsappIncluded = false
+    let emailIncluded = false
     while (socialIcons.length < 2) {
-      socialIcons.push(
-        <SocialIcon
-          platform={activeSocialLinks[i].platform}
-          url={activeSocialLinks[i].url}
-        />
-      )
-      i++
+      if (activeWhatsapp && !whatsappIncluded) {
+        socialIcons.push(convertWhatsappToSocialIcon(activeWhatsapp))
+        whatsappIncluded = true
+      } else if (activeEmail && !emailIncluded) {
+        socialIcons.push(convertEmailToSocialIcon(activeEmail))
+        emailIncluded = true
+      } else {
+        socialIcons.push(
+          <SocialIcon
+            platform={activeSocialLinks[i].platform}
+            url={activeSocialLinks[i].url}
+          />
+        )
+        i++
+      }
     }
 
-    if (activeSocialLinks.length > 2) {
+    console.log('socialIcons', socialIcons)
+
+    if ([activeWhatsapp, activeEmail, ...activeSocialLinks].length > 2) {
       socialIcons.push(<SocialIcon platform={'more'} />)
     }
 
     return socialIcons
   }
+}
+
+const convertWhatsappToSocialIcon = (whatsapp: Profile_Whatsapp) => {
+  console.log(`https://wa.me/+${whatsapp.countryCode}${whatsapp.number}`)
+  return (
+    <SocialIcon
+      platform={'whatsapp'}
+      url={`https://wa.me/+${whatsapp.countryCode}${whatsapp.number}`}
+    />
+  )
+}
+
+const convertEmailToSocialIcon = (email: Profile_Email) => {
+  return <SocialIcon platform={'email'} url={`mailto:${email.email}`} />
 }
 
 export const renderDescription = (product: Store_Products) => {

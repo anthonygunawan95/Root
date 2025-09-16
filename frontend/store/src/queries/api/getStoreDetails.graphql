@@ -68,6 +68,17 @@ query storeDetails($slug: String_comparison_exp!) {
         username
         isActive
       }
+      emails {
+        email
+        isActive
+        label
+      }
+      whatsapps {
+        label
+        isActive
+        number
+        countryCode
+      }
     }
   }
 }

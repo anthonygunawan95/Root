@@ -8,6 +8,7 @@ import {
   Button,
   classNames,
   Input,
+  isValidEmail,
   MultiSelect,
   Switch,
   useToast,
@@ -30,6 +31,11 @@ export const OnboardingSocialMediaPage = () => {
   // note: user's social links are registered when parsing clerk webhook event
   useEffect(() => {
     if (store) {
+      const whatsapp = store.user.whatsapps[0] || {
+        number: '',
+        isActive: false,
+      }
+      const email = store.user.emails[0] || { email: '', isActive: false }
       // keep this order
       setFormData({
         socials: [
@@ -114,11 +120,24 @@ export const OnboardingSocialMediaPage = () => {
               url: link.url,
             })),
         ],
+        whatsapp: {
+          id: whatsapp.ID,
+          number: whatsapp.number,
+          isActive: whatsapp.isActive,
+        },
+        email: { id: email.ID, email: email.email, isActive: email.isActive },
       })
     }
   }, [store])
-  const [formData, setFormData] = useState<SocialLinkInputs>({
+  const [formData, setFormData] = useState<
+    SocialLinkInputs & {
+      whatsapp: { id: string; number: string; isActive: boolean }
+      email: { id: string; email: string; isActive: boolean }
+    }
+  >({
     socials: [],
+    whatsapp: { id: '', number: '', isActive: false },
+    email: { id: '', email: '', isActive: false },
   })
 
   const handleInputChange = (
@@ -132,6 +151,22 @@ export const OnboardingSocialMediaPage = () => {
         [platform]: undefined,
       })
     }
+
+    if (platform === 'whatsapp') {
+      setFormData({
+        ...formData,
+        whatsapp: { id: formData.whatsapp.id, number: value, isActive: active },
+      })
+      return
+    }
+    if (platform === 'email') {
+      setFormData({
+        ...formData,
+        email: { id: formData.email.id, email: value, isActive: active },
+      })
+      return
+    }
+
     setFormData({
       ...formData,
       socials:
@@ -162,6 +197,8 @@ export const OnboardingSocialMediaPage = () => {
     personal_website?: string
     personal_website_2?: string
     personal_website_3?: string
+    whatsapp?: string
+    email?: string
   }>()
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     if (!store) return
@@ -173,9 +210,27 @@ export const OnboardingSocialMediaPage = () => {
     setErrors({})
     console.log(formData)
 
-    // check if all active social links are not empty
     var valid = true
     var newErrors: any = {}
+    // check if whatsapp is valid
+    if (formData.whatsapp.isActive && formData.whatsapp.number.length === 0) {
+      newErrors.whatsapp = 'Whatsapp number is required'
+      valid = false
+    }
+
+    // check if email is empty
+    if (formData.email.isActive && formData.email.email.length === 0) {
+      newErrors.email = 'Email is required'
+      valid = false
+    }
+
+    // check if email is valid
+    if (formData.email.isActive && !isValidEmail(formData.email.email)) {
+      newErrors.email = 'Please enter a valid email address'
+      valid = false
+    }
+
+    // check if all active social links are not empty
     for (const social of formData.socials) {
       if (social?.isActive && social?.username.length === 0) {
         if (social.platform === 'instagram') {
@@ -225,6 +280,8 @@ export const OnboardingSocialMediaPage = () => {
       socials: {
         socials: formData.socials,
       },
+      whatsapp: formData.whatsapp,
+      email: formData.email,
       description: store.description || '',
       isActive: store.isActive || true,
     })
@@ -259,6 +316,82 @@ export const OnboardingSocialMediaPage = () => {
           className="grid md:grid-cols-1 gap-y-3 mt-4"
           onSubmit={handleSubmit}
         >
+          <>
+            <div className="flex flex-row items-center gap-4">
+              <Input
+                width="full"
+                className={classNames(
+                  'rounded-xl !text-base !pl-[76px] !mb-0.5',
+                  errors?.['whatsapp'] ? 'border-red-500' : ''
+                )}
+                prefix="+62"
+                placeholder={'811xxxxxxx'}
+                inputSize="xl"
+                value={formData.whatsapp.number}
+                onChange={(e) => {
+                  handleInputChange(
+                    'whatsapp',
+                    e.target.value,
+                    formData.whatsapp.isActive
+                  )
+                }}
+                disabled={buttonLoading}
+                prefixClassName="!text-base"
+                prefixIcon={
+                  <img src={`/social-icons/whatsapp.svg`} className="w-6 h-6" />
+                }
+              />
+              <Switch
+                checked={formData.whatsapp.isActive}
+                onCheckedChange={(checked) => {
+                  handleInputChange(
+                    'whatsapp',
+                    formData.whatsapp.number,
+                    checked
+                  )
+                }}
+              />
+            </div>
+            {errors?.['whatsapp'] && (
+              <p className="text-red-500 text-sm">{errors?.['whatsapp']}</p>
+            )}
+          </>
+          <>
+            <div className="flex flex-row items-center gap-4">
+              <Input
+                width="full"
+                className={classNames(
+                  'rounded-xl !text-base',
+                  errors?.['email'] ? 'border-red-500' : ''
+                )}
+                type="email"
+                placeholder={'hello@rootnow.online'}
+                inputSize="xl"
+                value={formData.email.email}
+                onChange={(e) => {
+                  handleInputChange(
+                    'email',
+                    e.target.value,
+                    formData.email.isActive
+                  )
+                }}
+                disabled={buttonLoading}
+                prefixClassName="!text-base"
+                prefixIcon={
+                  <img src={`/social-icons/email.svg`} className="w-6 h-6" />
+                }
+              />
+              <Switch
+                checked={formData.email.isActive}
+                onCheckedChange={(checked) => {
+                  handleInputChange('email', formData.email.email, checked)
+                }}
+              />
+            </div>
+            {errors?.['email'] && (
+              <p className="text-red-500 text-sm">{errors?.['email']}</p>
+            )}
+          </>
           {formData.socials &&
             formData.socials.length > 0 &&
             formData.socials.map(

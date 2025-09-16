@@ -20,13 +20,13 @@ import { classNames, smoothScrollToElement } from '@setia/ui'
 import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 import { Tagline } from './ThemeFive/Tagline'
 import { tracker } from '@/utils/tracker'
-import { renderSocialIcons } from './ThemeFive/utils'
 import Fundraising from './ThemeFive/Fundraising'
 import * as motion from 'motion/react-client'
 import { Footer } from './ThemeFive/Footer'
 import { BetaProgramBanner } from './ThemeFive/BetaProgramBanner'
 import { News } from './ThemeFive/News'
 import { Links } from './ThemeFive/Links'
+import { renderSocialIcons } from './utils'
 
 interface Props {
   store: Store_Stores
@@ -150,6 +150,8 @@ export const ThemeFive = ({ store }: Props) => {
   )
 
   const user = store?.user || null
+  const whatsapp = user.whatsapps[0] || null
+  const email = user.emails[0] || null
 
   const handleClick = (product: Store_Products) => {
     setSelectedProduct(product)
@@ -165,7 +167,7 @@ export const ThemeFive = ({ store }: Props) => {
             </div>
             <div className="flex space-x-4">
               {user.social_links.length > 2
-                ? renderSocialIcons(user.social_links)
+                ? renderSocialIcons(user.social_links, whatsapp, email)
                 : user?.social_links.map((link) => (
                     <div
                       key={`${link.username}-${link.platform}`}

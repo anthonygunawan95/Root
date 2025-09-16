@@ -27,6 +27,8 @@ type DB interface {
 	CreateUserProfile(ctx context.Context, params db.CreateUserProfileParams) error
 	GetUserProfileByUsername(ctx context.Context, username dbtype.Text) (db.ProfileUserProfile, error)
 	CreateReferrer(ctx context.Context, params db.CreateReferrerParams) (db.ReferralsReferrer, error)
+	CreateWhatsapp(ctx context.Context, params db.CreateWhatsappParams) (db.ProfileWhatsapp, error)
+	CreateEmail(ctx context.Context, params db.CreateEmailParams) (db.ProfileEmail, error)
 }
 
 type Middleware struct {
@@ -95,6 +97,27 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 		log.Printf("\n\nFailed to create user: %v\n\n", err)
 		http.Error(w, "Failed to create user", http.StatusInternalServerError)
 		return
+	}
+
+	// create whatsapp entry
+	_, err = a.db.CreateWhatsapp(r.Context(), db.CreateWhatsappParams{
+		UserID:      event.Data.ID,
+		Number:      "",
+		CountryCode: "62",
+		IsActive:    false,
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create whatsapp: %v\n\n", err)
+	}
+
+	// create email entry
+	_, err = a.db.CreateEmail(r.Context(), db.CreateEmailParams{
+		UserID:   event.Data.ID,
+		Email:    email,
+		IsActive: false,
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create email: %v\n\n", err)
 	}
 
 	// create IG entry

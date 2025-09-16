@@ -10,6 +10,13 @@ object_relationships:
           name: user_profiles
           schema: profile
 array_relationships:
+  - name: emails
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: email
+          schema: profile
   - name: service_fees
     using:
       foreign_key_constraint_on:
@@ -37,6 +44,13 @@ array_relationships:
         column: userID
         table:
           name: user_profiles
+          schema: profile
+  - name: whatsapps
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: whatsapp
           schema: profile
 select_permissions:
   - role: public

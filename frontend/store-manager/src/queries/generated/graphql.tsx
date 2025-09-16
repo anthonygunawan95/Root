@@ -430,12 +430,14 @@ export type MutationUpdateQuestionPublicityArgs = {
 
 export type MutationUpdateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
+  email?: InputMaybe<SocialLinkEmailInput>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   slug: Scalars['String']['input'];
   socials?: InputMaybe<SocialLinkInputs>;
   storeID: Scalars['String']['input'];
+  whatsapp?: InputMaybe<SocialLinkWhatsappInput>;
 };
 
 
@@ -685,6 +687,12 @@ export type ServiceFeeInput = {
   productType: ProductType;
 };
 
+export type SocialLinkEmailInput = {
+  email: Scalars['String']['input'];
+  id: Scalars['ID']['input'];
+  isActive: Scalars['Boolean']['input'];
+};
+
 export type SocialLinkInput = {
   id: Scalars['ID']['input'];
   isActive: Scalars['Boolean']['input'];
@@ -696,6 +704,12 @@ export type SocialLinkInput = {
 
 export type SocialLinkInputs = {
   socials?: InputMaybe<Array<InputMaybe<SocialLinkInput>>>;
+};
+
+export type SocialLinkWhatsappInput = {
+  id: Scalars['ID']['input'];
+  isActive: Scalars['Boolean']['input'];
+  number: Scalars['String']['input'];
 };
 
 export type Store = {
@@ -831,6 +845,7 @@ export type UpdateStoreProfileInput = {
   avatarURL?: InputMaybe<Scalars['String']['input']>;
   categories?: InputMaybe<Array<Scalars['String']['input']>>;
   description?: InputMaybe<Scalars['String']['input']>;
+  email?: InputMaybe<SocialLinkEmailInput>;
   serviceFees?: InputMaybe<Array<InputMaybe<ServiceFeeInput>>>;
   slug: Scalars['String']['input'];
   socials?: InputMaybe<Array<InputMaybe<SocialLinkInput>>>;
@@ -838,6 +853,7 @@ export type UpdateStoreProfileInput = {
   storeName: Scalars['String']['input'];
   tagline?: InputMaybe<Scalars['String']['input']>;
   thankyouMessage?: InputMaybe<Scalars['String']['input']>;
+  whatsapp?: InputMaybe<SocialLinkWhatsappInput>;
 };
 
 export type UpdateWithdrawalStatusInput = {
@@ -8663,6 +8679,10 @@ export type Mutation_Root = {
   delete_payments_withdrawals?: Maybe<Payments_Withdrawals_Mutation_Response>;
   /** delete single row from the table: "payments.withdrawals" */
   delete_payments_withdrawals_by_pk?: Maybe<Payments_Withdrawals>;
+  /** delete data from the table: "profile.email" */
+  delete_profile_email?: Maybe<Profile_Email_Mutation_Response>;
+  /** delete single row from the table: "profile.email" */
+  delete_profile_email_by_pk?: Maybe<Profile_Email>;
   /** delete data from the table: "profile.service_fees" */
   delete_profile_service_fees?: Maybe<Profile_Service_Fees_Mutation_Response>;
   /** delete single row from the table: "profile.service_fees" */
@@ -8679,6 +8699,10 @@ export type Mutation_Root = {
   delete_profile_user_profiles?: Maybe<Profile_User_Profiles_Mutation_Response>;
   /** delete single row from the table: "profile.user_profiles" */
   delete_profile_user_profiles_by_pk?: Maybe<Profile_User_Profiles>;
+  /** delete data from the table: "profile.whatsapp" */
+  delete_profile_whatsapp?: Maybe<Profile_Whatsapp_Mutation_Response>;
+  /** delete single row from the table: "profile.whatsapp" */
+  delete_profile_whatsapp_by_pk?: Maybe<Profile_Whatsapp>;
   /** delete data from the table: "qna.answers" */
   delete_qna_answers?: Maybe<Qna_Answers_Mutation_Response>;
   /** delete single row from the table: "qna.answers" */
@@ -8835,6 +8859,10 @@ export type Mutation_Root = {
   insert_payments_withdrawals?: Maybe<Payments_Withdrawals_Mutation_Response>;
   /** insert a single row into the table: "payments.withdrawals" */
   insert_payments_withdrawals_one?: Maybe<Payments_Withdrawals>;
+  /** insert data into the table: "profile.email" */
+  insert_profile_email?: Maybe<Profile_Email_Mutation_Response>;
+  /** insert a single row into the table: "profile.email" */
+  insert_profile_email_one?: Maybe<Profile_Email>;
   /** insert data into the table: "profile.service_fees" */
   insert_profile_service_fees?: Maybe<Profile_Service_Fees_Mutation_Response>;
   /** insert a single row into the table: "profile.service_fees" */
@@ -8851,6 +8879,10 @@ export type Mutation_Root = {
   insert_profile_user_profiles?: Maybe<Profile_User_Profiles_Mutation_Response>;
   /** insert a single row into the table: "profile.user_profiles" */
   insert_profile_user_profiles_one?: Maybe<Profile_User_Profiles>;
+  /** insert data into the table: "profile.whatsapp" */
+  insert_profile_whatsapp?: Maybe<Profile_Whatsapp_Mutation_Response>;
+  /** insert a single row into the table: "profile.whatsapp" */
+  insert_profile_whatsapp_one?: Maybe<Profile_Whatsapp>;
   /** insert data into the table: "qna.answers" */
   insert_qna_answers?: Maybe<Qna_Answers_Mutation_Response>;
   /** insert a single row into the table: "qna.answers" */
@@ -9076,6 +9108,12 @@ export type Mutation_Root = {
   update_payments_withdrawals_by_pk?: Maybe<Payments_Withdrawals>;
   /** update multiples rows of table: "payments.withdrawals" */
   update_payments_withdrawals_many?: Maybe<Array<Maybe<Payments_Withdrawals_Mutation_Response>>>;
+  /** update data of the table: "profile.email" */
+  update_profile_email?: Maybe<Profile_Email_Mutation_Response>;
+  /** update single row of the table: "profile.email" */
+  update_profile_email_by_pk?: Maybe<Profile_Email>;
+  /** update multiples rows of table: "profile.email" */
+  update_profile_email_many?: Maybe<Array<Maybe<Profile_Email_Mutation_Response>>>;
   /** update data of the table: "profile.service_fees" */
   update_profile_service_fees?: Maybe<Profile_Service_Fees_Mutation_Response>;
   /** update single row of the table: "profile.service_fees" */
@@ -9100,6 +9138,12 @@ export type Mutation_Root = {
   update_profile_user_profiles_by_pk?: Maybe<Profile_User_Profiles>;
   /** update multiples rows of table: "profile.user_profiles" */
   update_profile_user_profiles_many?: Maybe<Array<Maybe<Profile_User_Profiles_Mutation_Response>>>;
+  /** update data of the table: "profile.whatsapp" */
+  update_profile_whatsapp?: Maybe<Profile_Whatsapp_Mutation_Response>;
+  /** update single row of the table: "profile.whatsapp" */
+  update_profile_whatsapp_by_pk?: Maybe<Profile_Whatsapp>;
+  /** update multiples rows of table: "profile.whatsapp" */
+  update_profile_whatsapp_many?: Maybe<Array<Maybe<Profile_Whatsapp_Mutation_Response>>>;
   /** update data of the table: "qna.answers" */
   update_qna_answers?: Maybe<Qna_Answers_Mutation_Response>;
   /** update single row of the table: "qna.answers" */
@@ -9604,6 +9648,18 @@ export type Mutation_RootDelete_Payments_Withdrawals_By_PkArgs = {
 
 
 /** mutation root */
+export type Mutation_RootDelete_Profile_EmailArgs = {
+  where: Profile_Email_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Profile_Email_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
 export type Mutation_RootDelete_Profile_Service_FeesArgs = {
   where: Profile_Service_Fees_Bool_Exp;
 };
@@ -9648,6 +9704,19 @@ export type Mutation_RootDelete_Profile_User_ProfilesArgs = {
 /** mutation root */
 export type Mutation_RootDelete_Profile_User_Profiles_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Profile_WhatsappArgs = {
+  where: Profile_Whatsapp_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Profile_Whatsapp_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+  userID: Scalars['String']['input'];
 };
 
 
@@ -10175,6 +10244,20 @@ export type Mutation_RootInsert_Payments_Withdrawals_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_Profile_EmailArgs = {
+  objects: Array<Profile_Email_Insert_Input>;
+  on_conflict?: InputMaybe<Profile_Email_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Profile_Email_OneArgs = {
+  object: Profile_Email_Insert_Input;
+  on_conflict?: InputMaybe<Profile_Email_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_Profile_Service_FeesArgs = {
   objects: Array<Profile_Service_Fees_Insert_Input>;
   on_conflict?: InputMaybe<Profile_Service_Fees_On_Conflict>;
@@ -10227,6 +10310,20 @@ export type Mutation_RootInsert_Profile_User_ProfilesArgs = {
 export type Mutation_RootInsert_Profile_User_Profiles_OneArgs = {
   object: Profile_User_Profiles_Insert_Input;
   on_conflict?: InputMaybe<Profile_User_Profiles_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Profile_WhatsappArgs = {
+  objects: Array<Profile_Whatsapp_Insert_Input>;
+  on_conflict?: InputMaybe<Profile_Whatsapp_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Profile_Whatsapp_OneArgs = {
+  object: Profile_Whatsapp_Insert_Input;
+  on_conflict?: InputMaybe<Profile_Whatsapp_On_Conflict>;
 };
 
 
@@ -10475,12 +10572,14 @@ export type Mutation_RootUpdateQuestionPublicityArgs = {
 /** mutation root */
 export type Mutation_RootUpdateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
+  email?: InputMaybe<SocialLinkEmailInput>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   slug: Scalars['String']['input'];
   socials?: InputMaybe<SocialLinkInputs>;
   storeID: Scalars['String']['input'];
+  whatsapp?: InputMaybe<SocialLinkWhatsappInput>;
 };
 
 
@@ -11110,6 +11209,26 @@ export type Mutation_RootUpdate_Payments_Withdrawals_ManyArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdate_Profile_EmailArgs = {
+  _set?: InputMaybe<Profile_Email_Set_Input>;
+  where: Profile_Email_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Profile_Email_By_PkArgs = {
+  _set?: InputMaybe<Profile_Email_Set_Input>;
+  pk_columns: Profile_Email_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Profile_Email_ManyArgs = {
+  updates: Array<Profile_Email_Updates>;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdate_Profile_Service_FeesArgs = {
   _set?: InputMaybe<Profile_Service_Fees_Set_Input>;
   where: Profile_Service_Fees_Bool_Exp;
@@ -11188,6 +11307,26 @@ export type Mutation_RootUpdate_Profile_User_Profiles_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Profile_User_Profiles_ManyArgs = {
   updates: Array<Profile_User_Profiles_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Profile_WhatsappArgs = {
+  _set?: InputMaybe<Profile_Whatsapp_Set_Input>;
+  where: Profile_Whatsapp_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Profile_Whatsapp_By_PkArgs = {
+  _set?: InputMaybe<Profile_Whatsapp_Set_Input>;
+  pk_columns: Profile_Whatsapp_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Profile_Whatsapp_ManyArgs = {
+  updates: Array<Profile_Whatsapp_Updates>;
 };
 
 
@@ -11485,6 +11624,10 @@ export type Oauth_Users = {
   ID: Scalars['String']['output'];
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   email: Scalars['String']['output'];
+  /** An array relationship */
+  emails: Array<Profile_Email>;
+  /** An aggregate relationship */
+  emails_aggregate: Profile_Email_Aggregate;
   fullName: Scalars['String']['output'];
   phoneNumber?: Maybe<Scalars['String']['output']>;
   role?: Maybe<Scalars['user_role']['output']>;
@@ -11507,6 +11650,30 @@ export type Oauth_Users = {
   user_profiles: Array<Profile_User_Profiles>;
   /** An aggregate relationship */
   user_profiles_aggregate: Profile_User_Profiles_Aggregate;
+  /** An array relationship */
+  whatsapps: Array<Profile_Whatsapp>;
+  /** An aggregate relationship */
+  whatsapps_aggregate: Profile_Whatsapp_Aggregate;
+};
+
+
+/** columns and relationships of "oauth.users" */
+export type Oauth_UsersEmailsArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Email_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Email_Order_By>>;
+  where?: InputMaybe<Profile_Email_Bool_Exp>;
+};
+
+
+/** columns and relationships of "oauth.users" */
+export type Oauth_UsersEmails_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Email_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Email_Order_By>>;
+  where?: InputMaybe<Profile_Email_Bool_Exp>;
 };
 
 
@@ -11589,6 +11756,26 @@ export type Oauth_UsersUser_Profiles_AggregateArgs = {
   where?: InputMaybe<Profile_User_Profiles_Bool_Exp>;
 };
 
+
+/** columns and relationships of "oauth.users" */
+export type Oauth_UsersWhatsappsArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Whatsapp_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Whatsapp_Order_By>>;
+  where?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
+};
+
+
+/** columns and relationships of "oauth.users" */
+export type Oauth_UsersWhatsapps_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Whatsapp_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Whatsapp_Order_By>>;
+  where?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
+};
+
 /** aggregated selection of "oauth.users" */
 export type Oauth_Users_Aggregate = {
   __typename?: 'oauth_users_aggregate';
@@ -11619,6 +11806,8 @@ export type Oauth_Users_Bool_Exp = {
   _or?: InputMaybe<Array<Oauth_Users_Bool_Exp>>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   email?: InputMaybe<String_Comparison_Exp>;
+  emails?: InputMaybe<Profile_Email_Bool_Exp>;
+  emails_aggregate?: InputMaybe<Profile_Email_Aggregate_Bool_Exp>;
   fullName?: InputMaybe<String_Comparison_Exp>;
   phoneNumber?: InputMaybe<String_Comparison_Exp>;
   role?: InputMaybe<User_Role_Comparison_Exp>;
@@ -11632,6 +11821,8 @@ export type Oauth_Users_Bool_Exp = {
   user_profile?: InputMaybe<Profile_User_Profiles_Bool_Exp>;
   user_profiles?: InputMaybe<Profile_User_Profiles_Bool_Exp>;
   user_profiles_aggregate?: InputMaybe<Profile_User_Profiles_Aggregate_Bool_Exp>;
+  whatsapps?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
+  whatsapps_aggregate?: InputMaybe<Profile_Whatsapp_Aggregate_Bool_Exp>;
 };
 
 /** unique or primary key constraints on table "oauth.users" */
@@ -11647,6 +11838,7 @@ export type Oauth_Users_Insert_Input = {
   ID?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   email?: InputMaybe<Scalars['String']['input']>;
+  emails?: InputMaybe<Profile_Email_Arr_Rel_Insert_Input>;
   fullName?: InputMaybe<Scalars['String']['input']>;
   phoneNumber?: InputMaybe<Scalars['String']['input']>;
   role?: InputMaybe<Scalars['user_role']['input']>;
@@ -11656,6 +11848,7 @@ export type Oauth_Users_Insert_Input = {
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   user_profile?: InputMaybe<Profile_User_Profiles_Obj_Rel_Insert_Input>;
   user_profiles?: InputMaybe<Profile_User_Profiles_Arr_Rel_Insert_Input>;
+  whatsapps?: InputMaybe<Profile_Whatsapp_Arr_Rel_Insert_Input>;
 };
 
 /** aggregate max on columns */
@@ -11710,6 +11903,7 @@ export type Oauth_Users_Order_By = {
   ID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   email?: InputMaybe<Order_By>;
+  emails_aggregate?: InputMaybe<Profile_Email_Aggregate_Order_By>;
   fullName?: InputMaybe<Order_By>;
   phoneNumber?: InputMaybe<Order_By>;
   role?: InputMaybe<Order_By>;
@@ -11719,6 +11913,7 @@ export type Oauth_Users_Order_By = {
   updatedAt?: InputMaybe<Order_By>;
   user_profile?: InputMaybe<Profile_User_Profiles_Order_By>;
   user_profiles_aggregate?: InputMaybe<Profile_User_Profiles_Aggregate_Order_By>;
+  whatsapps_aggregate?: InputMaybe<Profile_Whatsapp_Aggregate_Order_By>;
 };
 
 /** primary key columns input for table: oauth.users */
@@ -12949,6 +13144,285 @@ export type Product_Type_Comparison_Exp = {
   _nin?: InputMaybe<Array<Scalars['product_type']['input']>>;
 };
 
+/** columns and relationships of "profile.email" */
+export type Profile_Email = {
+  __typename?: 'profile_email';
+  ID: Scalars['uuid']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  email: Scalars['String']['output'];
+  isActive: Scalars['Boolean']['output'];
+  isVerified: Scalars['Boolean']['output'];
+  label?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['timestamptz']['output'];
+  userID: Scalars['String']['output'];
+};
+
+/** aggregated selection of "profile.email" */
+export type Profile_Email_Aggregate = {
+  __typename?: 'profile_email_aggregate';
+  aggregate?: Maybe<Profile_Email_Aggregate_Fields>;
+  nodes: Array<Profile_Email>;
+};
+
+export type Profile_Email_Aggregate_Bool_Exp = {
+  bool_and?: InputMaybe<Profile_Email_Aggregate_Bool_Exp_Bool_And>;
+  bool_or?: InputMaybe<Profile_Email_Aggregate_Bool_Exp_Bool_Or>;
+  count?: InputMaybe<Profile_Email_Aggregate_Bool_Exp_Count>;
+};
+
+export type Profile_Email_Aggregate_Bool_Exp_Bool_And = {
+  arguments: Profile_Email_Select_Column_Profile_Email_Aggregate_Bool_Exp_Bool_And_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Profile_Email_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Profile_Email_Aggregate_Bool_Exp_Bool_Or = {
+  arguments: Profile_Email_Select_Column_Profile_Email_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Profile_Email_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Profile_Email_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Profile_Email_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Profile_Email_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
+/** aggregate fields of "profile.email" */
+export type Profile_Email_Aggregate_Fields = {
+  __typename?: 'profile_email_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Profile_Email_Max_Fields>;
+  min?: Maybe<Profile_Email_Min_Fields>;
+};
+
+
+/** aggregate fields of "profile.email" */
+export type Profile_Email_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Profile_Email_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** order by aggregate values of table "profile.email" */
+export type Profile_Email_Aggregate_Order_By = {
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Profile_Email_Max_Order_By>;
+  min?: InputMaybe<Profile_Email_Min_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "profile.email" */
+export type Profile_Email_Arr_Rel_Insert_Input = {
+  data: Array<Profile_Email_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Profile_Email_On_Conflict>;
+};
+
+/** Boolean expression to filter rows from the table "profile.email". All fields are combined with a logical 'AND'. */
+export type Profile_Email_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Profile_Email_Bool_Exp>>;
+  _not?: InputMaybe<Profile_Email_Bool_Exp>;
+  _or?: InputMaybe<Array<Profile_Email_Bool_Exp>>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  email?: InputMaybe<String_Comparison_Exp>;
+  isActive?: InputMaybe<Boolean_Comparison_Exp>;
+  isVerified?: InputMaybe<Boolean_Comparison_Exp>;
+  label?: InputMaybe<String_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  userID?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "profile.email" */
+export enum Profile_Email_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  EmailPkey = 'email_pkey'
+}
+
+/** input type for inserting data into table "profile.email" */
+export type Profile_Email_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  email?: InputMaybe<Scalars['String']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Profile_Email_Max_Fields = {
+  __typename?: 'profile_email_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  email?: Maybe<Scalars['String']['output']>;
+  label?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by max() on columns of table "profile.email" */
+export type Profile_Email_Max_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  email?: InputMaybe<Order_By>;
+  label?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** aggregate min on columns */
+export type Profile_Email_Min_Fields = {
+  __typename?: 'profile_email_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  email?: Maybe<Scalars['String']['output']>;
+  label?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by min() on columns of table "profile.email" */
+export type Profile_Email_Min_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  email?: InputMaybe<Order_By>;
+  label?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** response of any mutation on the table "profile.email" */
+export type Profile_Email_Mutation_Response = {
+  __typename?: 'profile_email_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Profile_Email>;
+};
+
+/** on_conflict condition type for table "profile.email" */
+export type Profile_Email_On_Conflict = {
+  constraint: Profile_Email_Constraint;
+  update_columns?: Array<Profile_Email_Update_Column>;
+  where?: InputMaybe<Profile_Email_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "profile.email". */
+export type Profile_Email_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  email?: InputMaybe<Order_By>;
+  isActive?: InputMaybe<Order_By>;
+  isVerified?: InputMaybe<Order_By>;
+  label?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: profile.email */
+export type Profile_Email_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "profile.email" */
+export enum Profile_Email_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  Email = 'email',
+  /** column name */
+  IsActive = 'isActive',
+  /** column name */
+  IsVerified = 'isVerified',
+  /** column name */
+  Label = 'label',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+/** select "profile_email_aggregate_bool_exp_bool_and_arguments_columns" columns of table "profile.email" */
+export enum Profile_Email_Select_Column_Profile_Email_Aggregate_Bool_Exp_Bool_And_Arguments_Columns {
+  /** column name */
+  IsActive = 'isActive',
+  /** column name */
+  IsVerified = 'isVerified'
+}
+
+/** select "profile_email_aggregate_bool_exp_bool_or_arguments_columns" columns of table "profile.email" */
+export enum Profile_Email_Select_Column_Profile_Email_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns {
+  /** column name */
+  IsActive = 'isActive',
+  /** column name */
+  IsVerified = 'isVerified'
+}
+
+/** input type for updating data in table "profile.email" */
+export type Profile_Email_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  email?: InputMaybe<Scalars['String']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "profile_email" */
+export type Profile_Email_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Profile_Email_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Profile_Email_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  email?: InputMaybe<Scalars['String']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "profile.email" */
+export enum Profile_Email_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  Email = 'email',
+  /** column name */
+  IsActive = 'isActive',
+  /** column name */
+  IsVerified = 'isVerified',
+  /** column name */
+  Label = 'label',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+export type Profile_Email_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Profile_Email_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Profile_Email_Bool_Exp;
+};
+
 /** columns and relationships of "profile.service_fees" */
 export type Profile_Service_Fees = {
   __typename?: 'profile_service_fees';
@@ -14027,6 +14501,307 @@ export type Profile_User_Profiles_Updates = {
   where: Profile_User_Profiles_Bool_Exp;
 };
 
+/** columns and relationships of "profile.whatsapp" */
+export type Profile_Whatsapp = {
+  __typename?: 'profile_whatsapp';
+  ID: Scalars['uuid']['output'];
+  countryCode: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  isActive: Scalars['Boolean']['output'];
+  isVerified: Scalars['Boolean']['output'];
+  label?: Maybe<Scalars['String']['output']>;
+  number: Scalars['String']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+  /** An object relationship */
+  user: Oauth_Users;
+  userID: Scalars['String']['output'];
+};
+
+/** aggregated selection of "profile.whatsapp" */
+export type Profile_Whatsapp_Aggregate = {
+  __typename?: 'profile_whatsapp_aggregate';
+  aggregate?: Maybe<Profile_Whatsapp_Aggregate_Fields>;
+  nodes: Array<Profile_Whatsapp>;
+};
+
+export type Profile_Whatsapp_Aggregate_Bool_Exp = {
+  bool_and?: InputMaybe<Profile_Whatsapp_Aggregate_Bool_Exp_Bool_And>;
+  bool_or?: InputMaybe<Profile_Whatsapp_Aggregate_Bool_Exp_Bool_Or>;
+  count?: InputMaybe<Profile_Whatsapp_Aggregate_Bool_Exp_Count>;
+};
+
+export type Profile_Whatsapp_Aggregate_Bool_Exp_Bool_And = {
+  arguments: Profile_Whatsapp_Select_Column_Profile_Whatsapp_Aggregate_Bool_Exp_Bool_And_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Profile_Whatsapp_Aggregate_Bool_Exp_Bool_Or = {
+  arguments: Profile_Whatsapp_Select_Column_Profile_Whatsapp_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Profile_Whatsapp_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Profile_Whatsapp_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
+/** aggregate fields of "profile.whatsapp" */
+export type Profile_Whatsapp_Aggregate_Fields = {
+  __typename?: 'profile_whatsapp_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Profile_Whatsapp_Max_Fields>;
+  min?: Maybe<Profile_Whatsapp_Min_Fields>;
+};
+
+
+/** aggregate fields of "profile.whatsapp" */
+export type Profile_Whatsapp_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Profile_Whatsapp_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** order by aggregate values of table "profile.whatsapp" */
+export type Profile_Whatsapp_Aggregate_Order_By = {
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Profile_Whatsapp_Max_Order_By>;
+  min?: InputMaybe<Profile_Whatsapp_Min_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "profile.whatsapp" */
+export type Profile_Whatsapp_Arr_Rel_Insert_Input = {
+  data: Array<Profile_Whatsapp_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Profile_Whatsapp_On_Conflict>;
+};
+
+/** Boolean expression to filter rows from the table "profile.whatsapp". All fields are combined with a logical 'AND'. */
+export type Profile_Whatsapp_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Profile_Whatsapp_Bool_Exp>>;
+  _not?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
+  _or?: InputMaybe<Array<Profile_Whatsapp_Bool_Exp>>;
+  countryCode?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  isActive?: InputMaybe<Boolean_Comparison_Exp>;
+  isVerified?: InputMaybe<Boolean_Comparison_Exp>;
+  label?: InputMaybe<String_Comparison_Exp>;
+  number?: InputMaybe<String_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  user?: InputMaybe<Oauth_Users_Bool_Exp>;
+  userID?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "profile.whatsapp" */
+export enum Profile_Whatsapp_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  WhatsappIdKey = 'whatsapp_ID_key',
+  /** unique or primary key constraint on columns "ID", "userID" */
+  WhatsappPkey = 'whatsapp_pkey'
+}
+
+/** input type for inserting data into table "profile.whatsapp" */
+export type Profile_Whatsapp_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  countryCode?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  number?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  user?: InputMaybe<Oauth_Users_Obj_Rel_Insert_Input>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Profile_Whatsapp_Max_Fields = {
+  __typename?: 'profile_whatsapp_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  countryCode?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  label?: Maybe<Scalars['String']['output']>;
+  number?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by max() on columns of table "profile.whatsapp" */
+export type Profile_Whatsapp_Max_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  countryCode?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  label?: InputMaybe<Order_By>;
+  number?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** aggregate min on columns */
+export type Profile_Whatsapp_Min_Fields = {
+  __typename?: 'profile_whatsapp_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  countryCode?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  label?: Maybe<Scalars['String']['output']>;
+  number?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by min() on columns of table "profile.whatsapp" */
+export type Profile_Whatsapp_Min_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  countryCode?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  label?: InputMaybe<Order_By>;
+  number?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** response of any mutation on the table "profile.whatsapp" */
+export type Profile_Whatsapp_Mutation_Response = {
+  __typename?: 'profile_whatsapp_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Profile_Whatsapp>;
+};
+
+/** on_conflict condition type for table "profile.whatsapp" */
+export type Profile_Whatsapp_On_Conflict = {
+  constraint: Profile_Whatsapp_Constraint;
+  update_columns?: Array<Profile_Whatsapp_Update_Column>;
+  where?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "profile.whatsapp". */
+export type Profile_Whatsapp_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  countryCode?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  isActive?: InputMaybe<Order_By>;
+  isVerified?: InputMaybe<Order_By>;
+  label?: InputMaybe<Order_By>;
+  number?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  user?: InputMaybe<Oauth_Users_Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: profile.whatsapp */
+export type Profile_Whatsapp_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+  userID: Scalars['String']['input'];
+};
+
+/** select columns of table "profile.whatsapp" */
+export enum Profile_Whatsapp_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CountryCode = 'countryCode',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  IsActive = 'isActive',
+  /** column name */
+  IsVerified = 'isVerified',
+  /** column name */
+  Label = 'label',
+  /** column name */
+  Number = 'number',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+/** select "profile_whatsapp_aggregate_bool_exp_bool_and_arguments_columns" columns of table "profile.whatsapp" */
+export enum Profile_Whatsapp_Select_Column_Profile_Whatsapp_Aggregate_Bool_Exp_Bool_And_Arguments_Columns {
+  /** column name */
+  IsActive = 'isActive',
+  /** column name */
+  IsVerified = 'isVerified'
+}
+
+/** select "profile_whatsapp_aggregate_bool_exp_bool_or_arguments_columns" columns of table "profile.whatsapp" */
+export enum Profile_Whatsapp_Select_Column_Profile_Whatsapp_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns {
+  /** column name */
+  IsActive = 'isActive',
+  /** column name */
+  IsVerified = 'isVerified'
+}
+
+/** input type for updating data in table "profile.whatsapp" */
+export type Profile_Whatsapp_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  countryCode?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  number?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "profile_whatsapp" */
+export type Profile_Whatsapp_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Profile_Whatsapp_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Profile_Whatsapp_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  countryCode?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  number?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "profile.whatsapp" */
+export enum Profile_Whatsapp_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CountryCode = 'countryCode',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  IsActive = 'isActive',
+  /** column name */
+  IsVerified = 'isVerified',
+  /** column name */
+  Label = 'label',
+  /** column name */
+  Number = 'number',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+export type Profile_Whatsapp_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Profile_Whatsapp_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Profile_Whatsapp_Bool_Exp;
+};
+
 /** columns and relationships of "qna.answers" */
 export type Qna_Answers = {
   __typename?: 'qna_answers';
@@ -14711,6 +15486,12 @@ export type Query_Root = {
   product: Product;
   productViews: Array<ProductView>;
   products: Array<Product>;
+  /** fetch data from the table: "profile.email" */
+  profile_email: Array<Profile_Email>;
+  /** fetch aggregated fields from the table: "profile.email" */
+  profile_email_aggregate: Profile_Email_Aggregate;
+  /** fetch data from the table: "profile.email" using primary key columns */
+  profile_email_by_pk?: Maybe<Profile_Email>;
   /** fetch data from the table: "profile.service_fees" */
   profile_service_fees: Array<Profile_Service_Fees>;
   /** fetch aggregated fields from the table: "profile.service_fees" */
@@ -14735,6 +15516,12 @@ export type Query_Root = {
   profile_user_profiles_aggregate: Profile_User_Profiles_Aggregate;
   /** fetch data from the table: "profile.user_profiles" using primary key columns */
   profile_user_profiles_by_pk?: Maybe<Profile_User_Profiles>;
+  /** fetch data from the table: "profile.whatsapp" */
+  profile_whatsapp: Array<Profile_Whatsapp>;
+  /** fetch aggregated fields from the table: "profile.whatsapp" */
+  profile_whatsapp_aggregate: Profile_Whatsapp_Aggregate;
+  /** fetch data from the table: "profile.whatsapp" using primary key columns */
+  profile_whatsapp_by_pk?: Maybe<Profile_Whatsapp>;
   /** fetch data from the table: "qna.answers" */
   qna_answers: Array<Qna_Answers>;
   /** fetch aggregated fields from the table: "qna.answers" */
@@ -15487,6 +16274,29 @@ export type Query_RootProductsArgs = {
 };
 
 
+export type Query_RootProfile_EmailArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Email_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Email_Order_By>>;
+  where?: InputMaybe<Profile_Email_Bool_Exp>;
+};
+
+
+export type Query_RootProfile_Email_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Email_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Email_Order_By>>;
+  where?: InputMaybe<Profile_Email_Bool_Exp>;
+};
+
+
+export type Query_RootProfile_Email_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
 export type Query_RootProfile_Service_FeesArgs = {
   distinct_on?: InputMaybe<Array<Profile_Service_Fees_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -15576,6 +16386,30 @@ export type Query_RootProfile_User_Profiles_AggregateArgs = {
 
 export type Query_RootProfile_User_Profiles_By_PkArgs = {
   ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootProfile_WhatsappArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Whatsapp_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Whatsapp_Order_By>>;
+  where?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
+};
+
+
+export type Query_RootProfile_Whatsapp_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Whatsapp_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Whatsapp_Order_By>>;
+  where?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
+};
+
+
+export type Query_RootProfile_Whatsapp_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+  userID: Scalars['String']['input'];
 };
 
 
@@ -19114,6 +19948,14 @@ export type Subscription_Root = {
   payments_withdrawals_by_pk?: Maybe<Payments_Withdrawals>;
   /** fetch data from the table in a streaming manner: "payments.withdrawals" */
   payments_withdrawals_stream: Array<Payments_Withdrawals>;
+  /** fetch data from the table: "profile.email" */
+  profile_email: Array<Profile_Email>;
+  /** fetch aggregated fields from the table: "profile.email" */
+  profile_email_aggregate: Profile_Email_Aggregate;
+  /** fetch data from the table: "profile.email" using primary key columns */
+  profile_email_by_pk?: Maybe<Profile_Email>;
+  /** fetch data from the table in a streaming manner: "profile.email" */
+  profile_email_stream: Array<Profile_Email>;
   /** fetch data from the table: "profile.service_fees" */
   profile_service_fees: Array<Profile_Service_Fees>;
   /** fetch aggregated fields from the table: "profile.service_fees" */
@@ -19146,6 +19988,14 @@ export type Subscription_Root = {
   profile_user_profiles_by_pk?: Maybe<Profile_User_Profiles>;
   /** fetch data from the table in a streaming manner: "profile.user_profiles" */
   profile_user_profiles_stream: Array<Profile_User_Profiles>;
+  /** fetch data from the table: "profile.whatsapp" */
+  profile_whatsapp: Array<Profile_Whatsapp>;
+  /** fetch aggregated fields from the table: "profile.whatsapp" */
+  profile_whatsapp_aggregate: Profile_Whatsapp_Aggregate;
+  /** fetch data from the table: "profile.whatsapp" using primary key columns */
+  profile_whatsapp_by_pk?: Maybe<Profile_Whatsapp>;
+  /** fetch data from the table in a streaming manner: "profile.whatsapp" */
+  profile_whatsapp_stream: Array<Profile_Whatsapp>;
   /** fetch data from the table: "qna.answers" */
   qna_answers: Array<Qna_Answers>;
   /** fetch aggregated fields from the table: "qna.answers" */
@@ -20059,6 +20909,36 @@ export type Subscription_RootPayments_Withdrawals_StreamArgs = {
 };
 
 
+export type Subscription_RootProfile_EmailArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Email_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Email_Order_By>>;
+  where?: InputMaybe<Profile_Email_Bool_Exp>;
+};
+
+
+export type Subscription_RootProfile_Email_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Email_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Email_Order_By>>;
+  where?: InputMaybe<Profile_Email_Bool_Exp>;
+};
+
+
+export type Subscription_RootProfile_Email_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootProfile_Email_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Profile_Email_Stream_Cursor_Input>>;
+  where?: InputMaybe<Profile_Email_Bool_Exp>;
+};
+
+
 export type Subscription_RootProfile_Service_FeesArgs = {
   distinct_on?: InputMaybe<Array<Profile_Service_Fees_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -20176,6 +21056,37 @@ export type Subscription_RootProfile_User_Profiles_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Profile_User_Profiles_Stream_Cursor_Input>>;
   where?: InputMaybe<Profile_User_Profiles_Bool_Exp>;
+};
+
+
+export type Subscription_RootProfile_WhatsappArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Whatsapp_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Whatsapp_Order_By>>;
+  where?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
+};
+
+
+export type Subscription_RootProfile_Whatsapp_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Whatsapp_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Whatsapp_Order_By>>;
+  where?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
+};
+
+
+export type Subscription_RootProfile_Whatsapp_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+  userID: Scalars['String']['input'];
+};
+
+
+export type Subscription_RootProfile_Whatsapp_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Profile_Whatsapp_Stream_Cursor_Input>>;
+  where?: InputMaybe<Profile_Whatsapp_Bool_Exp>;
 };
 
 
@@ -21195,7 +22106,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, thankyouMessage?: string | null, tagline?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: any | null, imageURLs: any, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, updatedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number, timezone?: string | null } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, productID: any, title: string, updatedAt: any, contributions: Array<{ __typename?: 'fundraising_contributions', amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string, stock?: number | null }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }>, store_categories: Array<{ __typename?: 'store_store_categories', category: string }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }>, service_fees: Array<{ __typename?: 'profile_service_fees', ID: any, productType: any, feeTaker: any }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', ID: any, themeID: number, name: string, slug: string, isActive: boolean, description?: string | null, thankyouMessage?: string | null, tagline?: string | null, products: Array<{ __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: any | null, imageURLs: any, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, updatedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number, timezone?: string | null } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, productID: any, title: string, updatedAt: any, contributions: Array<{ __typename?: 'fundraising_contributions', amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string, stock?: number | null }>, detail?: { __typename?: 'link_details', id: any, url: string } | null }>, store_categories: Array<{ __typename?: 'store_store_categories', category: string }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, user_profiles: Array<{ __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null, username?: string | null }>, social_links: Array<{ __typename?: 'profile_social_links', ID: any, isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }>, service_fees: Array<{ __typename?: 'profile_service_fees', ID: any, productType: any, feeTaker: any }>, emails: Array<{ __typename?: 'profile_email', ID: any, email: string, isActive: boolean, label?: string | null }>, whatsapps: Array<{ __typename?: 'profile_whatsapp', ID: any, label?: string | null, isActive: boolean, number: string }> } }> };
 
 export type StoreThemeFragment = { __typename?: 'store_theme', ID: number, createdAt: any, name: string };
 
@@ -21318,6 +22229,8 @@ export type UpdateStoreMutationVariables = Exact<{
   name: Scalars['String']['input'];
   slug: Scalars['String']['input'];
   socials?: InputMaybe<SocialLinkInputs>;
+  whatsapp?: InputMaybe<SocialLinkWhatsappInput>;
+  email?: InputMaybe<SocialLinkEmailInput>;
 }>;
 
 
@@ -22435,6 +23348,18 @@ export const StoreDetailsDocument = gql`
         productType
         feeTaker
       }
+      emails {
+        ID
+        email
+        isActive
+        label
+      }
+      whatsapps {
+        ID
+        label
+        isActive
+        number
+      }
     }
   }
 }
@@ -22949,7 +23874,7 @@ export type UpdateQuestionPublicityMutationHookResult = ReturnType<typeof useUpd
 export type UpdateQuestionPublicityMutationResult = Apollo.MutationResult<UpdateQuestionPublicityMutation>;
 export type UpdateQuestionPublicityMutationOptions = Apollo.BaseMutationOptions<UpdateQuestionPublicityMutation, UpdateQuestionPublicityMutationVariables>;
 export const UpdateStoreDocument = gql`
-    mutation UpdateStore($storeId: String!, $description: String, $imageUrl: String, $isActive: Boolean, $name: String!, $slug: String!, $socials: SocialLinkInputs) {
+    mutation UpdateStore($storeId: String!, $description: String, $imageUrl: String, $isActive: Boolean, $name: String!, $slug: String!, $socials: SocialLinkInputs, $whatsapp: SocialLinkWhatsappInput, $email: SocialLinkEmailInput) {
   updateStore(
     storeID: $storeId
     description: $description
@@ -22958,6 +23883,8 @@ export const UpdateStoreDocument = gql`
     name: $name
     slug: $slug
     socials: $socials
+    whatsapp: $whatsapp
+    email: $email
   )
 }
     `;
@@ -22983,6 +23910,8 @@ export type UpdateStoreMutationFn = Apollo.MutationFunction<UpdateStoreMutation,
  *      name: // value for 'name'
  *      slug: // value for 'slug'
  *      socials: // value for 'socials'
+ *      whatsapp: // value for 'whatsapp'
+ *      email: // value for 'email'
  *   },
  * });
  */

@@ -812,6 +812,17 @@ type PaymentsWithdrawal struct {
 	BankAccountID pgtype.UUID
 }
 
+type ProfileEmail struct {
+	ID         pgtype.UUID
+	UserID     string
+	Email      string
+	IsVerified bool
+	Label      pgtype.Text
+	CreatedAt  pgtype.Timestamptz
+	UpdatedAt  pgtype.Timestamptz
+	IsActive   bool
+}
+
 type ProfileServiceFee struct {
 	ID          pgtype.UUID
 	ProductType ProductType
@@ -853,6 +864,18 @@ type ProfileUserProfile struct {
 	UpdatedAt   pgtype.Timestamptz
 	Username    pgtype.Text
 	UserID      string
+}
+
+type ProfileWhatsapp struct {
+	ID          pgtype.UUID
+	UserID      string
+	Number      string
+	CountryCode string
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
+	IsVerified  bool
+	Label       pgtype.Text
+	IsActive    bool
 }
 
 type QnaAnswer struct {

@@ -147,6 +147,9 @@ export const ThemeTwo = ({ store }: Props) => {
 
   const user = store?.user || null
 
+  const whatsapp = user?.whatsapps[0] || null
+  const email = user?.emails[0] || null
+
   const handleClick = (product: Store_Products) => {
     setSelectedProduct(product)
   }
@@ -161,7 +164,7 @@ export const ThemeTwo = ({ store }: Props) => {
             </div>
             <div className="flex space-x-4">
               {user.social_links.length > 2
-                ? renderSocialIcons(user.social_links)
+                ? renderSocialIcons(user.social_links, whatsapp, email)
                 : user?.social_links.map((link) => (
                     <div
                       key={`${link.username}-${link.platform}`}

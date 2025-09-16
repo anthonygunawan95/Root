@@ -72,6 +72,7 @@ export default function useProfileForm({
         data.avatarURL = imageURL
       }
 
+      // update social links
       const newSocials = []
       for (const social of data.socials) {
         const username = removePrefix(social.platform, social.url || '')
@@ -83,6 +84,21 @@ export default function useProfileForm({
           url: social.url || '',
         })
       }
+
+      // update whatsapp
+      const newWhatsapp = {
+        id: data.whatsapp.id || '',
+        number: data.whatsapp.number || '',
+        isActive: data.whatsapp.isActive || false,
+      }
+
+      // update email
+      const newEmail = {
+        id: data.email.id || '',
+        email: data.email.email || '',
+        isActive: data.email.isActive || false,
+      }
+
       // const newSocials = data.socials.map((social) => ({
       //   id: social.ID || '',
       //   username:
@@ -105,6 +121,8 @@ export default function useProfileForm({
               ? [data.others as string]
               : data.categories,
             socials: newSocials,
+            whatsapp: newWhatsapp,
+            email: newEmail,
             serviceFees: data.serviceFees.map((fee) => ({
               ID: fee.ID,
               productType: fee.productType as ProductType,

@@ -1,10 +1,13 @@
 import { useAtomValue } from 'jotai'
 import SocialIcon from './SocialIcon'
-import { renderSocialIcons } from '../utils'
 import { storeAtom } from '@/state'
+import { renderSocialIcons } from '../utils'
 
 export const Socials = () => {
   const store = useAtomValue(storeAtom)
+  const user = store?.user || null
+  const whatsapp = user?.whatsapps[0] || null
+  const email = user?.emails[0] || null
 
   if (!store) return null
 

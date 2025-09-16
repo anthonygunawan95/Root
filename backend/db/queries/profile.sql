@@ -40,3 +40,25 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
 UPDATE profile.user_profiles
 SET "avatarURL" = $1
 WHERE "userID" = $2;
+
+-- name: CreateWhatsapp :one
+INSERT INTO profile.whatsapp ("userID", "number", "countryCode", "isVerified", "label", "isActive")
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING *;
+
+-- name: UpdateWhatsapp :one
+UPDATE profile.whatsapp
+SET "number" = $2, "countryCode" = $3, "isVerified" = $4, "label" = $5, "isActive" = $6
+WHERE "ID" = $1
+RETURNING *;
+
+-- name: CreateEmail :one
+INSERT INTO profile.email ("userID", "email", "isVerified", "label", "isActive")
+VALUES ($1, $2, $3, $4, $5)
+RETURNING *;
+
+-- name: UpdateEmail :one
+UPDATE profile.email
+SET "email" = $2, "isVerified" = $3, "label" = $4, "isActive" = $5
+WHERE "ID" = $1
+RETURNING *;

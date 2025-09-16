@@ -1,0 +1,26 @@
+table:
+  name: email
+  schema: profile
+select_permissions:
+  - role: public
+    permission:
+      columns:
+        - createdAt
+        - email
+        - isActive
+        - isVerified
+        - label
+        - updatedAt
+      filter: {}
+  - role: user
+    permission:
+      columns:
+        - isActive
+        - isVerified
+        - email
+        - label
+        - userID
+        - createdAt
+        - updatedAt
+        - ID
+      filter: {}

@@ -10,6 +10,16 @@ export const profileFormSchema = z
     slug: z.string().min(1, 'Store URL is required'),
     tagline: z.string().optional(),
     description: z.string().optional(),
+    whatsapp: z.object({
+      id: z.string().optional(),
+      number: z.string().optional(),
+      isActive: z.boolean().default(false).optional(),
+    }),
+    email: z.object({
+      id: z.string().optional(),
+      email: z.string().optional(),
+      isActive: z.boolean().default(false).optional(),
+    }),
     socials: z.array(
       z
         .object({

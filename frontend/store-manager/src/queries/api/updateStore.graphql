@@ -6,6 +6,8 @@ mutation UpdateStore(
   $name: String!
   $slug: String!
   $socials: SocialLinkInputs
+  $whatsapp: SocialLinkWhatsappInput
+  $email: SocialLinkEmailInput
 ) {
   updateStore(
     storeID: $storeId
@@ -15,5 +17,7 @@ mutation UpdateStore(
     name: $name
     slug: $slug
     socials: $socials
+    whatsapp: $whatsapp
+    email: $email
   )
 }

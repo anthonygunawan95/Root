@@ -14,6 +14,8 @@ export const useUpdateStore = () => {
     name,
     slug,
     socials,
+    whatsapp,
+    email,
   }: {
     storeID: string
     description?: string
@@ -22,6 +24,8 @@ export const useUpdateStore = () => {
     name: string
     slug: string
     socials?: SocialLinkInputs
+    whatsapp?: { id: string; number: string; isActive: boolean }
+    email?: { id: string; email: string; isActive: boolean }
   }) => {
     try {
       const response = await _updateStore({
@@ -33,6 +37,8 @@ export const useUpdateStore = () => {
           name: name,
           slug: slug,
           socials: socials,
+          whatsapp: whatsapp,
+          email: email,
         },
       })
 

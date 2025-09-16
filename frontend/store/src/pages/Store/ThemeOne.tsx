@@ -146,6 +146,8 @@ const ThemeOne = ({ store }: Props) => {
   )
 
   const { selectedProduct } = useStoreState()
+  const whatsapp = user?.whatsapps[0] || null
+  const email = user?.emails[0] || null
 
   // viewport height
   useEffect(() => {
@@ -196,7 +198,7 @@ const ThemeOne = ({ store }: Props) => {
 
                   <div className="absolute top-3 left-3 flex space-x-2">
                     {user.social_links.length > 2
-                      ? renderSocialIcons(user.social_links)
+                      ? renderSocialIcons(user.social_links, whatsapp, email)
                       : user?.social_links.map((link) => (
                           <div
                             key={`${link.username}-${link.platform}`}

@@ -11,6 +11,42 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const createEmail = `-- name: CreateEmail :one
+INSERT INTO profile.email ("userID", "email", "isVerified", "label", "isActive")
+VALUES ($1, $2, $3, $4, $5)
+RETURNING "ID", "userID", email, "isVerified", label, "createdAt", "updatedAt", "isActive"
+`
+
+type CreateEmailParams struct {
+	UserID     string
+	Email      string
+	IsVerified bool
+	Label      pgtype.Text
+	IsActive   bool
+}
+
+func (q *Queries) CreateEmail(ctx context.Context, arg CreateEmailParams) (ProfileEmail, error) {
+	row := q.db.QueryRow(ctx, createEmail,
+		arg.UserID,
+		arg.Email,
+		arg.IsVerified,
+		arg.Label,
+		arg.IsActive,
+	)
+	var i ProfileEmail
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Email,
+		&i.IsVerified,
+		&i.Label,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IsActive,
+	)
+	return i, err
+}
+
 const createServiceFee = `-- name: CreateServiceFee :exec
 INSERT INTO profile.service_fees ("userID", "productType", "feeTaker")
 VALUES ($1, $2, $3)
@@ -81,6 +117,45 @@ func (q *Queries) CreateUserProfile(ctx context.Context, arg CreateUserProfilePa
 		arg.Bio,
 	)
 	return err
+}
+
+const createWhatsapp = `-- name: CreateWhatsapp :one
+INSERT INTO profile.whatsapp ("userID", "number", "countryCode", "isVerified", "label", "isActive")
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING "ID", "userID", number, "countryCode", "createdAt", "updatedAt", "isVerified", label, "isActive"
+`
+
+type CreateWhatsappParams struct {
+	UserID      string
+	Number      string
+	CountryCode string
+	IsVerified  bool
+	Label       pgtype.Text
+	IsActive    bool
+}
+
+func (q *Queries) CreateWhatsapp(ctx context.Context, arg CreateWhatsappParams) (ProfileWhatsapp, error) {
+	row := q.db.QueryRow(ctx, createWhatsapp,
+		arg.UserID,
+		arg.Number,
+		arg.CountryCode,
+		arg.IsVerified,
+		arg.Label,
+		arg.IsActive,
+	)
+	var i ProfileWhatsapp
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Number,
+		&i.CountryCode,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IsVerified,
+		&i.Label,
+		&i.IsActive,
+	)
+	return i, err
 }
 
 const getSocialLink = `-- name: GetSocialLink :one
@@ -170,6 +245,43 @@ func (q *Queries) GetUserSocialLinks(ctx context.Context, userid string) ([]Prof
 	return items, nil
 }
 
+const updateEmail = `-- name: UpdateEmail :one
+UPDATE profile.email
+SET "email" = $2, "isVerified" = $3, "label" = $4, "isActive" = $5
+WHERE "ID" = $1
+RETURNING "ID", "userID", email, "isVerified", label, "createdAt", "updatedAt", "isActive"
+`
+
+type UpdateEmailParams struct {
+	ID         pgtype.UUID
+	Email      string
+	IsVerified bool
+	Label      pgtype.Text
+	IsActive   bool
+}
+
+func (q *Queries) UpdateEmail(ctx context.Context, arg UpdateEmailParams) (ProfileEmail, error) {
+	row := q.db.QueryRow(ctx, updateEmail,
+		arg.ID,
+		arg.Email,
+		arg.IsVerified,
+		arg.Label,
+		arg.IsActive,
+	)
+	var i ProfileEmail
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Email,
+		&i.IsVerified,
+		&i.Label,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IsActive,
+	)
+	return i, err
+}
+
 const updateServiceFee = `-- name: UpdateServiceFee :exec
 UPDATE profile.service_fees
 SET "productType" = $2, "feeTaker" = $3
@@ -226,4 +338,44 @@ type UpdateUserAvatarParams struct {
 func (q *Queries) UpdateUserAvatar(ctx context.Context, arg UpdateUserAvatarParams) error {
 	_, err := q.db.Exec(ctx, updateUserAvatar, arg.AvatarURL, arg.UserID)
 	return err
+}
+
+const updateWhatsapp = `-- name: UpdateWhatsapp :one
+UPDATE profile.whatsapp
+SET "number" = $2, "countryCode" = $3, "isVerified" = $4, "label" = $5, "isActive" = $6
+WHERE "ID" = $1
+RETURNING "ID", "userID", number, "countryCode", "createdAt", "updatedAt", "isVerified", label, "isActive"
+`
+
+type UpdateWhatsappParams struct {
+	ID          pgtype.UUID
+	Number      string
+	CountryCode string
+	IsVerified  bool
+	Label       pgtype.Text
+	IsActive    bool
+}
+
+func (q *Queries) UpdateWhatsapp(ctx context.Context, arg UpdateWhatsappParams) (ProfileWhatsapp, error) {
+	row := q.db.QueryRow(ctx, updateWhatsapp,
+		arg.ID,
+		arg.Number,
+		arg.CountryCode,
+		arg.IsVerified,
+		arg.Label,
+		arg.IsActive,
+	)
+	var i ProfileWhatsapp
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Number,
+		&i.CountryCode,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IsVerified,
+		&i.Label,
+		&i.IsActive,
+	)
+	return i, err
 }

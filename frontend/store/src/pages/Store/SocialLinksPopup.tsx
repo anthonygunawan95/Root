@@ -5,6 +5,8 @@ import { XIcon } from 'lucide-react'
 export const SocialLinksPopup = () => {
   const { socialLinksPopupOpen, setSocialLinksPopupOpen } = useStoreState()
   const { store } = useStore()
+  const whatsapp = store?.user.whatsapps[0] || null
+  const email = store?.user.emails[0] || null
 
   const getPlatformName = (platform: string) => {
     switch (platform) {
@@ -22,6 +24,10 @@ export const SocialLinksPopup = () => {
         return 'LinkedIn'
       case 'personal_website':
         return 'Other Links'
+      case 'whatsapp':
+        return 'WhatsApp'
+      case 'email':
+        return 'Email'
       default:
         return 'Other Links'
     }
@@ -81,6 +87,43 @@ export const SocialLinksPopup = () => {
                       </div>
                     </div>
                   ))}
+                {whatsapp && (
+                  <div
+                    key={'whatsapp'}
+                    className="flex-1 self-stretch pt-3.5 pb-5 inline-flex flex-col justify-start items-center gap-3.5 overflow-hidden"
+                    onClick={() => {
+                      window.open(
+                        `https://wa.me/+${whatsapp.countryCode}${whatsapp.number}`,
+                        '_blank'
+                      )
+                    }}
+                  >
+                    <img
+                      className="w-10 h-10 rounded-lg"
+                      src={`/icons/whatsapp.svg`}
+                    />
+                    <div className="self-stretch text-center justify-center text-zinc-800 text-xs font-normal font-['Inter'] leading-none">
+                      {getPlatformName('whatsapp')}
+                    </div>
+                  </div>
+                )}
+                {email && (
+                  <div
+                    key={'email'}
+                    className="flex-1 self-stretch pt-3.5 pb-5 inline-flex flex-col justify-start items-center gap-3.5 overflow-hidden"
+                    onClick={() => {
+                      window.open(`mailto:${email.email}`, '_blank')
+                    }}
+                  >
+                    <img
+                      className="w-10 h-10 rounded-lg"
+                      src={`/icons/email.svg`}
+                    />
+                    <div className="self-stretch text-center justify-center text-zinc-800 text-xs font-normal font-['Inter'] leading-none">
+                      {getPlatformName('email')}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -18,6 +18,8 @@ type DB interface {
 
 	UpdateServiceFee(ctx context.Context, params db.UpdateServiceFeeParams) error
 	UpdateUserAvatar(ctx context.Context, params db.UpdateUserAvatarParams) error
+	UpdateWhatsapp(ctx context.Context, params db.UpdateWhatsappParams) (db.ProfileWhatsapp, error)
+	UpdateEmail(ctx context.Context, params db.UpdateEmailParams) (db.ProfileEmail, error)
 }
 
 func (s *Profile) UpdateServiceFee(ctx context.Context, id string, productType string, feeTaker string) error {
@@ -57,6 +59,50 @@ func (s *Profile) UpdateUserAvatar(ctx context.Context, userID string, avatarURL
 	}
 
 	err := s.db.UpdateUserAvatar(ctx, params)
+
+	if err != nil {
+		*sl = *sl.With("error", err)
+		return err
+	}
+
+	return nil
+}
+
+func (s *Profile) UpdateWhatsapp(ctx context.Context, ID string, number string, isActive bool) error {
+
+	sl := s.logger.With("ID", ID, "number", number, "isActive", isActive)
+
+	defer sl.Info("update whatsapp")
+
+	// update whatsapp in the database.
+	_, err := s.db.UpdateWhatsapp(ctx, db.UpdateWhatsappParams{
+		ID:          dbtype.New(ID).UUID(),
+		Number:      number,
+		CountryCode: "62",
+		IsActive:    isActive,
+	})
+
+	if err != nil {
+		*sl = *sl.With("error", err)
+		return err
+	}
+
+	return nil
+}
+
+func (s *Profile) UpdateEmail(ctx context.Context, ID string, email string, isActive bool) error {
+
+	sl := s.logger.With("ID", ID, "email", email, "isActive", isActive)
+
+	defer sl.Info("update email")
+
+	// update email in the database.
+
+	_, err := s.db.UpdateEmail(ctx, db.UpdateEmailParams{
+		ID:       dbtype.New(ID).UUID(),
+		Email:    email,
+		IsActive: isActive,
+	})
 
 	if err != nil {
 		*sl = *sl.With("error", err)

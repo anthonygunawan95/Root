@@ -1076,6 +1076,24 @@ CREATE TABLE payments.withdrawals (
 ALTER TABLE payments.withdrawals OWNER TO postgres;
 
 --
+-- Name: email; Type: TABLE; Schema: profile; Owner: postgres
+--
+
+CREATE TABLE profile.email (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userID" character varying NOT NULL,
+    email character varying NOT NULL,
+    "isVerified" boolean NOT NULL,
+    label character varying,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "isActive" boolean NOT NULL
+);
+
+
+ALTER TABLE profile.email OWNER TO postgres;
+
+--
 -- Name: service_fees; Type: TABLE; Schema: profile; Owner: postgres
 --
 
@@ -1145,6 +1163,25 @@ CREATE TABLE profile.user_profiles (
 
 
 ALTER TABLE profile.user_profiles OWNER TO postgres;
+
+--
+-- Name: whatsapp; Type: TABLE; Schema: profile; Owner: postgres
+--
+
+CREATE TABLE profile.whatsapp (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userID" character varying NOT NULL,
+    number character varying NOT NULL,
+    "countryCode" character varying NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "isVerified" boolean NOT NULL,
+    label character varying,
+    "isActive" boolean NOT NULL
+);
+
+
+ALTER TABLE profile.whatsapp OWNER TO postgres;
 
 --
 -- Name: answers; Type: TABLE; Schema: qna; Owner: postgres
@@ -1757,6 +1794,22 @@ ALTER TABLE ONLY payments.withdrawals
 
 
 --
+-- Name: email email_ID_key; Type: CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.email
+    ADD CONSTRAINT "email_ID_key" UNIQUE ("ID");
+
+
+--
+-- Name: email email_pkey; Type: CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.email
+    ADD CONSTRAINT email_pkey PRIMARY KEY ("ID", email);
+
+
+--
 -- Name: service_fees service_fees_pkey; Type: CONSTRAINT; Schema: profile; Owner: postgres
 --
 
@@ -1794,6 +1847,22 @@ ALTER TABLE ONLY profile.user_profiles
 
 ALTER TABLE ONLY profile.user_profiles
     ADD CONSTRAINT "user_profiles_userID_key" UNIQUE ("userID");
+
+
+--
+-- Name: whatsapp whatsapp_ID_key; Type: CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.whatsapp
+    ADD CONSTRAINT "whatsapp_ID_key" UNIQUE ("ID");
+
+
+--
+-- Name: whatsapp whatsapp_pkey; Type: CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.whatsapp
+    ADD CONSTRAINT whatsapp_pkey PRIMARY KEY ("ID", "userID");
 
 
 --
@@ -2298,6 +2367,14 @@ ALTER TABLE ONLY payments.withdrawals
 
 
 --
+-- Name: email email_email_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.email
+    ADD CONSTRAINT email_email_fkey FOREIGN KEY (email) REFERENCES oauth.users(email) ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
 -- Name: service_fees service_fees_userID_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
 --
 
@@ -2319,6 +2396,14 @@ ALTER TABLE ONLY profile.social_links
 
 ALTER TABLE ONLY profile.user_profiles
     ADD CONSTRAINT "user_profiles_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: whatsapp whatsapp_userID_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.whatsapp
+    ADD CONSTRAINT "whatsapp_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

@@ -1,0 +1,6 @@
+BEGIN TRANSACTION;
+ALTER TABLE "profile"."email" DROP CONSTRAINT "email_pkey";
+
+ALTER TABLE "profile"."email"
+    ADD CONSTRAINT "email_pkey" PRIMARY KEY ("ID");
+COMMIT TRANSACTION;

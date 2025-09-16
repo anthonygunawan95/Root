@@ -258,6 +258,12 @@ type ServiceFeeInput struct {
 	FeeTaker    FeeTaker    `json:"feeTaker"`
 }
 
+type SocialLinkEmailInput struct {
+	ID       string `json:"id"`
+	Email    string `json:"email"`
+	IsActive bool   `json:"isActive"`
+}
+
 type SocialLinkInput struct {
 	ID         string `json:"id"`
 	IsVerified *bool  `json:"isVerified,omitempty"`
@@ -269,6 +275,12 @@ type SocialLinkInput struct {
 
 type SocialLinkInputs struct {
 	Socials []*SocialLinkInput `json:"socials,omitempty"`
+}
+
+type SocialLinkWhatsappInput struct {
+	ID       string `json:"id"`
+	Number   string `json:"number"`
+	IsActive bool   `json:"isActive"`
 }
 
 type Store struct {
@@ -364,16 +376,18 @@ type UpdateProductInput struct {
 }
 
 type UpdateStoreProfileInput struct {
-	StoreID         string             `json:"storeID"`
-	Categories      []string           `json:"categories,omitempty"`
-	StoreName       string             `json:"storeName"`
-	Slug            string             `json:"slug"`
-	Tagline         *string            `json:"tagline,omitempty"`
-	Description     *string            `json:"description,omitempty"`
-	Socials         []*SocialLinkInput `json:"socials,omitempty"`
-	ServiceFees     []*ServiceFeeInput `json:"serviceFees,omitempty"`
-	ThankyouMessage *string            `json:"thankyouMessage,omitempty"`
-	AvatarURL       *string            `json:"avatarURL,omitempty"`
+	StoreID         string                   `json:"storeID"`
+	Categories      []string                 `json:"categories,omitempty"`
+	StoreName       string                   `json:"storeName"`
+	Slug            string                   `json:"slug"`
+	Tagline         *string                  `json:"tagline,omitempty"`
+	Description     *string                  `json:"description,omitempty"`
+	Socials         []*SocialLinkInput       `json:"socials,omitempty"`
+	ServiceFees     []*ServiceFeeInput       `json:"serviceFees,omitempty"`
+	ThankyouMessage *string                  `json:"thankyouMessage,omitempty"`
+	AvatarURL       *string                  `json:"avatarURL,omitempty"`
+	Whatsapp        *SocialLinkWhatsappInput `json:"whatsapp,omitempty"`
+	Email           *SocialLinkEmailInput    `json:"email,omitempty"`
 }
 
 type UpdateWithdrawalStatusInput struct {

@@ -1,0 +1,2 @@
+CREATE TABLE "profile"."email" ("ID" uuid NOT NULL DEFAULT gen_random_uuid(), "userID" varchar NOT NULL, "email" varchar NOT NULL, "isVerified" boolean NOT NULL, "label" varchar, "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now(), PRIMARY KEY ("ID","email") , FOREIGN KEY ("email") REFERENCES "oauth"."users"("email") ON UPDATE restrict ON DELETE restrict, UNIQUE ("ID"));
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
