@@ -171,7 +171,7 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 
 	// update whatsapp
 	if whatsapp != nil {
-		err = r.profile.UpdateWhatsapp(ctx, whatsapp.ID, whatsapp.Number, whatsapp.IsActive)
+		err = r.profile.UpdateWhatsapp(ctx, u.UserID, whatsapp.ID, whatsapp.Number, whatsapp.IsActive)
 		if err != nil {
 			return false, err
 		}
@@ -179,7 +179,7 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 
 	// update email
 	if email != nil {
-		err = r.profile.UpdateEmail(ctx, email.ID, email.Email, email.IsActive)
+		err = r.profile.UpdateEmail(ctx, u.UserID, email.ID, email.Email, email.IsActive)
 		if err != nil {
 			return false, err
 		}
@@ -262,7 +262,7 @@ func (r *mutationResolver) UpdateStoreProfile(ctx context.Context, input model.U
 
 	// update whatsapp
 	if input.Whatsapp != nil {
-		err = r.profile.UpdateWhatsapp(ctx, input.Whatsapp.ID, input.Whatsapp.Number, input.Whatsapp.IsActive)
+		err = r.profile.UpdateWhatsapp(ctx, u.UserID, input.Whatsapp.ID, input.Whatsapp.Number, input.Whatsapp.IsActive)
 		if err != nil {
 			return false, err
 		}
@@ -270,7 +270,7 @@ func (r *mutationResolver) UpdateStoreProfile(ctx context.Context, input model.U
 
 	// update email
 	if input.Email != nil {
-		err = r.profile.UpdateEmail(ctx, input.Email.ID, input.Email.Email, input.Email.IsActive)
+		err = r.profile.UpdateEmail(ctx, u.UserID, input.Email.ID, input.Email.Email, input.Email.IsActive)
 		if err != nil {
 			return false, err
 		}
