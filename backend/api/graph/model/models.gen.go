@@ -258,6 +258,12 @@ type ServiceFeeInput struct {
 	FeeTaker    FeeTaker    `json:"feeTaker"`
 }
 
+type SocialLinkDiscordInput struct {
+	ID       string `json:"id"`
+	URL      string `json:"url"`
+	IsActive bool   `json:"isActive"`
+}
+
 type SocialLinkEmailInput struct {
 	ID       string `json:"id"`
 	Email    string `json:"email"`
@@ -388,6 +394,7 @@ type UpdateStoreProfileInput struct {
 	AvatarURL       *string                  `json:"avatarURL,omitempty"`
 	Whatsapp        *SocialLinkWhatsappInput `json:"whatsapp,omitempty"`
 	Email           *SocialLinkEmailInput    `json:"email,omitempty"`
+	Discord         *SocialLinkDiscordInput  `json:"discord,omitempty"`
 }
 
 type UpdateWithdrawalStatusInput struct {

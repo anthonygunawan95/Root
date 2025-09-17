@@ -29,6 +29,7 @@ type DB interface {
 	CreateReferrer(ctx context.Context, params db.CreateReferrerParams) (db.ReferralsReferrer, error)
 	CreateWhatsapp(ctx context.Context, params db.CreateWhatsappParams) (db.ProfileWhatsapp, error)
 	CreateEmail(ctx context.Context, params db.CreateEmailParams) (db.ProfileEmail, error)
+	CreateDiscord(ctx context.Context, params db.CreateDiscordParams) (db.ProfileDiscord, error)
 }
 
 type Middleware struct {
@@ -118,6 +119,16 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 	})
 	if err != nil {
 		log.Printf("\n\nFailed to create email: %v\n\n", err)
+	}
+
+	// create discord entry
+	_, err = a.db.CreateDiscord(r.Context(), db.CreateDiscordParams{
+		UserID:   event.Data.ID,
+		Url:      "",
+		IsActive: false,
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create discord: %v\n\n", err)
 	}
 
 	// create IG entry

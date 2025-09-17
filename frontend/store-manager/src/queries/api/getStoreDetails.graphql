@@ -55,6 +55,12 @@ query storeDetails($creatorID: String_comparison_exp!) {
         isActive
         number
       }
+      discords {
+        ID
+        isActive
+        label
+        url
+      }
     }
   }
 }

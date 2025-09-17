@@ -1,4 +1,5 @@
 import {
+  Profile_Discord,
   Profile_Email,
   Profile_Social_Links,
   Profile_Whatsapp,
@@ -10,16 +11,21 @@ import { RichTextRenderer } from '@setia/ui'
 export const renderSocialIcons = (
   social_links: Profile_Social_Links[],
   whatsapp: Profile_Whatsapp | null,
-  email: Profile_Email | null
+  email: Profile_Email | null,
+  discord: Profile_Discord | null
 ) => {
   if (social_links.length > 2) {
     var activeWhatsapp
     var activeEmail
+    var activeDiscord
     if (whatsapp) {
       activeWhatsapp = whatsapp.isActive ? whatsapp : null
     }
     if (email) {
       activeEmail = email.isActive ? email : null
+    }
+    if (discord) {
+      activeDiscord = discord.isActive ? discord : null
     }
     const activeSocialLinks = social_links.filter((link) => link.isActive)
     const socialIcons: React.ReactNode[] = []
@@ -43,13 +49,17 @@ export const renderSocialIcons = (
     }
 
     // if there are less than 2 active social links, return the social icons
-    if ([activeWhatsapp, activeEmail, ...activeSocialLinks].length < 2) {
+    if (
+      [activeWhatsapp, activeEmail, activeDiscord, ...activeSocialLinks]
+        .length < 2
+    ) {
       return socialIcons
     }
 
     let i = 0
     let whatsappIncluded = false
     let emailIncluded = false
+    let discordIncluded = false
     while (socialIcons.length < 2) {
       if (activeWhatsapp && !whatsappIncluded) {
         socialIcons.push(convertWhatsappToSocialIcon(activeWhatsapp))
@@ -57,6 +67,9 @@ export const renderSocialIcons = (
       } else if (activeEmail && !emailIncluded) {
         socialIcons.push(convertEmailToSocialIcon(activeEmail))
         emailIncluded = true
+      } else if (activeDiscord && !discordIncluded) {
+        socialIcons.push(convertDiscordToSocialIcon(activeDiscord))
+        discordIncluded = true
       } else {
         socialIcons.push(
           <SocialIcon
@@ -90,6 +103,10 @@ const convertWhatsappToSocialIcon = (whatsapp: Profile_Whatsapp) => {
 
 const convertEmailToSocialIcon = (email: Profile_Email) => {
   return <SocialIcon platform={'email'} url={`mailto:${email.email}`} />
+}
+
+const convertDiscordToSocialIcon = (discord: Profile_Discord) => {
+  return <SocialIcon platform={'discord'} url={discord.url} />
 }
 
 export const renderDescription = (product: Store_Products) => {

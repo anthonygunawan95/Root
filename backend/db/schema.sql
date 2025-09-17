@@ -1076,6 +1076,24 @@ CREATE TABLE payments.withdrawals (
 ALTER TABLE payments.withdrawals OWNER TO postgres;
 
 --
+-- Name: discord; Type: TABLE; Schema: profile; Owner: postgres
+--
+
+CREATE TABLE profile.discord (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userID" character varying NOT NULL,
+    url text NOT NULL,
+    "isVerified" boolean NOT NULL,
+    "isActive" boolean NOT NULL,
+    label character varying,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE profile.discord OWNER TO postgres;
+
+--
 -- Name: email; Type: TABLE; Schema: profile; Owner: postgres
 --
 
@@ -1083,11 +1101,11 @@ CREATE TABLE profile.email (
     "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
     "userID" character varying NOT NULL,
     email character varying NOT NULL,
-    "isVerified" boolean NOT NULL,
     label character varying,
+    "isVerified" boolean NOT NULL,
+    "isActive" boolean NOT NULL,
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
-    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
-    "isActive" boolean NOT NULL
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -1794,11 +1812,11 @@ ALTER TABLE ONLY payments.withdrawals
 
 
 --
--- Name: email email_ID_key; Type: CONSTRAINT; Schema: profile; Owner: postgres
+-- Name: discord discord_pkey; Type: CONSTRAINT; Schema: profile; Owner: postgres
 --
 
-ALTER TABLE ONLY profile.email
-    ADD CONSTRAINT "email_ID_key" UNIQUE ("ID");
+ALTER TABLE ONLY profile.discord
+    ADD CONSTRAINT discord_pkey PRIMARY KEY ("ID");
 
 
 --
@@ -1806,7 +1824,7 @@ ALTER TABLE ONLY profile.email
 --
 
 ALTER TABLE ONLY profile.email
-    ADD CONSTRAINT email_pkey PRIMARY KEY ("ID", email);
+    ADD CONSTRAINT email_pkey PRIMARY KEY ("ID");
 
 
 --
@@ -2367,11 +2385,19 @@ ALTER TABLE ONLY payments.withdrawals
 
 
 --
--- Name: email email_email_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
+-- Name: discord discord_userID_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
+--
+
+ALTER TABLE ONLY profile.discord
+    ADD CONSTRAINT "discord_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: email email_userID_fkey; Type: FK CONSTRAINT; Schema: profile; Owner: postgres
 --
 
 ALTER TABLE ONLY profile.email
-    ADD CONSTRAINT email_email_fkey FOREIGN KEY (email) REFERENCES oauth.users(email) ON UPDATE RESTRICT ON DELETE RESTRICT;
+    ADD CONSTRAINT "email_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

@@ -10,6 +10,13 @@ object_relationships:
           name: user_profiles
           schema: profile
 array_relationships:
+  - name: discords
+    using:
+      foreign_key_constraint_on:
+        column: userID
+        table:
+          name: discord
+          schema: profile
   - name: emails
     using:
       foreign_key_constraint_on:

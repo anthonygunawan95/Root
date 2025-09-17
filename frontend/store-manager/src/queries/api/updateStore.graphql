@@ -8,6 +8,7 @@ mutation UpdateStore(
   $socials: SocialLinkInputs
   $whatsapp: SocialLinkWhatsappInput
   $email: SocialLinkEmailInput
+  $discord: SocialLinkDiscordInput
 ) {
   updateStore(
     storeID: $storeId
@@ -19,5 +20,6 @@ mutation UpdateStore(
     socials: $socials
     whatsapp: $whatsapp
     email: $email
+    discord: $discord
   )
 }

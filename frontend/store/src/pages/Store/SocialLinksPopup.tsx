@@ -7,6 +7,7 @@ export const SocialLinksPopup = () => {
   const { store } = useStore()
   const whatsapp = store?.user.whatsapps[0] || null
   const email = store?.user.emails[0] || null
+  const discord = store?.user.discords[0] || null
 
   const getPlatformName = (platform: string) => {
     switch (platform) {
@@ -28,6 +29,8 @@ export const SocialLinksPopup = () => {
         return 'WhatsApp'
       case 'email':
         return 'Email'
+      case 'discord':
+        return 'Discord'
       default:
         return 'Other Links'
     }
@@ -121,6 +124,23 @@ export const SocialLinksPopup = () => {
                     />
                     <div className="self-stretch text-center justify-center text-zinc-800 text-xs font-normal font-['Inter'] leading-none">
                       {getPlatformName('email')}
+                    </div>
+                  </div>
+                )}
+                {discord && (
+                  <div
+                    key={'discord'}
+                    className="flex-1 self-stretch pt-3.5 pb-5 inline-flex flex-col justify-start items-center gap-3.5 overflow-hidden"
+                    onClick={() => {
+                      window.open(`${discord.url}`, '_blank')
+                    }}
+                  >
+                    <img
+                      className="w-10 h-10 rounded-lg"
+                      src={`/icons/discord.svg`}
+                    />
+                    <div className="self-stretch text-center justify-center text-zinc-800 text-xs font-normal font-['Inter'] leading-none">
+                      {getPlatformName('discord')}
                     </div>
                   </div>
                 )}

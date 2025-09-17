@@ -10,6 +10,7 @@ import {
 } from '@/components'
 import { useStoreState } from '@/state'
 import { WhatsappLogo } from '@/components/Logo/WhatsappLogo'
+import { DiscordLogo } from '@/components/Logo/DiscordLogo'
 
 const SocialIcon = ({ platform, url }: { platform: string; url?: string }) => {
   const { setSocialLinksPopupOpen } = useStoreState()
@@ -34,6 +35,7 @@ const SocialIcon = ({ platform, url }: { platform: string; url?: string }) => {
       {platform === 'linkedin' && <Linkedin />}
       {platform === 'more' && <MoreHorizontalIcon />}
       {platform === 'whatsapp' && <WhatsappLogo />}
+      {platform === 'discord' && <DiscordLogo />}
     </div>
   )
 }

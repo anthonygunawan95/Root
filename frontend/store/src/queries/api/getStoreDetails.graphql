@@ -79,6 +79,11 @@ query storeDetails($slug: String_comparison_exp!) {
         number
         countryCode
       }
+      discords {
+        isActive
+        label
+        url
+      }
     }
   }
 }

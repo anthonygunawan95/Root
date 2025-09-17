@@ -20,6 +20,11 @@ export const profileFormSchema = z
       email: z.string().optional(),
       isActive: z.boolean().default(false).optional(),
     }),
+    discord: z.object({
+      id: z.string().optional(),
+      url: z.string().optional(),
+      isActive: z.boolean().default(false).optional(),
+    }),
     socials: z.array(
       z
         .object({

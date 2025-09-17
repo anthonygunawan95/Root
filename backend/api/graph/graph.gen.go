@@ -150,7 +150,7 @@ type ComplexityRoot struct {
 		UpdateProduct                   func(childComplexity int, input model.UpdateProductInput) int
 		UpdateProductStatus             func(childComplexity int, id string, status string) int
 		UpdateQuestionPublicity         func(childComplexity int, questionID string, isPublic bool) int
-		UpdateStore                     func(childComplexity int, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs, whatsapp *model.SocialLinkWhatsappInput, email *model.SocialLinkEmailInput) int
+		UpdateStore                     func(childComplexity int, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs, whatsapp *model.SocialLinkWhatsappInput, email *model.SocialLinkEmailInput, discord *model.SocialLinkDiscordInput) int
 		UpdateStoreProfile              func(childComplexity int, input model.UpdateStoreProfileInput) int
 		UpdateTheme                     func(childComplexity int, storeID string, themeID string) int
 		UpdateWithdrawalStatus          func(childComplexity int, input model.UpdateWithdrawalStatusInput) int
@@ -325,7 +325,7 @@ type MutationResolver interface {
 	UpdateProduct(ctx context.Context, input model.UpdateProductInput) (*model.Product, error)
 	UpdateProductStatus(ctx context.Context, id string, status string) (bool, error)
 	DeleteProduct(ctx context.Context, id string) (bool, error)
-	UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs, whatsapp *model.SocialLinkWhatsappInput, email *model.SocialLinkEmailInput) (bool, error)
+	UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs, whatsapp *model.SocialLinkWhatsappInput, email *model.SocialLinkEmailInput, discord *model.SocialLinkDiscordInput) (bool, error)
 	UpdateStoreProfile(ctx context.Context, input model.UpdateStoreProfileInput) (bool, error)
 	UpdateTheme(ctx context.Context, storeID string, themeID string) (bool, error)
 	BuyMeeting(ctx context.Context, productID string, date string, email string) (bool, error)
@@ -1064,7 +1064,7 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 			return 0, false
 		}
 
-		return e.complexity.Mutation.UpdateStore(childComplexity, args["storeID"].(string), args["slug"].(string), args["name"].(string), args["description"].(*string), args["isActive"].(*bool), args["imageURL"].(*string), args["socials"].(*model.SocialLinkInputs), args["whatsapp"].(*model.SocialLinkWhatsappInput), args["email"].(*model.SocialLinkEmailInput)), true
+		return e.complexity.Mutation.UpdateStore(childComplexity, args["storeID"].(string), args["slug"].(string), args["name"].(string), args["description"].(*string), args["isActive"].(*bool), args["imageURL"].(*string), args["socials"].(*model.SocialLinkInputs), args["whatsapp"].(*model.SocialLinkWhatsappInput), args["email"].(*model.SocialLinkEmailInput), args["discord"].(*model.SocialLinkDiscordInput)), true
 
 	case "Mutation.updateStoreProfile":
 		if e.complexity.Mutation.UpdateStoreProfile == nil {
@@ -2061,6 +2061,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputPayPerViewContentInput,
 		ec.unmarshalInputRejectQuestionInput,
 		ec.unmarshalInputServiceFeeInput,
+		ec.unmarshalInputSocialLinkDiscordInput,
 		ec.unmarshalInputSocialLinkEmailInput,
 		ec.unmarshalInputSocialLinkInput,
 		ec.unmarshalInputSocialLinkInputs,
@@ -2831,6 +2832,15 @@ func (ec *executionContext) field_Mutation_updateStore_args(ctx context.Context,
 		}
 	}
 	args["email"] = arg8
+	var arg9 *model.SocialLinkDiscordInput
+	if tmp, ok := rawArgs["discord"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("discord"))
+		arg9, err = ec.unmarshalOSocialLinkDiscordInput2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkDiscordInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["discord"] = arg9
 	return args, nil
 }
 
@@ -5721,7 +5731,7 @@ func (ec *executionContext) _Mutation_updateStore(ctx context.Context, field gra
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().UpdateStore(rctx, fc.Args["storeID"].(string), fc.Args["slug"].(string), fc.Args["name"].(string), fc.Args["description"].(*string), fc.Args["isActive"].(*bool), fc.Args["imageURL"].(*string), fc.Args["socials"].(*model.SocialLinkInputs), fc.Args["whatsapp"].(*model.SocialLinkWhatsappInput), fc.Args["email"].(*model.SocialLinkEmailInput))
+		return ec.resolvers.Mutation().UpdateStore(rctx, fc.Args["storeID"].(string), fc.Args["slug"].(string), fc.Args["name"].(string), fc.Args["description"].(*string), fc.Args["isActive"].(*bool), fc.Args["imageURL"].(*string), fc.Args["socials"].(*model.SocialLinkInputs), fc.Args["whatsapp"].(*model.SocialLinkWhatsappInput), fc.Args["email"].(*model.SocialLinkEmailInput), fc.Args["discord"].(*model.SocialLinkDiscordInput))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -15861,6 +15871,47 @@ func (ec *executionContext) unmarshalInputServiceFeeInput(ctx context.Context, o
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputSocialLinkDiscordInput(ctx context.Context, obj interface{}) (model.SocialLinkDiscordInput, error) {
+	var it model.SocialLinkDiscordInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"id", "url", "isActive"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ID = data
+		case "url":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("url"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.URL = data
+		case "isActive":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("isActive"))
+			data, err := ec.unmarshalNBoolean2bool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.IsActive = data
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputSocialLinkEmailInput(ctx context.Context, obj interface{}) (model.SocialLinkEmailInput, error) {
 	var it model.SocialLinkEmailInput
 	asMap := map[string]interface{}{}
@@ -16321,7 +16372,7 @@ func (ec *executionContext) unmarshalInputUpdateStoreProfileInput(ctx context.Co
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"storeID", "categories", "storeName", "slug", "tagline", "description", "socials", "serviceFees", "thankyouMessage", "avatarURL", "whatsapp", "email"}
+	fieldsInOrder := [...]string{"storeID", "categories", "storeName", "slug", "tagline", "description", "socials", "serviceFees", "thankyouMessage", "avatarURL", "whatsapp", "email", "discord"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -16412,6 +16463,13 @@ func (ec *executionContext) unmarshalInputUpdateStoreProfileInput(ctx context.Co
 				return it, err
 			}
 			it.Email = data
+		case "discord":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("discord"))
+			data, err := ec.unmarshalOSocialLinkDiscordInput2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkDiscordInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Discord = data
 		}
 	}
 
@@ -20603,6 +20661,14 @@ func (ec *executionContext) unmarshalOServiceFeeInput2ᚖgithubᚗcomᚋRootCrea
 		return nil, nil
 	}
 	res, err := ec.unmarshalInputServiceFeeInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalOSocialLinkDiscordInput2ᚖgithubᚗcomᚋRootCreatorIDᚋmonorepoᚋbackendᚋapiᚋgraphᚋmodelᚐSocialLinkDiscordInput(ctx context.Context, v interface{}) (*model.SocialLinkDiscordInput, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := ec.unmarshalInputSocialLinkDiscordInput(ctx, v)
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 

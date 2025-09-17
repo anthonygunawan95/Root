@@ -36,6 +36,7 @@ export const OnboardingSocialMediaPage = () => {
         isActive: false,
       }
       const email = store.user.emails[0] || { email: '', isActive: false }
+      const discord = store.user.discords[0] || { url: '', isActive: false }
       // keep this order
       setFormData({
         socials: [
@@ -126,6 +127,11 @@ export const OnboardingSocialMediaPage = () => {
           isActive: whatsapp.isActive,
         },
         email: { id: email.ID, email: email.email, isActive: email.isActive },
+        discord: {
+          id: discord.ID,
+          url: discord.url,
+          isActive: discord.isActive,
+        },
       })
     }
   }, [store])
@@ -133,11 +139,13 @@ export const OnboardingSocialMediaPage = () => {
     SocialLinkInputs & {
       whatsapp: { id: string; number: string; isActive: boolean }
       email: { id: string; email: string; isActive: boolean }
+      discord: { id: string; url: string; isActive: boolean }
     }
   >({
     socials: [],
     whatsapp: { id: '', number: '', isActive: false },
     email: { id: '', email: '', isActive: false },
+    discord: { id: '', url: '', isActive: false },
   })
 
   const handleInputChange = (
@@ -166,7 +174,13 @@ export const OnboardingSocialMediaPage = () => {
       })
       return
     }
-
+    if (platform === 'discord') {
+      setFormData({
+        ...formData,
+        discord: { id: formData.discord.id, url: value, isActive: active },
+      })
+      return
+    }
     setFormData({
       ...formData,
       socials:
@@ -199,6 +213,7 @@ export const OnboardingSocialMediaPage = () => {
     personal_website_3?: string
     whatsapp?: string
     email?: string
+    discord?: string
   }>()
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     if (!store) return
@@ -227,6 +242,12 @@ export const OnboardingSocialMediaPage = () => {
     // check if email is valid
     if (formData.email.isActive && !isValidEmail(formData.email.email)) {
       newErrors.email = 'Please enter a valid email address'
+      valid = false
+    }
+
+    // check if discord is valid
+    if (formData.discord.isActive && formData.discord.url.length === 0) {
+      newErrors.discord = 'Discord URL is required'
       valid = false
     }
 
@@ -282,6 +303,7 @@ export const OnboardingSocialMediaPage = () => {
       },
       whatsapp: formData.whatsapp,
       email: formData.email,
+      discord: formData.discord,
       description: store.description || '',
       isActive: store.isActive || true,
     })
@@ -445,6 +467,41 @@ export const OnboardingSocialMediaPage = () => {
                   </>
                 )
             )}
+          <>
+            <div className="flex flex-row items-center gap-4">
+              <Input
+                width="full"
+                className={classNames(
+                  'rounded-xl !text-base',
+                  errors?.['whatsapp'] ? 'border-red-500' : ''
+                )}
+                placeholder={'https://discord.gg/your-discord-server'}
+                inputSize="xl"
+                value={formData.discord.url}
+                onChange={(e) => {
+                  handleInputChange(
+                    'discord',
+                    e.target.value,
+                    formData.discord.isActive
+                  )
+                }}
+                disabled={buttonLoading}
+                prefixClassName="!text-base"
+                prefixIcon={
+                  <img src={`/social-icons/discord.svg`} className="w-6 h-6" />
+                }
+              />
+              <Switch
+                checked={formData.discord.isActive}
+                onCheckedChange={(checked) => {
+                  handleInputChange('discord', formData.discord.url, checked)
+                }}
+              />
+            </div>
+            {errors?.['discord'] && (
+              <p className="text-red-500 text-sm">{errors?.['discord']}</p>
+            )}
+          </>
           <div className="flex flex-row items-center justify-between mt-2">
             <div className="flex items-center gap-1">
               <img src="/info.svg" />

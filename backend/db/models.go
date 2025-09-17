@@ -812,15 +812,26 @@ type PaymentsWithdrawal struct {
 	BankAccountID pgtype.UUID
 }
 
+type ProfileDiscord struct {
+	ID         pgtype.UUID
+	UserID     string
+	Url        string
+	IsVerified bool
+	IsActive   bool
+	Label      pgtype.Text
+	CreatedAt  pgtype.Timestamptz
+	UpdatedAt  pgtype.Timestamptz
+}
+
 type ProfileEmail struct {
 	ID         pgtype.UUID
 	UserID     string
 	Email      string
-	IsVerified bool
 	Label      pgtype.Text
+	IsVerified bool
+	IsActive   bool
 	CreatedAt  pgtype.Timestamptz
 	UpdatedAt  pgtype.Timestamptz
-	IsActive   bool
 }
 
 type ProfileServiceFee struct {

@@ -62,3 +62,14 @@ UPDATE profile.email
 SET "email" = $2, "isVerified" = $3, "label" = $4, "isActive" = $5
 WHERE "ID" = $1
 RETURNING *;
+
+-- name: CreateDiscord :one
+INSERT INTO profile.discord ("userID", "url", "isVerified", "isActive", "label")
+VALUES ($1, $2, $3, $4, $5)
+RETURNING *;
+
+-- name: UpdateDiscord :one
+UPDATE profile.discord
+SET "url" = $2, "isVerified" = $3, "isActive" = $4, "label" = $5
+WHERE "ID" = $1
+RETURNING *;

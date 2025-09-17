@@ -11,10 +11,46 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const createDiscord = `-- name: CreateDiscord :one
+INSERT INTO profile.discord ("userID", "url", "isVerified", "isActive", "label")
+VALUES ($1, $2, $3, $4, $5)
+RETURNING "ID", "userID", url, "isVerified", "isActive", label, "createdAt", "updatedAt"
+`
+
+type CreateDiscordParams struct {
+	UserID     string
+	Url        string
+	IsVerified bool
+	IsActive   bool
+	Label      pgtype.Text
+}
+
+func (q *Queries) CreateDiscord(ctx context.Context, arg CreateDiscordParams) (ProfileDiscord, error) {
+	row := q.db.QueryRow(ctx, createDiscord,
+		arg.UserID,
+		arg.Url,
+		arg.IsVerified,
+		arg.IsActive,
+		arg.Label,
+	)
+	var i ProfileDiscord
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Url,
+		&i.IsVerified,
+		&i.IsActive,
+		&i.Label,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const createEmail = `-- name: CreateEmail :one
 INSERT INTO profile.email ("userID", "email", "isVerified", "label", "isActive")
 VALUES ($1, $2, $3, $4, $5)
-RETURNING "ID", "userID", email, "isVerified", label, "createdAt", "updatedAt", "isActive"
+RETURNING "ID", "userID", email, label, "isVerified", "isActive", "createdAt", "updatedAt"
 `
 
 type CreateEmailParams struct {
@@ -38,11 +74,11 @@ func (q *Queries) CreateEmail(ctx context.Context, arg CreateEmailParams) (Profi
 		&i.ID,
 		&i.UserID,
 		&i.Email,
-		&i.IsVerified,
 		&i.Label,
+		&i.IsVerified,
+		&i.IsActive,
 		&i.CreatedAt,
 		&i.UpdatedAt,
-		&i.IsActive,
 	)
 	return i, err
 }
@@ -245,11 +281,48 @@ func (q *Queries) GetUserSocialLinks(ctx context.Context, userid string) ([]Prof
 	return items, nil
 }
 
+const updateDiscord = `-- name: UpdateDiscord :one
+UPDATE profile.discord
+SET "url" = $2, "isVerified" = $3, "isActive" = $4, "label" = $5
+WHERE "ID" = $1
+RETURNING "ID", "userID", url, "isVerified", "isActive", label, "createdAt", "updatedAt"
+`
+
+type UpdateDiscordParams struct {
+	ID         pgtype.UUID
+	Url        string
+	IsVerified bool
+	IsActive   bool
+	Label      pgtype.Text
+}
+
+func (q *Queries) UpdateDiscord(ctx context.Context, arg UpdateDiscordParams) (ProfileDiscord, error) {
+	row := q.db.QueryRow(ctx, updateDiscord,
+		arg.ID,
+		arg.Url,
+		arg.IsVerified,
+		arg.IsActive,
+		arg.Label,
+	)
+	var i ProfileDiscord
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Url,
+		&i.IsVerified,
+		&i.IsActive,
+		&i.Label,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const updateEmail = `-- name: UpdateEmail :one
 UPDATE profile.email
 SET "email" = $2, "isVerified" = $3, "label" = $4, "isActive" = $5
 WHERE "ID" = $1
-RETURNING "ID", "userID", email, "isVerified", label, "createdAt", "updatedAt", "isActive"
+RETURNING "ID", "userID", email, label, "isVerified", "isActive", "createdAt", "updatedAt"
 `
 
 type UpdateEmailParams struct {
@@ -273,11 +346,11 @@ func (q *Queries) UpdateEmail(ctx context.Context, arg UpdateEmailParams) (Profi
 		&i.ID,
 		&i.UserID,
 		&i.Email,
-		&i.IsVerified,
 		&i.Label,
+		&i.IsVerified,
+		&i.IsActive,
 		&i.CreatedAt,
 		&i.UpdatedAt,
-		&i.IsActive,
 	)
 	return i, err
 }

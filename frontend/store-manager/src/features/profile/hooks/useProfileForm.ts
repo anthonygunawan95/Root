@@ -99,6 +99,13 @@ export default function useProfileForm({
         isActive: data.email.isActive || false,
       }
 
+      // update discord
+      const newDiscord = {
+        id: data.discord.id || '',
+        url: data.discord.url || '',
+        isActive: data.discord.isActive || false,
+      }
+
       // const newSocials = data.socials.map((social) => ({
       //   id: social.ID || '',
       //   username:
@@ -123,6 +130,7 @@ export default function useProfileForm({
             socials: newSocials,
             whatsapp: newWhatsapp,
             email: newEmail,
+            discord: newDiscord,
             serviceFees: data.serviceFees.map((fee) => ({
               ID: fee.ID,
               productType: fee.productType as ProductType,

@@ -9,6 +9,7 @@ import {
   YoutubeLogo,
 } from '@/components'
 import { useStoreState } from '@/state'
+import { DiscordLogo } from '@/components/Logo/DiscordLogo'
 
 const SocialIcon = ({ platform, url }: { platform: string; url?: string }) => {
   const { setSocialLinksPopupOpen } = useStoreState()
@@ -35,6 +36,7 @@ const SocialIcon = ({ platform, url }: { platform: string; url?: string }) => {
         <WebsiteLogo className="text-black h-4 w-4" />
       )}
       {platform === 'linkedin' && <Linkedin className="text-black h-4 w-4" />}
+      {platform === 'discord' && <DiscordLogo className="text-black h-4 w-4" />}
       {platform === 'more' && (
         <MoreHorizontalIcon className="text-black h-4 w-4" />
       )}

@@ -8,13 +8,14 @@ export const Socials = () => {
   const user = store?.user || null
   const whatsapp = user?.whatsapps[0] || null
   const email = user?.emails[0] || null
+  const discord = user?.discords[0] || null
 
   if (!store) return null
 
   return (
     <div className="flex space-x-2 justify-center">
       {store.user?.social_links.length > 2
-        ? renderSocialIcons(store.user?.social_links, whatsapp, email)
+        ? renderSocialIcons(store.user?.social_links, whatsapp, email, discord)
         : store.user?.social_links.map((link) => (
             <div
               key={`${link.username}-${link.platform}`}

@@ -22,6 +22,8 @@ type DB interface {
 	UpdateEmail(ctx context.Context, params db.UpdateEmailParams) (db.ProfileEmail, error)
 	CreateWhatsapp(ctx context.Context, params db.CreateWhatsappParams) (db.ProfileWhatsapp, error)
 	CreateEmail(ctx context.Context, params db.CreateEmailParams) (db.ProfileEmail, error)
+	CreateDiscord(ctx context.Context, params db.CreateDiscordParams) (db.ProfileDiscord, error)
+	UpdateDiscord(ctx context.Context, params db.UpdateDiscordParams) (db.ProfileDiscord, error)
 }
 
 func (s *Profile) UpdateServiceFee(ctx context.Context, id string, productType string, feeTaker string) error {
@@ -153,6 +155,53 @@ func (s *Profile) UpdateEmail(ctx context.Context, userID string, ID string, ema
 			_, err = s.db.CreateEmail(ctx, db.CreateEmailParams{
 				UserID:   userID,
 				Email:    email,
+				IsActive: isActive,
+			})
+			if err != nil {
+				*sl = *sl.With("error", err)
+				return err
+			}
+			return nil
+		}
+		*sl = *sl.With("error", err)
+		return err
+	}
+
+	return nil
+}
+
+func (s *Profile) UpdateDiscord(ctx context.Context, userID string, ID string, url string, isActive bool) error {
+
+	sl := s.logger.With("userID", userID, "ID", ID, "url", url, "isActive", isActive)
+
+	defer sl.Info("update discord")
+
+	if ID == "" {
+		// create discord
+		_, err := s.db.CreateDiscord(ctx, db.CreateDiscordParams{
+			UserID:   userID,
+			Url:      url,
+			IsActive: isActive,
+		})
+		if err != nil {
+			*sl = *sl.With("error", err)
+			return err
+		}
+		return nil
+	}
+
+	// update discord in the database.
+	_, err := s.db.UpdateDiscord(ctx, db.UpdateDiscordParams{
+		ID:       dbtype.New(ID).UUID(),
+		Url:      url,
+		IsActive: isActive,
+	})
+	if err != nil {
+		if err == dbtype.ErrNoRows {
+			// create discord
+			_, err = s.db.CreateDiscord(ctx, db.CreateDiscordParams{
+				UserID:   userID,
+				Url:      url,
 				IsActive: isActive,
 			})
 			if err != nil {

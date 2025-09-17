@@ -10,6 +10,7 @@ export const Footer = () => {
   const user = store?.user || null
   const whatsapp = user?.whatsapps[0] || null
   const email = user?.emails[0] || null
+  const discord = user?.discords[0] || null
 
   const firstName = useMemo(() => {
     return store?.user.fullName?.split(' ')[0] || ''
@@ -44,6 +45,8 @@ export const Footer = () => {
         return 'Other Website'
       case 'whatsapp':
         return 'WhatsApp'
+      case 'discord':
+        return 'Discord'
       case 'email':
         return 'Email'
       default:
@@ -102,6 +105,21 @@ export const Footer = () => {
               >
                 <p className="text-base text-white font-semibold">
                   {renderSocialName('email')}
+                </p>
+                <ArrowRightIcon className="w-4 h-4 text-white/70" />
+              </Button>
+            </a>
+          </div>
+        )}
+        {discord && (
+          <div key={'discord'} className={discord ? '' : 'hidden'}>
+            <a href={`${discord.url}`} target="_blank" rel="noreferrer">
+              <Button
+                className="bg-[#333] rounded-lg flex items-center justify-between w-full !px-3"
+                size="xl"
+              >
+                <p className="text-base text-white font-semibold">
+                  {renderSocialName('discord')}
                 </p>
                 <ArrowRightIcon className="w-4 h-4 text-white/70" />
               </Button>

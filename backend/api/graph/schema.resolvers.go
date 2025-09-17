@@ -147,7 +147,7 @@ func (r *mutationResolver) DeleteProduct(ctx context.Context, id string) (bool, 
 }
 
 // UpdateStore is the resolver for the updateStore field.
-func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs, whatsapp *model.SocialLinkWhatsappInput, email *model.SocialLinkEmailInput) (bool, error) {
+func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug string, name string, description *string, isActive *bool, imageURL *string, socials *model.SocialLinkInputs, whatsapp *model.SocialLinkWhatsappInput, email *model.SocialLinkEmailInput, discord *model.SocialLinkDiscordInput) (bool, error) {
 	// check if store exists
 	store, err := r.store.GetStoreByID(ctx, storeID)
 	if err != nil {
@@ -180,6 +180,14 @@ func (r *mutationResolver) UpdateStore(ctx context.Context, storeID string, slug
 	// update email
 	if email != nil {
 		err = r.profile.UpdateEmail(ctx, u.UserID, email.ID, email.Email, email.IsActive)
+		if err != nil {
+			return false, err
+		}
+	}
+
+	// update discord
+	if discord != nil {
+		err = r.profile.UpdateDiscord(ctx, u.UserID, discord.ID, discord.URL, discord.IsActive)
 		if err != nil {
 			return false, err
 		}
@@ -271,6 +279,14 @@ func (r *mutationResolver) UpdateStoreProfile(ctx context.Context, input model.U
 	// update email
 	if input.Email != nil {
 		err = r.profile.UpdateEmail(ctx, u.UserID, input.Email.ID, input.Email.Email, input.Email.IsActive)
+		if err != nil {
+			return false, err
+		}
+	}
+
+	// update discord
+	if input.Discord != nil {
+		err = r.profile.UpdateDiscord(ctx, u.UserID, input.Discord.ID, input.Discord.URL, input.Discord.IsActive)
 		if err != nil {
 			return false, err
 		}

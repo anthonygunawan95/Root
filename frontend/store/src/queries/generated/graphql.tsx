@@ -430,6 +430,7 @@ export type MutationUpdateQuestionPublicityArgs = {
 
 export type MutationUpdateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
+  discord?: InputMaybe<SocialLinkDiscordInput>;
   email?: InputMaybe<SocialLinkEmailInput>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
@@ -687,6 +688,12 @@ export type ServiceFeeInput = {
   productType: ProductType;
 };
 
+export type SocialLinkDiscordInput = {
+  id: Scalars['ID']['input'];
+  isActive: Scalars['Boolean']['input'];
+  url: Scalars['String']['input'];
+};
+
 export type SocialLinkEmailInput = {
   email: Scalars['String']['input'];
   id: Scalars['ID']['input'];
@@ -845,6 +852,7 @@ export type UpdateStoreProfileInput = {
   avatarURL?: InputMaybe<Scalars['String']['input']>;
   categories?: InputMaybe<Array<Scalars['String']['input']>>;
   description?: InputMaybe<Scalars['String']['input']>;
+  discord?: InputMaybe<SocialLinkDiscordInput>;
   email?: InputMaybe<SocialLinkEmailInput>;
   serviceFees?: InputMaybe<Array<InputMaybe<ServiceFeeInput>>>;
   slug: Scalars['String']['input'];
@@ -8679,6 +8687,10 @@ export type Mutation_Root = {
   delete_payments_withdrawals?: Maybe<Payments_Withdrawals_Mutation_Response>;
   /** delete single row from the table: "payments.withdrawals" */
   delete_payments_withdrawals_by_pk?: Maybe<Payments_Withdrawals>;
+  /** delete data from the table: "profile.discord" */
+  delete_profile_discord?: Maybe<Profile_Discord_Mutation_Response>;
+  /** delete single row from the table: "profile.discord" */
+  delete_profile_discord_by_pk?: Maybe<Profile_Discord>;
   /** delete data from the table: "profile.email" */
   delete_profile_email?: Maybe<Profile_Email_Mutation_Response>;
   /** delete single row from the table: "profile.email" */
@@ -8859,6 +8871,10 @@ export type Mutation_Root = {
   insert_payments_withdrawals?: Maybe<Payments_Withdrawals_Mutation_Response>;
   /** insert a single row into the table: "payments.withdrawals" */
   insert_payments_withdrawals_one?: Maybe<Payments_Withdrawals>;
+  /** insert data into the table: "profile.discord" */
+  insert_profile_discord?: Maybe<Profile_Discord_Mutation_Response>;
+  /** insert a single row into the table: "profile.discord" */
+  insert_profile_discord_one?: Maybe<Profile_Discord>;
   /** insert data into the table: "profile.email" */
   insert_profile_email?: Maybe<Profile_Email_Mutation_Response>;
   /** insert a single row into the table: "profile.email" */
@@ -9108,6 +9124,12 @@ export type Mutation_Root = {
   update_payments_withdrawals_by_pk?: Maybe<Payments_Withdrawals>;
   /** update multiples rows of table: "payments.withdrawals" */
   update_payments_withdrawals_many?: Maybe<Array<Maybe<Payments_Withdrawals_Mutation_Response>>>;
+  /** update data of the table: "profile.discord" */
+  update_profile_discord?: Maybe<Profile_Discord_Mutation_Response>;
+  /** update single row of the table: "profile.discord" */
+  update_profile_discord_by_pk?: Maybe<Profile_Discord>;
+  /** update multiples rows of table: "profile.discord" */
+  update_profile_discord_many?: Maybe<Array<Maybe<Profile_Discord_Mutation_Response>>>;
   /** update data of the table: "profile.email" */
   update_profile_email?: Maybe<Profile_Email_Mutation_Response>;
   /** update single row of the table: "profile.email" */
@@ -9643,6 +9665,18 @@ export type Mutation_RootDelete_Payments_WithdrawalsArgs = {
 
 /** mutation root */
 export type Mutation_RootDelete_Payments_Withdrawals_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Profile_DiscordArgs = {
+  where: Profile_Discord_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Profile_Discord_By_PkArgs = {
   ID: Scalars['uuid']['input'];
 };
 
@@ -10244,6 +10278,20 @@ export type Mutation_RootInsert_Payments_Withdrawals_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_Profile_DiscordArgs = {
+  objects: Array<Profile_Discord_Insert_Input>;
+  on_conflict?: InputMaybe<Profile_Discord_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Profile_Discord_OneArgs = {
+  object: Profile_Discord_Insert_Input;
+  on_conflict?: InputMaybe<Profile_Discord_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_Profile_EmailArgs = {
   objects: Array<Profile_Email_Insert_Input>;
   on_conflict?: InputMaybe<Profile_Email_On_Conflict>;
@@ -10572,6 +10620,7 @@ export type Mutation_RootUpdateQuestionPublicityArgs = {
 /** mutation root */
 export type Mutation_RootUpdateStoreArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
+  discord?: InputMaybe<SocialLinkDiscordInput>;
   email?: InputMaybe<SocialLinkEmailInput>;
   imageURL?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
@@ -11209,6 +11258,26 @@ export type Mutation_RootUpdate_Payments_Withdrawals_ManyArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdate_Profile_DiscordArgs = {
+  _set?: InputMaybe<Profile_Discord_Set_Input>;
+  where: Profile_Discord_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Profile_Discord_By_PkArgs = {
+  _set?: InputMaybe<Profile_Discord_Set_Input>;
+  pk_columns: Profile_Discord_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Profile_Discord_ManyArgs = {
+  updates: Array<Profile_Discord_Updates>;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdate_Profile_EmailArgs = {
   _set?: InputMaybe<Profile_Email_Set_Input>;
   where: Profile_Email_Bool_Exp;
@@ -11623,6 +11692,10 @@ export type Oauth_Users = {
   __typename?: 'oauth_users';
   ID: Scalars['String']['output'];
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  /** An array relationship */
+  discords: Array<Profile_Discord>;
+  /** An aggregate relationship */
+  discords_aggregate: Profile_Discord_Aggregate;
   email: Scalars['String']['output'];
   /** An array relationship */
   emails: Array<Profile_Email>;
@@ -11654,6 +11727,26 @@ export type Oauth_Users = {
   whatsapps: Array<Profile_Whatsapp>;
   /** An aggregate relationship */
   whatsapps_aggregate: Profile_Whatsapp_Aggregate;
+};
+
+
+/** columns and relationships of "oauth.users" */
+export type Oauth_UsersDiscordsArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Discord_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Discord_Order_By>>;
+  where?: InputMaybe<Profile_Discord_Bool_Exp>;
+};
+
+
+/** columns and relationships of "oauth.users" */
+export type Oauth_UsersDiscords_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Discord_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Discord_Order_By>>;
+  where?: InputMaybe<Profile_Discord_Bool_Exp>;
 };
 
 
@@ -11805,6 +11898,8 @@ export type Oauth_Users_Bool_Exp = {
   _not?: InputMaybe<Oauth_Users_Bool_Exp>;
   _or?: InputMaybe<Array<Oauth_Users_Bool_Exp>>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  discords?: InputMaybe<Profile_Discord_Bool_Exp>;
+  discords_aggregate?: InputMaybe<Profile_Discord_Aggregate_Bool_Exp>;
   email?: InputMaybe<String_Comparison_Exp>;
   emails?: InputMaybe<Profile_Email_Bool_Exp>;
   emails_aggregate?: InputMaybe<Profile_Email_Aggregate_Bool_Exp>;
@@ -11837,6 +11932,7 @@ export enum Oauth_Users_Constraint {
 export type Oauth_Users_Insert_Input = {
   ID?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  discords?: InputMaybe<Profile_Discord_Arr_Rel_Insert_Input>;
   email?: InputMaybe<Scalars['String']['input']>;
   emails?: InputMaybe<Profile_Email_Arr_Rel_Insert_Input>;
   fullName?: InputMaybe<Scalars['String']['input']>;
@@ -11902,6 +11998,7 @@ export type Oauth_Users_On_Conflict = {
 export type Oauth_Users_Order_By = {
   ID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
+  discords_aggregate?: InputMaybe<Profile_Discord_Aggregate_Order_By>;
   email?: InputMaybe<Order_By>;
   emails_aggregate?: InputMaybe<Profile_Email_Aggregate_Order_By>;
   fullName?: InputMaybe<Order_By>;
@@ -13142,6 +13239,290 @@ export type Product_Type_Comparison_Exp = {
   _lte?: InputMaybe<Scalars['product_type']['input']>;
   _neq?: InputMaybe<Scalars['product_type']['input']>;
   _nin?: InputMaybe<Array<Scalars['product_type']['input']>>;
+};
+
+/** columns and relationships of "profile.discord" */
+export type Profile_Discord = {
+  __typename?: 'profile_discord';
+  ID: Scalars['uuid']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  isActive: Scalars['Boolean']['output'];
+  isVerified: Scalars['Boolean']['output'];
+  label?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['timestamptz']['output'];
+  url: Scalars['String']['output'];
+  /** An object relationship */
+  user: Oauth_Users;
+  userID: Scalars['String']['output'];
+};
+
+/** aggregated selection of "profile.discord" */
+export type Profile_Discord_Aggregate = {
+  __typename?: 'profile_discord_aggregate';
+  aggregate?: Maybe<Profile_Discord_Aggregate_Fields>;
+  nodes: Array<Profile_Discord>;
+};
+
+export type Profile_Discord_Aggregate_Bool_Exp = {
+  bool_and?: InputMaybe<Profile_Discord_Aggregate_Bool_Exp_Bool_And>;
+  bool_or?: InputMaybe<Profile_Discord_Aggregate_Bool_Exp_Bool_Or>;
+  count?: InputMaybe<Profile_Discord_Aggregate_Bool_Exp_Count>;
+};
+
+export type Profile_Discord_Aggregate_Bool_Exp_Bool_And = {
+  arguments: Profile_Discord_Select_Column_Profile_Discord_Aggregate_Bool_Exp_Bool_And_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Profile_Discord_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Profile_Discord_Aggregate_Bool_Exp_Bool_Or = {
+  arguments: Profile_Discord_Select_Column_Profile_Discord_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Profile_Discord_Bool_Exp>;
+  predicate: Boolean_Comparison_Exp;
+};
+
+export type Profile_Discord_Aggregate_Bool_Exp_Count = {
+  arguments?: InputMaybe<Array<Profile_Discord_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+  filter?: InputMaybe<Profile_Discord_Bool_Exp>;
+  predicate: Int_Comparison_Exp;
+};
+
+/** aggregate fields of "profile.discord" */
+export type Profile_Discord_Aggregate_Fields = {
+  __typename?: 'profile_discord_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Profile_Discord_Max_Fields>;
+  min?: Maybe<Profile_Discord_Min_Fields>;
+};
+
+
+/** aggregate fields of "profile.discord" */
+export type Profile_Discord_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Profile_Discord_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** order by aggregate values of table "profile.discord" */
+export type Profile_Discord_Aggregate_Order_By = {
+  count?: InputMaybe<Order_By>;
+  max?: InputMaybe<Profile_Discord_Max_Order_By>;
+  min?: InputMaybe<Profile_Discord_Min_Order_By>;
+};
+
+/** input type for inserting array relation for remote table "profile.discord" */
+export type Profile_Discord_Arr_Rel_Insert_Input = {
+  data: Array<Profile_Discord_Insert_Input>;
+  /** upsert condition */
+  on_conflict?: InputMaybe<Profile_Discord_On_Conflict>;
+};
+
+/** Boolean expression to filter rows from the table "profile.discord". All fields are combined with a logical 'AND'. */
+export type Profile_Discord_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Profile_Discord_Bool_Exp>>;
+  _not?: InputMaybe<Profile_Discord_Bool_Exp>;
+  _or?: InputMaybe<Array<Profile_Discord_Bool_Exp>>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  isActive?: InputMaybe<Boolean_Comparison_Exp>;
+  isVerified?: InputMaybe<Boolean_Comparison_Exp>;
+  label?: InputMaybe<String_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  url?: InputMaybe<String_Comparison_Exp>;
+  user?: InputMaybe<Oauth_Users_Bool_Exp>;
+  userID?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "profile.discord" */
+export enum Profile_Discord_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  DiscordPkey = 'discord_pkey'
+}
+
+/** input type for inserting data into table "profile.discord" */
+export type Profile_Discord_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  user?: InputMaybe<Oauth_Users_Obj_Rel_Insert_Input>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Profile_Discord_Max_Fields = {
+  __typename?: 'profile_discord_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  label?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by max() on columns of table "profile.discord" */
+export type Profile_Discord_Max_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  label?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** aggregate min on columns */
+export type Profile_Discord_Min_Fields = {
+  __typename?: 'profile_discord_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  label?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** order by min() on columns of table "profile.discord" */
+export type Profile_Discord_Min_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  label?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** response of any mutation on the table "profile.discord" */
+export type Profile_Discord_Mutation_Response = {
+  __typename?: 'profile_discord_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Profile_Discord>;
+};
+
+/** on_conflict condition type for table "profile.discord" */
+export type Profile_Discord_On_Conflict = {
+  constraint: Profile_Discord_Constraint;
+  update_columns?: Array<Profile_Discord_Update_Column>;
+  where?: InputMaybe<Profile_Discord_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "profile.discord". */
+export type Profile_Discord_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  isActive?: InputMaybe<Order_By>;
+  isVerified?: InputMaybe<Order_By>;
+  label?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  url?: InputMaybe<Order_By>;
+  user?: InputMaybe<Oauth_Users_Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: profile.discord */
+export type Profile_Discord_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "profile.discord" */
+export enum Profile_Discord_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  IsActive = 'isActive',
+  /** column name */
+  IsVerified = 'isVerified',
+  /** column name */
+  Label = 'label',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  UserId = 'userID'
+}
+
+/** select "profile_discord_aggregate_bool_exp_bool_and_arguments_columns" columns of table "profile.discord" */
+export enum Profile_Discord_Select_Column_Profile_Discord_Aggregate_Bool_Exp_Bool_And_Arguments_Columns {
+  /** column name */
+  IsActive = 'isActive',
+  /** column name */
+  IsVerified = 'isVerified'
+}
+
+/** select "profile_discord_aggregate_bool_exp_bool_or_arguments_columns" columns of table "profile.discord" */
+export enum Profile_Discord_Select_Column_Profile_Discord_Aggregate_Bool_Exp_Bool_Or_Arguments_Columns {
+  /** column name */
+  IsActive = 'isActive',
+  /** column name */
+  IsVerified = 'isVerified'
+}
+
+/** input type for updating data in table "profile.discord" */
+export type Profile_Discord_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "profile_discord" */
+export type Profile_Discord_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Profile_Discord_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Profile_Discord_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  isVerified?: InputMaybe<Scalars['Boolean']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "profile.discord" */
+export enum Profile_Discord_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  IsActive = 'isActive',
+  /** column name */
+  IsVerified = 'isVerified',
+  /** column name */
+  Label = 'label',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  Url = 'url',
+  /** column name */
+  UserId = 'userID'
+}
+
+export type Profile_Discord_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Profile_Discord_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Profile_Discord_Bool_Exp;
 };
 
 /** columns and relationships of "profile.email" */
@@ -15486,6 +15867,12 @@ export type Query_Root = {
   product: Product;
   productViews: Array<ProductView>;
   products: Array<Product>;
+  /** fetch data from the table: "profile.discord" */
+  profile_discord: Array<Profile_Discord>;
+  /** fetch aggregated fields from the table: "profile.discord" */
+  profile_discord_aggregate: Profile_Discord_Aggregate;
+  /** fetch data from the table: "profile.discord" using primary key columns */
+  profile_discord_by_pk?: Maybe<Profile_Discord>;
   /** fetch data from the table: "profile.email" */
   profile_email: Array<Profile_Email>;
   /** fetch aggregated fields from the table: "profile.email" */
@@ -16271,6 +16658,29 @@ export type Query_RootProductViewsArgs = {
 
 export type Query_RootProductsArgs = {
   slug: Scalars['String']['input'];
+};
+
+
+export type Query_RootProfile_DiscordArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Discord_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Discord_Order_By>>;
+  where?: InputMaybe<Profile_Discord_Bool_Exp>;
+};
+
+
+export type Query_RootProfile_Discord_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Discord_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Discord_Order_By>>;
+  where?: InputMaybe<Profile_Discord_Bool_Exp>;
+};
+
+
+export type Query_RootProfile_Discord_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
 };
 
 
@@ -19948,6 +20358,14 @@ export type Subscription_Root = {
   payments_withdrawals_by_pk?: Maybe<Payments_Withdrawals>;
   /** fetch data from the table in a streaming manner: "payments.withdrawals" */
   payments_withdrawals_stream: Array<Payments_Withdrawals>;
+  /** fetch data from the table: "profile.discord" */
+  profile_discord: Array<Profile_Discord>;
+  /** fetch aggregated fields from the table: "profile.discord" */
+  profile_discord_aggregate: Profile_Discord_Aggregate;
+  /** fetch data from the table: "profile.discord" using primary key columns */
+  profile_discord_by_pk?: Maybe<Profile_Discord>;
+  /** fetch data from the table in a streaming manner: "profile.discord" */
+  profile_discord_stream: Array<Profile_Discord>;
   /** fetch data from the table: "profile.email" */
   profile_email: Array<Profile_Email>;
   /** fetch aggregated fields from the table: "profile.email" */
@@ -20906,6 +21324,36 @@ export type Subscription_RootPayments_Withdrawals_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Payments_Withdrawals_Stream_Cursor_Input>>;
   where?: InputMaybe<Payments_Withdrawals_Bool_Exp>;
+};
+
+
+export type Subscription_RootProfile_DiscordArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Discord_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Discord_Order_By>>;
+  where?: InputMaybe<Profile_Discord_Bool_Exp>;
+};
+
+
+export type Subscription_RootProfile_Discord_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Profile_Discord_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Profile_Discord_Order_By>>;
+  where?: InputMaybe<Profile_Discord_Bool_Exp>;
+};
+
+
+export type Subscription_RootProfile_Discord_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootProfile_Discord_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Profile_Discord_Stream_Cursor_Input>>;
+  where?: InputMaybe<Profile_Discord_Bool_Exp>;
 };
 
 
@@ -22005,7 +22453,7 @@ export type StoreDetailsQueryVariables = Exact<{
 }>;
 
 
-export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, themeID: number, isActive: boolean, description?: string | null, tagline?: string | null, products: Array<{ __typename?: 'store_products', shortDescription?: string | null, description?: any | null, imageURLs: any, status: any, name: string, price?: any | null, ctaText?: string | null, ctaEnabled: boolean, index: number, type?: any | null, ID: any, discount?: any | null, updatedAt?: any | null, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, timezone?: string | null, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, productID: any, title: string, updatedAt: any, contributions: Array<{ __typename?: 'fundraising_contributions', amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', stock?: number | null }>, detail?: { __typename?: 'link_details', url: string } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }>, emails: Array<{ __typename?: 'profile_email', email: string, isActive: boolean, label?: string | null }>, whatsapps: Array<{ __typename?: 'profile_whatsapp', label?: string | null, isActive: boolean, number: string, countryCode: string }> } }> };
+export type StoreDetailsQuery = { __typename?: 'query_root', store_stores: Array<{ __typename?: 'store_stores', name: string, themeID: number, isActive: boolean, description?: string | null, tagline?: string | null, products: Array<{ __typename?: 'store_products', shortDescription?: string | null, description?: any | null, imageURLs: any, status: any, name: string, price?: any | null, ctaText?: string | null, ctaEnabled: boolean, index: number, type?: any | null, ID: any, discount?: any | null, updatedAt?: any | null, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, timezone?: string | null, slotDuration: number } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, productID: any, title: string, updatedAt: any, contributions: Array<{ __typename?: 'fundraising_contributions', amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', stock?: number | null }>, detail?: { __typename?: 'link_details', url: string } | null }>, user: { __typename?: 'oauth_users', fullName: string, email: string, user_profile?: { __typename?: 'profile_user_profiles', avatarURL?: string | null, bannerURL?: string | null, bio?: string | null, website?: string | null } | null, social_links: Array<{ __typename?: 'profile_social_links', isVerified: boolean, platform: string, url: string, username: string, isActive: boolean }>, emails: Array<{ __typename?: 'profile_email', email: string, isActive: boolean, label?: string | null }>, whatsapps: Array<{ __typename?: 'profile_whatsapp', label?: string | null, isActive: boolean, number: string, countryCode: string }>, discords: Array<{ __typename?: 'profile_discord', isActive: boolean, label?: string | null, url: string }> } }> };
 
 export const FundraisingContributionFragmentDoc = gql`
     fragment FundraisingContribution on FundraisingContribution {
@@ -22419,6 +22867,11 @@ export const StoreDetailsDocument = gql`
         isActive
         number
         countryCode
+      }
+      discords {
+        isActive
+        label
+        url
       }
     }
   }

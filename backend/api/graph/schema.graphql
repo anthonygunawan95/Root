@@ -71,6 +71,7 @@ type Mutation {
     socials: SocialLinkInputs
     whatsapp: SocialLinkWhatsappInput
     email: SocialLinkEmailInput
+    discord: SocialLinkDiscordInput
   ): Boolean!
   updateStoreProfile(input: UpdateStoreProfileInput!): Boolean!
   updateTheme(storeID: String!, themeID: String!): Boolean!
@@ -387,6 +388,7 @@ input UpdateStoreProfileInput {
   avatarURL: String
   whatsapp: SocialLinkWhatsappInput
   email: SocialLinkEmailInput
+  discord: SocialLinkDiscordInput
 }
 
 input CreateCampaignUpdateInput {
@@ -500,6 +502,12 @@ input SocialLinkWhatsappInput {
 input SocialLinkEmailInput {
   id: ID!
   email: String!
+  isActive: Boolean!
+}
+
+input SocialLinkDiscordInput {
+  id: ID!
+  url: String!
   isActive: Boolean!
 }
 

@@ -32,6 +32,11 @@ export default function SocialLinkForm({ form, store }: Props) {
     email: '',
     isActive: false,
   }
+  const discord = form.watch('discord') || {
+    id: '',
+    url: '',
+    isActive: false,
+  }
   const [copiedPlatform, setCopiedPlatform] = useState<string | null>(null)
   const [focusedPlatform, setFocusedPlatform] = useState<string | null>(null)
 
@@ -56,6 +61,11 @@ export default function SocialLinkForm({ form, store }: Props) {
 
     if (platform === 'email') {
       form.setValue('email', { ...email, [field]: value })
+      return
+    }
+
+    if (platform === 'discord') {
+      form.setValue('discord', { ...discord, [field]: value })
       return
     }
 
@@ -111,6 +121,11 @@ export default function SocialLinkForm({ form, store }: Props) {
       email: '',
       isActive: false,
     } // TODO: only allow 1 email for now
+    const defaultDiscord = store.user.discords[0] || {
+      ID: '',
+      url: '',
+      isActive: false,
+    } // TODO: only allow 1 discord for now
 
     form.setValue('whatsapp', {
       id: defaultWhatsapp?.ID || '',
@@ -122,9 +137,19 @@ export default function SocialLinkForm({ form, store }: Props) {
       email: defaultEmail?.email || '',
       isActive: defaultEmail?.isActive || false,
     })
+    form.setValue('discord', {
+      id: defaultDiscord?.ID || '',
+      url: defaultDiscord?.url || '',
+      isActive: defaultDiscord?.isActive || false,
+    })
 
     form.setValue('socials', defaultSocials)
-  }, [store?.user?.social_links, store?.user?.whatsapps, store?.user?.emails])
+  }, [
+    store?.user?.social_links,
+    store?.user?.whatsapps,
+    store?.user?.emails,
+    store?.user?.discords,
+  ])
 
   return (
     <div className="self-stretch p-6 bg-white rounded-3xl outline outline-1 outline-offset-[-1px] outline-gray-200 inline-flex flex-col justify-start items-start gap-6 overflow-hidden">
@@ -339,6 +364,69 @@ export default function SocialLinkForm({ form, store }: Props) {
               </div>
             )
           })}
+          <div className="flex flex-col gap-1" key="discord">
+            <div className="flex flex-row items-center gap-4">
+              <TooltipProvider delayDuration={0}>
+                <Tooltip open={focusedPlatform === 'discord'}>
+                  <TooltipTrigger asChild>
+                    <div className="w-full">
+                      <Input
+                        width="full"
+                        className={classNames(
+                          'rounded-xl !text-base',
+                          form.formState.errors?.['discord']?.url
+                            ? 'border-red-500'
+                            : '',
+                          discord.isActive && 'cursor-pointer hover:bg-gray-50'
+                        )}
+                        inputSize="xl"
+                        value={discord.url || ''}
+                        placeholder={'https://discord.gg/your-discord-server'}
+                        onChange={(e) =>
+                          handleInputChange('discord', 'url', e.target.value)
+                        }
+                        disabled={!discord.isActive}
+                        prefixClassName="!text-base text-zinc-800"
+                        prefixIcon={
+                          <img
+                            src={`/social-icons/discord.svg`}
+                            className="w-6 h-6"
+                          />
+                        }
+                        onClick={() =>
+                          whatsapp.isActive &&
+                          handleCopyToClipboard('discord', discord.url || '')
+                        }
+                        onFocus={() =>
+                          discord.isActive && handleFocus('discord')
+                        }
+                      />
+                    </div>
+                  </TooltipTrigger>
+                  {discord.isActive && discord.url && (
+                    <TooltipContent>
+                      <p>
+                        {copiedPlatform === 'discord'
+                          ? 'Copied!'
+                          : 'Click to copy'}
+                      </p>
+                    </TooltipContent>
+                  )}
+                </Tooltip>
+              </TooltipProvider>
+              <Switch
+                checked={discord.isActive}
+                onCheckedChange={(checked) =>
+                  handleInputChange('discord', 'isActive', checked)
+                }
+              />
+            </div>
+            {form.formState.errors?.['discord']?.url && (
+              <p className="text-red-500 text-sm">
+                {form.formState.errors?.discord?.url.message}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>

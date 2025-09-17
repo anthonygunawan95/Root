@@ -1,0 +1,2 @@
+CREATE TABLE "profile"."discord" ("ID" uuid NOT NULL DEFAULT gen_random_uuid(), "userID" varchar NOT NULL, "url" text NOT NULL, "isVerified" boolean NOT NULL, "isActive" boolean NOT NULL, "label" varchar, "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now(), PRIMARY KEY ("ID") , FOREIGN KEY ("userID") REFERENCES "oauth"."users"("ID") ON UPDATE restrict ON DELETE restrict, UNIQUE ("ID"));
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
