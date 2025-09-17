@@ -83,7 +83,10 @@ export const renderSocialIcons = (
 
     console.log('socialIcons', socialIcons)
 
-    if ([activeWhatsapp, activeEmail, ...activeSocialLinks].length > 2) {
+    if (
+      [activeWhatsapp, activeEmail, activeDiscord, ...activeSocialLinks]
+        .length > 2
+    ) {
       socialIcons.push(<SocialIcon platform={'more'} />)
     }
 
