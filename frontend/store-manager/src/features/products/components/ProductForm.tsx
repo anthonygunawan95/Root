@@ -117,7 +117,8 @@ export default function ProductForm({ form, formType }: Props) {
 
                   {(type === ProductType.Content ||
                     type === ProductType.Fundraising ||
-                    type === ProductType.Qa) && (
+                    type === ProductType.Qa ||
+                    type === ProductType.Link) && (
                     // <RichTextFormField
                     //   name="description"
                     //   label={selectedProductType.generalInfo.descriptionLabel}
@@ -137,10 +138,6 @@ export default function ProductForm({ form, formType }: Props) {
                       label={selectedProductType.generalInfo.descriptionLabel}
                       placeholder={
                         selectedProductType.generalInfo.descriptionPlaceholder
-                      }
-                      required={
-                        type === ProductType.Content ||
-                        type === ProductType.Fundraising
                       }
                     />
                   )}

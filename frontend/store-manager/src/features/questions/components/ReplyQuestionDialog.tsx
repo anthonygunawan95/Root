@@ -38,7 +38,6 @@ export default function ReplyQuestionDialog({
         description:
           'Question has been successfully answered and moved to the answered status',
       })
-      setSelectedStatus(QuestionStatus.Answered)
       client.refetchQueries({ include: ['GetQuestions'] })
     },
     onError: (error) => {

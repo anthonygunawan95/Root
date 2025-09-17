@@ -1,4 +1,5 @@
 import { Store_Products } from '@/queries/generated/graphql'
+import { withTimestamp } from '@/utils/function'
 import { Button, classNames } from '@setia/ui'
 
 interface Props {
@@ -15,7 +16,7 @@ const QnASection = ({ qa, avatarURL }: Props) => {
       <div className="flex flex-col gap-4 mt-4 bg-white p-3 rounded-xl md:p-4 border border-[#444444]">
         <div className="flex items-center gap-3">
           <img
-            src={avatarURL}
+            src={withTimestamp(avatarURL)}
             alt={qa.name}
             width={50}
             height={50}

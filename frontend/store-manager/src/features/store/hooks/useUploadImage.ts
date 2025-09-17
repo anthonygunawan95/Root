@@ -92,38 +92,34 @@ export const useUploadImage = () => {
     productID: string
     stock: number | null
   }) => {
-    try {
-      const formData = new FormData()
-      formData.append('file', file)
-      formData.append('productID', productID)
-      if (stock) formData.append('stock', stock.toString())
-      formData.append('userID', userID || '')
+    //error will be handled in useProductForm
 
-      const response = await fetch(`${BACKEND_URL}/api/content/upload`, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-        // The auth header will be added by your API client automatically
-      })
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('productID', productID)
+    if (stock) formData.append('stock', stock.toString())
+    formData.append('userID', userID || '')
 
-      if (!response.ok) {
-        const errorData = await response.json()
-        console.error('Upload failed:', errorData.error)
-        // Optionally show error to user
-        return
-      }
+    const response = await fetch(`${BACKEND_URL}/api/content/upload`, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+      // The auth header will be added by your API client automatically
+    })
 
-      const data = await response.json()
-      console.log('Upload successful:', data.fileUrl)
-      // Optionally update UI with new file URL
-      setLoading(false)
-    } catch (error) {
-      console.error('Upload error:', error)
+    if (!response.ok) {
+      const errorData = await response.json()
+      console.error('Upload failed:', errorData.error)
       // Optionally show error to user
-      setLoading(false)
+      return
     }
+
+    const data = await response.json()
+    console.log('Upload successful:', data.fileUrl)
+    // Optionally update UI with new file URL
+    setLoading(false)
   }
 
   type ProgressEvt = { progress: number }

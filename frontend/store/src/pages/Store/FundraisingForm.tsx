@@ -15,6 +15,7 @@ import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
 import CurrencyField from '@/components/CurrencyField'
 import { renderDescription } from './utils'
+import ImageCarousel from './ImageCarousel'
 
 export const FundraisingForm = () => {
   const { slug } = useParams()
@@ -93,7 +94,13 @@ export const FundraisingForm = () => {
       <div className="relative overflow-y-auto max-h-[calc(90dvh)] w-full">
         {/** header */}
         <div className="py-4 pb-0 flex flex-col gap-1 mb-8">
-          <div className="flex justify-between items-center mb-2 md:mb-3">
+          {/** image  */}
+          <ImageCarousel
+            images={selectedProduct.imageURLs}
+            name={selectedProduct.name}
+          />
+
+          <div className="flex justify-between items-center mb-2 md:mb-3 mt-3">
             <h3 className="font-bold overflow-hidden text-ellipsis whitespace-nowrap">
               {selectedProduct.campaign?.title}
             </h3>

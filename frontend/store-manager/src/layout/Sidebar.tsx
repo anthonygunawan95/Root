@@ -36,6 +36,7 @@ import { useAuth } from '@clerk/clerk-react'
 import { useWhoami } from '@/hooks/auth/useWhoami'
 import { useStore } from '@/features/store/hooks'
 import { useStoreState } from '@/state/useStoreState'
+import { withTimestamp } from '@/utils/function'
 
 const menus = [
   { icon: 'dashboard', label: 'Dashboard', route: ROUTES.HOME },
@@ -127,7 +128,7 @@ export const Sidebar = () => {
           <div className="bg-black rounded-md w-10 h-10 flex items-center justify-center">
             {avatar ? (
               <img
-                src={avatar + '?t=' + Date.now()}
+                src={withTimestamp(avatar)}
                 alt="Profile"
                 className="w-full h-full object-cover rounded-md"
               />

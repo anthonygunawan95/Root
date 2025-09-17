@@ -129,6 +129,9 @@ export default function useProductForm({
     try {
       let response
 
+      // keep what the user asked for, but maybe override during creation
+      const desiredStatus = status
+
       const finalData = {
         name: data.name,
         storeID: data.storeID,
@@ -156,6 +159,18 @@ export default function useProductForm({
         }
       }
 
+      // --- If creating a Content product and publishing, force a 2-step commit ---
+      let needsStatusPatchToActive = false
+      if (
+        data.type === ProductType.Content &&
+        formType === 'create' &&
+        desiredStatus === ProductStatus.Active
+      ) {
+        finalData.status = ProductStatus.Draft
+        needsStatusPatchToActive = true
+      }
+
+      // Create/Update product (no images or file yet)
       if (data.type === ProductType.Calendar) {
         const availabilityData = {
           startDate: data.dateRange.from,
@@ -165,23 +180,21 @@ export default function useProductForm({
           timezone:
             data.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
         }
-        if (formType === 'create') {
-          response = await createCalendarProduct({
-            productInput: finalData,
-            calendarInput: availabilityData,
-          })
-        } else {
-          response = await updateCalendarProduct({
-            productInput: { ...updateProductInput, ID: data.ID as string },
-            calendarInput: {
-              productID: data.ID as string,
-              ...availabilityData,
-            },
-          })
-        }
+        response =
+          formType === 'create'
+            ? await createCalendarProduct({
+                productInput: finalData,
+                calendarInput: availabilityData,
+              })
+            : await updateCalendarProduct({
+                productInput: { ...updateProductInput, ID: data.ID as string },
+                calendarInput: {
+                  productID: data.ID as string,
+                  ...availabilityData,
+                },
+              })
       } else if (data.type === ProductType.Fundraising) {
         let parsedDeadline = data.deadline || null
-
         if (
           formType === 'create' &&
           data.deadline &&
@@ -189,58 +202,45 @@ export default function useProductForm({
         ) {
           parsedDeadline = data.deadline + 'Z'
         }
-
         const fundraisingData = {
           title: data.name,
           goalAmount: parseInt(data.amount),
           deadline: parsedDeadline,
           status:
-            status === ProductStatus.Active
+            desiredStatus === ProductStatus.Active
               ? FundraisingStatus.Live
               : FundraisingStatus.Draft,
         }
-
-        if (formType === 'create') {
-          response = await createFundraisingProduct({
-            productInput: finalData,
-            fundraisingInput: fundraisingData,
-          })
-        } else {
-          response = await updateFundraisingProduct({
-            productInput: { ...updateProductInput, ID: data.ID as string },
-            fundraisingInput: {
-              id: data.campaignId || '',
-              ...fundraisingData,
-            },
-          })
-        }
+        response =
+          formType === 'create'
+            ? await createFundraisingProduct({
+                productInput: finalData,
+                fundraisingInput: fundraisingData,
+              })
+            : await updateFundraisingProduct({
+                productInput: { ...updateProductInput, ID: data.ID as string },
+                fundraisingInput: {
+                  id: data.campaignId || '',
+                  ...fundraisingData,
+                },
+              })
       } else if (data.type === ProductType.Link) {
-        const linkData = {
-          link: data.url as string,
-        }
-        if (formType === 'create') {
-          response = await createLinkProduct({
-            productInput: finalData,
-            linkInput: linkData,
-          })
-        } else {
-          response = await updateLinkProduct({
-            productInput: { ...updateProductInput, ID: data.ID as string },
-            linkInput: {
-              productID: data.ID as string,
-              ...linkData,
-            },
-          })
-        }
+        const linkData = { link: data.url as string }
+        response =
+          formType === 'create'
+            ? await createLinkProduct({
+                productInput: finalData,
+                linkInput: linkData,
+              })
+            : await updateLinkProduct({
+                productInput: { ...updateProductInput, ID: data.ID as string },
+                linkInput: { productID: data.ID as string, ...linkData },
+              })
       } else {
-        if (formType === 'create') {
-          response = await createProduct(finalData)
-        } else {
-          response = await updateProduct({
-            ...finalData,
-            id: data.ID as string,
-          })
-        }
+        response =
+          formType === 'create'
+            ? await createProduct(finalData)
+            : await updateProduct({ ...finalData, id: data.ID as string })
       }
 
       if (!response) {
@@ -251,20 +251,61 @@ export default function useProductForm({
         )
       }
 
-      // ----- Upload any new Files + existing URLs together to preserve FE order -----
-      // We do this AFTER we have productID (keeps your /1.. /5 path pattern)
+      const productID = response.id
+
+      // ---------- CONTENT FIRST: upload the pay-per-view file ----------
+      if (data.type === ProductType.Content) {
+        try {
+          // Only try to upload if a new/actual file value exists
+          // (If you're storing existing URL string in .file on edit, guard here)
+
+          await uploadPayPerViewContentFile({
+            productID,
+            file: data.file || '', // ensure this is a File/blob or properly handled by the hook
+            stock: data.stock === '∞' ? null : parseInt(data.stock || '', 10),
+          })
+        } catch (e) {
+          // COMPENSATION:
+          console.log('error', e, desiredStatus)
+
+          if (formType === 'create') {
+            // For Save & Publish we hard-delete to avoid a broken product
+            // For Save as Draft, it's your call — here we keep draft and let user retry.
+            if (desiredStatus === ProductStatus.Active) {
+              try {
+                await deleteProduct(productID)
+              } catch {}
+              throw new Error(
+                'Upload failed. The product was removed to avoid a broken state.'
+              )
+            } else {
+              // Draft path: keep the draft, let user retry upload later
+              toast({
+                title: 'File upload failed',
+                description:
+                  'Your product is saved as a draft without a file. Please retry uploading.',
+              })
+              // We still return false (so caller can treat as failure)
+              return false
+            }
+          } else {
+            // UPDATE path: keep existing product as-is; do not change status
+            throw new Error(
+              'Uploading the new file failed. Your existing content remains unchanged.'
+            )
+          }
+        }
+      }
+
+      // ---------- Images (run after Content upload so compensation is cheaper) ----------
       if (Array.isArray(data.imageURLs)) {
-        const finalUrls = await uploadImages(data.imageURLs, response.id)
-        // keep local form state in sync (optional)
+        const finalUrls = await uploadImages(data.imageURLs, productID)
         if (finalUrls?.length) form.setValue('imageURLs', finalUrls as any)
       }
 
-      if (data.type === ProductType.Content) {
-        await uploadPayPerViewContentFile({
-          productID: response.id,
-          file: data.file || '',
-          stock: data.stock === '∞' ? null : parseInt(data.stock || '', 10),
-        })
+      // ---------- If we created Content as Draft but user wanted Active, patch now ----------
+      if (needsStatusPatchToActive) {
+        await updateProduct({ id: productID, status: ProductStatus.Active })
       }
 
       onSuccess?.()

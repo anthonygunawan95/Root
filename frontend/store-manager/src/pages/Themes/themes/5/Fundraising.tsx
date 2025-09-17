@@ -17,6 +17,7 @@ import {
 } from '@setia/ui'
 import { ProductStatus, Store_Products } from '@/queries/generated/graphql'
 import { useStore } from '@/features/store/hooks'
+import { withTimestamp } from '@/utils/function'
 
 interface Props {
   fundraisings: Store_Products[]
@@ -73,7 +74,7 @@ const FundraisingItem = ({ fundraising }: { fundraising: Store_Products }) => {
     <div className="bg-[#282828] rounded-2xl overflow-hidden p-4 pt-0 pb-0 relative">
       <div className="relative h-[420px]">
         <img
-          src={fundraising.imageURLs[0] || '/placeholder.svg'}
+          src={withTimestamp(fundraising.imageURLs[0] || '/placeholder.svg')}
           alt={fundraising.name}
           className="absolute inset-0 rounded-2xl h-full w-full object-cover"
         />

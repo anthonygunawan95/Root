@@ -22,6 +22,7 @@ import { BetaProgramBanner } from './/BetaProgramBanner'
 import { News } from './/News'
 import { Links } from './/Links'
 import { useStore } from '@/features/store/hooks'
+import { withTimestamp } from '@/utils/function'
 
 interface Props {
   store: Store_Stores
@@ -82,7 +83,9 @@ export const ThemeFive = () => {
           <section className="relative h-full mb-12">
             <div className="mb-6 h-full flex flex-col items-start justify-start gap-4">
               <img
-                src={user?.user_profile?.avatarURL || '/placeholder.svg'}
+                src={withTimestamp(
+                  user?.user_profile?.avatarURL || '/placeholder.svg'
+                )}
                 alt={user?.fullName}
                 className="w-32 h-32 rounded-full object-cover"
               />

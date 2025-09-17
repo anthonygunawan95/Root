@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { Button, formatDateDDMMYYYY, Progress } from '@setia/ui'
 import { Store_Products } from '@/queries/generated/graphql'
 import { renderDescription } from '../utils'
+import { withTimestamp } from '@/utils/function'
 
 interface Props {
   fundraising: Store_Products
@@ -39,7 +40,7 @@ const Fundraising = ({ fundraising }: Props) => {
 
         <div className="flex justify-center">
           <img
-            src={fundraising.imageURLs[0] || '/placeholder.svg'}
+            src={withTimestamp(fundraising.imageURLs[0] || '/placeholder.svg')}
             alt={fundraising.name}
             className="w-full object-cover rounded-xl max-h-[240px]"
           />

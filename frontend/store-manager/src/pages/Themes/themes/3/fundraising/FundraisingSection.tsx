@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { Button, formatDateDDMMYYYY, Progress } from '@setia/ui'
 import * as motion from 'motion/react-client'
 import { useStore } from '@/features/store/hooks'
+import { withTimestamp } from '@/utils/function'
 
 export const FundraisingSection = () => {
   const { store } = useStore()
@@ -30,7 +31,7 @@ export const FundraisingSection = () => {
       </div>
       <div className="flex gap-4 mb-6">
         <img
-          src={fundraising.imageURLs[0] || '/placeholder.svg'}
+          src={withTimestamp(fundraising.imageURLs[0] || '/placeholder.svg')}
           alt={fundraising.name}
           className="rounded-2xl w-24 aspect-square object-cover"
         />

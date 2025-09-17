@@ -16,6 +16,7 @@ import { Tagline } from './ThemeTwo/Tagline'
 import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 import { smoothScrollToElement } from '@setia/ui'
 import { renderSocialIcons } from './utils'
+import { withTimestamp } from '@/utils/function'
 
 interface Props {
   store: Store_Stores
@@ -72,10 +73,9 @@ export const ThemeTwo = ({
           <section className="relative h-full">
             <div className="mx-auto max-w-md mb-6 h-full">
               <img
-                src={
-                  user?.user_profiles[0]?.avatarURL + '?t=' + Date.now() ||
-                  '/placeholder.svg'
-                }
+                src={withTimestamp(
+                  user?.user_profiles[0]?.avatarURL || '/placeholder.svg'
+                )}
                 alt={user?.fullName}
                 className="w-full h-[620px] object-cover"
               />
@@ -114,7 +114,9 @@ export const ThemeTwo = ({
                 <div className="flex flex-col bg-white p-2 rounded-lg border border-[#444444] overflow-hidden cursor-pointer w-full">
                   <div className="flex">
                     <img
-                      src={product.imageURLs[0] || '/placeholder.svg'}
+                      src={withTimestamp(
+                        product.imageURLs[0] || '/placeholder.svg'
+                      )}
                       alt="Weight loss program"
                       className="w-24 h-24 object-cover rounded-lg mt-0.5"
                     />

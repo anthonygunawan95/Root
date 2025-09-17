@@ -1,4 +1,5 @@
 import { Store_Products } from '@/queries/generated/graphql'
+import { withTimestamp } from '@/utils/function'
 import { Button } from '@setia/ui'
 
 interface Props {
@@ -33,7 +34,7 @@ const QnASection = ({ qa, avatarURL }: Props) => {
             <div className="relative w-12 h-12 overflow-hidden rounded-full">
               <img
                 src={
-                  (qa.imageURLs && qa.imageURLs[0]) ||
+                  (qa.imageURLs && withTimestamp(qa.imageURLs[0])) ||
                   avatarURL ||
                   '/placeholder.svg'
                 }

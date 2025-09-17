@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import useProfileForm from '../hooks/useProfileForm'
 import { useStore } from '@/features/store/hooks'
+import { withTimestamp } from '@/utils/function'
 
 type Props = {
   form: ReturnType<typeof useProfileForm>['form']
@@ -61,7 +62,7 @@ export default function AvatarForm({ form, store }: Props) {
                     src={
                       value instanceof File
                         ? URL.createObjectURL(value)
-                        : value + '?t=' + Date.now()
+                        : withTimestamp(value)
                     }
                     alt="Preview"
                     className="object-cover rounded-xl w-full aspect-square"

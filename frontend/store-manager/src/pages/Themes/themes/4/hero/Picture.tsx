@@ -1,4 +1,5 @@
 import { useStore } from '@/features/store/hooks'
+import { withTimestamp } from '@/utils/function'
 
 export const Picture = () => {
   const { store } = useStore()
@@ -8,7 +9,7 @@ export const Picture = () => {
   return (
     <div className="w-full flex items-center justify-center px-6">
       <img
-        src={store?.user?.user_profile?.avatarURL}
+        src={withTimestamp(store?.user?.user_profile?.avatarURL)}
         alt="store"
         className="rounded-3xl w-full h-full object-cover aspect-[1.333]"
       />

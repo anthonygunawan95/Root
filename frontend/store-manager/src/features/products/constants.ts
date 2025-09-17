@@ -292,28 +292,6 @@ export const productFormSchema = z
       })
     }
 
-    if (
-      data.type === ProductType.Content ||
-      data.type === ProductType.Fundraising
-    ) {
-      const hasText = data.description?.content?.some(
-        (node: any) =>
-          node.type === 'paragraph' &&
-          node.content?.some(
-            (child: any) =>
-              child.type === 'text' && child.text?.trim().length > 0
-          )
-      )
-
-      if (!hasText) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Description must include text content',
-          path: ['description'],
-        })
-      }
-    }
-
     if (!data.ctaText) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

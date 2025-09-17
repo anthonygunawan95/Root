@@ -9,6 +9,7 @@ import {
 import { useStore } from '@/features/store/hooks'
 import EmptyProducts from './EmptyProduct'
 import * as motion from 'motion/react-client'
+import { withTimestamp } from '@/utils/function'
 
 const DEFAULT_DISPLAYED_PRODUCTS_COUNT = 5
 export const ProductSection = () => {
@@ -109,7 +110,7 @@ const ProductCard = ({
     >
       <div className="flex flex-col">
         <img
-          src={product.imageURLs[0] || '/placeholder.svg'}
+          src={withTimestamp(product.imageURLs[0] || '/placeholder.svg')}
           alt={product.name}
           className="w-full aspect-square object-cover rounded-xl"
         />

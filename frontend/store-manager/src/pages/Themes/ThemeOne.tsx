@@ -19,6 +19,7 @@ import SocialIcon from './SocialIcon'
 import { ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 import { Tagline } from './ThemeOne/Tagline'
 import { renderSocialIcons } from './utils'
+import { withTimestamp } from '@/utils/function'
 
 interface Props {
   store: Store_Stores
@@ -38,7 +39,7 @@ const ProductCard = ({ product }: { product: Store_Products }) => {
       <div className="flex w-full">
         <div className="w-24 min-w-24">
           <img
-            src={imageURLs[0] || '/placeholder.svg'}
+            src={withTimestamp(imageURLs[0] || '/placeholder.svg')}
             alt={name}
             className="!w-24 min-w-24 h-24 aspect-square object-cover rounded-lg mt-0.5"
           />
@@ -94,11 +95,10 @@ const ThemeOne = ({
             <div className="rounded-2xl rounded-tl-none overflow-hidden bg-[#282828] p-1 w-full">
               <div className="relative h-full">
                 <img
-                  src={
-                    store.user.user_profiles[0]?.avatarURL +
-                      '?t=' +
-                      Date.now() || '/placeholder.svg?height=400&width=400'
-                  }
+                  src={withTimestamp(
+                    store.user.user_profiles[0]?.avatarURL ||
+                      '/placeholder.svg?height=400&width=400'
+                  )}
                   alt={user?.fullName}
                   className="object-cover w-full h-full rounded-tl-none rounded-xl"
                 />

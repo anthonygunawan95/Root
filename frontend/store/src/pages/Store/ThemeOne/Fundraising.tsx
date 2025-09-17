@@ -99,7 +99,7 @@ const Fundraising = ({ fundraising }: Props) => {
           <h3 className="font-bold text-2xl">{fundraising.name}</h3>
         </div>
         <div className="text-xs text-white/70 mb-4">
-          <RichTextRenderer content={fundraising.description} />
+          {fundraising.shortDescription}
         </div>
 
         <div className="flex justify-center">
@@ -138,11 +138,6 @@ const Fundraising = ({ fundraising }: Props) => {
           </div>
 
           <div className="flex gap-2 md:gap-3 justify-center items-center">
-            <Button className="flex items-center justify-center rounded-md px-3 py-2 text-sm md:text-base md:py-3 flex-1 hover:bg-[#f9f9f9] transition-colors">
-              More Information
-              <img src={'/arrow-right-circle.svg'} className="w-4 h-4 ml-1" />
-            </Button>
-
             <Button
               className="flex items-center justify-center bg-[#a27035] text-white px-3 py-2 text-sm flex-1 hover:bg-[#b88040] transition-colors !h-10 !rounded-xl"
               onClick={() => {
