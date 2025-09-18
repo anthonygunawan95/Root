@@ -19,9 +19,36 @@ import { ThemeThree } from './themes/3/ThemeThree'
 export const StorePage = () => {
   const { store, storeLoading } = useStore()
   const themeId = store?.themeID
+  const { setReferralCode, selectedProduct, setSelectedProduct } =
+    useStoreState()
+
+  // Android back button hijacking
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      // If selectedProduct is not null, prevent default back behavior and clear selectedProduct
+      if (selectedProduct) {
+        event.preventDefault()
+        setSelectedProduct(null)
+        // Push current state to prevent actual navigation
+        window.history.pushState(null, '', window.location.href)
+      }
+      // If selectedProduct is null, allow normal back behavior (do nothing)
+    }
+
+    // Add event listener
+    window.addEventListener('popstate', handlePopState)
+
+    // Push initial state to enable back button detection
+    window.history.pushState(null, '', window.location.href)
+
+    // Cleanup
+    return () => {
+      window.removeEventListener('popstate', handlePopState)
+    }
+  }, [selectedProduct, setSelectedProduct])
 
   // get referral code
-  const { setReferralCode } = useStoreState()
+  console.log('selectedProduct: ', selectedProduct)
   const location = useLocation()
   const { data } = useGetReferralCodeQuery({
     variables: {
