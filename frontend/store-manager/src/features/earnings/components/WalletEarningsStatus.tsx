@@ -11,15 +11,15 @@ export const WalletEarningsStatus = () => {
     },
     {
       label: 'Pending',
-      value: 'pending',
+      value: 'PROCESSED',
     },
     {
       label: 'Completed',
-      value: 'completed',
+      value: 'DONE',
     },
     {
       label: 'Failed',
-      value: 'failed',
+      value: 'CANCELLED',
     },
   ]
 

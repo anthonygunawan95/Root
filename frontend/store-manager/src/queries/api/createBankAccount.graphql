@@ -1,0 +1,5 @@
+mutation CreateBankAccount($input: CreateBankAccountInput!) {
+  createBankAccount(input: $input) {
+    ...BankAccount
+  }
+}

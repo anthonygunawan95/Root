@@ -1,0 +1,14 @@
+fragment WithdrawalAttempt on WithdrawalAttempt {
+  id
+  amount
+  status
+  createdAt
+  userID
+  otp
+}
+
+mutation CreateWithdrawal($input: CreateWithdrawalInput!) {
+  createWithdrawal(input: $input) {
+    ...WithdrawalAttempt
+  }
+}

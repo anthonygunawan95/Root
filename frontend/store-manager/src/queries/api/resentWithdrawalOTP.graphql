@@ -1,0 +1,6 @@
+mutation ResendWithdrawalOtp($input: ResendWithdrawalOtpInput!) {
+  resendWithdrawalOtp(input: $input) {
+    ok
+    expiresAt
+  }
+}

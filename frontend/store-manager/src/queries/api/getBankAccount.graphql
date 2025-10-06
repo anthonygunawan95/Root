@@ -1,0 +1,13 @@
+fragment BankAccount on BankAccount {
+  ID
+  accountNumber
+  bankCode
+  userID
+  accountHolder
+}
+
+query GetBankAccount {
+  bankAccounts {
+    ...BankAccount
+  }
+}

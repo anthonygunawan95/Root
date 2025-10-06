@@ -1,0 +1,2 @@
+CREATE TABLE "payments"."otps" ("ID" uuid NOT NULL DEFAULT gen_random_uuid(), "userID" varchar NOT NULL, "withdrawalRequestID" uuid NOT NULL, "otpHash" varchar NOT NULL, "isUsed" boolean NOT NULL, "attemptCount" integer NOT NULL DEFAULT 0, "deliveryMethod" varchar NOT NULL DEFAULT 'email', "createdAt" timestamptz NOT NULL DEFAULT now(), "expiresAt" timestamptz NOT NULL, PRIMARY KEY ("ID") , FOREIGN KEY ("userID") REFERENCES "oauth"."users"("ID") ON UPDATE restrict ON DELETE restrict, UNIQUE ("ID"));
+CREATE EXTENSION IF NOT EXISTS pgcrypto;

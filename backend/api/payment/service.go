@@ -25,6 +25,16 @@ type PaymentRepository interface {
 	GetPaymentOrderByID(ctx context.Context, orderID string) (*db.PaymentsOrder, error)
 	UpdatePaymentOrderStatus(ctx context.Context, orderID string, status string) error
 	UpdatePaymentOrderWithDetails(ctx context.Context, orderID string, params UpdatePaymentOrderParams) error
+
+	// NEW: withdrawals & bank accounts
+	GetWithdrawal(ctx context.Context, withdrawalID string) (*db.PaymentsWithdrawal, error)
+	GetBankAccount(ctx context.Context, bankAccountID string) (*db.PaymentsBankAccount, error)
+
+	// NEW: call Flip disbursement
+	CreateFlipDisbursement(ctx context.Context, req *FlipDisbursementRequest) (*FlipDisbursementResponse, error)
+
+	// NEW: update withdrawal status (used in callback)
+	UpdateWithdrawalStatus(ctx context.Context, withdrawalID string, status string, reason *string) error
 }
 
 // StoreService interface defines what the service needs from the store
@@ -139,30 +149,78 @@ type PaymentCallbackRequest struct {
 	FlipData    FlipCallbackData
 }
 
-// Disbursement callback types
-type FlipDisbursementCallbackData struct {
-	ID               string `json:"id"`
-	UserID           string `json:"user_id"`
-	Amount           string `json:"amount"`
-	Status           string `json:"status"`
-	Reason           string `json:"reason,omitempty"`
+// Flip Disbursement request/response payloads we care about
+type FlipDisbursementRequest struct {
+	AccountNumber    string // form: account_number
+	BankCode         string // form: bank_code
+	Amount           int    // form: amount (IDR int)
+	Remark           string // form: remark (optional)
+	RecipientCity    *int   // form: recipient_city (optional)
+	BeneficiaryEmail string // form: beneficiary_email (optional)
+	IdempotencyKey   string // header: idempotency-key
+}
+
+type FlipDisbursementResponse struct {
+	ID               int    `json:"id"`
+	UserID           int    `json:"user_id"`
+	Amount           int    `json:"amount"`
+	Status           string `json:"status"` // PENDING | ...
+	Reason           string `json:"reason"`
 	Timestamp        string `json:"timestamp"`
 	BankCode         string `json:"bank_code"`
 	AccountNumber    string `json:"account_number"`
 	RecipientName    string `json:"recipient_name"`
 	SenderBank       string `json:"sender_bank"`
 	Remark           string `json:"remark"`
-	Receipt          string `json:"receipt,omitempty"`
-	TimeServed       string `json:"time_served,omitempty"`
+	Receipt          string `json:"receipt"`
+	TimeServed       string `json:"time_served"`
 	BundleID         int    `json:"bundle_id"`
 	CompanyID        int    `json:"company_id"`
 	RecipientCity    int    `json:"recipient_city"`
 	CreatedFrom      string `json:"created_from"`
 	Direction        string `json:"direction"`
 	Fee              int    `json:"fee"`
-	BeneficiaryEmail string `json:"beneficiary_email,omitempty"`
 	IdempotencyKey   string `json:"idempotency_key"`
 	IsVirtualAccount bool   `json:"is_virtual_account"`
+}
+
+// StartDisbursement: input from handler -> service (we only need withdrawal id + optional meta)
+type StartDisbursementRequest struct {
+	WithdrawalID     string
+	Remark           string
+	RecipientCity    *int
+	BeneficiaryEmail string
+}
+
+type StartDisbursementResponse struct {
+	FlipID int
+	Status string
+}
+
+// Disbursement callback types
+type FlipDisbursementCallbackData struct {
+	ID               int64   `json:"id"`
+	UserID           int64   `json:"user_id"`
+	Amount           int64   `json:"amount"`
+	Status           string  `json:"status"`
+	Reason           string  `json:"reason"`    // may be ""
+	Timestamp        string  `json:"timestamp"` // "yyyy-mm-dd hh:mm:ss" (GMT+7)
+	BankCode         string  `json:"bank_code"`
+	AccountNumber    string  `json:"account_number"`
+	RecipientName    string  `json:"recipient_name"`
+	SenderBank       *string `json:"sender_bank"` // can be null
+	Remark           string  `json:"remark"`
+	Receipt          string  `json:"receipt"`
+	TimeServed       string  `json:"time_served"`
+	BundleID         int64   `json:"bundle_id"`
+	CompanyID        int64   `json:"company_id"`
+	RecipientCity    int     `json:"recipient_city"`
+	CreatedFrom      string  `json:"created_from"`
+	Direction        string  `json:"direction"`
+	Fee              int64   `json:"fee"`
+	BeneficiaryEmail string  `json:"beneficiary_email"`
+	IdempotencyKey   string  `json:"idempotency_key"`
+	IsVirtualAccount bool    `json:"is_virtual_account"`
 }
 
 type DisbursementCallbackRequest struct {

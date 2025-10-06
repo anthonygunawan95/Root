@@ -1,601 +1,631 @@
 type Query {
-  ping: String!
-  products(slug: String!): [Product!]!
-  product(ID: String!): Product!
-  store(slug: String!): Store!
-  payPerViewContent(productID: String!): PayPerViewContent!
+	ping: String!
+	products(slug: String!): [Product!]!
+	product(ID: String!): Product!
+	store(slug: String!): Store!
+	payPerViewContent(productID: String!): PayPerViewContent!
 
-  # store
-  isStoreSlugAvailable(slug: String!, storeID: String): Boolean!
-  storeCategories(storeID: String!): [StoreCategory!]!
-  categories: [Category!]!
+	# store
+	isStoreSlugAvailable(slug: String!, storeID: String): Boolean!
+	storeCategories(storeID: String!): [StoreCategory!]!
+	categories: [Category!]!
 
-  # profile
-  whoami: User!
-  updateProfile(fullName: String!, phoneNumber: String!): Boolean!
+	# profile
+	whoami: User!
+	updateProfile(fullName: String!, phoneNumber: String!): Boolean!
 
-  # calendar
-  availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
+	# calendar
+	availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
 
-  # qna
-  creatorQuestions: [Question!]!
+	# qna
+	creatorQuestions: [Question!]!
 
-  # fundraising
-  creatorFundraisingCampaigns: [FundraisingCampaign!]!
-  campaignCategories: [CampaignCategory!]!
+	# fundraising
+	creatorFundraisingCampaigns: [FundraisingCampaign!]!
+	campaignCategories: [CampaignCategory!]!
 
-  # tips
-  creatorTips: [ProductWithTips!]!
+	# tips
+	creatorTips: [ProductWithTips!]!
 
-  # analytics
-  creatorAnalytics: CreatorAnalytics!
-  storeViews(period: Int!): [StoreView!]!
-  productViews(period: Int!): [ProductView!]!
+	# analytics
+	creatorAnalytics: CreatorAnalytics!
+	storeViews(period: Int!): [StoreView!]!
+	productViews(period: Int!): [ProductView!]!
 
-  # earnings
-  orders(startDate: DateTime!, endDate: DateTime!): [Order!]!
-  balance: Int!
+	# earnings
+	orders(startDate: DateTime!, endDate: DateTime!): [Order!]!
+	balance: Int!
 
-  # withdrawals
-  bankAccounts: [BankAccount!]!
-  withdrawals(period: Int): [Withdrawal!]!
+	# withdrawals
+	bankAccounts: [BankAccount!]!
+	withdrawals(period: Int): [Withdrawal!]!
 
-  # referrals
-  referralCode: String!
-  referralCodeByStoreSlug(slug: String!): String!
+	# referrals
+	referralCode: String!
+	referralCodeByStoreSlug(slug: String!): String!
 
-  # pay-per-view/protected content
-  contentURL(orderID: String!, email: String!): String!
+	# pay-per-view/protected content
+	contentURL(orderID: String!, email: String!): String!
 }
 
 type Mutation {
-  createStore(
-    name: String!
-    description: String
-    slug: String!
-    categories: [String!]!
-  ): Boolean!
-  createProduct(input: CreateProductInput!): Product!
-  updateProduct(input: UpdateProductInput!): Product!
-  updateProductStatus(ID: String!, status: String!): Boolean!
-  deleteProduct(ID: String!): Boolean!
+	createStore(
+		name: String!
+		description: String
+		slug: String!
+		categories: [String!]!
+	): Boolean!
+	createProduct(input: CreateProductInput!): Product!
+	updateProduct(input: UpdateProductInput!): Product!
+	updateProductStatus(ID: String!, status: String!): Boolean!
+	deleteProduct(ID: String!): Boolean!
 
-  # store
-  updateStore(
-    storeID: String!
-    slug: String!
-    name: String!
-    description: String
-    isActive: Boolean
-    imageURL: String
-    socials: SocialLinkInputs
-    whatsapp: SocialLinkWhatsappInput
-    email: SocialLinkEmailInput
-    discord: SocialLinkDiscordInput
-  ): Boolean!
-  updateStoreProfile(input: UpdateStoreProfileInput!): Boolean!
-  updateTheme(storeID: String!, themeID: String!): Boolean!
+	# store
+	updateStore(
+		storeID: String!
+		slug: String!
+		name: String!
+		description: String
+		isActive: Boolean
+		imageURL: String
+		socials: SocialLinkInputs
+		whatsapp: SocialLinkWhatsappInput
+		email: SocialLinkEmailInput
+		discord: SocialLinkDiscordInput
+	): Boolean!
+	updateStoreProfile(input: UpdateStoreProfileInput!): Boolean!
+	updateTheme(storeID: String!, themeID: String!): Boolean!
 
-  # calendar
-  buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
-  updateCalendarBookingStatus(
-    bookingID: String!
-    status: String!
-    reasonRejected: String
-  ): Boolean!
-  createCalendarProduct(
-    productInput: CreateProductInput!
-    calendarInput: CreateCalendarInput!
-  ): Product!
-  updateCalendarProduct(
-    productInput: UpdateProductInput!
-    calendarInput: UpdateCalendarInput!
-  ): Product!
+	# calendar
+	buyMeeting(productID: String!, date: DateTime!, email: String!): Boolean!
+	updateCalendarBookingStatus(
+		bookingID: String!
+		status: String!
+		reasonRejected: String
+	): Boolean!
+	createCalendarProduct(
+		productInput: CreateProductInput!
+		calendarInput: CreateCalendarInput!
+	): Product!
+	updateCalendarProduct(
+		productInput: UpdateProductInput!
+		calendarInput: UpdateCalendarInput!
+	): Product!
 
-  # content
-  buyContent(productID: String!, email: String!): Boolean!
-  uploadPayPerViewContent(
-    contentInput: PayPerViewContentInput!
-  ): PayPerViewContent!
+	# content
+	buyContent(productID: String!, email: String!): Boolean!
+	uploadPayPerViewContent(
+		contentInput: PayPerViewContentInput!
+	): PayPerViewContent!
 
-  # qna
-  buyQnA(input: BuyQnAInput!): Boolean!
-  createAnswer(input: CreateAnswerInput!): Answer!
-  rejectQuestion(input: RejectQuestionInput!): Question!
-  updateQuestionPublicity(questionID: String!, isPublic: Boolean!): Boolean!
+	# qna
+	buyQnA(input: BuyQnAInput!): Boolean!
+	createAnswer(input: CreateAnswerInput!): Answer!
+	rejectQuestion(input: RejectQuestionInput!): Question!
+	updateQuestionPublicity(questionID: String!, isPublic: Boolean!): Boolean!
 
-  # fundraising
-  createFundraisingContribution(
-    input: CreateFundraisingContributionInput!
-  ): FundraisingContribution!
-  createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
-  updateFundraisingCampaignStatus(
-    campaignID: String!
-    status: String!
-  ): Boolean!
-  createFundraisingProduct(
-    productInput: CreateProductInput!
-    fundraisingInput: CreateFundraisingCampaignInput!
-  ): Product!
-  updateFundraisingProduct(
-    productInput: UpdateProductInput!
-    fundraisingInput: UpdateFundraisingCampaignInput!
-  ): Product!
+	# fundraising
+	createFundraisingContribution(
+		input: CreateFundraisingContributionInput!
+	): FundraisingContribution!
+	createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
+	updateFundraisingCampaignStatus(
+		campaignID: String!
+		status: String!
+	): Boolean!
+	createFundraisingProduct(
+		productInput: CreateProductInput!
+		fundraisingInput: CreateFundraisingCampaignInput!
+	): Product!
+	updateFundraisingProduct(
+		productInput: UpdateProductInput!
+		fundraisingInput: UpdateFundraisingCampaignInput!
+	): Product!
 
-  # tips
-  createTip(input: CreateTipInput!): Boolean!
+	# tips
+	createTip(input: CreateTipInput!): Boolean!
 
-  # product link
-  createLinkProduct(
-    productInput: CreateProductInput!
-    linkInput: CreateLinkInput!
-  ): Product!
-  updateLinkProduct(
-    productInput: UpdateProductInput!
-    linkInput: UpdateLinkInput!
-  ): Product!
+	# product link
+	createLinkProduct(
+		productInput: CreateProductInput!
+		linkInput: CreateLinkInput!
+	): Product!
+	updateLinkProduct(
+		productInput: UpdateProductInput!
+		linkInput: UpdateLinkInput!
+	): Product!
 
-  # withdrawals
-  createBankAccount(input: CreateBankAccountInput!): BankAccount!
-  updateBankAccount(input: UpdateBankAccountInput!): BankAccount!
-  createWithdrawal(input: CreateWithdrawalInput!): Withdrawal!
-  updateWithdrawalStatus(input: UpdateWithdrawalStatusInput!): Withdrawal!
+	# withdrawals
+	createBankAccount(input: CreateBankAccountInput!): BankAccount!
+	updateBankAccount(input: UpdateBankAccountInput!): BankAccount!
+	createWithdrawal(input: CreateWithdrawalInput!): WithdrawalAttempt!
+	updateWithdrawalStatus(input: UpdateWithdrawalStatusInput!): Withdrawal!
+	redeemWithdrawal(input: RedeemWithdrawalInput!): Withdrawal!
+	resendWithdrawalOtp(
+		input: ResendWithdrawalOtpInput!
+	): ResendWithdrawalOtpResult!
 
-  # referrals
-  registerReferral(code: String!): Boolean!
+	# referrals
+	registerReferral(code: String!): Boolean!
 }
 
 type CreatorAnalytics {
-  storeViews: Int!
-  productViews: Int!
-  revenues: Int!
-  orders: Int!
-  contributors: [AnalyticsContributor!]!
+	storeViews: Int!
+	productViews: Int!
+	revenues: Int!
+	orders: Int!
+	contributors: [AnalyticsContributor!]!
 }
 
 type Order {
-  id: ID!
-  product: Product!
-  amount: Int!
-  createdAt: DateTime!
-  userEmail: String!
-  productType: ProductType!
-  paymentStatus: PaymentStatus!
+	id: ID!
+	product: Product!
+	amount: Int!
+	createdAt: DateTime!
+	userEmail: String!
+	productType: ProductType!
+	paymentStatus: PaymentStatus!
 }
 
 type ProductView {
-  product: Product!
-  views: Int!
-  clicks: Int!
-  revenue: Int!
-  totalPurchases: Int!
+	product: Product!
+	views: Int!
+	clicks: Int!
+	revenue: Int!
+	totalPurchases: Int!
 }
 
 type StoreView {
-  ID: String!
-  storeID: String!
-  creatorID: String!
-  referrer: String
-  viewedAt: DateTime!
-  date: DateTime!
-  durationSeconds: Int
-  country: String
-  city: String
-  region: String
-  os: String
-  browser: String
-  device: String
-  screenHeight: Int
-  screenWidth: Int
-  mixpanelDeviceID: String
-  referringDomain: String
-  url: String
-  mpInsertID: String
+	ID: String!
+	storeID: String!
+	creatorID: String!
+	referrer: String
+	viewedAt: DateTime!
+	date: DateTime!
+	durationSeconds: Int
+	country: String
+	city: String
+	region: String
+	os: String
+	browser: String
+	device: String
+	screenHeight: Int
+	screenWidth: Int
+	mixpanelDeviceID: String
+	referringDomain: String
+	url: String
+	mpInsertID: String
 }
 
 type AnalyticsContributor {
-  email: String!
-  amount: Int!
+	email: String!
+	amount: Int!
 }
 
 type BankAccount {
-  id: ID!
-  accountNumber: String!
-  bankCode: String!
-  userID: ID!
-  createdAt: DateTime!
-  updatedAt: DateTime!
+	ID: ID!
+	accountNumber: String!
+	accountHolder: String!
+	bankCode: String!
+	userID: ID!
+	createdAt: DateTime!
+	updatedAt: DateTime!
 }
 
 type Withdrawal {
-  id: ID!
-  amount: Int!
-  status: String!
-  createdAt: DateTime!
-  userID: ID!
+	id: ID!
+	amount: Int!
+	status: String!
+	createdAt: DateTime!
+	userID: ID!
+}
+
+type WithdrawalAttempt {
+	id: ID!
+	amount: Int!
+	status: String!
+	createdAt: DateTime!
+	userID: ID!
+	otp: Int!
 }
 
 input CreateBankAccountInput {
-  accountNumber: String!
-  bankCode: String!
+	accountNumber: String!
+	bankCode: String!
+	accountHolder: String!
 }
 
 input UpdateBankAccountInput {
-  id: ID!
-  accountNumber: String!
-  bankCode: String!
+	id: ID!
+	accountNumber: String!
+	bankCode: String!
+	accountHolder: String!
 }
 
 input CreateWithdrawalInput {
-  amount: Int!
-  status: String!
-  bankAccountID: ID!
+	status: String!
+	bankAccountID: ID!
 }
 
 input UpdateWithdrawalStatusInput {
-  id: ID!
-  status: String!
+	id: ID!
+	status: String!
+}
+
+input RedeemWithdrawalInput {
+	id: ID!
+	otp: Int!
 }
 
 type Category {
-  id: ID!
-  value: String!
-  displayValue: String!
+	id: ID!
+	value: String!
+	displayValue: String!
 }
 
 type StoreCategory {
-  id: ID!
-  category: String!
+	id: ID!
+	category: String!
 }
 
 input CreateProductInput {
-  name: String!
-  storeID: String!
-  shortDescription: String
-  description: JSON
-  price: Float
-  type: String!
-  metadata: JSON
-  status: String!
-  ctaText: String
-  ctaEnabled: Boolean
-  index: Int
-  discount: Int
+	name: String!
+	storeID: String!
+	shortDescription: String
+	description: JSON
+	price: Float
+	type: String!
+	metadata: JSON
+	status: String!
+	ctaText: String
+	ctaEnabled: Boolean
+	index: Int
+	discount: Int
 }
 
 input UpdateProductInput {
-  ID: String!
-  name: String
-  shortDescription: String
-  description: JSON
-  price: Float
-  discount: Int
-  metadata: JSON
-  status: String
-  ctaText: String
-  ctaEnabled: Boolean
+	ID: String!
+	name: String
+	shortDescription: String
+	description: JSON
+	price: Float
+	discount: Int
+	metadata: JSON
+	status: String
+	ctaText: String
+	ctaEnabled: Boolean
 }
 
 input CreateCalendarInput {
-  startDate: DateTime!
-  endDate: DateTime!
-  availabilityJson: JSON!
-  slotDuration: Int!
-  timezone: String!
+	startDate: DateTime!
+	endDate: DateTime!
+	availabilityJson: JSON!
+	slotDuration: Int!
+	timezone: String!
 }
 
 input UpdateCalendarInput {
-  productID: String!
-  startDate: DateTime!
-  endDate: DateTime!
-  availabilityJson: JSON!
-  slotDuration: Int!
-  timezone: String!
+	productID: String!
+	startDate: DateTime!
+	endDate: DateTime!
+	availabilityJson: JSON!
+	slotDuration: Int!
+	timezone: String!
 }
 
 input CreateLinkInput {
-  link: String!
+	link: String!
 }
 
 input UpdateLinkInput {
-  productID: ID!
-  link: String!
+	productID: ID!
+	link: String!
 }
 
 input ClickLinkInput {
-  linkID: ID!
+	linkID: ID!
 }
 
 type ProductWithTips {
-  id: ID!
-  title: String!
-  description: String!
-  createdAt: DateTime!
-  updatedAt: DateTime!
-  tips: [Tip!]
+	id: ID!
+	title: String!
+	description: String!
+	createdAt: DateTime!
+	updatedAt: DateTime!
+	tips: [Tip!]
 }
 
 type Tip {
-  id: ID!
-  userEmail: String!
-  amount: Int!
-  productID: ID!
-  message: String!
-  youtubeURL: String
-  isAnonymous: Boolean!
-  createdAt: DateTime!
-  updatedAt: DateTime!
+	id: ID!
+	userEmail: String!
+	amount: Int!
+	productID: ID!
+	message: String!
+	youtubeURL: String
+	isAnonymous: Boolean!
+	createdAt: DateTime!
+	updatedAt: DateTime!
 }
 
 input CreateTipInput {
-  userEmail: String!
-  amount: Int!
-  productID: ID!
-  message: String!
-  youtubeURL: String
-  isAnonymous: Boolean!
+	userEmail: String!
+	amount: Int!
+	productID: ID!
+	message: String!
+	youtubeURL: String
+	isAnonymous: Boolean!
 }
 
 type CampaignCategory {
-  id: ID!
-  name: String!
-  description: String
+	id: ID!
+	name: String!
+	description: String
 }
 
 type FundraisingCampaign {
-  id: ID!
-  title: String!
-  productID: ID!
-  category: CampaignCategory
-  goalAmount: Float!
-  currentAmount: Float!
-  deadline: DateTime
-  createdAt: DateTime!
-  updatedAt: DateTime!
-  contributions: [FundraisingContribution!]
+	id: ID!
+	title: String!
+	productID: ID!
+	category: CampaignCategory
+	goalAmount: Float!
+	currentAmount: Float!
+	deadline: DateTime
+	createdAt: DateTime!
+	updatedAt: DateTime!
+	contributions: [FundraisingContribution!]
 }
 
 type FundraisingContribution {
-  id: ID!
-  campaignID: ID!
-  amount: Int!
-  userEmail: String!
-  message: String!
-  isAnonymous: Boolean!
-  createdAt: DateTime!
-  updatedAt: DateTime!
+	id: ID!
+	campaignID: ID!
+	amount: Int!
+	userEmail: String!
+	message: String!
+	isAnonymous: Boolean!
+	createdAt: DateTime!
+	updatedAt: DateTime!
 }
 
 type CampaignUpdate {
-  id: ID!
-  campaignID: ID!
-  title: String!
-  content: String!
-  createdAt: DateTime!
-  updatedAt: DateTime!
+	id: ID!
+	campaignID: ID!
+	title: String!
+	content: String!
+	createdAt: DateTime!
+	updatedAt: DateTime!
 }
 
 input UpdateStoreProfileInput {
-  storeID: String!
-  categories: [String!]
-  storeName: String!
-  slug: String!
-  tagline: String
-  description: String
-  socials: [SocialLinkInput]
-  serviceFees: [ServiceFeeInput]
-  thankyouMessage: String
-  avatarURL: String
-  whatsapp: SocialLinkWhatsappInput
-  email: SocialLinkEmailInput
-  discord: SocialLinkDiscordInput
+	storeID: String!
+	categories: [String!]
+	storeName: String!
+	slug: String!
+	tagline: String
+	description: String
+	socials: [SocialLinkInput]
+	serviceFees: [ServiceFeeInput]
+	thankyouMessage: String
+	avatarURL: String
+	whatsapp: SocialLinkWhatsappInput
+	email: SocialLinkEmailInput
+	discord: SocialLinkDiscordInput
 }
 
 input CreateCampaignUpdateInput {
-  campaignID: ID!
-  title: String!
-  content: String!
+	campaignID: ID!
+	title: String!
+	content: String!
 }
 
 input UpdateFundraisingCampaignInput {
-  id: ID!
-  title: String
-  goalAmount: Float
-  deadline: DateTime
-  status: FundraisingStatus
+	id: ID!
+	title: String
+	goalAmount: Float
+	deadline: DateTime
+	status: FundraisingStatus
 }
 
 input CreateFundraisingCampaignInput {
-  title: String!
-  goalAmount: Float!
-  deadline: DateTime
-  status: FundraisingStatus!
+	title: String!
+	goalAmount: Float!
+	deadline: DateTime
+	status: FundraisingStatus!
 }
 
 input CreateFundraisingContributionInput {
-  campaignID: ID!
-  userEmail: String!
-  amount: Int!
-  message: String!
-  isAnonymous: Boolean!
+	campaignID: ID!
+	userEmail: String!
+	amount: Int!
+	message: String!
+	isAnonymous: Boolean!
 }
 
 type Question {
-  id: ID!
-  userEmail: String!
-  creatorID: String!
-  productID: ID!
-  questionText: String!
-  isPublic: Boolean!
-  status: QuestionStatus!
-  createdAt: DateTime!
-  updatedAt: DateTime!
-  answer: Answer
-  reasonRejected: String
+	id: ID!
+	userEmail: String!
+	creatorID: String!
+	productID: ID!
+	questionText: String!
+	isPublic: Boolean!
+	status: QuestionStatus!
+	createdAt: DateTime!
+	updatedAt: DateTime!
+	answer: Answer
+	reasonRejected: String
 }
 
 input BuyQnAInput {
-  userEmail: String!
-  productID: ID!
-  questionText: String!
-  isPublic: Boolean
+	userEmail: String!
+	productID: ID!
+	questionText: String!
+	isPublic: Boolean
 }
 
 enum QuestionStatus {
-  PENDING
-  ANSWERED
-  EXPIRED
-  REJECTED
+	PENDING
+	ANSWERED
+	EXPIRED
+	REJECTED
 }
 
 type Answer {
-  id: ID!
-  questionID: ID!
-  creatorID: String!
-  answerText: String!
-  createdAt: DateTime!
-  updatedAt: DateTime!
+	id: ID!
+	questionID: ID!
+	creatorID: String!
+	answerText: String!
+	createdAt: DateTime!
+	updatedAt: DateTime!
 }
 
 input CreateAnswerInput {
-  questionID: ID!
-  answerText: String!
+	questionID: ID!
+	answerText: String!
 }
 
 input RejectQuestionInput {
-  questionID: ID!
-  reasonRejected: String!
+	questionID: ID!
+	reasonRejected: String!
 }
 
 type User {
-  id: ID!
-  email: String!
-  fullName: String!
-  role: String!
-  phoneNumber: String
-  onboarded: Boolean
+	id: ID!
+	email: String!
+	fullName: String!
+	role: String!
+	phoneNumber: String
+	onboarded: Boolean
+}
+
+input ResendWithdrawalOtpInput {
+	id: ID!
+	deliveryMethod: String!
+}
+
+type ResendWithdrawalOtpResult {
+	ok: Boolean!
+	expiresAt: String!
 }
 
 type PayPerViewContent {
-  id: ID!
-  productID: ID!
-  fileURL: String!
-  stock: Int
+	id: ID!
+	productID: ID!
+	fileURL: String!
+	stock: Int
 }
 
 input PayPerViewContentInput {
-  productID: ID!
-  file: Upload!
-  stock: Int
+	productID: ID!
+	file: Upload!
+	stock: Int
 }
 
 input SocialLinkInputs {
-  socials: [SocialLinkInput]
+	socials: [SocialLinkInput]
 }
 
 input SocialLinkWhatsappInput {
-  id: ID!
-  number: String!
-  isActive: Boolean!
+	id: ID!
+	number: String!
+	isActive: Boolean!
 }
 
 input SocialLinkEmailInput {
-  id: ID!
-  email: String!
-  isActive: Boolean!
+	id: ID!
+	email: String!
+	isActive: Boolean!
 }
 
 input SocialLinkDiscordInput {
-  id: ID!
-  url: String!
-  isActive: Boolean!
+	id: ID!
+	url: String!
+	isActive: Boolean!
 }
 
 input SocialLinkInput {
-  id: ID!
-  isVerified: Boolean
-  platform: String!
-  url: String!
-  username: String!
-  isActive: Boolean!
+	id: ID!
+	isVerified: Boolean
+	platform: String!
+	url: String!
+	username: String!
+	isActive: Boolean!
 }
 
 input ServiceFeeInput {
-  ID: ID!
-  productType: ProductType!
-  feeTaker: FeeTaker!
+	ID: ID!
+	productType: ProductType!
+	feeTaker: FeeTaker!
 }
 
 type Store {
-  id: ID!
-  creatorID: ID!
-  name: String!
-  description: String
-  slug: String!
-  settings: JSON
-  isActive: Boolean
-  createdAt: DateTime!
-  updatedAt: DateTime!
+	id: ID!
+	creatorID: ID!
+	name: String!
+	description: String
+	slug: String!
+	settings: JSON
+	isActive: Boolean
+	createdAt: DateTime!
+	updatedAt: DateTime!
 }
 
 type Product {
-  id: ID!
-  storeID: ID!
-  name: String!
-  imageURLs: [String!]!
-  description: JSON
-  shortDescription: String
-  price: Float
-  discount: Int
-  type: ProductType!
-  metadata: JSON
-  status: ProductStatus!
-  publishedAt: DateTime
-  createdAt: DateTime!
-  updatedAt: DateTime!
+	id: ID!
+	storeID: ID!
+	name: String!
+	imageURLs: [String!]!
+	description: JSON
+	shortDescription: String
+	price: Float
+	discount: Int
+	type: ProductType!
+	metadata: JSON
+	status: ProductStatus!
+	publishedAt: DateTime
+	createdAt: DateTime!
+	updatedAt: DateTime!
 }
 
 enum UserRole {
-  creator
-  user
+	creator
+	user
 }
 
 enum ProductType {
-  calendar
-  course
-  chat
-  qa
-  content
-  fundraising
-  tips
-  request
-  link
+	calendar
+	course
+	chat
+	qa
+	content
+	fundraising
+	tips
+	request
+	link
 }
 
 enum ProductStatus {
-  active
-  inactive
-  draft
-  deleted
+	active
+	inactive
+	draft
+	deleted
 }
 
 enum FeeTaker {
-  creator
-  supporter
+	creator
+	supporter
 }
 
 enum FundraisingStatus {
-  live
-  succeed
-  failed
-  draft
-  deleted
+	live
+	succeed
+	failed
+	draft
+	deleted
 }
 
 enum PaymentStatus {
-  pending
-  processing
-  failed
-  completed
-  refunded
+	pending
+	processing
+	failed
+	completed
+	refunded
 }

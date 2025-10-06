@@ -1,0 +1,5 @@
+mutation UpdateBankAccount($input: UpdateBankAccountInput!) {
+  updateBankAccount(input: $input) {
+    ...BankAccount
+  }
+}

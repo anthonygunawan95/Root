@@ -25,8 +25,9 @@ type Answer struct {
 }
 
 type BankAccount struct {
-	ID            string `json:"id"`
+	ID            string `json:"ID"`
 	AccountNumber string `json:"accountNumber"`
+	AccountHolder string `json:"accountHolder"`
 	BankCode      string `json:"bankCode"`
 	UserID        string `json:"userID"`
 	CreatedAt     string `json:"createdAt"`
@@ -73,6 +74,7 @@ type CreateAnswerInput struct {
 type CreateBankAccountInput struct {
 	AccountNumber string `json:"accountNumber"`
 	BankCode      string `json:"bankCode"`
+	AccountHolder string `json:"accountHolder"`
 }
 
 type CreateCalendarInput struct {
@@ -133,7 +135,6 @@ type CreateTipInput struct {
 }
 
 type CreateWithdrawalInput struct {
-	Amount        int    `json:"amount"`
 	Status        string `json:"status"`
 	BankAccountID string `json:"bankAccountID"`
 }
@@ -247,9 +248,24 @@ type Question struct {
 	ReasonRejected *string        `json:"reasonRejected,omitempty"`
 }
 
+type RedeemWithdrawalInput struct {
+	ID  string `json:"id"`
+	Otp int    `json:"otp"`
+}
+
 type RejectQuestionInput struct {
 	QuestionID     string `json:"questionID"`
 	ReasonRejected string `json:"reasonRejected"`
+}
+
+type ResendWithdrawalOtpInput struct {
+	ID             string `json:"id"`
+	DeliveryMethod string `json:"deliveryMethod"`
+}
+
+type ResendWithdrawalOtpResult struct {
+	Ok        bool   `json:"ok"`
+	ExpiresAt string `json:"expiresAt"`
 }
 
 type ServiceFeeInput struct {
@@ -344,6 +360,7 @@ type UpdateBankAccountInput struct {
 	ID            string `json:"id"`
 	AccountNumber string `json:"accountNumber"`
 	BankCode      string `json:"bankCode"`
+	AccountHolder string `json:"accountHolder"`
 }
 
 type UpdateCalendarInput struct {
@@ -417,6 +434,15 @@ type Withdrawal struct {
 	Status    string `json:"status"`
 	CreatedAt string `json:"createdAt"`
 	UserID    string `json:"userID"`
+}
+
+type WithdrawalAttempt struct {
+	ID        string `json:"id"`
+	Amount    int    `json:"amount"`
+	Status    string `json:"status"`
+	CreatedAt string `json:"createdAt"`
+	UserID    string `json:"userID"`
+	Otp       int    `json:"otp"`
 }
 
 type FeeTaker string

@@ -1,0 +1,13 @@
+mutation RedeemWithdrawal($input: RedeemWithdrawalInput!) {
+  redeemWithdrawal(input: $input) {
+    ...Withdrawal
+  }
+}
+
+fragment Withdrawal on Withdrawal {
+  id
+  amount
+  status
+  createdAt
+  userID
+}

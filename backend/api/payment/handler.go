@@ -16,6 +16,9 @@ type PaymentService interface {
 	CreatePayment(ctx context.Context, req *CreatePaymentRequest) (*CreatePaymentResponse, error)
 	ProcessPaymentCallback(ctx context.Context, req *PaymentCallbackRequest) error
 
+	// NEW:
+	StartDisbursement(ctx context.Context, req *StartDisbursementRequest) (*StartDisbursementResponse, error)
+
 	// Disbursement callback operations
 	ProcessDisbursementCallback(ctx context.Context, req *DisbursementCallbackRequest) error
 }
@@ -84,6 +87,21 @@ type FlipCallbackData struct {
 	Amount         int    `json:"amount"`
 	Status         string `json:"status"`
 	CreatedAt      string `json:"created_at"`
+}
+
+type CreateDisbursementHTTPRequest struct {
+	WithdrawalID     string `json:"withdrawal_id"`               // required (uuid)
+	Remark           string `json:"remark,omitempty"`            // optional
+	BeneficiaryEmail string `json:"beneficiary_email,omitempty"` // optional (comma-separated list supported by Flip)
+	RecipientCity    *int   `json:"recipient_city,omitempty"`    // optional (Flip city code)
+}
+
+type CreateDisbursementHTTPResponse struct {
+	Success      bool   `json:"success"`
+	WithdrawalID string `json:"withdrawal_id"`
+	FlipID       int    `json:"flip_id,omitempty"`
+	FlipStatus   string `json:"flip_status,omitempty"`
+	Message      string `json:"message,omitempty"`
 }
 
 // DisbursementCallbackHTTPRequest represents HTTP request for disbursement callback
@@ -242,6 +260,46 @@ func (h *PaymentHandler) PaymentCallback(w http.ResponseWriter, r *http.Request)
 	// Return success response (required by Flip API)
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+}
+
+// CreateDisbursement handles POST /api/disbursement/create
+
+func (h *PaymentHandler) CreateDisbursement(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		h.writeErrorResponse(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var in CreateDisbursementHTTPRequest
+	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+		h.logger.Error("decode body", "error", err)
+		h.writeErrorResponse(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+	if strings.TrimSpace(in.WithdrawalID) == "" {
+		h.writeErrorResponse(w, "withdrawal_id is required", http.StatusBadRequest)
+		return
+	}
+
+	resp, err := h.service.StartDisbursement(r.Context(), &StartDisbursementRequest{
+		WithdrawalID:     in.WithdrawalID,
+		Remark:           in.Remark,
+		RecipientCity:    in.RecipientCity,
+		BeneficiaryEmail: in.BeneficiaryEmail,
+	})
+	if err != nil {
+		h.logger.Error("start disbursement failed", "err", err, "withdrawal_id", in.WithdrawalID)
+		h.writeErrorResponse(w, "Failed to create disbursement", http.StatusBadGateway)
+		return
+	}
+
+	h.writeSuccessResponse(w, CreateDisbursementHTTPResponse{
+		Success:      true,
+		WithdrawalID: in.WithdrawalID,
+		FlipID:       resp.FlipID,
+		FlipStatus:   resp.Status,
+		Message:      "Disbursement created; awaiting callback",
+	}, http.StatusCreated)
 }
 
 // DisbursementCallback handles POST /api/disbursement/callback

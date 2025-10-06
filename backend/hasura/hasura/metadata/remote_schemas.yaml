@@ -28,10 +28,11 @@
             updatedAt: DateTime!
           }
           type BankAccount {
+            ID: ID!
+            accountHolder: String!
             accountNumber: String!
             bankCode: String!
             createdAt: DateTime!
-            id: ID!
             updatedAt: DateTime!
             userID: ID!
           }
@@ -92,10 +93,12 @@
             createProduct(input: CreateProductInput!): Product!
             createStore(name: String!, description: String, slug: String!, categories: [String!]!): Boolean!
             createTip(input: CreateTipInput!): Boolean!
-            createWithdrawal(input: CreateWithdrawalInput!): Withdrawal!
+            createWithdrawal(input: CreateWithdrawalInput!): WithdrawalAttempt!
             deleteProduct(ID: String!): Boolean!
+            redeemWithdrawal(input: RedeemWithdrawalInput!): Withdrawal!
             registerReferral(code: String!): Boolean!
             rejectQuestion(input: RejectQuestionInput!): Question!
+            resendWithdrawalOtp(input: ResendWithdrawalOtpInput!): ResendWithdrawalOtpResult!
             updateBankAccount(input: UpdateBankAccountInput!): BankAccount!
             updateCalendarBookingStatus(bookingID: String!, status: String!, reasonRejected: String): Boolean!
             updateCalendarProduct(productInput: UpdateProductInput!, calendarInput: UpdateCalendarInput!): Product!
@@ -195,6 +198,10 @@
             updatedAt: DateTime!
             userEmail: String!
           }
+          type ResendWithdrawalOtpResult {
+            expiresAt: String!
+            ok: Boolean!
+          }
           type Store {
             createdAt: DateTime!
             creatorID: ID!
@@ -257,6 +264,14 @@
             status: String!
             userID: ID!
           }
+          type WithdrawalAttempt {
+            amount: Int!
+            createdAt: DateTime!
+            id: ID!
+            otp: Int!
+            status: String!
+            userID: ID!
+          }
           enum FeeTaker {
             creator
             supporter
@@ -312,6 +327,7 @@
             questionID: ID!
           }
           input CreateBankAccountInput {
+            accountHolder: String!
             accountNumber: String!
             bankCode: String!
           }
@@ -366,7 +382,6 @@
             youtubeURL: String
           }
           input CreateWithdrawalInput {
-            amount: Int!
             bankAccountID: ID!
             status: String!
           }
@@ -375,9 +390,17 @@
             productID: ID!
             stock: Int
           }
+          input RedeemWithdrawalInput {
+            id: ID!
+            otp: Int!
+          }
           input RejectQuestionInput {
             questionID: ID!
             reasonRejected: String!
+          }
+          input ResendWithdrawalOtpInput {
+            deliveryMethod: String!
+            id: ID!
           }
           input ServiceFeeInput {
             ID: ID!
@@ -411,6 +434,7 @@
             number: String!
           }
           input UpdateBankAccountInput {
+            accountHolder: String!
             accountNumber: String!
             bankCode: String!
             id: ID!

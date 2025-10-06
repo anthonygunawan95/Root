@@ -53,6 +53,7 @@ var (
 	SendgridContentOrderStatusTemplateID    string
 	SendgridPaymentSuccessTemplateID        string
 	SendgridPaymentFailureTemplateID        string
+	SendgridWithdrawalOTPTemplateID         string
 
 	// cloudflare R2
 	CloudflareAccountID   string
@@ -128,6 +129,7 @@ func init() {
 	flag.StringVar(&SendgridContentOrderStatusTemplateID, "sendgrid-content-order-status-template-id", "your-sendgrid-content-order-status-template-id", "Sendgrid content order status template ID")
 	flag.StringVar(&SendgridPaymentSuccessTemplateID, "sendgrid-payment-success-template-id", "your-sendgrid-payment-success-template-id", "Sendgrid payment success template ID")
 	flag.StringVar(&SendgridPaymentFailureTemplateID, "sendgrid-payment-failure-template-id", "your-sendgrid-payment-failure-template-id", "Sendgrid payment failure template ID")
+	flag.StringVar(&SendgridWithdrawalOTPTemplateID, "sendgrid-withdrawal-otp-template-id", "d-773d8aa0944946da82a35e00687d0be5", "Sendgrid withdrawal OTP template ID")
 
 	// clerk
 	flag.StringVar(&ClerkIssuer, "clerk-issuer", "your-clerk-issuer", "Clerk issuer")
@@ -265,6 +267,11 @@ func main() {
 		SendgridPaymentFailureTemplateID = "your-sendgrid-payment-failure-template-id"
 	}
 
+	SendgridWithdrawalOTPTemplateID = os.Getenv("SENDGRID_WITHDRAWAL_OTP_TEMPLATE_ID")
+	if SendgridWithdrawalOTPTemplateID == "" {
+		SendgridWithdrawalOTPTemplateID = "d-773d8aa0944946da82a35e00687d0be5"
+	}
+
 	// clerk
 	ClerkIssuer = os.Getenv("CLERK_ISSUER")
 	if ClerkIssuer == "" {
@@ -320,6 +327,7 @@ func main() {
 		fmt.Printf("SENDGRID_SECRET: %s\n", maskSecret(SendgridSecret))
 		fmt.Printf("SENDGRID_PAYMENT_SUCCESS_TEMPLATE_ID: %s\n", SendgridPaymentSuccessTemplateID)
 		fmt.Printf("SENDGRID_PAYMENT_FAILURE_TEMPLATE_ID: %s\n", SendgridPaymentFailureTemplateID)
+		fmt.Printf("SENDGRID_WITHDRAWAL_OTP_TEMPLATE_ID: %s\n", SendgridWithdrawalOTPTemplateID)
 		fmt.Printf("CLOUDFLARE_ACCOUNT_ID: %s\n", CloudflareAccountID)
 		fmt.Printf("CLOUDFLARE_SECRET_KEY: %s\n", maskSecret(CloudflareSecretKey))
 		fmt.Printf("CLOUDFLARE_BUCKET_NAME: %s\n", CloudflareBucketName)
@@ -424,7 +432,7 @@ func main() {
 
 	// http client should be created once and reused across all modules
 	httpClient := &http.Client{Timeout: 30 * time.Second}
-	p, paymentHandler := payment.NewPaymentComponents(db.NewPGX[payment.DB](pool), s, httpClient, sg, sl, nil, "", &paymentConfig)
+	p, paymentHandler := payment.NewPaymentComponents(db.NewPGX[payment.DB](pool), s, httpClient, sg, sl, nil, "", &paymentConfig, SendgridWithdrawalOTPTemplateID)
 
 	// link
 	l := link.New(db.NewPGX[link.DB](pool), sl)
@@ -471,6 +479,10 @@ func main() {
 	mux.HandleFunc("/api/payment/create", paymentHandler.CreatePayment)
 	mux.HandleFunc("/api/payment/callback", paymentHandler.PaymentCallback)
 	mux.HandleFunc("/api/disbursement/callback", paymentHandler.DisbursementCallback)
+	mux.HandleFunc("/api/banks-list", p.GetFlipBanksRaw())
+	mux.HandleFunc("/api/account-inquiry", p.InquireAccount())
+	mux.HandleFunc("/api/account-inquiry/status", p.InquireAccountStatus())
+	mux.HandleFunc("/api/account-inquiry/callback", p.InquireAccountCallback())
 
 	_ = httplog.NewLogger(sl)
 

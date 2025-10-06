@@ -55,10 +55,11 @@ export type Answer = {
 
 export type BankAccount = {
   __typename?: 'BankAccount';
+  ID: Scalars['ID']['output'];
+  accountHolder: Scalars['String']['output'];
   accountNumber: Scalars['String']['output'];
   bankCode: Scalars['String']['output'];
   createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
   updatedAt: Scalars['DateTime']['output'];
   userID: Scalars['ID']['output'];
 };
@@ -117,6 +118,7 @@ export type CreateAnswerInput = {
 };
 
 export type CreateBankAccountInput = {
+  accountHolder: Scalars['String']['input'];
   accountNumber: Scalars['String']['input'];
   bankCode: Scalars['String']['input'];
 };
@@ -179,7 +181,6 @@ export type CreateTipInput = {
 };
 
 export type CreateWithdrawalInput = {
-  amount: Scalars['Int']['input'];
   bankAccountID: Scalars['ID']['input'];
   status: Scalars['String']['input'];
 };
@@ -260,10 +261,12 @@ export type Mutation = {
   createProduct: Product;
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
-  createWithdrawal: Withdrawal;
+  createWithdrawal: WithdrawalAttempt;
   deleteProduct: Scalars['Boolean']['output'];
+  redeemWithdrawal: Withdrawal;
   registerReferral: Scalars['Boolean']['output'];
   rejectQuestion: Question;
+  resendWithdrawalOtp: ResendWithdrawalOtpResult;
   updateBankAccount: BankAccount;
   updateCalendarBookingStatus: Scalars['Boolean']['output'];
   updateCalendarProduct: Product;
@@ -365,6 +368,11 @@ export type MutationDeleteProductArgs = {
 };
 
 
+export type MutationRedeemWithdrawalArgs = {
+  input: RedeemWithdrawalInput;
+};
+
+
 export type MutationRegisterReferralArgs = {
   code: Scalars['String']['input'];
 };
@@ -372,6 +380,11 @@ export type MutationRegisterReferralArgs = {
 
 export type MutationRejectQuestionArgs = {
   input: RejectQuestionInput;
+};
+
+
+export type MutationResendWithdrawalOtpArgs = {
+  input: ResendWithdrawalOtpInput;
 };
 
 
@@ -677,9 +690,25 @@ export enum QuestionStatus {
   Rejected = 'REJECTED'
 }
 
+export type RedeemWithdrawalInput = {
+  id: Scalars['ID']['input'];
+  otp: Scalars['Int']['input'];
+};
+
 export type RejectQuestionInput = {
   questionID: Scalars['ID']['input'];
   reasonRejected: Scalars['String']['input'];
+};
+
+export type ResendWithdrawalOtpInput = {
+  deliveryMethod: Scalars['String']['input'];
+  id: Scalars['ID']['input'];
+};
+
+export type ResendWithdrawalOtpResult = {
+  __typename?: 'ResendWithdrawalOtpResult';
+  expiresAt: Scalars['String']['output'];
+  ok: Scalars['Boolean']['output'];
 };
 
 export type ServiceFeeInput = {
@@ -808,6 +837,7 @@ export type Tip = {
 };
 
 export type UpdateBankAccountInput = {
+  accountHolder: Scalars['String']['input'];
   accountNumber: Scalars['String']['input'];
   bankCode: Scalars['String']['input'];
   id: Scalars['ID']['input'];
@@ -889,6 +919,16 @@ export type Withdrawal = {
   amount: Scalars['Int']['output'];
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['ID']['output'];
+  status: Scalars['String']['output'];
+  userID: Scalars['ID']['output'];
+};
+
+export type WithdrawalAttempt = {
+  __typename?: 'WithdrawalAttempt';
+  amount: Scalars['Int']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  otp: Scalars['Int']['output'];
   status: Scalars['String']['output'];
   userID: Scalars['ID']['output'];
 };
@@ -8577,7 +8617,7 @@ export type Mutation_Root = {
   createProduct: Product;
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
-  createWithdrawal: Withdrawal;
+  createWithdrawal: WithdrawalAttempt;
   deleteProduct: Scalars['Boolean']['output'];
   /** delete data from the table: "analytics.daily_store_metrics" */
   delete_analytics_daily_store_metrics?: Maybe<Analytics_Daily_Store_Metrics_Mutation_Response>;
@@ -8671,6 +8711,10 @@ export type Mutation_Root = {
   delete_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** delete single row from the table: "oauth.users" */
   delete_oauth_users_by_pk?: Maybe<Oauth_Users>;
+  /** delete data from the table: "payments.account_inquiries" */
+  delete_payments_account_inquiries?: Maybe<Payments_Account_Inquiries_Mutation_Response>;
+  /** delete single row from the table: "payments.account_inquiries" */
+  delete_payments_account_inquiries_by_pk?: Maybe<Payments_Account_Inquiries>;
   /** delete data from the table: "payments.bank_accounts" */
   delete_payments_bank_accounts?: Maybe<Payments_Bank_Accounts_Mutation_Response>;
   /** delete single row from the table: "payments.bank_accounts" */
@@ -8679,6 +8723,10 @@ export type Mutation_Root = {
   delete_payments_orders?: Maybe<Payments_Orders_Mutation_Response>;
   /** delete single row from the table: "payments.orders" */
   delete_payments_orders_by_pk?: Maybe<Payments_Orders>;
+  /** delete data from the table: "payments.otps" */
+  delete_payments_otps?: Maybe<Payments_Otps_Mutation_Response>;
+  /** delete single row from the table: "payments.otps" */
+  delete_payments_otps_by_pk?: Maybe<Payments_Otps>;
   /** delete data from the table: "payments.subscriptions" */
   delete_payments_subscriptions?: Maybe<Payments_Subscriptions_Mutation_Response>;
   /** delete single row from the table: "payments.subscriptions" */
@@ -8855,6 +8903,10 @@ export type Mutation_Root = {
   insert_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** insert a single row into the table: "oauth.users" */
   insert_oauth_users_one?: Maybe<Oauth_Users>;
+  /** insert data into the table: "payments.account_inquiries" */
+  insert_payments_account_inquiries?: Maybe<Payments_Account_Inquiries_Mutation_Response>;
+  /** insert a single row into the table: "payments.account_inquiries" */
+  insert_payments_account_inquiries_one?: Maybe<Payments_Account_Inquiries>;
   /** insert data into the table: "payments.bank_accounts" */
   insert_payments_bank_accounts?: Maybe<Payments_Bank_Accounts_Mutation_Response>;
   /** insert a single row into the table: "payments.bank_accounts" */
@@ -8863,6 +8915,10 @@ export type Mutation_Root = {
   insert_payments_orders?: Maybe<Payments_Orders_Mutation_Response>;
   /** insert a single row into the table: "payments.orders" */
   insert_payments_orders_one?: Maybe<Payments_Orders>;
+  /** insert data into the table: "payments.otps" */
+  insert_payments_otps?: Maybe<Payments_Otps_Mutation_Response>;
+  /** insert a single row into the table: "payments.otps" */
+  insert_payments_otps_one?: Maybe<Payments_Otps>;
   /** insert data into the table: "payments.subscriptions" */
   insert_payments_subscriptions?: Maybe<Payments_Subscriptions_Mutation_Response>;
   /** insert a single row into the table: "payments.subscriptions" */
@@ -8947,8 +9003,10 @@ export type Mutation_Root = {
   insert_tips_tips?: Maybe<Tips_Tips_Mutation_Response>;
   /** insert a single row into the table: "tips.tips" */
   insert_tips_tips_one?: Maybe<Tips_Tips>;
+  redeemWithdrawal: Withdrawal;
   registerReferral: Scalars['Boolean']['output'];
   rejectQuestion: Question;
+  resendWithdrawalOtp: ResendWithdrawalOtpResult;
   updateBankAccount: BankAccount;
   updateCalendarBookingStatus: Scalars['Boolean']['output'];
   updateCalendarProduct: Product;
@@ -9100,6 +9158,12 @@ export type Mutation_Root = {
   update_oauth_users_by_pk?: Maybe<Oauth_Users>;
   /** update multiples rows of table: "oauth.users" */
   update_oauth_users_many?: Maybe<Array<Maybe<Oauth_Users_Mutation_Response>>>;
+  /** update data of the table: "payments.account_inquiries" */
+  update_payments_account_inquiries?: Maybe<Payments_Account_Inquiries_Mutation_Response>;
+  /** update single row of the table: "payments.account_inquiries" */
+  update_payments_account_inquiries_by_pk?: Maybe<Payments_Account_Inquiries>;
+  /** update multiples rows of table: "payments.account_inquiries" */
+  update_payments_account_inquiries_many?: Maybe<Array<Maybe<Payments_Account_Inquiries_Mutation_Response>>>;
   /** update data of the table: "payments.bank_accounts" */
   update_payments_bank_accounts?: Maybe<Payments_Bank_Accounts_Mutation_Response>;
   /** update single row of the table: "payments.bank_accounts" */
@@ -9112,6 +9176,12 @@ export type Mutation_Root = {
   update_payments_orders_by_pk?: Maybe<Payments_Orders>;
   /** update multiples rows of table: "payments.orders" */
   update_payments_orders_many?: Maybe<Array<Maybe<Payments_Orders_Mutation_Response>>>;
+  /** update data of the table: "payments.otps" */
+  update_payments_otps?: Maybe<Payments_Otps_Mutation_Response>;
+  /** update single row of the table: "payments.otps" */
+  update_payments_otps_by_pk?: Maybe<Payments_Otps>;
+  /** update multiples rows of table: "payments.otps" */
+  update_payments_otps_many?: Maybe<Array<Maybe<Payments_Otps_Mutation_Response>>>;
   /** update data of the table: "payments.subscriptions" */
   update_payments_subscriptions?: Maybe<Payments_Subscriptions_Mutation_Response>;
   /** update single row of the table: "payments.subscriptions" */
@@ -9622,6 +9692,18 @@ export type Mutation_RootDelete_Oauth_Users_By_PkArgs = {
 
 
 /** mutation root */
+export type Mutation_RootDelete_Payments_Account_InquiriesArgs = {
+  where: Payments_Account_Inquiries_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Payments_Account_Inquiries_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
 export type Mutation_RootDelete_Payments_Bank_AccountsArgs = {
   where: Payments_Bank_Accounts_Bool_Exp;
 };
@@ -9641,6 +9723,18 @@ export type Mutation_RootDelete_Payments_OrdersArgs = {
 
 /** mutation root */
 export type Mutation_RootDelete_Payments_Orders_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Payments_OtpsArgs = {
+  where: Payments_Otps_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Payments_Otps_By_PkArgs = {
   ID: Scalars['uuid']['input'];
 };
 
@@ -10222,6 +10316,20 @@ export type Mutation_RootInsert_Oauth_Users_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_Payments_Account_InquiriesArgs = {
+  objects: Array<Payments_Account_Inquiries_Insert_Input>;
+  on_conflict?: InputMaybe<Payments_Account_Inquiries_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Payments_Account_Inquiries_OneArgs = {
+  object: Payments_Account_Inquiries_Insert_Input;
+  on_conflict?: InputMaybe<Payments_Account_Inquiries_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_Payments_Bank_AccountsArgs = {
   objects: Array<Payments_Bank_Accounts_Insert_Input>;
   on_conflict?: InputMaybe<Payments_Bank_Accounts_On_Conflict>;
@@ -10246,6 +10354,20 @@ export type Mutation_RootInsert_Payments_OrdersArgs = {
 export type Mutation_RootInsert_Payments_Orders_OneArgs = {
   object: Payments_Orders_Insert_Input;
   on_conflict?: InputMaybe<Payments_Orders_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Payments_OtpsArgs = {
+  objects: Array<Payments_Otps_Insert_Input>;
+  on_conflict?: InputMaybe<Payments_Otps_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Payments_Otps_OneArgs = {
+  object: Payments_Otps_Insert_Input;
+  on_conflict?: InputMaybe<Payments_Otps_On_Conflict>;
 };
 
 
@@ -10544,6 +10666,12 @@ export type Mutation_RootInsert_Tips_Tips_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootRedeemWithdrawalArgs = {
+  input: RedeemWithdrawalInput;
+};
+
+
+/** mutation root */
 export type Mutation_RootRegisterReferralArgs = {
   code: Scalars['String']['input'];
 };
@@ -10552,6 +10680,12 @@ export type Mutation_RootRegisterReferralArgs = {
 /** mutation root */
 export type Mutation_RootRejectQuestionArgs = {
   input: RejectQuestionInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootResendWithdrawalOtpArgs = {
+  input: ResendWithdrawalOtpInput;
 };
 
 
@@ -11164,6 +11298,36 @@ export type Mutation_RootUpdate_Oauth_Users_ManyArgs = {
 
 
 /** mutation root */
+export type Mutation_RootUpdate_Payments_Account_InquiriesArgs = {
+  _append?: InputMaybe<Payments_Account_Inquiries_Append_Input>;
+  _delete_at_path?: InputMaybe<Payments_Account_Inquiries_Delete_At_Path_Input>;
+  _delete_elem?: InputMaybe<Payments_Account_Inquiries_Delete_Elem_Input>;
+  _delete_key?: InputMaybe<Payments_Account_Inquiries_Delete_Key_Input>;
+  _prepend?: InputMaybe<Payments_Account_Inquiries_Prepend_Input>;
+  _set?: InputMaybe<Payments_Account_Inquiries_Set_Input>;
+  where: Payments_Account_Inquiries_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Payments_Account_Inquiries_By_PkArgs = {
+  _append?: InputMaybe<Payments_Account_Inquiries_Append_Input>;
+  _delete_at_path?: InputMaybe<Payments_Account_Inquiries_Delete_At_Path_Input>;
+  _delete_elem?: InputMaybe<Payments_Account_Inquiries_Delete_Elem_Input>;
+  _delete_key?: InputMaybe<Payments_Account_Inquiries_Delete_Key_Input>;
+  _prepend?: InputMaybe<Payments_Account_Inquiries_Prepend_Input>;
+  _set?: InputMaybe<Payments_Account_Inquiries_Set_Input>;
+  pk_columns: Payments_Account_Inquiries_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Payments_Account_Inquiries_ManyArgs = {
+  updates: Array<Payments_Account_Inquiries_Updates>;
+};
+
+
+/** mutation root */
 export type Mutation_RootUpdate_Payments_Bank_AccountsArgs = {
   _set?: InputMaybe<Payments_Bank_Accounts_Set_Input>;
   where: Payments_Bank_Accounts_Bool_Exp;
@@ -11212,6 +11376,28 @@ export type Mutation_RootUpdate_Payments_Orders_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Payments_Orders_ManyArgs = {
   updates: Array<Payments_Orders_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Payments_OtpsArgs = {
+  _inc?: InputMaybe<Payments_Otps_Inc_Input>;
+  _set?: InputMaybe<Payments_Otps_Set_Input>;
+  where: Payments_Otps_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Payments_Otps_By_PkArgs = {
+  _inc?: InputMaybe<Payments_Otps_Inc_Input>;
+  _set?: InputMaybe<Payments_Otps_Set_Input>;
+  pk_columns: Payments_Otps_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Payments_Otps_ManyArgs = {
+  updates: Array<Payments_Otps_Updates>;
 };
 
 
@@ -12120,10 +12306,304 @@ export type Payment_Status_Comparison_Exp = {
   _nin?: InputMaybe<Array<Scalars['payment_status']['input']>>;
 };
 
+/** columns and relationships of "payments.account_inquiries" */
+export type Payments_Account_Inquiries = {
+  __typename?: 'payments_account_inquiries';
+  ID: Scalars['uuid']['output'];
+  account_holder?: Maybe<Scalars['String']['output']>;
+  account_number: Scalars['String']['output'];
+  bank_code: Scalars['String']['output'];
+  created_at: Scalars['timestamptz']['output'];
+  inquiry_key: Scalars['String']['output'];
+  is_virtual_account?: Maybe<Scalars['Boolean']['output']>;
+  message?: Maybe<Scalars['String']['output']>;
+  raw?: Maybe<Scalars['jsonb']['output']>;
+  status: Scalars['String']['output'];
+  updated_at: Scalars['timestamptz']['output'];
+  userID: Scalars['String']['output'];
+};
+
+
+/** columns and relationships of "payments.account_inquiries" */
+export type Payments_Account_InquiriesRawArgs = {
+  path?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregated selection of "payments.account_inquiries" */
+export type Payments_Account_Inquiries_Aggregate = {
+  __typename?: 'payments_account_inquiries_aggregate';
+  aggregate?: Maybe<Payments_Account_Inquiries_Aggregate_Fields>;
+  nodes: Array<Payments_Account_Inquiries>;
+};
+
+/** aggregate fields of "payments.account_inquiries" */
+export type Payments_Account_Inquiries_Aggregate_Fields = {
+  __typename?: 'payments_account_inquiries_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Payments_Account_Inquiries_Max_Fields>;
+  min?: Maybe<Payments_Account_Inquiries_Min_Fields>;
+};
+
+
+/** aggregate fields of "payments.account_inquiries" */
+export type Payments_Account_Inquiries_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Payments_Account_Inquiries_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type Payments_Account_Inquiries_Append_Input = {
+  raw?: InputMaybe<Scalars['jsonb']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "payments.account_inquiries". All fields are combined with a logical 'AND'. */
+export type Payments_Account_Inquiries_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Payments_Account_Inquiries_Bool_Exp>>;
+  _not?: InputMaybe<Payments_Account_Inquiries_Bool_Exp>;
+  _or?: InputMaybe<Array<Payments_Account_Inquiries_Bool_Exp>>;
+  account_holder?: InputMaybe<String_Comparison_Exp>;
+  account_number?: InputMaybe<String_Comparison_Exp>;
+  bank_code?: InputMaybe<String_Comparison_Exp>;
+  created_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+  inquiry_key?: InputMaybe<String_Comparison_Exp>;
+  is_virtual_account?: InputMaybe<Boolean_Comparison_Exp>;
+  message?: InputMaybe<String_Comparison_Exp>;
+  raw?: InputMaybe<Jsonb_Comparison_Exp>;
+  status?: InputMaybe<String_Comparison_Exp>;
+  updated_at?: InputMaybe<Timestamptz_Comparison_Exp>;
+  userID?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "payments.account_inquiries" */
+export enum Payments_Account_Inquiries_Constraint {
+  /** unique or primary key constraint on columns "inquiry_key" */
+  AccountInquiriesInquiryKeyKey = 'account_inquiries_inquiry_key_key',
+  /** unique or primary key constraint on columns "ID" */
+  AccountInquiriesPkey = 'account_inquiries_pkey'
+}
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type Payments_Account_Inquiries_Delete_At_Path_Input = {
+  raw?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type Payments_Account_Inquiries_Delete_Elem_Input = {
+  raw?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type Payments_Account_Inquiries_Delete_Key_Input = {
+  raw?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** input type for inserting data into table "payments.account_inquiries" */
+export type Payments_Account_Inquiries_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  account_holder?: InputMaybe<Scalars['String']['input']>;
+  account_number?: InputMaybe<Scalars['String']['input']>;
+  bank_code?: InputMaybe<Scalars['String']['input']>;
+  created_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  inquiry_key?: InputMaybe<Scalars['String']['input']>;
+  is_virtual_account?: InputMaybe<Scalars['Boolean']['input']>;
+  message?: InputMaybe<Scalars['String']['input']>;
+  raw?: InputMaybe<Scalars['jsonb']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Payments_Account_Inquiries_Max_Fields = {
+  __typename?: 'payments_account_inquiries_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  account_holder?: Maybe<Scalars['String']['output']>;
+  account_number?: Maybe<Scalars['String']['output']>;
+  bank_code?: Maybe<Scalars['String']['output']>;
+  created_at?: Maybe<Scalars['timestamptz']['output']>;
+  inquiry_key?: Maybe<Scalars['String']['output']>;
+  message?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  updated_at?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Payments_Account_Inquiries_Min_Fields = {
+  __typename?: 'payments_account_inquiries_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  account_holder?: Maybe<Scalars['String']['output']>;
+  account_number?: Maybe<Scalars['String']['output']>;
+  bank_code?: Maybe<Scalars['String']['output']>;
+  created_at?: Maybe<Scalars['timestamptz']['output']>;
+  inquiry_key?: Maybe<Scalars['String']['output']>;
+  message?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  updated_at?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "payments.account_inquiries" */
+export type Payments_Account_Inquiries_Mutation_Response = {
+  __typename?: 'payments_account_inquiries_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Payments_Account_Inquiries>;
+};
+
+/** on_conflict condition type for table "payments.account_inquiries" */
+export type Payments_Account_Inquiries_On_Conflict = {
+  constraint: Payments_Account_Inquiries_Constraint;
+  update_columns?: Array<Payments_Account_Inquiries_Update_Column>;
+  where?: InputMaybe<Payments_Account_Inquiries_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "payments.account_inquiries". */
+export type Payments_Account_Inquiries_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  account_holder?: InputMaybe<Order_By>;
+  account_number?: InputMaybe<Order_By>;
+  bank_code?: InputMaybe<Order_By>;
+  created_at?: InputMaybe<Order_By>;
+  inquiry_key?: InputMaybe<Order_By>;
+  is_virtual_account?: InputMaybe<Order_By>;
+  message?: InputMaybe<Order_By>;
+  raw?: InputMaybe<Order_By>;
+  status?: InputMaybe<Order_By>;
+  updated_at?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: payments.account_inquiries */
+export type Payments_Account_Inquiries_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type Payments_Account_Inquiries_Prepend_Input = {
+  raw?: InputMaybe<Scalars['jsonb']['input']>;
+};
+
+/** select columns of table "payments.account_inquiries" */
+export enum Payments_Account_Inquiries_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AccountHolder = 'account_holder',
+  /** column name */
+  AccountNumber = 'account_number',
+  /** column name */
+  BankCode = 'bank_code',
+  /** column name */
+  CreatedAt = 'created_at',
+  /** column name */
+  InquiryKey = 'inquiry_key',
+  /** column name */
+  IsVirtualAccount = 'is_virtual_account',
+  /** column name */
+  Message = 'message',
+  /** column name */
+  Raw = 'raw',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  UpdatedAt = 'updated_at',
+  /** column name */
+  UserId = 'userID'
+}
+
+/** input type for updating data in table "payments.account_inquiries" */
+export type Payments_Account_Inquiries_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  account_holder?: InputMaybe<Scalars['String']['input']>;
+  account_number?: InputMaybe<Scalars['String']['input']>;
+  bank_code?: InputMaybe<Scalars['String']['input']>;
+  created_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  inquiry_key?: InputMaybe<Scalars['String']['input']>;
+  is_virtual_account?: InputMaybe<Scalars['Boolean']['input']>;
+  message?: InputMaybe<Scalars['String']['input']>;
+  raw?: InputMaybe<Scalars['jsonb']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "payments_account_inquiries" */
+export type Payments_Account_Inquiries_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Payments_Account_Inquiries_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Payments_Account_Inquiries_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  account_holder?: InputMaybe<Scalars['String']['input']>;
+  account_number?: InputMaybe<Scalars['String']['input']>;
+  bank_code?: InputMaybe<Scalars['String']['input']>;
+  created_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  inquiry_key?: InputMaybe<Scalars['String']['input']>;
+  is_virtual_account?: InputMaybe<Scalars['Boolean']['input']>;
+  message?: InputMaybe<Scalars['String']['input']>;
+  raw?: InputMaybe<Scalars['jsonb']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+  updated_at?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "payments.account_inquiries" */
+export enum Payments_Account_Inquiries_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AccountHolder = 'account_holder',
+  /** column name */
+  AccountNumber = 'account_number',
+  /** column name */
+  BankCode = 'bank_code',
+  /** column name */
+  CreatedAt = 'created_at',
+  /** column name */
+  InquiryKey = 'inquiry_key',
+  /** column name */
+  IsVirtualAccount = 'is_virtual_account',
+  /** column name */
+  Message = 'message',
+  /** column name */
+  Raw = 'raw',
+  /** column name */
+  Status = 'status',
+  /** column name */
+  UpdatedAt = 'updated_at',
+  /** column name */
+  UserId = 'userID'
+}
+
+export type Payments_Account_Inquiries_Updates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  _append?: InputMaybe<Payments_Account_Inquiries_Append_Input>;
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  _delete_at_path?: InputMaybe<Payments_Account_Inquiries_Delete_At_Path_Input>;
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  _delete_elem?: InputMaybe<Payments_Account_Inquiries_Delete_Elem_Input>;
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  _delete_key?: InputMaybe<Payments_Account_Inquiries_Delete_Key_Input>;
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  _prepend?: InputMaybe<Payments_Account_Inquiries_Prepend_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Payments_Account_Inquiries_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Payments_Account_Inquiries_Bool_Exp;
+};
+
 /** columns and relationships of "payments.bank_accounts" */
 export type Payments_Bank_Accounts = {
   __typename?: 'payments_bank_accounts';
   ID: Scalars['uuid']['output'];
+  accountHolder?: Maybe<Scalars['String']['output']>;
   accountNumber: Scalars['String']['output'];
   bankCode: Scalars['String']['output'];
   createdAt: Scalars['timestamptz']['output'];
@@ -12159,6 +12639,7 @@ export type Payments_Bank_Accounts_Bool_Exp = {
   _and?: InputMaybe<Array<Payments_Bank_Accounts_Bool_Exp>>;
   _not?: InputMaybe<Payments_Bank_Accounts_Bool_Exp>;
   _or?: InputMaybe<Array<Payments_Bank_Accounts_Bool_Exp>>;
+  accountHolder?: InputMaybe<String_Comparison_Exp>;
   accountNumber?: InputMaybe<String_Comparison_Exp>;
   bankCode?: InputMaybe<String_Comparison_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
@@ -12175,6 +12656,7 @@ export enum Payments_Bank_Accounts_Constraint {
 /** input type for inserting data into table "payments.bank_accounts" */
 export type Payments_Bank_Accounts_Insert_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  accountHolder?: InputMaybe<Scalars['String']['input']>;
   accountNumber?: InputMaybe<Scalars['String']['input']>;
   bankCode?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -12186,6 +12668,7 @@ export type Payments_Bank_Accounts_Insert_Input = {
 export type Payments_Bank_Accounts_Max_Fields = {
   __typename?: 'payments_bank_accounts_max_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
+  accountHolder?: Maybe<Scalars['String']['output']>;
   accountNumber?: Maybe<Scalars['String']['output']>;
   bankCode?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
@@ -12197,6 +12680,7 @@ export type Payments_Bank_Accounts_Max_Fields = {
 export type Payments_Bank_Accounts_Min_Fields = {
   __typename?: 'payments_bank_accounts_min_fields';
   ID?: Maybe<Scalars['uuid']['output']>;
+  accountHolder?: Maybe<Scalars['String']['output']>;
   accountNumber?: Maybe<Scalars['String']['output']>;
   bankCode?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
@@ -12223,6 +12707,7 @@ export type Payments_Bank_Accounts_On_Conflict = {
 /** Ordering options when selecting data from "payments.bank_accounts". */
 export type Payments_Bank_Accounts_Order_By = {
   ID?: InputMaybe<Order_By>;
+  accountHolder?: InputMaybe<Order_By>;
   accountNumber?: InputMaybe<Order_By>;
   bankCode?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
@@ -12240,6 +12725,8 @@ export enum Payments_Bank_Accounts_Select_Column {
   /** column name */
   Id = 'ID',
   /** column name */
+  AccountHolder = 'accountHolder',
+  /** column name */
   AccountNumber = 'accountNumber',
   /** column name */
   BankCode = 'bankCode',
@@ -12254,6 +12741,7 @@ export enum Payments_Bank_Accounts_Select_Column {
 /** input type for updating data in table "payments.bank_accounts" */
 export type Payments_Bank_Accounts_Set_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  accountHolder?: InputMaybe<Scalars['String']['input']>;
   accountNumber?: InputMaybe<Scalars['String']['input']>;
   bankCode?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -12272,6 +12760,7 @@ export type Payments_Bank_Accounts_Stream_Cursor_Input = {
 /** Initial value of the column from where the streaming should start */
 export type Payments_Bank_Accounts_Stream_Cursor_Value_Input = {
   ID?: InputMaybe<Scalars['uuid']['input']>;
+  accountHolder?: InputMaybe<Scalars['String']['input']>;
   accountNumber?: InputMaybe<Scalars['String']['input']>;
   bankCode?: InputMaybe<Scalars['String']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -12283,6 +12772,8 @@ export type Payments_Bank_Accounts_Stream_Cursor_Value_Input = {
 export enum Payments_Bank_Accounts_Update_Column {
   /** column name */
   Id = 'ID',
+  /** column name */
+  AccountHolder = 'accountHolder',
   /** column name */
   AccountNumber = 'accountNumber',
   /** column name */
@@ -12736,6 +13227,285 @@ export type Payments_Orders_Variance_Fields = {
 /** order by variance() on columns of table "payments.orders" */
 export type Payments_Orders_Variance_Order_By = {
   amount?: InputMaybe<Order_By>;
+};
+
+/** columns and relationships of "payments.otps" */
+export type Payments_Otps = {
+  __typename?: 'payments_otps';
+  ID: Scalars['uuid']['output'];
+  attemptCount: Scalars['Int']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  deliveryMethod: Scalars['String']['output'];
+  expiresAt: Scalars['timestamptz']['output'];
+  isUsed: Scalars['Boolean']['output'];
+  otpHash: Scalars['String']['output'];
+  userID: Scalars['String']['output'];
+  withdrawalRequestID: Scalars['uuid']['output'];
+};
+
+/** aggregated selection of "payments.otps" */
+export type Payments_Otps_Aggregate = {
+  __typename?: 'payments_otps_aggregate';
+  aggregate?: Maybe<Payments_Otps_Aggregate_Fields>;
+  nodes: Array<Payments_Otps>;
+};
+
+/** aggregate fields of "payments.otps" */
+export type Payments_Otps_Aggregate_Fields = {
+  __typename?: 'payments_otps_aggregate_fields';
+  avg?: Maybe<Payments_Otps_Avg_Fields>;
+  count: Scalars['Int']['output'];
+  max?: Maybe<Payments_Otps_Max_Fields>;
+  min?: Maybe<Payments_Otps_Min_Fields>;
+  stddev?: Maybe<Payments_Otps_Stddev_Fields>;
+  stddev_pop?: Maybe<Payments_Otps_Stddev_Pop_Fields>;
+  stddev_samp?: Maybe<Payments_Otps_Stddev_Samp_Fields>;
+  sum?: Maybe<Payments_Otps_Sum_Fields>;
+  var_pop?: Maybe<Payments_Otps_Var_Pop_Fields>;
+  var_samp?: Maybe<Payments_Otps_Var_Samp_Fields>;
+  variance?: Maybe<Payments_Otps_Variance_Fields>;
+};
+
+
+/** aggregate fields of "payments.otps" */
+export type Payments_Otps_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Payments_Otps_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** aggregate avg on columns */
+export type Payments_Otps_Avg_Fields = {
+  __typename?: 'payments_otps_avg_fields';
+  attemptCount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Boolean expression to filter rows from the table "payments.otps". All fields are combined with a logical 'AND'. */
+export type Payments_Otps_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Payments_Otps_Bool_Exp>>;
+  _not?: InputMaybe<Payments_Otps_Bool_Exp>;
+  _or?: InputMaybe<Array<Payments_Otps_Bool_Exp>>;
+  attemptCount?: InputMaybe<Int_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  deliveryMethod?: InputMaybe<String_Comparison_Exp>;
+  expiresAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  isUsed?: InputMaybe<Boolean_Comparison_Exp>;
+  otpHash?: InputMaybe<String_Comparison_Exp>;
+  userID?: InputMaybe<String_Comparison_Exp>;
+  withdrawalRequestID?: InputMaybe<Uuid_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "payments.otps" */
+export enum Payments_Otps_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  OtpsPkey = 'otps_pkey'
+}
+
+/** input type for incrementing numeric columns in table "payments.otps" */
+export type Payments_Otps_Inc_Input = {
+  attemptCount?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** input type for inserting data into table "payments.otps" */
+export type Payments_Otps_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  attemptCount?: InputMaybe<Scalars['Int']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  deliveryMethod?: InputMaybe<Scalars['String']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isUsed?: InputMaybe<Scalars['Boolean']['input']>;
+  otpHash?: InputMaybe<Scalars['String']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+  withdrawalRequestID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** aggregate max on columns */
+export type Payments_Otps_Max_Fields = {
+  __typename?: 'payments_otps_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  attemptCount?: Maybe<Scalars['Int']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  deliveryMethod?: Maybe<Scalars['String']['output']>;
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  otpHash?: Maybe<Scalars['String']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+  withdrawalRequestID?: Maybe<Scalars['uuid']['output']>;
+};
+
+/** aggregate min on columns */
+export type Payments_Otps_Min_Fields = {
+  __typename?: 'payments_otps_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  attemptCount?: Maybe<Scalars['Int']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  deliveryMethod?: Maybe<Scalars['String']['output']>;
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  otpHash?: Maybe<Scalars['String']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+  withdrawalRequestID?: Maybe<Scalars['uuid']['output']>;
+};
+
+/** response of any mutation on the table "payments.otps" */
+export type Payments_Otps_Mutation_Response = {
+  __typename?: 'payments_otps_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Payments_Otps>;
+};
+
+/** on_conflict condition type for table "payments.otps" */
+export type Payments_Otps_On_Conflict = {
+  constraint: Payments_Otps_Constraint;
+  update_columns?: Array<Payments_Otps_Update_Column>;
+  where?: InputMaybe<Payments_Otps_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "payments.otps". */
+export type Payments_Otps_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  attemptCount?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  deliveryMethod?: InputMaybe<Order_By>;
+  expiresAt?: InputMaybe<Order_By>;
+  isUsed?: InputMaybe<Order_By>;
+  otpHash?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+  withdrawalRequestID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: payments.otps */
+export type Payments_Otps_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "payments.otps" */
+export enum Payments_Otps_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AttemptCount = 'attemptCount',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  DeliveryMethod = 'deliveryMethod',
+  /** column name */
+  ExpiresAt = 'expiresAt',
+  /** column name */
+  IsUsed = 'isUsed',
+  /** column name */
+  OtpHash = 'otpHash',
+  /** column name */
+  UserId = 'userID',
+  /** column name */
+  WithdrawalRequestId = 'withdrawalRequestID'
+}
+
+/** input type for updating data in table "payments.otps" */
+export type Payments_Otps_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  attemptCount?: InputMaybe<Scalars['Int']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  deliveryMethod?: InputMaybe<Scalars['String']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isUsed?: InputMaybe<Scalars['Boolean']['input']>;
+  otpHash?: InputMaybe<Scalars['String']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+  withdrawalRequestID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** aggregate stddev on columns */
+export type Payments_Otps_Stddev_Fields = {
+  __typename?: 'payments_otps_stddev_fields';
+  attemptCount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_pop on columns */
+export type Payments_Otps_Stddev_Pop_Fields = {
+  __typename?: 'payments_otps_stddev_pop_fields';
+  attemptCount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate stddev_samp on columns */
+export type Payments_Otps_Stddev_Samp_Fields = {
+  __typename?: 'payments_otps_stddev_samp_fields';
+  attemptCount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** Streaming cursor of the table "payments_otps" */
+export type Payments_Otps_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Payments_Otps_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Payments_Otps_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  attemptCount?: InputMaybe<Scalars['Int']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  deliveryMethod?: InputMaybe<Scalars['String']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  isUsed?: InputMaybe<Scalars['Boolean']['input']>;
+  otpHash?: InputMaybe<Scalars['String']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+  withdrawalRequestID?: InputMaybe<Scalars['uuid']['input']>;
+};
+
+/** aggregate sum on columns */
+export type Payments_Otps_Sum_Fields = {
+  __typename?: 'payments_otps_sum_fields';
+  attemptCount?: Maybe<Scalars['Int']['output']>;
+};
+
+/** update columns of table "payments.otps" */
+export enum Payments_Otps_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AttemptCount = 'attemptCount',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  DeliveryMethod = 'deliveryMethod',
+  /** column name */
+  ExpiresAt = 'expiresAt',
+  /** column name */
+  IsUsed = 'isUsed',
+  /** column name */
+  OtpHash = 'otpHash',
+  /** column name */
+  UserId = 'userID',
+  /** column name */
+  WithdrawalRequestId = 'withdrawalRequestID'
+}
+
+export type Payments_Otps_Updates = {
+  /** increments the numeric columns with given value of the filtered values */
+  _inc?: InputMaybe<Payments_Otps_Inc_Input>;
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Payments_Otps_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Payments_Otps_Bool_Exp;
+};
+
+/** aggregate var_pop on columns */
+export type Payments_Otps_Var_Pop_Fields = {
+  __typename?: 'payments_otps_var_pop_fields';
+  attemptCount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate var_samp on columns */
+export type Payments_Otps_Var_Samp_Fields = {
+  __typename?: 'payments_otps_var_samp_fields';
+  attemptCount?: Maybe<Scalars['Float']['output']>;
+};
+
+/** aggregate variance on columns */
+export type Payments_Otps_Variance_Fields = {
+  __typename?: 'payments_otps_variance_fields';
+  attemptCount?: Maybe<Scalars['Float']['output']>;
 };
 
 /** columns and relationships of "payments.subscriptions" */
@@ -15839,6 +16609,12 @@ export type Query_Root = {
   oauth_users_by_pk?: Maybe<Oauth_Users>;
   orders: Array<Order>;
   payPerViewContent: PayPerViewContent;
+  /** fetch data from the table: "payments.account_inquiries" */
+  payments_account_inquiries: Array<Payments_Account_Inquiries>;
+  /** fetch aggregated fields from the table: "payments.account_inquiries" */
+  payments_account_inquiries_aggregate: Payments_Account_Inquiries_Aggregate;
+  /** fetch data from the table: "payments.account_inquiries" using primary key columns */
+  payments_account_inquiries_by_pk?: Maybe<Payments_Account_Inquiries>;
   /** fetch data from the table: "payments.bank_accounts" */
   payments_bank_accounts: Array<Payments_Bank_Accounts>;
   /** fetch aggregated fields from the table: "payments.bank_accounts" */
@@ -15851,6 +16627,12 @@ export type Query_Root = {
   payments_orders_aggregate: Payments_Orders_Aggregate;
   /** fetch data from the table: "payments.orders" using primary key columns */
   payments_orders_by_pk?: Maybe<Payments_Orders>;
+  /** fetch data from the table: "payments.otps" */
+  payments_otps: Array<Payments_Otps>;
+  /** fetch aggregated fields from the table: "payments.otps" */
+  payments_otps_aggregate: Payments_Otps_Aggregate;
+  /** fetch data from the table: "payments.otps" using primary key columns */
+  payments_otps_by_pk?: Maybe<Payments_Otps>;
   /** fetch data from the table: "payments.subscriptions" */
   payments_subscriptions: Array<Payments_Subscriptions>;
   /** fetch aggregated fields from the table: "payments.subscriptions" */
@@ -16554,6 +17336,29 @@ export type Query_RootPayPerViewContentArgs = {
 };
 
 
+export type Query_RootPayments_Account_InquiriesArgs = {
+  distinct_on?: InputMaybe<Array<Payments_Account_Inquiries_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Payments_Account_Inquiries_Order_By>>;
+  where?: InputMaybe<Payments_Account_Inquiries_Bool_Exp>;
+};
+
+
+export type Query_RootPayments_Account_Inquiries_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Payments_Account_Inquiries_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Payments_Account_Inquiries_Order_By>>;
+  where?: InputMaybe<Payments_Account_Inquiries_Bool_Exp>;
+};
+
+
+export type Query_RootPayments_Account_Inquiries_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
 export type Query_RootPayments_Bank_AccountsArgs = {
   distinct_on?: InputMaybe<Array<Payments_Bank_Accounts_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -16596,6 +17401,29 @@ export type Query_RootPayments_Orders_AggregateArgs = {
 
 
 export type Query_RootPayments_Orders_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootPayments_OtpsArgs = {
+  distinct_on?: InputMaybe<Array<Payments_Otps_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Payments_Otps_Order_By>>;
+  where?: InputMaybe<Payments_Otps_Bool_Exp>;
+};
+
+
+export type Query_RootPayments_Otps_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Payments_Otps_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Payments_Otps_Order_By>>;
+  where?: InputMaybe<Payments_Otps_Bool_Exp>;
+};
+
+
+export type Query_RootPayments_Otps_By_PkArgs = {
   ID: Scalars['uuid']['input'];
 };
 
@@ -20326,6 +21154,14 @@ export type Subscription_Root = {
   oauth_users_by_pk?: Maybe<Oauth_Users>;
   /** fetch data from the table in a streaming manner: "oauth.users" */
   oauth_users_stream: Array<Oauth_Users>;
+  /** fetch data from the table: "payments.account_inquiries" */
+  payments_account_inquiries: Array<Payments_Account_Inquiries>;
+  /** fetch aggregated fields from the table: "payments.account_inquiries" */
+  payments_account_inquiries_aggregate: Payments_Account_Inquiries_Aggregate;
+  /** fetch data from the table: "payments.account_inquiries" using primary key columns */
+  payments_account_inquiries_by_pk?: Maybe<Payments_Account_Inquiries>;
+  /** fetch data from the table in a streaming manner: "payments.account_inquiries" */
+  payments_account_inquiries_stream: Array<Payments_Account_Inquiries>;
   /** fetch data from the table: "payments.bank_accounts" */
   payments_bank_accounts: Array<Payments_Bank_Accounts>;
   /** fetch aggregated fields from the table: "payments.bank_accounts" */
@@ -20342,6 +21178,14 @@ export type Subscription_Root = {
   payments_orders_by_pk?: Maybe<Payments_Orders>;
   /** fetch data from the table in a streaming manner: "payments.orders" */
   payments_orders_stream: Array<Payments_Orders>;
+  /** fetch data from the table: "payments.otps" */
+  payments_otps: Array<Payments_Otps>;
+  /** fetch aggregated fields from the table: "payments.otps" */
+  payments_otps_aggregate: Payments_Otps_Aggregate;
+  /** fetch data from the table: "payments.otps" using primary key columns */
+  payments_otps_by_pk?: Maybe<Payments_Otps>;
+  /** fetch data from the table in a streaming manner: "payments.otps" */
+  payments_otps_stream: Array<Payments_Otps>;
   /** fetch data from the table: "payments.subscriptions" */
   payments_subscriptions: Array<Payments_Subscriptions>;
   /** fetch aggregated fields from the table: "payments.subscriptions" */
@@ -21207,6 +22051,36 @@ export type Subscription_RootOauth_Users_StreamArgs = {
 };
 
 
+export type Subscription_RootPayments_Account_InquiriesArgs = {
+  distinct_on?: InputMaybe<Array<Payments_Account_Inquiries_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Payments_Account_Inquiries_Order_By>>;
+  where?: InputMaybe<Payments_Account_Inquiries_Bool_Exp>;
+};
+
+
+export type Subscription_RootPayments_Account_Inquiries_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Payments_Account_Inquiries_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Payments_Account_Inquiries_Order_By>>;
+  where?: InputMaybe<Payments_Account_Inquiries_Bool_Exp>;
+};
+
+
+export type Subscription_RootPayments_Account_Inquiries_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootPayments_Account_Inquiries_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Payments_Account_Inquiries_Stream_Cursor_Input>>;
+  where?: InputMaybe<Payments_Account_Inquiries_Bool_Exp>;
+};
+
+
 export type Subscription_RootPayments_Bank_AccountsArgs = {
   distinct_on?: InputMaybe<Array<Payments_Bank_Accounts_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -21264,6 +22138,36 @@ export type Subscription_RootPayments_Orders_StreamArgs = {
   batch_size: Scalars['Int']['input'];
   cursor: Array<InputMaybe<Payments_Orders_Stream_Cursor_Input>>;
   where?: InputMaybe<Payments_Orders_Bool_Exp>;
+};
+
+
+export type Subscription_RootPayments_OtpsArgs = {
+  distinct_on?: InputMaybe<Array<Payments_Otps_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Payments_Otps_Order_By>>;
+  where?: InputMaybe<Payments_Otps_Bool_Exp>;
+};
+
+
+export type Subscription_RootPayments_Otps_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Payments_Otps_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Payments_Otps_Order_By>>;
+  where?: InputMaybe<Payments_Otps_Bool_Exp>;
+};
+
+
+export type Subscription_RootPayments_Otps_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootPayments_Otps_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Payments_Otps_Stream_Cursor_Input>>;
+  where?: InputMaybe<Payments_Otps_Bool_Exp>;
 };
 
 
@@ -22397,6 +23301,13 @@ export type CreateAnswerMutationVariables = Exact<{
 
 export type CreateAnswerMutation = { __typename?: 'mutation_root', createAnswer: { __typename?: 'Answer', id: string, questionID: string, answerText: string } };
 
+export type CreateBankAccountMutationVariables = Exact<{
+  input: CreateBankAccountInput;
+}>;
+
+
+export type CreateBankAccountMutation = { __typename?: 'mutation_root', createBankAccount: { __typename?: 'BankAccount', ID: string, accountNumber: string, bankCode: string, userID: string, accountHolder: string } };
+
 export type CreateCalendarProductMutationVariables = Exact<{
   productInput: CreateProductInput;
   calendarInput: CreateCalendarInput;
@@ -22440,6 +23351,15 @@ export type CreateStoreMutationVariables = Exact<{
 
 export type CreateStoreMutation = { __typename?: 'mutation_root', createStore: boolean };
 
+export type WithdrawalAttemptFragment = { __typename?: 'WithdrawalAttempt', id: string, amount: number, status: string, createdAt: any, userID: string, otp: number };
+
+export type CreateWithdrawalMutationVariables = Exact<{
+  input: CreateWithdrawalInput;
+}>;
+
+
+export type CreateWithdrawalMutation = { __typename?: 'mutation_root', createWithdrawal: { __typename?: 'WithdrawalAttempt', id: string, amount: number, status: string, createdAt: any, userID: string, otp: number } };
+
 export type DeleteProductMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
@@ -22451,6 +23371,13 @@ export type BalanceQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type BalanceQuery = { __typename?: 'query_root', balance: number };
+
+export type BankAccountFragment = { __typename?: 'BankAccount', ID: string, accountNumber: string, bankCode: string, userID: string, accountHolder: string };
+
+export type GetBankAccountQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetBankAccountQuery = { __typename?: 'query_root', bankAccounts: Array<{ __typename?: 'BankAccount', ID: string, accountNumber: string, bankCode: string, userID: string, accountHolder: string }> };
 
 export type CalendarBookingFragment = { __typename?: 'calendar_bookings', ID: any, userID?: string | null, start: any, end: any, status: string, createdAt: any, reasonRejected?: string | null, googleMeetURL?: string | null, userEmail: string, product: { __typename?: 'store_products', ID: any, name: string } };
 
@@ -22591,6 +23518,15 @@ export type IsStoreSlugAvailableQueryVariables = Exact<{
 
 export type IsStoreSlugAvailableQuery = { __typename?: 'query_root', isStoreSlugAvailable: boolean };
 
+export type RedeemWithdrawalMutationVariables = Exact<{
+  input: RedeemWithdrawalInput;
+}>;
+
+
+export type RedeemWithdrawalMutation = { __typename?: 'mutation_root', redeemWithdrawal: { __typename?: 'Withdrawal', id: string, amount: number, status: string, createdAt: any, userID: string } };
+
+export type WithdrawalFragment = { __typename?: 'Withdrawal', id: string, amount: number, status: string, createdAt: any, userID: string };
+
 export type RegisterReferralMutationVariables = Exact<{
   code: Scalars['String']['input'];
 }>;
@@ -22604,6 +23540,20 @@ export type RejectQuestionMutationVariables = Exact<{
 
 
 export type RejectQuestionMutation = { __typename?: 'mutation_root', rejectQuestion: { __typename?: 'Question', id: string, reasonRejected?: string | null } };
+
+export type ResendWithdrawalOtpMutationVariables = Exact<{
+  input: ResendWithdrawalOtpInput;
+}>;
+
+
+export type ResendWithdrawalOtpMutation = { __typename?: 'mutation_root', resendWithdrawalOtp: { __typename?: 'ResendWithdrawalOtpResult', ok: boolean, expiresAt: string } };
+
+export type UpdateBankAccountMutationVariables = Exact<{
+  input: UpdateBankAccountInput;
+}>;
+
+
+export type UpdateBankAccountMutation = { __typename?: 'mutation_root', updateBankAccount: { __typename?: 'BankAccount', ID: string, accountNumber: string, bankCode: string, userID: string, accountHolder: string } };
 
 export type UpdateCalendarBookingStatusMutationVariables = Exact<{
   bookingID: Scalars['String']['input'];
@@ -22734,6 +23684,25 @@ export const ProductFragmentDoc = gql`
   discount
   type
   status
+}
+    `;
+export const WithdrawalAttemptFragmentDoc = gql`
+    fragment WithdrawalAttempt on WithdrawalAttempt {
+  id
+  amount
+  status
+  createdAt
+  userID
+  otp
+}
+    `;
+export const BankAccountFragmentDoc = gql`
+    fragment BankAccount on BankAccount {
+  ID
+  accountNumber
+  bankCode
+  userID
+  accountHolder
 }
     `;
 export const CalendarBookingFragmentDoc = gql`
@@ -22989,6 +23958,15 @@ export const TipsAggregateFragmentDoc = gql`
   }
 }
     `;
+export const WithdrawalFragmentDoc = gql`
+    fragment Withdrawal on Withdrawal {
+  id
+  amount
+  status
+  createdAt
+  userID
+}
+    `;
 export const CreatorAnalyticsDocument = gql`
     query CreatorAnalytics {
   creatorAnalytics {
@@ -23092,6 +24070,39 @@ export function useCreateAnswerMutation(baseOptions?: Apollo.MutationHookOptions
 export type CreateAnswerMutationHookResult = ReturnType<typeof useCreateAnswerMutation>;
 export type CreateAnswerMutationResult = Apollo.MutationResult<CreateAnswerMutation>;
 export type CreateAnswerMutationOptions = Apollo.BaseMutationOptions<CreateAnswerMutation, CreateAnswerMutationVariables>;
+export const CreateBankAccountDocument = gql`
+    mutation CreateBankAccount($input: CreateBankAccountInput!) {
+  createBankAccount(input: $input) {
+    ...BankAccount
+  }
+}
+    ${BankAccountFragmentDoc}`;
+export type CreateBankAccountMutationFn = Apollo.MutationFunction<CreateBankAccountMutation, CreateBankAccountMutationVariables>;
+
+/**
+ * __useCreateBankAccountMutation__
+ *
+ * To run a mutation, you first call `useCreateBankAccountMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateBankAccountMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createBankAccountMutation, { data, loading, error }] = useCreateBankAccountMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateBankAccountMutation(baseOptions?: Apollo.MutationHookOptions<CreateBankAccountMutation, CreateBankAccountMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateBankAccountMutation, CreateBankAccountMutationVariables>(CreateBankAccountDocument, options);
+      }
+export type CreateBankAccountMutationHookResult = ReturnType<typeof useCreateBankAccountMutation>;
+export type CreateBankAccountMutationResult = Apollo.MutationResult<CreateBankAccountMutation>;
+export type CreateBankAccountMutationOptions = Apollo.BaseMutationOptions<CreateBankAccountMutation, CreateBankAccountMutationVariables>;
 export const CreateCalendarProductDocument = gql`
     mutation CreateCalendarProduct($productInput: CreateProductInput!, $calendarInput: CreateCalendarInput!) {
   createCalendarProduct(
@@ -23272,6 +24283,39 @@ export function useCreateStoreMutation(baseOptions?: Apollo.MutationHookOptions<
 export type CreateStoreMutationHookResult = ReturnType<typeof useCreateStoreMutation>;
 export type CreateStoreMutationResult = Apollo.MutationResult<CreateStoreMutation>;
 export type CreateStoreMutationOptions = Apollo.BaseMutationOptions<CreateStoreMutation, CreateStoreMutationVariables>;
+export const CreateWithdrawalDocument = gql`
+    mutation CreateWithdrawal($input: CreateWithdrawalInput!) {
+  createWithdrawal(input: $input) {
+    ...WithdrawalAttempt
+  }
+}
+    ${WithdrawalAttemptFragmentDoc}`;
+export type CreateWithdrawalMutationFn = Apollo.MutationFunction<CreateWithdrawalMutation, CreateWithdrawalMutationVariables>;
+
+/**
+ * __useCreateWithdrawalMutation__
+ *
+ * To run a mutation, you first call `useCreateWithdrawalMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateWithdrawalMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createWithdrawalMutation, { data, loading, error }] = useCreateWithdrawalMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateWithdrawalMutation(baseOptions?: Apollo.MutationHookOptions<CreateWithdrawalMutation, CreateWithdrawalMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateWithdrawalMutation, CreateWithdrawalMutationVariables>(CreateWithdrawalDocument, options);
+      }
+export type CreateWithdrawalMutationHookResult = ReturnType<typeof useCreateWithdrawalMutation>;
+export type CreateWithdrawalMutationResult = Apollo.MutationResult<CreateWithdrawalMutation>;
+export type CreateWithdrawalMutationOptions = Apollo.BaseMutationOptions<CreateWithdrawalMutation, CreateWithdrawalMutationVariables>;
 export const DeleteProductDocument = gql`
     mutation DeleteProduct($id: String!) {
   deleteProduct(ID: $id)
@@ -23335,6 +24379,40 @@ export function useBalanceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<Ba
 export type BalanceQueryHookResult = ReturnType<typeof useBalanceQuery>;
 export type BalanceLazyQueryHookResult = ReturnType<typeof useBalanceLazyQuery>;
 export type BalanceQueryResult = Apollo.QueryResult<BalanceQuery, BalanceQueryVariables>;
+export const GetBankAccountDocument = gql`
+    query GetBankAccount {
+  bankAccounts {
+    ...BankAccount
+  }
+}
+    ${BankAccountFragmentDoc}`;
+
+/**
+ * __useGetBankAccountQuery__
+ *
+ * To run a query within a React component, call `useGetBankAccountQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetBankAccountQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetBankAccountQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useGetBankAccountQuery(baseOptions?: Apollo.QueryHookOptions<GetBankAccountQuery, GetBankAccountQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetBankAccountQuery, GetBankAccountQueryVariables>(GetBankAccountDocument, options);
+      }
+export function useGetBankAccountLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetBankAccountQuery, GetBankAccountQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetBankAccountQuery, GetBankAccountQueryVariables>(GetBankAccountDocument, options);
+        }
+export type GetBankAccountQueryHookResult = ReturnType<typeof useGetBankAccountQuery>;
+export type GetBankAccountLazyQueryHookResult = ReturnType<typeof useGetBankAccountLazyQuery>;
+export type GetBankAccountQueryResult = Apollo.QueryResult<GetBankAccountQuery, GetBankAccountQueryVariables>;
 export const GetCalendarBookingsDocument = gql`
     query getCalendarBookings($userID: String_comparison_exp!) {
   calendar_bookings(where: {userID: $userID}) {
@@ -23989,6 +25067,39 @@ export function useIsStoreSlugAvailableLazyQuery(baseOptions?: Apollo.LazyQueryH
 export type IsStoreSlugAvailableQueryHookResult = ReturnType<typeof useIsStoreSlugAvailableQuery>;
 export type IsStoreSlugAvailableLazyQueryHookResult = ReturnType<typeof useIsStoreSlugAvailableLazyQuery>;
 export type IsStoreSlugAvailableQueryResult = Apollo.QueryResult<IsStoreSlugAvailableQuery, IsStoreSlugAvailableQueryVariables>;
+export const RedeemWithdrawalDocument = gql`
+    mutation RedeemWithdrawal($input: RedeemWithdrawalInput!) {
+  redeemWithdrawal(input: $input) {
+    ...Withdrawal
+  }
+}
+    ${WithdrawalFragmentDoc}`;
+export type RedeemWithdrawalMutationFn = Apollo.MutationFunction<RedeemWithdrawalMutation, RedeemWithdrawalMutationVariables>;
+
+/**
+ * __useRedeemWithdrawalMutation__
+ *
+ * To run a mutation, you first call `useRedeemWithdrawalMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useRedeemWithdrawalMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [redeemWithdrawalMutation, { data, loading, error }] = useRedeemWithdrawalMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useRedeemWithdrawalMutation(baseOptions?: Apollo.MutationHookOptions<RedeemWithdrawalMutation, RedeemWithdrawalMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<RedeemWithdrawalMutation, RedeemWithdrawalMutationVariables>(RedeemWithdrawalDocument, options);
+      }
+export type RedeemWithdrawalMutationHookResult = ReturnType<typeof useRedeemWithdrawalMutation>;
+export type RedeemWithdrawalMutationResult = Apollo.MutationResult<RedeemWithdrawalMutation>;
+export type RedeemWithdrawalMutationOptions = Apollo.BaseMutationOptions<RedeemWithdrawalMutation, RedeemWithdrawalMutationVariables>;
 export const RegisterReferralDocument = gql`
     mutation RegisterReferral($code: String!) {
   registerReferral(code: $code)
@@ -24054,6 +25165,73 @@ export function useRejectQuestionMutation(baseOptions?: Apollo.MutationHookOptio
 export type RejectQuestionMutationHookResult = ReturnType<typeof useRejectQuestionMutation>;
 export type RejectQuestionMutationResult = Apollo.MutationResult<RejectQuestionMutation>;
 export type RejectQuestionMutationOptions = Apollo.BaseMutationOptions<RejectQuestionMutation, RejectQuestionMutationVariables>;
+export const ResendWithdrawalOtpDocument = gql`
+    mutation ResendWithdrawalOtp($input: ResendWithdrawalOtpInput!) {
+  resendWithdrawalOtp(input: $input) {
+    ok
+    expiresAt
+  }
+}
+    `;
+export type ResendWithdrawalOtpMutationFn = Apollo.MutationFunction<ResendWithdrawalOtpMutation, ResendWithdrawalOtpMutationVariables>;
+
+/**
+ * __useResendWithdrawalOtpMutation__
+ *
+ * To run a mutation, you first call `useResendWithdrawalOtpMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useResendWithdrawalOtpMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [resendWithdrawalOtpMutation, { data, loading, error }] = useResendWithdrawalOtpMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useResendWithdrawalOtpMutation(baseOptions?: Apollo.MutationHookOptions<ResendWithdrawalOtpMutation, ResendWithdrawalOtpMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<ResendWithdrawalOtpMutation, ResendWithdrawalOtpMutationVariables>(ResendWithdrawalOtpDocument, options);
+      }
+export type ResendWithdrawalOtpMutationHookResult = ReturnType<typeof useResendWithdrawalOtpMutation>;
+export type ResendWithdrawalOtpMutationResult = Apollo.MutationResult<ResendWithdrawalOtpMutation>;
+export type ResendWithdrawalOtpMutationOptions = Apollo.BaseMutationOptions<ResendWithdrawalOtpMutation, ResendWithdrawalOtpMutationVariables>;
+export const UpdateBankAccountDocument = gql`
+    mutation UpdateBankAccount($input: UpdateBankAccountInput!) {
+  updateBankAccount(input: $input) {
+    ...BankAccount
+  }
+}
+    ${BankAccountFragmentDoc}`;
+export type UpdateBankAccountMutationFn = Apollo.MutationFunction<UpdateBankAccountMutation, UpdateBankAccountMutationVariables>;
+
+/**
+ * __useUpdateBankAccountMutation__
+ *
+ * To run a mutation, you first call `useUpdateBankAccountMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateBankAccountMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateBankAccountMutation, { data, loading, error }] = useUpdateBankAccountMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateBankAccountMutation(baseOptions?: Apollo.MutationHookOptions<UpdateBankAccountMutation, UpdateBankAccountMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateBankAccountMutation, UpdateBankAccountMutationVariables>(UpdateBankAccountDocument, options);
+      }
+export type UpdateBankAccountMutationHookResult = ReturnType<typeof useUpdateBankAccountMutation>;
+export type UpdateBankAccountMutationResult = Apollo.MutationResult<UpdateBankAccountMutation>;
+export type UpdateBankAccountMutationOptions = Apollo.BaseMutationOptions<UpdateBankAccountMutation, UpdateBankAccountMutationVariables>;
 export const UpdateCalendarBookingStatusDocument = gql`
     mutation UpdateCalendarBookingStatus($bookingID: String!, $status: String!, $reasonRejected: String) {
   updateCalendarBookingStatus(

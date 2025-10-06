@@ -8,10 +8,14 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
+	"os"
 	"strings"
+	"time"
 
 	"github.com/RootCreatorID/monorepo/backend/db"
 	dbtype "github.com/RootCreatorID/monorepo/backend/db/dbtype"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type paymentRepository struct {
@@ -163,4 +167,97 @@ func (r *paymentRepository) UpdatePaymentOrderWithDetails(ctx context.Context, o
 	}
 
 	return nil
+}
+
+func (r *paymentRepository) GetWithdrawal(ctx context.Context, withdrawalID string) (*db.PaymentsWithdrawal, error) {
+	w, err := r.db.GetWithdrawal(ctx, dbtype.New(withdrawalID).UUID())
+	if err != nil {
+		return nil, fmt.Errorf("get withdrawal: %w", err)
+	}
+	return &w, nil
+}
+
+func (r *paymentRepository) GetBankAccount(ctx context.Context, bankAccountID string) (*db.PaymentsBankAccount, error) {
+	ba, err := r.db.GetBankAccount(ctx, dbtype.New(bankAccountID).UUID())
+	if err != nil {
+		return nil, fmt.Errorf("get bank account: %w", err)
+	}
+	return &ba, nil
+}
+
+func (r *paymentRepository) UpdateWithdrawalStatus(ctx context.Context, withdrawalID string, status string, reason *string) error {
+	var reasonText pgtype.Text
+	if reason != nil && strings.TrimSpace(*reason) != "" {
+		reasonText = pgtype.Text{String: *reason, Valid: true}
+	} else {
+		reasonText = pgtype.Text{Valid: false}
+	}
+
+	// If your sqlc UpdateWithdrawalStatus has a Reason param:
+	_, err := r.db.UpdateWithdrawalStatus(ctx, db.UpdateWithdrawalStatusParams{
+		ID:     dbtype.New(withdrawalID).UUID(),
+		Status: status,     // pass plain string
+		Reason: reasonText, // <-- optional; remove if not in your schema
+	})
+	if err != nil {
+		return fmt.Errorf("update withdrawal status: %w", err)
+	}
+	return nil
+}
+
+func (r *paymentRepository) CreateFlipDisbursement(ctx context.Context, req *FlipDisbursementRequest) (*FlipDisbursementResponse, error) {
+	form := url.Values{}
+	form.Set("account_number", req.AccountNumber)
+	form.Set("bank_code", req.BankCode)
+	form.Set("amount", fmt.Sprintf("%d", req.Amount))
+	if strings.TrimSpace(req.Remark) != "" {
+		form.Set("remark", req.Remark)
+	}
+	if req.RecipientCity != nil {
+		form.Set("recipient_city", fmt.Sprintf("%d", *req.RecipientCity))
+	}
+	if strings.TrimSpace(req.BeneficiaryEmail) != "" {
+		form.Set("beneficiary_email", req.BeneficiaryEmail)
+	}
+
+	u := strings.TrimRight("https://bigflip.id/big_sandbox_api", "/") + "/v3/disbursement"
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, u, strings.NewReader(form.Encode()))
+	if err != nil {
+		return nil, fmt.Errorf("create request: %w", err)
+	}
+
+	//get key
+	// read env *inside* the handler (as requested)
+	testKey := os.Getenv("FLIP_API_TEST_KEY") // sandbox key for dev/testing
+	if testKey == "" {
+		// optional: fallback to prod key if you want it to still work in prod
+		testKey = os.Getenv("FLIP_API_KEY")
+	}
+
+	// headers
+	httpReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	httpReq.Header.Set("Accept", "application/json; charset=UTF-8")
+	httpReq.Header.Set("Authorization", "Basic "+base64.StdEncoding.EncodeToString([]byte(testKey+":")))
+	if req.IdempotencyKey != "" {
+		httpReq.Header.Set("idempotency-key", req.IdempotencyKey)
+	}
+	// optional X-TIMESTAMP (ISO8601)
+	httpReq.Header.Set("X-TIMESTAMP", time.Now().UTC().Format(time.RFC3339))
+
+	resp, err := r.httpClient.Do(httpReq)
+	if err != nil {
+		return nil, fmt.Errorf("flip disbursement http error: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
+		return nil, fmt.Errorf("flip disbursement failed: %w", r.handleFlipAPIError(resp))
+	}
+
+	body, _ := io.ReadAll(resp.Body)
+	var out FlipDisbursementResponse
+	if err := json.Unmarshal(body, &out); err != nil {
+		return nil, fmt.Errorf("decode flip response: %w", err)
+	}
+	return &out, nil
 }

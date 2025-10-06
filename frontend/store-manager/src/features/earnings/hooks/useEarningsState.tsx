@@ -1,4 +1,6 @@
 import {
+  BankAccount,
+  BankAccountFragment,
   Order,
   PaymentOrdersQuery,
   PaymentWithdrawalsQuery,
@@ -26,6 +28,7 @@ const _timeframeAtom = atom('7')
 
 // balance
 const _balanceAtom = atom<number>(0)
+const _withdrawnBalanceAtom = atom<number>(0)
 
 // date range (for custom mode)
 const _customDateRangeAtom = atom<DateRange | undefined>(undefined)
@@ -35,6 +38,8 @@ const _filterModeAtom = atom<'preset' | 'custom'>('preset')
 
 // order status filter
 const _orderStatusAtom = atom<string>('all') // 'all', 'success', 'cancelled', 'expired'
+
+const _bankAccountAtom = atom<BankAccountFragment | null>(null)
 
 export const useEarningsState = () => {
   // orders
@@ -68,6 +73,10 @@ export const useEarningsState = () => {
 
   // balance
   const [balance, setBalance] = useAtom(_balanceAtom)
+  const [withdrawnBalance, setWithdrawnBalance] = useAtom(_withdrawnBalanceAtom)
+
+  //bank account
+  const [bankAccount, setBankAccount] = useAtom(_bankAccountAtom)
 
   const [customDateRange, setCustomDateRange] = useAtom(_customDateRangeAtom)
   const [filterMode, setFilterMode] = useAtom(_filterModeAtom)
@@ -93,6 +102,8 @@ export const useEarningsState = () => {
     // balance
     balance,
     setBalance,
+    withdrawnBalance,
+    setWithdrawnBalance,
 
     // withdrawal popup
     withdrawalPopupVisible,
@@ -109,6 +120,9 @@ export const useEarningsState = () => {
     // withdrawal success popup
     withdrawalSuccessPopupVisible,
     setWithdrawalSuccessPopupVisible,
+
+    bankAccount,
+    setBankAccount,
 
     customDateRange,
     setCustomDateRange,

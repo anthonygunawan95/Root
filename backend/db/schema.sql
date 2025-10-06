@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 13.18 (Debian 13.18-1.pgdg120+1)
--- Dumped by pg_dump version 13.18 (Debian 13.18-1.pgdg120+1)
+-- Dumped from database version 13.21 (Debian 13.21-1.pgdg120+1)
+-- Dumped by pg_dump version 13.21 (Debian 13.21-1.pgdg120+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -269,6 +269,19 @@ CREATE TYPE public.user_role AS ENUM (
 
 
 ALTER TYPE public.user_role OWNER TO postgres;
+
+--
+-- Name: product_status; Type: TYPE; Schema: store; Owner: postgres
+--
+
+CREATE TYPE store.product_status AS ENUM (
+    'active',
+    'inactive',
+    'draft'
+);
+
+
+ALTER TYPE store.product_status OWNER TO postgres;
 
 --
 -- Name: product_type; Type: TYPE; Schema: store; Owner: postgres
@@ -1008,6 +1021,28 @@ CREATE TABLE oauth.users (
 ALTER TABLE oauth.users OWNER TO postgres;
 
 --
+-- Name: account_inquiries; Type: TABLE; Schema: payments; Owner: postgres
+--
+
+CREATE TABLE payments.account_inquiries (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    inquiry_key text NOT NULL,
+    bank_code text NOT NULL,
+    account_number text NOT NULL,
+    status text NOT NULL,
+    account_holder text,
+    is_virtual_account boolean,
+    message text,
+    raw jsonb,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    "userID" character varying NOT NULL
+);
+
+
+ALTER TABLE payments.account_inquiries OWNER TO postgres;
+
+--
 -- Name: bank_accounts; Type: TABLE; Schema: payments; Owner: postgres
 --
 
@@ -1017,7 +1052,8 @@ CREATE TABLE payments.bank_accounts (
     "bankCode" character varying NOT NULL,
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
     "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
-    "userID" character varying NOT NULL
+    "userID" character varying NOT NULL,
+    "accountHolder" character varying
 );
 
 
@@ -1042,6 +1078,25 @@ CREATE TABLE payments.orders (
 
 
 ALTER TABLE payments.orders OWNER TO postgres;
+
+--
+-- Name: otps; Type: TABLE; Schema: payments; Owner: postgres
+--
+
+CREATE TABLE payments.otps (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userID" character varying NOT NULL,
+    "withdrawalRequestID" uuid NOT NULL,
+    "otpHash" character varying NOT NULL,
+    "isUsed" boolean NOT NULL,
+    "attemptCount" integer DEFAULT 0 NOT NULL,
+    "deliveryMethod" character varying DEFAULT 'email'::character varying NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "expiresAt" timestamp with time zone NOT NULL
+);
+
+
+ALTER TABLE payments.otps OWNER TO postgres;
 
 --
 -- Name: subscriptions; Type: TABLE; Schema: payments; Owner: postgres
@@ -1069,7 +1124,8 @@ CREATE TABLE payments.withdrawals (
     status character varying(50) NOT NULL,
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "userID" character varying,
-    "bankAccountID" uuid NOT NULL
+    "bankAccountID" uuid NOT NULL,
+    reason text
 );
 
 
@@ -1780,6 +1836,22 @@ ALTER TABLE ONLY oauth.users
 
 
 --
+-- Name: account_inquiries account_inquiries_inquiry_key_key; Type: CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.account_inquiries
+    ADD CONSTRAINT account_inquiries_inquiry_key_key UNIQUE (inquiry_key);
+
+
+--
+-- Name: account_inquiries account_inquiries_pkey; Type: CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.account_inquiries
+    ADD CONSTRAINT account_inquiries_pkey PRIMARY KEY ("ID");
+
+
+--
 -- Name: bank_accounts bank_accounts_pkey; Type: CONSTRAINT; Schema: payments; Owner: postgres
 --
 
@@ -1793,6 +1865,22 @@ ALTER TABLE ONLY payments.bank_accounts
 
 ALTER TABLE ONLY payments.orders
     ADD CONSTRAINT orders_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: otps otps_pkey; Type: CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.otps
+    ADD CONSTRAINT otps_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: otps otps_withdrawalRequestID_key; Type: CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.otps
+    ADD CONSTRAINT "otps_withdrawalRequestID_key" UNIQUE ("withdrawalRequestID");
 
 
 --
@@ -2345,6 +2433,14 @@ ALTER TABLE ONLY link.details
 
 
 --
+-- Name: account_inquiries account_inquiries_userID_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.account_inquiries
+    ADD CONSTRAINT "account_inquiries_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
 -- Name: bank_accounts bank_accounts_userID_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
 --
 
@@ -2366,6 +2462,14 @@ ALTER TABLE ONLY payments.orders
 
 ALTER TABLE ONLY payments.orders
     ADD CONSTRAINT orders_productid_fkey FOREIGN KEY ("productID") REFERENCES store.products("ID");
+
+
+--
+-- Name: otps otps_userID_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
+--
+
+ALTER TABLE ONLY payments.otps
+    ADD CONSTRAINT "otps_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 
 --

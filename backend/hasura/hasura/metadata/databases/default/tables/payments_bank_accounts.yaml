@@ -1,3 +1,28 @@
 table:
   name: bank_accounts
   schema: payments
+select_permissions:
+  - role: user
+    permission:
+      columns:
+        - accountHolder
+        - accountNumber
+        - bankCode
+        - userID
+        - createdAt
+        - updatedAt
+        - ID
+      filter: {}
+update_permissions:
+  - role: user
+    permission:
+      columns:
+        - accountHolder
+        - accountNumber
+        - bankCode
+        - userID
+        - createdAt
+        - updatedAt
+        - ID
+      filter: {}
+      check: null

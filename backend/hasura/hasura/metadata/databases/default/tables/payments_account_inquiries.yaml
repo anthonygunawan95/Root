@@ -1,0 +1,3 @@
+table:
+  name: account_inquiries
+  schema: payments
