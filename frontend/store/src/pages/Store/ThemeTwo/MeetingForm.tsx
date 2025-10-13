@@ -1,4 +1,9 @@
-import { MeetingFormInterface, useBuyMeeting, useStoreState } from '@/state'
+import {
+  MeetingFormInterface,
+  selectedDateAtom,
+  useBuyMeeting,
+  useStoreState,
+} from '@/state'
 import { getUserEmail } from '@/utils/userEmail'
 import {
   Button,
@@ -14,16 +19,15 @@ import { useMemo, useState } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
 import { renderDescription } from '../utils'
+import { useAtom } from 'jotai'
 
 export default function MeetingForm() {
   const { slug } = useParams()
+  const [selectedDate, setSelectedDate] = useAtom(selectedDateAtom)
   const {
     setSelectedProduct,
     selectedProduct,
     selectedTimeSlot,
-    selectedDate,
-    selectedMonth,
-    selectedYear,
     setPaymentPopupOpen,
     setProductType,
     setBuyMeetingParams,
@@ -40,9 +44,7 @@ export default function MeetingForm() {
 
   const formattedSelectedTimeRange = useMemo(() => {
     if (
-      !selectedYear ||
-      !selectedMonth ||
-      !selectedDate ||
+      !selectedDate[selectedProduct.ID] ||
       !selectedTimeSlot ||
       !selectedProduct?.availability?.slotDuration
     ) {
@@ -50,11 +52,16 @@ export default function MeetingForm() {
     }
 
     try {
+      const selectedMonth = selectedDate[selectedProduct.ID].month
+      const selectedYear = selectedDate[selectedProduct.ID].year
+      const _selectedDate = selectedDate[selectedProduct.ID].date
       const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone
       const monthIndex = new Date(`${selectedMonth} 1`).getMonth()
 
       const startTime = parse(
-        `${selectedYear}-${monthIndex + 1}-${selectedDate} ${selectedTimeSlot}`,
+        `${selectedYear}-${
+          monthIndex + 1
+        }-${_selectedDate} ${selectedTimeSlot}`,
         'yyyy-M-d HH:mm',
         new Date()
       )
@@ -71,13 +78,7 @@ export default function MeetingForm() {
     } catch {
       return ''
     }
-  }, [
-    selectedYear,
-    selectedMonth,
-    selectedDate,
-    selectedTimeSlot,
-    selectedProduct,
-  ])
+  }, [selectedDate, selectedTimeSlot, selectedProduct])
 
   const { submitBuyMeeting, buyMeetingLoading } = useBuyMeeting()
   const [formProduct, setFormProduct] = useState<MeetingFormInterface>({

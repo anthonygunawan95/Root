@@ -23,6 +23,7 @@ import { renderSocialIcons } from './utils'
 import { tracker } from '@/utils/tracker'
 import { BetaProgramBanner } from './BetaProgramBanner'
 import { FundraisingSection } from './ThemeTwo/fundraising/FundraisingSection'
+import { MeetingSectionWrapper } from './MeetingSectionWrapper'
 
 interface Props {
   store: Store_Stores
@@ -247,10 +248,7 @@ export const ThemeTwo = ({ store }: Props) => {
             />
           )}
 
-          {calendars &&
-            calendars.map((calendar) => (
-              <MeetingSection calendar={calendar as Store_Products} />
-            ))}
+          <MeetingSectionWrapper MeetingSectionComponent={MeetingSection} />
 
           {tip && (
             <TipSection fullName={user?.fullName} tip={tip as Store_Products} />

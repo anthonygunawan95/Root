@@ -27,6 +27,7 @@ import { BetaProgramBanner } from './ThemeFive/BetaProgramBanner'
 import { News } from './ThemeFive/News'
 import { Links } from './ThemeFive/Links'
 import { renderSocialIcons } from './utils'
+import { MeetingSectionWrapper } from './MeetingSectionWrapper'
 
 interface Props {
   store: Store_Stores
@@ -258,10 +259,7 @@ export const ThemeFive = ({ store }: Props) => {
           <Links />
 
           {/** Calendar */}
-          {calendars &&
-            calendars.map((calendar) => (
-              <MeetingSection calendar={calendar as Store_Products} />
-            ))}
+          <MeetingSectionWrapper MeetingSectionComponent={MeetingSection} />
 
           {/** Tip */}
           {tip && (

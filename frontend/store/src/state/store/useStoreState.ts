@@ -22,13 +22,20 @@ const _buyMeetingParamsAtom = atom<{
   date: '',
   email: '',
 })
-const _selectedDateAtom = atom<number>(new Date().getDate())
-const _selectedMonthAtom = atom<string>(
-  new Date().toLocaleString('default', { month: 'long' })
-)
-const _selectedYearAtom = atom<string>(
-  new Date().toLocaleString('default', { year: 'numeric' })
-)
+
+export type SelectedDate = {
+  date: number
+  month: string
+  year: string
+}
+export const selectedDateAtom = atom<{ [key: string]: SelectedDate }>({})
+
+// export const _selectedDateAtom = atom<{ [key: string]: number }>({})
+// export const _selectedMonthAtom = atom<{ [key: string]: string }>()
+// export const _selectedYearAtom = atom<{ [key: string]: string }>()
+// const _selectedYearAtom = atom<string>(
+//   new Date().toLocaleString('default', { year: 'numeric' })
+// )
 const selectedTimeSlotAtom = atom<string>('')
 const timeSlotOptionsAtom = atom<{ label: string; value: string }[]>([])
 
@@ -38,7 +45,7 @@ export interface AvailableDate {
     timeSlots: string[]
   }
 }
-const _availableDatesAtom = atom<AvailableDate>({})
+export const _availableDatesAtom = atom<{ [key: string]: AvailableDate }>({})
 
 // content
 const _buyContentParamsAtom = atom<{
@@ -102,9 +109,9 @@ export const useStoreState = () => {
 
   // calendar
   const [buyMeetingParams, setBuyMeetingParams] = useAtom(_buyMeetingParamsAtom)
-  const [selectedDate, setSelectedDate] = useAtom(_selectedDateAtom)
-  const [selectedMonth, setSelectedMonth] = useAtom(_selectedMonthAtom)
-  const [selectedYear, setSelectedYear] = useAtom(_selectedYearAtom)
+  // const [selectedDate, setSelectedDate] = useAtom(_selectedDateAtom)
+  // const [selectedMonth, setSelectedMonth] = useAtom(_selectedMonthAtom)
+  // const [selectedYear, setSelectedYear] = useAtom(_selectedYearAtom)
   const [selectedTimeSlot, setSelectedTimeSlot] = useAtom(selectedTimeSlotAtom)
   const [timeSlotOptions, setTimeSlotOptions] = useAtom(timeSlotOptionsAtom)
 
@@ -149,14 +156,14 @@ export const useStoreState = () => {
     // calendar
     buyMeetingParams,
     setBuyMeetingParams,
-    selectedDate,
-    setSelectedDate,
-    selectedMonth,
-    setSelectedMonth,
+    // selectedDate,
+    // setSelectedDate,
+    // selectedMonth,
+    // setSelectedMonth,
     availableDates,
     setAvailableDates,
-    selectedYear,
-    setSelectedYear,
+    // selectedYear,
+    // setSelectedYear,
     selectedTimeSlot,
     setSelectedTimeSlot,
     timeSlotOptions,

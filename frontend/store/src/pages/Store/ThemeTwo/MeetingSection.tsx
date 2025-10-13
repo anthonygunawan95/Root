@@ -15,26 +15,23 @@ import {
   Button,
 } from '@setia/ui'
 import { Store_Products } from '@/queries/generated/graphql'
-import { useAvailableTimeSlots, useStoreState } from '@/state'
+import { selectedDateAtom, useAvailableTimeSlots, useStoreState } from '@/state'
 import { useEffect, useMemo, useRef } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
+import { useAtom } from 'jotai'
 
 interface Props {
   calendar: Store_Products
+  isLast?: boolean
 }
 
-const MeetingSection = ({ calendar }: Props) => {
+const MeetingSection = ({ calendar, isLast }: Props) => {
   const { slug } = useParams()
+  const [selectedDate, setSelectedDate] = useAtom(selectedDateAtom)
   const {
     selectedProduct,
     setSelectedProduct,
-    selectedDate,
-    setSelectedDate,
-    selectedMonth,
-    setSelectedMonth,
-    selectedYear,
-    setSelectedYear,
     selectedTimeSlot,
     setSelectedTimeSlot,
     timeSlotOptions,
@@ -52,7 +49,7 @@ const MeetingSection = ({ calendar }: Props) => {
               product_id: calendar.ID,
               product_name: calendar.name,
               product_type: calendar.type,
-              creator_slug: slug || ''
+              creator_slug: slug || '',
             })
             observer.unobserve(entry.target)
           }
@@ -93,31 +90,51 @@ const MeetingSection = ({ calendar }: Props) => {
   const availableYears = [...new Set(allDates.map((d) => d.getFullYear()))]
 
   const availableMonths = useMemo(() => {
+    console.log('selectedDate', selectedDate[calendar.ID])
+    if (!selectedDate[calendar.ID] || !selectedDate[calendar.ID].year) return []
+
     return [
       ...new Set(
         allDates
-          .filter((d) => d.getFullYear() === Number(selectedYear))
+          .filter(
+            (d) => d.getFullYear() === Number(selectedDate[calendar.ID].year)
+          )
           .map((d) => format(d, 'LLLL')) // full month name
       ),
     ]
-  }, [selectedYear, allDates])
+  }, [selectedDate, allDates])
 
   const availableDays = useMemo(() => {
+    if (
+      !selectedDate[calendar.ID] ||
+      !selectedDate[calendar.ID].year ||
+      !selectedDate[calendar.ID].month
+    )
+      return []
+
     return allDates
       .filter(
         (d) =>
-          d.getFullYear() === Number(selectedYear) &&
-          format(d, 'LLLL') === selectedMonth
+          d.getFullYear() === Number(selectedDate[calendar.ID].year) &&
+          format(d, 'LLLL') === selectedDate[calendar.ID].month
       )
       .map((d) => d.getDate())
-  }, [selectedYear, selectedMonth, allDates])
+  }, [selectedDate, allDates])
 
   // Initialize default date, month, year when allDates is ready
   useEffect(() => {
     if (
+      !selectedDate[calendar.ID] ||
+      !selectedDate[calendar.ID].year ||
+      !selectedDate[calendar.ID].month ||
+      !selectedDate[calendar.ID].date
+    )
+      return
+
+    if (
       allDates.length > 0 &&
-      !selectedYear &&
-      !selectedMonth &&
+      !selectedDate[calendar.ID].year &&
+      !selectedDate[calendar.ID].month &&
       !selectedDate
     ) {
       const initialDate = allDates[0]
@@ -125,40 +142,84 @@ const MeetingSection = ({ calendar }: Props) => {
       const initialMonth = format(initialDate, 'LLLL')
       const initialDay = initialDate.getDate()
 
-      setSelectedYear(initialYear.toString())
-      setSelectedMonth(initialMonth)
-      setSelectedDate(initialDay)
+      setSelectedDate((prev) => ({
+        ...prev,
+        [calendar.ID]: {
+          ...prev[calendar.ID],
+          year: initialYear.toString(),
+          month: initialMonth,
+          date: initialDay,
+        },
+      }))
     }
-  }, [allDates, selectedYear, selectedMonth, selectedDate])
+  }, [allDates, selectedDate])
 
   // Ensure selectedDate stays in sync with availableDays
   useEffect(() => {
+    if (!selectedDate[calendar.ID] || !selectedDate[calendar.ID].date) return
+
     if (availableDays.length === 0) {
-      setSelectedDate(0)
+      setSelectedDate((prev) => ({
+        ...prev,
+        [calendar.ID]: {
+          ...prev[calendar.ID],
+          date: 0,
+        },
+      }))
       return
     }
 
-    if (!availableDays.includes(selectedDate)) {
-      setSelectedDate(availableDays[0])
+    if (!availableDays.includes(selectedDate[calendar.ID].date)) {
+      setSelectedDate((prev) => ({
+        ...prev,
+        [calendar.ID]: {
+          ...prev[calendar.ID],
+          date: availableDays[0],
+        },
+      }))
     }
   }, [availableDays, selectedDate])
 
   // Fetch time slots when selection changes
   useEffect(() => {
-    if (selectedYear && selectedMonth && selectedDate) {
-      const monthIndex = new Date(`${selectedMonth} 1`).getMonth()
-      const date = new Date(Number(selectedYear), monthIndex, selectedDate)
+    if (
+      !selectedDate[calendar.ID] ||
+      !selectedDate[calendar.ID].year ||
+      !selectedDate[calendar.ID].month ||
+      !selectedDate[calendar.ID].date
+    )
+      return
+    if (
+      selectedDate[calendar.ID].year &&
+      selectedDate[calendar.ID].month &&
+      selectedDate[calendar.ID].date
+    ) {
+      const monthIndex = new Date(
+        `${selectedDate[calendar.ID].month} 1`
+      ).getMonth()
+      const date = new Date(
+        Number(selectedDate[calendar.ID].year),
+        monthIndex,
+        selectedDate[calendar.ID].date
+      )
       const isoDate = format(date, 'yyyy-MM-dd') + 'T00:00:00'
       const duration = calendar?.availability?.slotDuration ?? 30
 
       getSelectedDayAvailableTimeSlots(calendar.ID, isoDate, timezone, duration)
     }
-  }, [selectedYear, selectedMonth, selectedDate])
+  }, [selectedDate])
+
+  if (!selectedDate[calendar.ID]) return null
 
   return (
-    <section ref={sectionRef} className="px-4 pt-6 pb-10 bg-[#282828] text-white rounded-b-3xl mb-4">
+    <section
+      ref={sectionRef}
+      className={`px-4 pt-6 pb-10 bg-[#282828] text-white ${
+        isLast ? 'rounded-b-3xl' : ''
+      }`}
+    >
       <h3 className="font-semibold text-center text-xl mb-2">
-        Book a meeting now!
+        {calendar.name}
       </h3>
       <p className="text-sm text-center text-[#9d9fa1] mb-4">
         When are you available?
@@ -166,8 +227,16 @@ const MeetingSection = ({ calendar }: Props) => {
 
       <div className="flex gap-2 mb-4">
         <Select
-          value={String(selectedDate)}
-          onValueChange={(v) => setSelectedDate(Number(v))}
+          value={String(selectedDate[calendar.ID].date)}
+          onValueChange={(v) =>
+            setSelectedDate((prev) => ({
+              ...prev,
+              [calendar.ID]: {
+                ...prev[calendar.ID],
+                date: Number(v),
+              },
+            }))
+          }
         >
           <SelectTrigger className="flex-1 bg-white text-[#282828] rounded-lg px-4 h-12 font-bold text-2xl">
             <SelectValue placeholder="Day" />
@@ -181,15 +250,29 @@ const MeetingSection = ({ calendar }: Props) => {
           </SelectContent>
         </Select>
 
-        <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+        <Select
+          value={selectedDate[calendar.ID].month}
+          onValueChange={(v) =>
+            setSelectedDate((prev) => ({
+              ...prev,
+              [calendar.ID]: {
+                ...prev[calendar.ID],
+                month: v,
+              },
+            }))
+          }
+        >
           <SelectTrigger className="flex-1 bg-white text-[#282828] rounded-lg px-4 h-12 font-bold text-2xl">
             <SelectValue
               placeholder="Month"
               // display short form of selected full month
               defaultValue=""
             >
-              {selectedMonth
-                ? format(parse(selectedMonth, 'LLLL', new Date()), 'MMM')
+              {selectedDate[calendar.ID].month
+                ? format(
+                    parse(selectedDate[calendar.ID].month, 'LLLL', new Date()),
+                    'MMM'
+                  )
                 : 'Month'}
             </SelectValue>
           </SelectTrigger>
@@ -203,8 +286,16 @@ const MeetingSection = ({ calendar }: Props) => {
         </Select>
 
         <Select
-          value={String(selectedYear)}
-          onValueChange={(v) => setSelectedYear(v)}
+          value={String(selectedDate[calendar.ID].year)}
+          onValueChange={(v) =>
+            setSelectedDate((prev) => ({
+              ...prev,
+              [calendar.ID]: {
+                ...prev[calendar.ID],
+                year: v,
+              },
+            }))
+          }
         >
           <SelectTrigger className="flex-1 bg-white text-[#282828] rounded-lg px-4 h-12 font-bold text-2xl">
             <SelectValue placeholder="Year" />

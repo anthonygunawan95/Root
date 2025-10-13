@@ -1,6 +1,7 @@
 import { DatePicker } from '@/components'
 import {
   MeetingFormInterface,
+  selectedDateAtom,
   useAvailableTimeSlots,
   useBuyMeeting,
   useStoreState,
@@ -35,6 +36,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
 import { renderDescription } from '../utils'
+import { useAtom } from 'jotai'
 
 export const MeetingForm = ({ color = '#A27035' }: { color?: string }) => {
   const { slug } = useParams()
@@ -45,11 +47,7 @@ export const MeetingForm = ({ color = '#A27035' }: { color?: string }) => {
     setBuyMeetingParams,
     setPaymentPopupOpen,
     setProductType,
-    selectedDate,
-    selectedMonth,
     availableDates,
-    setSelectedMonth,
-    setSelectedDate,
     timeSlotOptions,
     setTimeSlotOptions,
     selectedTimeSlot,
@@ -57,9 +55,16 @@ export const MeetingForm = ({ color = '#A27035' }: { color?: string }) => {
   } = useStoreState()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const hoursScrollContainerRef = useRef<HTMLDivElement>(null)
+  const [selectedDate, setSelectedDate] = useAtom(selectedDateAtom)
+
+  if (!selectedDate) return null
+
   const selectedMonthDates = useMemo(
-    () => availableDates[selectedMonth],
-    [availableDates, selectedMonth]
+    () =>
+      availableDates[selectedProduct?.ID][
+        selectedDate[selectedProduct?.ID].month
+      ],
+    [availableDates, selectedDate, selectedProduct]
   )
 
   const { submitBuyMeeting, buyMeetingLoading } = useBuyMeeting()
@@ -74,17 +79,23 @@ export const MeetingForm = ({ color = '#A27035' }: { color?: string }) => {
   const { getSelectedDayAvailableTimeSlots, availableTimeSlotsLoading } =
     useAvailableTimeSlots()
   useEffect(() => {
-    if (selectedProduct && selectedDate && selectedMonth) {
+    if (
+      selectedProduct &&
+      selectedDate &&
+      selectedDate[selectedProduct?.ID].month
+    ) {
       const filterDate = new Date()
-      filterDate.setMonth(convertMonthToNumber(selectedMonth))
-      filterDate.setDate(selectedDate)
+      filterDate.setMonth(
+        convertMonthToNumber(selectedDate[selectedProduct?.ID].month)
+      )
+      filterDate.setDate(selectedDate[selectedProduct?.ID].date)
       getSelectedDayAvailableTimeSlots(
         selectedProduct.ID,
         format(filterDate, 'yyyy-MM-dd') + 'T00:00:00',
         selectedProduct?.availability?.timezone ?? 'UTC'
       )
     }
-  }, [selectedProduct, selectedDate, selectedMonth])
+  }, [selectedProduct, selectedDate, selectedDate[selectedProduct?.ID].month])
 
   if (!selectedProduct) return null
 
@@ -149,17 +160,30 @@ export const MeetingForm = ({ color = '#A27035' }: { color?: string }) => {
         </div>
 
         <div className="px-4">
-          <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+          <Select
+            value={selectedDate[selectedProduct?.ID].month}
+            onValueChange={(value: string) => {
+              setSelectedDate((prev) => ({
+                ...prev,
+                [selectedProduct?.ID]: {
+                  ...prev[selectedProduct?.ID],
+                  month: value,
+                },
+              }))
+            }}
+          >
             <SelectTrigger className="w-full rounded-full h-12 px-4">
               <SelectValue placeholder="Select month" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {Object.keys(availableDates).map((month) => (
-                  <SelectItem key={month} value={month}>
-                    {month}
-                  </SelectItem>
-                ))}
+                {Object.keys(availableDates[selectedProduct?.ID]).map(
+                  (month) => (
+                    <SelectItem key={month} value={month}>
+                      {month}
+                    </SelectItem>
+                  )
+                )}
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -178,14 +202,20 @@ export const MeetingForm = ({ color = '#A27035' }: { color?: string }) => {
                   flex-shrink-0 flex flex-col gap-1 w-[calc(20%-3px)] !min-w-[80px]
                   rounded-lg p-2 text-center cursor-pointer border border-[#eaecf0]
                   ${
-                    selectedDate === date
+                    selectedDate[selectedProduct?.ID].date === date
                       ? `bg-[${color}] text-white`
                       : 'bg-white'
                   }
                   ${date.status === 'Sold' ? 'opacity-70' : ''}
                 `}
                   onClick={() => {
-                    setSelectedDate(date)
+                    setSelectedDate((prev) => ({
+                      ...prev,
+                      [selectedProduct?.ID]: {
+                        ...prev[selectedProduct?.ID],
+                        date: date,
+                      },
+                    }))
                     setSelectedTimeSlot('')
                   }}
                 >
@@ -193,7 +223,9 @@ export const MeetingForm = ({ color = '#A27035' }: { color?: string }) => {
                     {format(
                       new Date(
                         new Date().getFullYear(),
-                        convertMonthToNumber(selectedMonth),
+                        convertMonthToNumber(
+                          selectedDate[selectedProduct?.ID].month
+                        ),
                         date
                       ),
                       'eee'

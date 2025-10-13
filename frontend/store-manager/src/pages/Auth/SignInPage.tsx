@@ -32,11 +32,11 @@ export const SignInPage = () => {
   return (
     <div className="min-h-screen bg-[#ccc] flex flex-col items-center justify-center">
       {/* Main Content */}
-      <div className="bg-white relative rounded-2xl rounded-tl-none container mx-auto px-8 py-6 flex flex-col md:flex-row gap-8 max-w-6xl lg:h-[520px] lg:max-h-[90%]">
+      <div className="bg-white relative rounded-2xl rounded-tl-none container lg:mx-auto px-4 lg:px-8 py-6 max-md:mt-10 flex flex-col md:flex-row gap-8 lg:max-w-6xl lg:h-[520px] lg:max-h-[90%]">
         {/** Tabs */}
         <div className="absolute -top-12 left-0 h-12">
           <div className="flex items-center justify-center gap-1 h-12">
-            <button className="text-primary relative font-bold text-2xl px-4 bg-white h-12 rounded-t-2xl w-72 text-start">
+            <button className="text-primary relative font-bold text-lg lg:text-2xl px-4 bg-white h-12 rounded-t-2xl w-72 text-start">
               <p className="text-primary">LOG IN & SIGN UP</p>
             </button>
           </div>
@@ -46,27 +46,27 @@ export const SignInPage = () => {
         <div className="w-full md:w-1/2 flex flex-col justify-between">
           <div className="flex flex-col h-full justify-center">
             <div className="flex flex-col">
-              <h1 className="text-5xl md:text-7xl font-bold text-primary mb-4">
+              <h1 className="text-4xl md:text-7xl font-bold text-primary mb-1 lg:mb-4">
                 Be a part
               </h1>
-              <div className="text-5xl lg:text-7xl lg:pl-24 font-bold text-primary mb-4 flex items-center gap-4">
+              <div className="text-4xl lg:text-7xl lg:pl-24 font-bold text-primary mb-4 flex items-center gap-4 max-md:pl-20">
                 <h1>of</h1>
-                <img src={'/logo.png'} className="h-[72px]" />
+                <img src={'/logo.png'} className="h-[44px] lg:h-[72px]" />
                 <h1>.</h1>
               </div>
             </div>
-            <p className="text-2xl md:text-3xl text-primary mt-4">
+            <p className="text-xl md:text-3xl text-primary mt-4">
               Your creator journey starts here!
             </p>
           </div>
 
           <div className="mt-8 flex items-center gap-4">
-            <img src={'/smile.svg'} />
+            <img src={'/smile.svg'} className="max-md:h-[40px]" />
             <div>
-              <p className="text-xl text-primary font-light">
+              <p className="text-lg md:text-xl text-primary font-light">
                 Need more guidance?
               </p>
-              <p className="text-2xl text-primary font-light">
+              <p className="text-lg md:text-2xl text-primary font-light">
                 Book a{' '}
                 <span className="text-primary font-semibold">call with us</span>{' '}
                 now!
@@ -77,9 +77,9 @@ export const SignInPage = () => {
 
         {/* Right section - Login form */}
         <div className="w-full md:w-1/2 h-full">
-          <div className="bg-primary text-white p-8 rounded-2xl shadow-md h-full flex flex-col justify-center">
+          <div className="bg-primary text-white p-4 lg:p-8 rounded-2xl shadow-md h-full flex flex-col justify-center">
             <div className="flex flex-col w-full items-center justify-center gap-2 h-full">
-              <h2 className="text-3xl lg:text-5xl font-light mb-6 text-center">
+              <h2 className="text-3xl lg:text-5xl font-semibold mb-6 text-center ">
                 Hey, welcome!
               </h2>
               <SignedOut>

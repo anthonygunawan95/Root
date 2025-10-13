@@ -26,6 +26,7 @@ import { Tagline } from './ThemeOne/Tagline'
 import { renderSocialIcons } from './utils'
 import { tracker } from '@/utils/tracker'
 import { BetaProgramBanner } from './BetaProgramBanner'
+import { MeetingSectionWrapper } from './MeetingSectionWrapper'
 
 interface Props {
   store: Store_Stores
@@ -301,16 +302,7 @@ const ThemeOne = ({ store }: Props) => {
           </div>
         )}
 
-        {calendars &&
-          calendars.map((calendar) => (
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1, transition: { duration: 1 } }}
-              className="my-16"
-            >
-              <MeetingSection calendar={calendar as Store_Products} />
-            </motion.div>
-          ))}
+        <MeetingSectionWrapper MeetingSectionComponent={MeetingSection} />
 
         {qa && (
           <motion.div

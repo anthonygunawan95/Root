@@ -49,10 +49,13 @@ export const renderSocialIcons = (
     }
 
     // if there are less than 2 active social links, return the social icons
-    if (
-      [activeWhatsapp, activeEmail, activeDiscord, ...activeSocialLinks]
-        .length < 2
-    ) {
+    const all = [
+      activeWhatsapp,
+      activeEmail,
+      activeDiscord,
+      ...activeSocialLinks,
+    ].filter((x) => x?.isActive)
+    if (all.length < 2) {
       return socialIcons
     }
 

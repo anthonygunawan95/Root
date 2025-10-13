@@ -7,6 +7,7 @@ import { TipsSection } from './tips/TipsSection'
 import { CalendarSection } from './calendar/CalendarSection'
 import { QnaSection } from './qna/QnaSection'
 import { Footer } from './footer/Footer'
+import { MeetingSectionWrapper } from '../../MeetingSectionWrapper'
 
 export const ThemeFour = () => {
   const { selectedProduct } = useStoreState()
@@ -16,7 +17,7 @@ export const ThemeFour = () => {
       <ProductSection />
       <FundraisingSection />
       <TipsSection />
-      <CalendarSection />
+      <MeetingSectionWrapper MeetingSectionComponent={CalendarSection} />
       <QnaSection />
       <Footer />
       {selectedProduct && <Forms />}

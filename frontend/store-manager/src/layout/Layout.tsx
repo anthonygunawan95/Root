@@ -108,7 +108,7 @@ export const Layout = () => {
   if (tokenError) return <p>Error: {tokenError}</p>
 
   return (
-    <div className="flex h-screen bg-primary">
+    <div className="flex h-screen min-w-[1280px] bg-primary">
       <Sidebar />
       <div
         className={classNames('bg-primary w-full p-3', isOnboarding && 'p-0')}

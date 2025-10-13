@@ -91,7 +91,7 @@ export const FundraisingForm = () => {
         <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
       </Button>
 
-      <div className="relative overflow-y-auto max-h-[calc(90dvh)] w-full">
+      <div className="relative overflow-y-auto h-[calc(90dvh)] w-full">
         {/** header */}
         <div className="py-4 pb-0 flex flex-col gap-1 mb-8">
           {/** image  */}
@@ -136,88 +136,91 @@ export const FundraisingForm = () => {
         </div>
 
         {/** description */}
-        <div className="h-full py-4 text-sm text-black-700">
+        <div className="py-4 text-sm text-black-700">
           {renderDescription(selectedProduct)}
         </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
+            <Input
+              type="email"
+              value={fundraisingContribution.userEmail}
+              onChange={(e) =>
+                setFundraisingContribution({
+                  ...fundraisingContribution,
+                  userEmail: e.target.value,
+                })
+              }
+              placeholder="Enter your email"
+              width="full"
+              inputSize="xl"
+              className="rounded-xl !text-base !px-3"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <CurrencyField
+              value={amount}
+              onChange={setAmount}
+              onChangeFieldValue={(e) => {
+                const rawValue = e.target.value.replace(/[^0-9]/g, '')
+                const numericValue = rawValue ? parseInt(rawValue) : 0
+                setFundraisingContribution({
+                  ...fundraisingContribution,
+                  amount: numericValue,
+                })
+              }}
+              placeholder="Enter your amount"
+              className="w-full rounded-xl !text-base"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <textarea
+              value={fundraisingContribution.message}
+              onChange={(e) =>
+                setFundraisingContribution({
+                  ...fundraisingContribution,
+                  message: e.target.value,
+                })
+              }
+              placeholder="Enter your message"
+              className="rounded-xl p-3 !text-base bg-white focus:border-black border border-neutral-300"
+              rows={3}
+            />
+          </div>
+          <div className="flex flex-row items-center gap-2 my-1">
+            <Checkbox
+              checked={fundraisingContribution.isAnonymous}
+              onCheckedChange={(checked) =>
+                setFundraisingContribution({
+                  ...fundraisingContribution,
+                  isAnonymous: checked ? true : false,
+                })
+              }
+              className="shadow-none"
+              id="fundraising-anonymous"
+            />
+            <label
+              htmlFor="fundraising-anonymous"
+              className="text-sm text-black-700"
+            >
+              I want to remain anonymous
+            </label>
+          </div>
+          <Button
+            variant="primary"
+            width="full"
+            size="xl"
+            disabled={
+              fundraisingContribution.userEmail === '' ||
+              fundraisingContribution.amount === 0
+            }
+            onClick={() => onSubmit()}
+            className="!rounded-xl !bg-[#A27035] mb-8"
+          >
+            <p className="text-base">{selectedProduct.ctaText}</p>
+          </Button>
+        </div>
       </div>
-      <div className="flex flex-col gap-1">
-        <Input
-          type="email"
-          value={fundraisingContribution.userEmail}
-          onChange={(e) =>
-            setFundraisingContribution({
-              ...fundraisingContribution,
-              userEmail: e.target.value,
-            })
-          }
-          placeholder="Enter your email"
-          width="full"
-          inputSize="xl"
-          className="rounded-xl !text-base !px-3"
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <CurrencyField
-          value={amount}
-          onChange={setAmount}
-          onChangeFieldValue={(e) => {
-            const rawValue = e.target.value.replace(/[^0-9]/g, '')
-            const numericValue = rawValue ? parseInt(rawValue) : 0
-            setFundraisingContribution({
-              ...fundraisingContribution,
-              amount: numericValue,
-            })
-          }}
-          placeholder="Enter your amount"
-          className="w-full rounded-xl !text-base"
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <textarea
-          value={fundraisingContribution.message}
-          onChange={(e) =>
-            setFundraisingContribution({
-              ...fundraisingContribution,
-              message: e.target.value,
-            })
-          }
-          placeholder="Enter your message"
-          className="rounded-xl p-3 !text-base bg-white focus:border-black border border-neutral-300"
-          rows={3}
-        />
-      </div>
-      <div className="flex flex-row items-center gap-2 my-1">
-        <Checkbox
-          checked={fundraisingContribution.isAnonymous}
-          onCheckedChange={(checked) =>
-            setFundraisingContribution({
-              ...fundraisingContribution,
-              isAnonymous: checked ? true : false,
-            })
-          }
-          className="shadow-none"
-          id="fundraising-anonymous"
-        />
-        <label
-          htmlFor="fundraising-anonymous"
-          className="text-sm text-black-700"
-        >
-          I want to remain anonymous
-        </label>
-      </div>
-      <Button
-        variant="primary"
-        width="full"
-        size="xl"
-        disabled={
-          fundraisingContribution.userEmail === '' ||
-          fundraisingContribution.amount === 0
-        }
-        onClick={() => onSubmit()}
-        className="!rounded-xl !bg-[#A27035]"
-      >
-        <p className="text-base">{selectedProduct.ctaText}</p>
-      </Button>
     </div>
   )
 }

@@ -1,8 +1,9 @@
 import { useBuyMeetingMutation } from '@/queries/generated/graphql'
 import { storeUserEmail } from '@/utils/userEmail'
 import { convertMonthToNumber, useToast } from '@setia/ui'
-import { useStoreState } from './useStoreState'
+import { selectedDateAtom, useStoreState } from './useStoreState'
 import { parse } from 'date-fns'
+import { useAtom } from 'jotai'
 
 export interface MeetingFormInterface {
   date: Date | null
@@ -16,12 +17,10 @@ export const useBuyMeeting = () => {
   // toast
   const { toast } = useToast()
 
+  const [selectedDate, setSelectedDate] = useAtom(selectedDateAtom)
   const {
     selectedProduct,
     selectedTimeSlot,
-    selectedMonth,
-    selectedDate,
-    selectedYear,
     timeSlotOptions,
     setSelectedProduct,
     setBuyMeetingParams,
@@ -91,18 +90,13 @@ export const useBuyMeeting = () => {
   ) => {
     if (!selectedProduct || !selectedTimeSlot) return
 
-    console.log(
-      'formProduct: ',
-      formProduct,
-      selectedDate,
-      selectedMonth,
-      selectedYear,
-      selectedTimeSlot
-    )
+    console.log('formProduct: ', formProduct, selectedDate, selectedTimeSlot)
 
     // Create a base date by parsing something like "Apr 10 2025"
     const baseDate = parse(
-      `${selectedDate} ${selectedMonth} ${selectedYear}`,
+      `${selectedDate[selectedProduct?.ID].date} ${
+        selectedDate[selectedProduct?.ID].month
+      } ${selectedDate[selectedProduct?.ID].year}`,
       'd LLLL yyyy',
       new Date()
     )

@@ -1,32 +1,20 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
-  BarChart,
-  Calendar,
+  CheckIcon,
   ChevronDown,
   ChevronDownIcon,
-  Coins,
-  DollarSign,
-  DollarSignIcon,
-  HandIcon,
-  LayoutDashboard,
   LogOut,
   MessageCircle,
-  PersonStanding,
-  Store,
-  User,
   UserIcon,
 } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
-import {
-  ChartBarIcon,
-  ChartPieIcon,
-  ExclamationCircleIcon,
-} from '@heroicons/react/24/outline'
+import { ChartBarIcon } from '@heroicons/react/24/outline'
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
+  Button,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
@@ -37,6 +25,8 @@ import { useWhoami } from '@/hooks/auth/useWhoami'
 import { useStore } from '@/features/store/hooks'
 import { useStoreState } from '@/state/useStoreState'
 import { withTimestamp } from '@/utils/function'
+import { useState } from 'react'
+import { CopyIcon } from '@/components/tiptap-icons/copy-icon'
 
 const menus = [
   { icon: 'dashboard', label: 'Dashboard', route: ROUTES.HOME },
@@ -119,6 +109,14 @@ export const Sidebar = () => {
 
   const isOnboarding = pathname.startsWith('/onboarding')
 
+  // copy
+  const [isCopied, setIsCopied] = useState(false)
+  const handleCopy = () => {
+    navigator.clipboard.writeText(`https://store.rootnow.online/${store?.slug}`)
+    setIsCopied(true)
+    setTimeout(() => setIsCopied(false), 3000)
+  }
+
   if (isOnboarding) return null
 
   return (
@@ -139,23 +137,30 @@ export const Sidebar = () => {
           <div>
             <h2 className="font-medium">{storeName || 'No store yet'}</h2>
             {/* <p className="text-xs opacity-70">Free Plan</p> */}
-            <div
-              className="flex flex-row items-center gap-1 cursor-pointer group"
-              onClick={() => {
-                window.open(
-                  `https://store.rootnow.online/${store?.slug}`,
-                  '_blank'
-                )
-              }}
-            >
-              <p className="text-xs text-[#87C1A6] opacity-70 group-hover:underline underline-offset-2">
-                Preview
+            <div className="flex flex-row items-center gap-1 cursor-pointer">
+              <p
+                className="text-xs text-[#87C1A6] opacity-100 hover:underline underline-offset-2 truncate"
+                onClick={() => {
+                  window.open(
+                    `https://store.rootnow.online/${store?.slug}`,
+                    '_blank'
+                  )
+                }}
+              >
+                {`store.rootnow.online/${store?.slug}`}
               </p>
-              <img
-                src="/preview.svg"
-                alt="Preview"
-                className="w-3 h-3 !text-white fill-white"
-              />
+              <Button
+                size="icon"
+                variant="text"
+                className="!p-0 !h-4 !w-4"
+                onClick={handleCopy}
+              >
+                {isCopied ? (
+                  <CheckIcon className="w-3 h-3 text-[#87C1A6]" />
+                ) : (
+                  <CopyIcon className="w-3 h-3 text-[#87C1A6] fill-white" />
+                )}
+              </Button>
             </div>
           </div>
           {/* <button className="ml-auto text-white">
