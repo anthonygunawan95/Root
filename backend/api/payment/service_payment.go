@@ -44,15 +44,22 @@ func (s *paymentService) convertToPaymentOrderData(ctx context.Context, req *Cre
 
 	// Calculate discount if applicable
 	productAmount := originalPrice
-	discount := s.numericToInt(product.Discount)
-	if discount > 0 && discount <= 100 {
-		// Apply percentage discount: final_price = original_price * (100 - discount) / 100
+	if discount := s.numericToInt(product.Discount); discount > 0 && discount <= 100 {
 		productAmount = originalPrice * (100 - discount) / 100
 		s.logger.Info("Applied discount to product",
 			"product_id", req.ProductID,
 			"original_price", originalPrice,
 			"discount_percent", discount,
 			"final_price", productAmount)
+	}
+
+	// Safely pick image URL (fallback to empty string)
+	imageURL := ""
+	if len(product.ImageURLs) > 0 {
+		imageURL = product.ImageURLs[0]
+	}
+	if imageURL == "" {
+		s.logger.Warn("No product image found; using empty string", "product_id", req.ProductID)
 	}
 
 	// Create item details from product information
@@ -63,7 +70,7 @@ func (s *paymentService) convertToPaymentOrderData(ctx context.Context, req *Cre
 			Price:       float64(productAmount),
 			Quantity:    1,
 			Description: s.trimDescription(product.ShortDescription.String),
-			ImageURL:    product.ImageURLs[0],
+			ImageURL:    imageURL, // safe now
 		},
 	}
 

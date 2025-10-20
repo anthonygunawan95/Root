@@ -222,7 +222,7 @@ func (s *Store) GetProduct(ctx context.Context, id string) (*db.StoreProduct, er
 func (s *Store) CreateProduct(ctx context.Context, storeID string, name string, shortDescription *string, description []byte, price *float64, productType string, metadata []byte, imageURL *string, productStatus string, ctaText string, ctaEnabled bool, discount *int) (*db.StoreProduct, error) {
 	sl := s.logger.With("store_id", storeID)
 
-	defer sl.Info("create product")
+	defer sl.Info("create product", "product_type", productType, "status", productStatus, "cta_text", ctaText, "cta_enabled", ctaEnabled, "discount", discount, "image_url", imageURL, "price", price, "name", name, "short_description", shortDescription, "description", description, "metadata", metadata)
 
 	// check if product type is unique
 	if db.ProductStatus(productStatus) == db.ProductStatusActive {

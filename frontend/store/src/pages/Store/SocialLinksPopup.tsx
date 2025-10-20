@@ -90,7 +90,7 @@ export const SocialLinksPopup = () => {
                       </div>
                     </div>
                   ))}
-                {whatsapp && (
+                {whatsapp && whatsapp.isActive && (
                   <div
                     key={'whatsapp'}
                     className="flex-1 self-stretch pt-3.5 pb-5 inline-flex flex-col justify-start items-center gap-3.5 overflow-hidden"
@@ -110,7 +110,7 @@ export const SocialLinksPopup = () => {
                     </div>
                   </div>
                 )}
-                {email && (
+                {email && email.isActive && (
                   <div
                     key={'email'}
                     className="flex-1 self-stretch pt-3.5 pb-5 inline-flex flex-col justify-start items-center gap-3.5 overflow-hidden"
@@ -127,7 +127,7 @@ export const SocialLinksPopup = () => {
                     </div>
                   </div>
                 )}
-                {discord && (
+                {discord && discord.isActive && (
                   <div
                     key={'discord'}
                     className="flex-1 self-stretch pt-3.5 pb-5 inline-flex flex-col justify-start items-center gap-3.5 overflow-hidden"

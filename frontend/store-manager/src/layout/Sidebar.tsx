@@ -139,7 +139,7 @@ export const Sidebar = () => {
             {/* <p className="text-xs opacity-70">Free Plan</p> */}
             <div className="flex flex-row items-center gap-1 cursor-pointer">
               <p
-                className="text-xs text-[#87C1A6] opacity-100 hover:underline underline-offset-2 truncate"
+                className="text-xs text-[#87C1A6] opacity-100 hover:underline underline-offset-2 truncate width-[170px]"
                 onClick={() => {
                   window.open(
                     `https://store.rootnow.online/${store?.slug}`,

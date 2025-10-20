@@ -14,94 +14,94 @@ export const renderSocialIcons = (
   email: Profile_Email | null,
   discord: Profile_Discord | null
 ) => {
-  if (social_links.length > 2) {
-    var activeWhatsapp
-    var activeEmail
-    var activeDiscord
-    if (whatsapp) {
-      activeWhatsapp = whatsapp.isActive ? whatsapp : null
-    }
-    if (email) {
-      activeEmail = email.isActive ? email : null
-    }
-    if (discord) {
-      activeDiscord = discord.isActive ? discord : null
-    }
-    const activeSocialLinks = social_links.filter((link) => link.isActive)
-    const socialIcons: React.ReactNode[] = []
+  // Guard: no links at all
+  const activeSocialLinks = (social_links || []).filter((l) => l?.isActive)
 
-    // check if instagram or tiktok exists, if either exist then instagram always show first, then tiktok 2nd, otherwise show in any order
-    const instagram = activeSocialLinks.find(
-      (link) => link.platform === 'instagram'
+  const activeWhatsapp = whatsapp && whatsapp.isActive ? whatsapp : null
+  const activeEmail = email && email.isActive ? email : null
+  const activeDiscord = discord && discord.isActive ? discord : null
+
+  const totalActiveCount =
+    activeSocialLinks.length +
+    (activeWhatsapp ? 1 : 0) +
+    (activeEmail ? 1 : 0) +
+    (activeDiscord ? 1 : 0)
+
+  // If nothing active, return nothing
+  if (totalActiveCount === 0) return []
+
+  const socialIcons: React.ReactNode[] = []
+
+  // 1) Prioritize instagram, then tiktok
+  const instagram = activeSocialLinks.find((l) => l.platform === 'instagram')
+  const tiktok = activeSocialLinks.find((l) => l.platform === 'tiktok')
+
+  if (instagram) {
+    socialIcons.push(
+      <SocialIcon
+        key={`instagram|${instagram.url}`}
+        platform={instagram.platform}
+        url={instagram.url}
+      />
     )
-    const tiktok = activeSocialLinks.find((link) => link.platform === 'tiktok')
-
-    if (instagram) {
-      socialIcons.push(
-        <SocialIcon platform={instagram.platform} url={instagram.url} />
-      )
-    }
-
-    if (tiktok) {
-      socialIcons.push(
-        <SocialIcon platform={tiktok.platform} url={tiktok.url} />
-      )
-    }
-
-    // if there are less than 2 active social links, return the social icons
-    const all = [
-      activeWhatsapp,
-      activeEmail,
-      activeDiscord,
-      ...activeSocialLinks,
-    ].filter((x) => x?.isActive)
-    if (all.length < 2) {
-      return socialIcons
-    }
-
-    let i = 0
-    let whatsappIncluded = false
-    let emailIncluded = false
-    let discordIncluded = false
-    while (socialIcons.length < 2) {
-      if (activeWhatsapp && !whatsappIncluded) {
-        socialIcons.push(convertWhatsappToSocialIcon(activeWhatsapp))
-        whatsappIncluded = true
-      } else if (activeEmail && !emailIncluded) {
-        socialIcons.push(convertEmailToSocialIcon(activeEmail))
-        emailIncluded = true
-      } else if (activeDiscord && !discordIncluded) {
-        socialIcons.push(convertDiscordToSocialIcon(activeDiscord))
-        discordIncluded = true
-      } else {
-        socialIcons.push(
-          <SocialIcon
-            platform={activeSocialLinks[i].platform}
-            url={activeSocialLinks[i].url}
-          />
-        )
-        i++
-      }
-    }
-
-    console.log('socialIcons', socialIcons)
-
-    const totalSocials: any[] = [...activeSocialLinks]
-    if (activeWhatsapp?.isActive) {
-      totalSocials.push(activeWhatsapp)
-    }
-    if (activeEmail?.isActive) {
-      totalSocials.push(activeEmail)
-    }
-    if (activeDiscord?.isActive) {
-      totalSocials.push(activeDiscord)
-    }
-    if (totalSocials.length > 2) {
-      socialIcons.push(<SocialIcon platform={'more'} />)
-    }
-
-    return socialIcons
   }
+
+  if (tiktok && socialIcons.length < 2) {
+    socialIcons.push(
+      <SocialIcon
+        key={`tiktok|${tiktok.url}`}
+        platform={tiktok.platform}
+        url={tiktok.url}
+      />
+    )
+  }
+
+  // Build a remaining list that excludes the ones already added (prevents duplication)
+  const remainingLinks = activeSocialLinks.filter(
+    (l) => l !== instagram && l !== tiktok
+  )
+
+  // Helper to add one icon if we still need slots
+  const addIfNeeded = (node: React.ReactNode) => {
+    if (socialIcons.length < 2 && node) {
+      socialIcons.push(node)
+    }
+  }
+
+  // 2) Prefer WhatsApp -> Email -> Discord (only if we still need to fill)
+  if (socialIcons.length < 2 && activeWhatsapp) {
+    addIfNeeded(convertWhatsappToSocialIcon(activeWhatsapp))
+  }
+  if (socialIcons.length < 2 && activeEmail) {
+    addIfNeeded(convertEmailToSocialIcon(activeEmail))
+  }
+  if (socialIcons.length < 2 && activeDiscord) {
+    addIfNeeded(convertDiscordToSocialIcon(activeDiscord))
+  }
+
+  // 3) Fill any remaining slots from other active socials (non-IG/TikTok)
+  let i = 0
+  while (socialIcons.length < 2 && i < remainingLinks.length) {
+    const link = remainingLinks[i++]
+    addIfNeeded(
+      <SocialIcon
+        key={`${link.platform}|${link.url}`}
+        platform={link.platform}
+        url={link.url}
+      />
+    )
+  }
+
+  // If we only have 1 total active, return just that 1 (no duplication)
+  // At this point socialIcons.length is 1 when totalActiveCount === 1.
+  // Nothing more to do in that case.
+
+  // 4) Add "more" if there are more than 2 active entries overall
+  if (totalActiveCount > 2) {
+    socialIcons.push(<SocialIcon key="more" platform={'more'} />)
+  }
+
+  return socialIcons
 }
 
 const convertWhatsappToSocialIcon = (whatsapp: Profile_Whatsapp) => {

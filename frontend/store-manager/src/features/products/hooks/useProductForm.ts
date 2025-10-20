@@ -7,6 +7,7 @@ import {
   ProductStatus,
   ProductType,
   Store_Products,
+  useUpdateProductStatusMutation,
 } from '@/queries/generated/graphql'
 import { useFundraisingCampaigns } from '@/features/products/hooks/useFundraisingCampaigns'
 
@@ -104,6 +105,7 @@ export default function useProductForm({
 
   const { createProduct } = useCreateProduct()
   const { updateProduct } = useUpdateProduct()
+  const [updateProductStatus] = useUpdateProductStatusMutation()
   const { deleteProduct } = useDeleteProduct()
   const { uploadImages, uploadPayPerViewContentFile } = useUploadImage()
   const { createCalendarProduct, updateCalendarProduct } =
@@ -169,6 +171,8 @@ export default function useProductForm({
         finalData.status = ProductStatus.Draft
         needsStatusPatchToActive = true
       }
+
+      console.log('finalData', finalData)
 
       // Create/Update product (no images or file yet)
       if (data.type === ProductType.Calendar) {
@@ -305,7 +309,12 @@ export default function useProductForm({
 
       // ---------- If we created Content as Draft but user wanted Active, patch now ----------
       if (needsStatusPatchToActive) {
-        await updateProduct({ id: productID, status: ProductStatus.Active })
+        await updateProductStatus({
+          variables: {
+            id: productID,
+            status: ProductStatus.Active,
+          },
+        })
       }
 
       onSuccess?.()

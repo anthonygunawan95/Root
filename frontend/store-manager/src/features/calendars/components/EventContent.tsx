@@ -45,8 +45,11 @@ export default function EventContent(eventContent: EventContentArg) {
         <div
           className={`${getEventBgColor(
             status
-          )} relative cursor-pointer w-full h-full rounded-xl outline outline-1 outline-offset-[-1px] outline-slate-400 inline-flex flex-col justify-center items-start gap-2.5`}
+          )} relative cursor-pointer w-full h-full rounded-xl outline outline-1 outline-offset-[-1px] outline-slate-400 inline-flex flex-col justify-center items-start gap-1`}
         >
+          <span className="px-2 font-bold truncate text-zinc-800">
+            {eventTitle}
+          </span>
           <div className="self-stretch px-2 inline-flex justify-center items-center gap-1">
             <div
               className={`flex-1 justify-start ${

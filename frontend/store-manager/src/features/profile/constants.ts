@@ -36,12 +36,20 @@ export const profileFormSchema = z
         .refine(
           (data) => {
             if (data.isActive) {
-              return !!data.url && data.url.length > 0
+              if (!data.url || data.url.length === 0) return false
+              try {
+                // Ensure it's a valid absolute URL
+                // new URL will throw for invalid strings
+                new URL(data.url)
+                return true
+              } catch {
+                return false
+              }
             }
             return true
           },
           {
-            message: 'URL is required',
+            message: 'A valid URL is required',
             path: ['url'],
           }
         )

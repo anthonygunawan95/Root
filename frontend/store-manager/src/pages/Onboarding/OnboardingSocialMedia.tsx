@@ -23,6 +23,115 @@ interface SocialLinkInput {
   active: boolean
 }
 
+// ————————————————————————————————————————————
+// Validators (place these above your component)
+// ————————————————————————————————————————————
+const isAbsoluteHttpUrl = (s: string) => {
+  try {
+    const u = new URL(s.trim())
+    return u.protocol === 'http:' || u.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+const hostIs = (u: URL, domain: string) =>
+  u.hostname === domain || u.hostname.endsWith(`.${domain}`)
+
+const looksLikeUrlWithHost = (s: string, domains: string[]) => {
+  if (!isAbsoluteHttpUrl(s)) return false
+  const u = new URL(s.trim())
+  return domains.some((d) => hostIs(u, d)) && u.pathname.length > 1
+}
+
+// username-ish helpers
+const stripAt = (v: string) => (v?.startsWith('@') ? v.slice(1) : v)
+
+// Common username patterns (kept a bit permissive to reduce false negatives)
+const IG_USERNAME = /^[a-zA-Z0-9._]{1,30}$/ // 1–30, letters/digits/._
+const TT_USERNAME = /^[A-Za-z0-9._]{2,24}$/ // 2–24, letters/digits/._
+const TW_USERNAME = /^[A-Za-z0-9_]{1,15}$/ // X/Twitter 1–15, letters/digits/_
+const YT_HANDLE = /^@[A-Za-z0-9._-]{3,30}$/ // @handle
+// linkedin: URL only
+// personal website: URL only
+// discord: invite/server URL only
+
+// Per-platform validator. Returns an error message or undefined if valid.
+function validateSocialValue(platform: string, raw: string | undefined) {
+  const value = (raw ?? '').trim()
+  if (!value) return 'This field is required'
+
+  const isUrl = isAbsoluteHttpUrl(value)
+
+  switch (platform) {
+    case 'instagram':
+      if (isUrl) {
+        return looksLikeUrlWithHost(value, ['instagram.com'])
+          ? undefined
+          : 'Enter a valid Instagram URL'
+      }
+      return IG_USERNAME.test(stripAt(value))
+        ? undefined
+        : 'Enter a valid Instagram username (letters, numbers, . or _)'
+
+    case 'tiktok':
+      if (isUrl) {
+        return looksLikeUrlWithHost(value, ['tiktok.com'])
+          ? undefined
+          : 'Enter a valid TikTok URL'
+      }
+      return TT_USERNAME.test(stripAt(value))
+        ? undefined
+        : 'Enter a valid TikTok username'
+
+    case 'twitter': // aka x
+      if (isUrl) {
+        return looksLikeUrlWithHost(value, ['twitter.com', 'x.com'])
+          ? undefined
+          : 'Enter a valid Twitter/X URL'
+      }
+      return TW_USERNAME.test(stripAt(value))
+        ? undefined
+        : 'Enter a valid Twitter/X username'
+
+    case 'youtube':
+      if (isUrl) {
+        return looksLikeUrlWithHost(value, ['youtube.com', 'youtu.be'])
+          ? undefined
+          : 'Enter a valid YouTube URL'
+      }
+      return YT_HANDLE.test(value)
+        ? undefined
+        : 'Enter a valid YouTube handle starting with @'
+
+    case 'linkedin':
+      // Require URL
+      return looksLikeUrlWithHost(value, ['linkedin.com'])
+        ? undefined
+        : 'Enter a valid LinkedIn profile/company URL'
+
+    case 'personal_website':
+    case 'personal_website_2':
+    case 'personal_website_3':
+      return isAbsoluteHttpUrl(value)
+        ? undefined
+        : 'Enter a valid URL (https://...)'
+
+    case 'discord':
+      // Prefer invite/server URLs
+      if (!isUrl) return 'Enter a valid Discord invite URL'
+      {
+        const u = new URL(value)
+        const ok = hostIs(u, 'discord.gg') || hostIs(u, 'discord.com')
+        return ok ? undefined : 'Enter a valid Discord invite URL'
+      }
+
+    default:
+      // Fallback: accept any absolute URL
+      return isAbsoluteHttpUrl(value) ? undefined : 'Enter a valid URL'
+  }
+}
+
 export const OnboardingSocialMediaPage = () => {
   // get store
   const { store, storeLoading } = useStore()
@@ -222,85 +331,45 @@ export const OnboardingSocialMediaPage = () => {
     e.preventDefault()
 
     // reset errors state
-    setErrors({})
-    console.log(formData)
+    let newErrors: typeof errors = {}
+    let valid = true
 
-    var valid = true
-    var newErrors: any = {}
-    // check if whatsapp is valid
-    if (formData.whatsapp.isActive && formData.whatsapp.number.length === 0) {
-      newErrors.whatsapp = 'Whatsapp number is required'
-      valid = false
+    // — Email only —
+    if (formData.email.isActive) {
+      if (!formData.email.email?.trim()) {
+        newErrors.email = 'Email is required'
+        valid = false
+      } else if (!isValidEmail(formData.email.email)) {
+        newErrors.email = 'Please enter a valid email address'
+        valid = false
+      }
     }
 
-    // check if email is empty
-    if (formData.email.isActive && formData.email.email.length === 0) {
-      newErrors.email = 'Email is required'
-      valid = false
-    }
-
-    // check if email is valid
-    if (formData.email.isActive && !isValidEmail(formData.email.email)) {
-      newErrors.email = 'Please enter a valid email address'
-      valid = false
-    }
-
-    // check if discord is valid
-    if (formData.discord.isActive && formData.discord.url.length === 0) {
-      newErrors.discord = 'Discord URL is required'
-      valid = false
-    }
-
-    // check if all active social links are not empty
+    // — Each social (IG/TikTok/YouTube/Twitter/LinkedIn/Personal sites) —
     for (const social of formData.socials) {
-      if (social?.isActive && social?.username.length === 0) {
-        if (social.platform === 'instagram') {
-          newErrors.instagram = 'Instagram username is required'
-          valid = false
-        }
-        if (social.platform === 'tiktok') {
-          newErrors.tiktok = 'Tiktok username is required'
-          valid = false
-        }
-        if (social.platform === 'youtube') {
-          newErrors.youtube = 'Youtube username is required'
-          valid = false
-        }
-        if (social.platform === 'twitter') {
-          newErrors.twitter = 'Twitter username is required'
-          valid = false
-        }
-        if (social.platform === 'linkedin') {
-          newErrors.linkedin = 'Linkedin username is required'
-          valid = false
-        }
-        if (social.platform === 'personal_website') {
-          newErrors.personal_website = 'Personal website is required'
-          valid = false
-        }
-        if (social.platform === 'personal_website_2') {
-          newErrors.personal_website_2 = 'Personal website is required'
-          valid = false
-        }
-        if (social.platform === 'personal_website_3') {
-          newErrors.personal_website_3 = 'Personal website is required'
+      if (!social) continue
+      if (social.isActive) {
+        const err = validateSocialValue(
+          social.platform,
+          social.url || social.username
+        )
+        if (err) {
+          ;(newErrors as any)[social.platform] = err
           valid = false
         }
       }
     }
-    setErrors(newErrors)
 
-    console.log(errors, ' valid: ', valid)
+    setErrors(newErrors)
     if (!valid) return
 
-    // update store's social links
+    // Submit
     await updateStore({
       storeID: store.ID,
       name: store.name,
       slug: store.slug,
-      socials: {
-        socials: formData.socials,
-      },
+      socials: { socials: formData.socials },
+      // WhatsApp & Discord sent as-is, no validation
       whatsapp: formData.whatsapp,
       email: formData.email,
       discord: formData.discord,
@@ -308,7 +377,6 @@ export const OnboardingSocialMediaPage = () => {
       isActive: store.isActive || true,
     })
 
-    // navigate to home
     navigate(ROUTES.ONBOARDING_PROFILE)
   }
 
@@ -431,7 +499,7 @@ export const OnboardingSocialMediaPage = () => {
                         )}
                         placeholder={getPrefix(social.platform)}
                         inputSize="xl"
-                        value={social.username}
+                        value={social.url}
                         onChange={(e) => {
                           handleInputChange(
                             social.platform,
@@ -453,7 +521,7 @@ export const OnboardingSocialMediaPage = () => {
                         onCheckedChange={(checked) => {
                           handleInputChange(
                             social.platform,
-                            social.username,
+                            social.url,
                             checked
                           )
                         }}
