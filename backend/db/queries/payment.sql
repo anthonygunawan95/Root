@@ -79,6 +79,12 @@ SET "status" = $2, "reason" = $3
 WHERE "ID" = $1
 RETURNING *;
 
+-- name: UpdateWithdrawalRawCallback :one
+UPDATE payments.withdrawals
+SET "rawCallback" = $2
+WHERE "ID" = $1
+RETURNING *;
+
 -- name: CreateWithdrawalOTP :one
 INSERT INTO payments.otps ("userID", "withdrawalRequestID", "otpHash", "isUsed", "attemptCount", "deliveryMethod", "expiresAt")
 VALUES ($1, $2, $3, $4, $5, $6, $7)

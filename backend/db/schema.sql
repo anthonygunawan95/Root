@@ -1125,7 +1125,8 @@ CREATE TABLE payments.withdrawals (
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "userID" character varying,
     "bankAccountID" uuid NOT NULL,
-    reason text
+    reason text,
+    "rawCallback" jsonb
 );
 
 

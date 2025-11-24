@@ -74,6 +74,7 @@ type DB interface {
 	GetWithdrawal(ctx context.Context, id dbtype.UUID) (db.PaymentsWithdrawal, error)
 	CreateWithdrawal(ctx context.Context, params db.CreateWithdrawalParams) (db.PaymentsWithdrawal, error)
 	UpdateWithdrawalStatus(ctx context.Context, params db.UpdateWithdrawalStatusParams) (db.PaymentsWithdrawal, error)
+	UpdateWithdrawalRawCallback(ctx context.Context, params db.UpdateWithdrawalRawCallbackParams) (db.PaymentsWithdrawal, error)
 	CreateWithdrawalOTP(ctx context.Context, params db.CreateWithdrawalOTPParams) (db.PaymentsOtp, error)
 	GetWithdrawalOTP(ctx context.Context, id dbtype.UUID) (db.PaymentsOtp, error)
 	IncrementWithdrawalOTPAttempt(ctx context.Context, id dbtype.UUID) (db.PaymentsOtp, error)
@@ -491,13 +492,23 @@ func (p *Payment) InquireAccountCallback() http.HandlerFunc {
 				isVA = pgtype.Bool{Valid: false}
 			}
 
+			// Build raw JSON (just normalized payload) for debugging / audit
+			rawJSON, marshalErr := json.Marshal(pl)
+
+			var rawBytes []byte
+			if marshalErr != nil {
+				logf("failed to marshal raw payload", "error", marshalErr)
+			} else {
+				rawBytes = rawJSON
+			}
+
 			_, err := p.db.UpdateAccountInquiryByKey(ctx, db.UpdateAccountInquiryByKeyParams{
 				InquiryKey:       pl.InquiryKey,              // string
 				Status:           strings.ToUpper(pl.Status), // string
 				AccountHolder:    holderText,                 // pgtype.Text
 				IsVirtualAccount: isVA,                       // pgtype.Bool
 				Message:          msgText,                    // pgtype.Text
-				// Raw: ... (optional)
+				Raw:              rawBytes,
 			})
 			if err != nil {
 				logf("db update error", "error", err)

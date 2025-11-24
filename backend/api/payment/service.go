@@ -35,6 +35,7 @@ type PaymentRepository interface {
 
 	// NEW: update withdrawal status (used in callback)
 	UpdateWithdrawalStatus(ctx context.Context, withdrawalID string, status string, reason *string) error
+	UpdateWithdrawalRawCallback(ctx context.Context, withdrawalID string, rawCallback []byte) error
 }
 
 // StoreService interface defines what the service needs from the store

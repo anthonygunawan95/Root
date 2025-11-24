@@ -144,7 +144,7 @@ func (q *Queries) CreatePaymentOrder(ctx context.Context, arg CreatePaymentOrder
 const createWithdrawal = `-- name: CreateWithdrawal :one
 INSERT INTO payments.withdrawals ("userID", "amount", "status", "bankAccountID")
 VALUES ($1, $2, $3, $4)
-RETURNING "ID", amount, status, "createdAt", "userID", "bankAccountID", reason
+RETURNING "ID", amount, status, "createdAt", "userID", "bankAccountID", reason, "rawCallback"
 `
 
 type CreateWithdrawalParams struct {
@@ -170,6 +170,7 @@ func (q *Queries) CreateWithdrawal(ctx context.Context, arg CreateWithdrawalPara
 		&i.UserID,
 		&i.BankAccountID,
 		&i.Reason,
+		&i.RawCallback,
 	)
 	return i, err
 }
@@ -290,7 +291,7 @@ func (q *Queries) GetAllPaymentOrders(ctx context.Context, creatorid string) ([]
 }
 
 const getAllPaymentWithdrawals = `-- name: GetAllPaymentWithdrawals :many
-SELECT "ID", amount, status, "createdAt", "userID", "bankAccountID", reason FROM payments.withdrawals
+SELECT "ID", amount, status, "createdAt", "userID", "bankAccountID", reason, "rawCallback" FROM payments.withdrawals
 WHERE "userID" = $1
 ORDER BY "createdAt" DESC
 `
@@ -312,6 +313,7 @@ func (q *Queries) GetAllPaymentWithdrawals(ctx context.Context, userid pgtype.Te
 			&i.UserID,
 			&i.BankAccountID,
 			&i.Reason,
+			&i.RawCallback,
 		); err != nil {
 			return nil, err
 		}
@@ -445,7 +447,7 @@ func (q *Queries) GetPaymentOrders(ctx context.Context, arg GetPaymentOrdersPara
 }
 
 const getPaymentWithdrawals = `-- name: GetPaymentWithdrawals :many
-SELECT "ID", amount, status, "createdAt", "userID", "bankAccountID", reason FROM payments.withdrawals
+SELECT "ID", amount, status, "createdAt", "userID", "bankAccountID", reason, "rawCallback" FROM payments.withdrawals
 WHERE "userID" = $1
 AND "createdAt" >= $2
 AND "createdAt" <= $3
@@ -475,6 +477,7 @@ func (q *Queries) GetPaymentWithdrawals(ctx context.Context, arg GetPaymentWithd
 			&i.UserID,
 			&i.BankAccountID,
 			&i.Reason,
+			&i.RawCallback,
 		); err != nil {
 			return nil, err
 		}
@@ -487,7 +490,7 @@ func (q *Queries) GetPaymentWithdrawals(ctx context.Context, arg GetPaymentWithd
 }
 
 const getWithdrawal = `-- name: GetWithdrawal :one
-SELECT "ID", amount, status, "createdAt", "userID", "bankAccountID", reason FROM payments.withdrawals
+SELECT "ID", amount, status, "createdAt", "userID", "bankAccountID", reason, "rawCallback" FROM payments.withdrawals
 WHERE "ID" = $1
 `
 
@@ -502,6 +505,7 @@ func (q *Queries) GetWithdrawal(ctx context.Context, id pgtype.UUID) (PaymentsWi
 		&i.UserID,
 		&i.BankAccountID,
 		&i.Reason,
+		&i.RawCallback,
 	)
 	return i, err
 }
@@ -737,11 +741,39 @@ func (q *Queries) UpdateWithdrawalOTPForResend(ctx context.Context, arg UpdateWi
 	return i, err
 }
 
+const updateWithdrawalRawCallback = `-- name: UpdateWithdrawalRawCallback :one
+UPDATE payments.withdrawals
+SET "rawCallback" = $2
+WHERE "ID" = $1
+RETURNING "ID", amount, status, "createdAt", "userID", "bankAccountID", reason, "rawCallback"
+`
+
+type UpdateWithdrawalRawCallbackParams struct {
+	ID          pgtype.UUID
+	RawCallback []byte
+}
+
+func (q *Queries) UpdateWithdrawalRawCallback(ctx context.Context, arg UpdateWithdrawalRawCallbackParams) (PaymentsWithdrawal, error) {
+	row := q.db.QueryRow(ctx, updateWithdrawalRawCallback, arg.ID, arg.RawCallback)
+	var i PaymentsWithdrawal
+	err := row.Scan(
+		&i.ID,
+		&i.Amount,
+		&i.Status,
+		&i.CreatedAt,
+		&i.UserID,
+		&i.BankAccountID,
+		&i.Reason,
+		&i.RawCallback,
+	)
+	return i, err
+}
+
 const updateWithdrawalStatus = `-- name: UpdateWithdrawalStatus :one
 UPDATE payments.withdrawals
 SET "status" = $2, "reason" = $3
 WHERE "ID" = $1
-RETURNING "ID", amount, status, "createdAt", "userID", "bankAccountID", reason
+RETURNING "ID", amount, status, "createdAt", "userID", "bankAccountID", reason, "rawCallback"
 `
 
 type UpdateWithdrawalStatusParams struct {
@@ -761,6 +793,7 @@ func (q *Queries) UpdateWithdrawalStatus(ctx context.Context, arg UpdateWithdraw
 		&i.UserID,
 		&i.BankAccountID,
 		&i.Reason,
+		&i.RawCallback,
 	)
 	return i, err
 }

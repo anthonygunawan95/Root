@@ -113,8 +113,14 @@ func (s *paymentService) ProcessDisbursementCallback(ctx context.Context, req *D
 		s.logger.Info("Disbursement still pending", "withdrawal_id", withdrawalID, "status", req.Status)
 	}
 
-	// TODO: Store disbursement callback data in database
-	// When we have a disbursements table, we'll store flipCallbackJSON there
+	// 🔹 Store disbursement callback data in database
+	if err := s.repo.UpdateWithdrawalRawCallback(ctx, withdrawalID, flipCallbackJSON); err != nil {
+		s.logger.Error("Failed to update withdrawal raw callback",
+			"withdrawal_id", withdrawalID,
+			"error", err)
+		return err // let HTTP layer return 5xx so Flip can retry
+	}
+
 	// For now, we just log the successful processing
 	s.logger.Info("Disbursement callback processed successfully",
 		"idempotency_key", req.IdempotencyKey,

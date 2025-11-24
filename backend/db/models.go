@@ -882,6 +882,7 @@ type PaymentsWithdrawal struct {
 	UserID        pgtype.Text
 	BankAccountID pgtype.UUID
 	Reason        pgtype.Text
+	RawCallback   []byte
 }
 
 type ProfileDiscord struct {

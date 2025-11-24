@@ -205,6 +205,21 @@ func (r *paymentRepository) UpdateWithdrawalStatus(ctx context.Context, withdraw
 	return nil
 }
 
+func (r *paymentRepository) UpdateWithdrawalRawCallback(
+	ctx context.Context,
+	withdrawalID string,
+	rawCallback []byte,
+) error {
+	_, err := r.db.UpdateWithdrawalRawCallback(ctx, db.UpdateWithdrawalRawCallbackParams{
+		ID:          dbtype.New(withdrawalID).UUID(),
+		RawCallback: rawCallback,
+	})
+	if err != nil {
+		return fmt.Errorf("update withdrawal raw callback: %w", err)
+	}
+	return nil
+}
+
 func (r *paymentRepository) CreateFlipDisbursement(ctx context.Context, req *FlipDisbursementRequest) (*FlipDisbursementResponse, error) {
 	form := url.Values{}
 	form.Set("account_number", req.AccountNumber)
