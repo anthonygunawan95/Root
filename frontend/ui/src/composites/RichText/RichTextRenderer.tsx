@@ -16,6 +16,8 @@ import ListItem from '@tiptap/extension-list-item'
 import Subscript from '@tiptap/extension-subscript'
 import Superscript from '@tiptap/extension-superscript'
 import Underline from '@tiptap/extension-underline'
+import Link from '@tiptap/extension-link'
+
 type Props = {
   content: JSONContent | string | null | undefined
   className?: string
@@ -32,19 +34,15 @@ export function RichTextRenderer({ content, className }: Props) {
     try {
       return generateHTML(content as JSONContent, [
         StarterKit.configure({
-          horizontalRule: false,
-          // Link isn’t in StarterKit; uncomment Link import + add it below if needed.
-          // link: { openOnClick: false, autolink: true },
+          // leave horizontalRule enabled to handle existing content
         }),
-        TextAlign.configure({ types: ['heading', 'paragraph'] }),
+        TextAlign.configure({ types: ['heading', 'paragraph', 'listItem'] }),
         Highlight.configure({ multicolor: true }),
         Image,
         Typography,
         Superscript,
         Underline,
         Subscript,
-
-        // --- Lists ---
         BulletList.configure({
           HTMLAttributes: { class: 'list-disc pl-6 my-2' },
           keepMarks: true,
@@ -55,11 +53,7 @@ export function RichTextRenderer({ content, className }: Props) {
           keepMarks: true,
           keepAttributes: true,
         }),
-        ListItem.configure({
-          HTMLAttributes: { class: 'my-1' },
-        }),
-
-        // --- Task Lists ---
+        ListItem.configure({ HTMLAttributes: { class: 'my-1' } }),
         TaskList.configure({
           HTMLAttributes: { class: 'not-prose list-none pl-0 my-2' },
         }),
@@ -67,11 +61,18 @@ export function RichTextRenderer({ content, className }: Props) {
           nested: true,
           HTMLAttributes: { class: 'flex items-start gap-2 my-1' },
         }),
-
-        // If using links:
-        // Link.configure({ openOnClick: false, autolink: true }),
+        Link.configure({
+          openOnClick: true,
+          autolink: true,
+          linkOnPaste: true,
+        }),
       ])
-    } catch {
+    } catch (e) {
+      console.error(
+        'RichTextRenderer: failed to render content',
+        e.message,
+        content
+      )
       return ''
     }
   }, [content, isHtmlString])

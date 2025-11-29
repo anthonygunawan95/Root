@@ -227,7 +227,7 @@ const ThemeOne = ({ store }: Props) => {
 
                   <div className="absolute bottom-0 left-0 w-full p-4 text-white bg-gradient-to-t from-black/70 to-transparent rounded-b-xl">
                     <h1 className="text-4xl font-bold mb- text-center">
-                      {user?.fullName}
+                      {store.name}
                     </h1>
                     {store.tagline && <Tagline text={store.tagline} />}
                     <p className="text-sm opacity-70 mt-1 md:text-base lg:mt-2">

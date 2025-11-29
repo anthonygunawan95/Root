@@ -99,6 +99,8 @@ export const ThemesPage = () => {
   )
   const displayCalendar = calendar || template_calendar
 
+  const disabledThemeId = [5]
+
   // button disabled
   const buttonLoading = storeLoading || themesLoading || updateThemeLoading
   const buttonDisabled = isUsed || buttonLoading
@@ -124,16 +126,18 @@ export const ThemesPage = () => {
       {/** Themes selection */}
       <div className="p-6 relative flex flex-row gap-8">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6 ">
-          {themes?.store_theme.map((theme) => (
-            <ThemeItem
-              key={theme.ID}
-              theme={theme}
-              onClick={() => {
-                setThemeId(theme.ID.toString())
-              }}
-              selectedThemeId={themeId}
-            />
-          ))}
+          {themes?.store_theme
+            .filter((theme) => !disabledThemeId.includes(theme.ID))
+            .map((theme) => (
+              <ThemeItem
+                key={theme.ID}
+                theme={theme}
+                onClick={() => {
+                  setThemeId(theme.ID.toString())
+                }}
+                selectedThemeId={themeId}
+              />
+            ))}
         </div>
 
         {/** Preview */}
