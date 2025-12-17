@@ -323,8 +323,9 @@ func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 10 MB limit — set BEFORE any reads
-	r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
+	// 20 MB limit — set BEFORE any reads
+	const maxUploadSize = 20 << 20
+	r.Body = http.MaxBytesReader(w, r.Body, maxUploadSize)
 
 	productID := strings.TrimSpace(r.FormValue("productID"))
 	if productID == "" {
@@ -351,7 +352,6 @@ func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
 
 	// If client sent a string URL instead of a binary file, upsert it.
 	if fileURLText := strings.TrimSpace(r.FormValue("file")); fileURLText != "" {
-		// basic URL validation
 		u, err := url.ParseRequestURI(fileURLText)
 		if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
 			writeJSONError(w, "Invalid URL", http.StatusBadRequest)
@@ -370,14 +370,12 @@ func (c *Content) HandleUpload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Otherwise expect multipart file upload
-	if err := r.ParseMultipartForm(10 << 20); err != nil {
-		// Not a multipart request → no file was sent
+	if err := r.ParseMultipartForm(maxUploadSize); err != nil {
 		if errors.Is(err, http.ErrNotMultipart) {
 			writeJSONError(w, "No file uploaded", http.StatusBadRequest)
 			return
 		}
-		// Likely too large (capped by MaxBytesReader)
-		writeJSONError(w, "File too large. Maximum size is 10MB", http.StatusRequestEntityTooLarge)
+		writeJSONError(w, "File too large. Maximum size is 20MB", http.StatusRequestEntityTooLarge)
 		return
 	}
 	defer func() {
