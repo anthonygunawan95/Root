@@ -118,7 +118,18 @@ func (p *Payment) GetFlipBanksRaw() http.HandlerFunc {
 			return
 		}
 
-		baseURL := strings.TrimRight("https://bigflip.id/big_sandbox_api", "/")
+		// read env *inside* the handler (as requested)
+		testBaseURL := os.Getenv("FLIP_TEST_BASE_URL") // sandbox key for dev/testing
+		if testBaseURL == "" {
+			// optional: fallback to prod key if you want it to still work in prod
+			testBaseURL = os.Getenv("FLIP_BASE_URL")
+		}
+		if testBaseURL == "" {
+			http.Error(w, `{"error":"missing FLIP_BASE_URL"}`, http.StatusInternalServerError)
+			return
+		}
+
+		baseURL := strings.TrimRight(testBaseURL, "/")
 
 		// build URL: /v2/general/banks[?code=...]
 		u, err := url.Parse(baseURL + "/v2/general/banks")
@@ -235,7 +246,17 @@ func (p *Payment) InquireAccount() http.HandlerFunc {
 			http.Error(w, `{"message":"missing FLIP_API_TEST_KEY/FLIP_API_KEY"}`, http.StatusInternalServerError)
 			return
 		}
-		baseURL := strings.TrimRight("https://bigflip.id/big_sandbox_api", "/")
+
+		testBaseUrl := os.Getenv("FLIP_TEST_BASE_URL")
+		if testBaseUrl == "" {
+			testBaseUrl = os.Getenv("FLIP_BASE_URL")
+		}
+		if testBaseUrl == "" {
+			http.Error(w, `{"message":"missing FLIP_BASE_URL"}`, http.StatusInternalServerError)
+			return
+		}
+
+		baseURL := strings.TrimRight(testBaseUrl, "/")
 
 		endpoint := baseURL + "/v2/disbursement/bank-account-inquiry" // adjust if your tenant uses /v2/bank-account-inquiry
 

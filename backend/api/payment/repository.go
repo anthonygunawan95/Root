@@ -235,7 +235,15 @@ func (r *paymentRepository) CreateFlipDisbursement(ctx context.Context, req *Fli
 		form.Set("beneficiary_email", req.BeneficiaryEmail)
 	}
 
-	u := strings.TrimRight("https://bigflip.id/big_sandbox_api", "/") + "/v3/disbursement"
+	testBaseUrl := os.Getenv("FLIP_TEST_BASE_URL")
+	if testBaseUrl == "" {
+		testBaseUrl = os.Getenv("FLIP_BASE_URL")
+	}
+	if testBaseUrl == "" {
+		return nil, fmt.Errorf("missing FLIP_BASE_URL")
+	}
+
+	u := strings.TrimRight(testBaseUrl, "/") + "/v3/disbursement"
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, u, strings.NewReader(form.Encode()))
 	if err != nil {
 		return nil, fmt.Errorf("create request: %w", err)
