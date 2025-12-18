@@ -223,12 +223,14 @@ func (s *paymentService) replaceURLHost(originalURL, configURL string) string {
 	parsedOriginal.Scheme = parsedConfig.Scheme
 	parsedOriginal.Host = parsedConfig.Host
 
-	modifiedURL := parsedOriginal.String()
+	// modifiedURL := parsedOriginal.String()
+
+	//original url is flip.id/... need to add https://
 	s.logger.Info("Modified payment URL host",
 		"original_url", originalURL,
-		"modified_url", modifiedURL)
+		"modified_url", originalWithScheme)
 
-	return modifiedURL
+	return originalWithScheme
 }
 
 // ProcessPaymentCallback handles payment status updates from gateway
