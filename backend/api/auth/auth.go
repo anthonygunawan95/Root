@@ -9,9 +9,11 @@ import (
 	"math/rand"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/RootCreatorID/monorepo/backend/db"
 	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Auth struct {
@@ -30,6 +32,18 @@ type DB interface {
 	CreateWhatsapp(ctx context.Context, params db.CreateWhatsappParams) (db.ProfileWhatsapp, error)
 	CreateEmail(ctx context.Context, params db.CreateEmailParams) (db.ProfileEmail, error)
 	CreateDiscord(ctx context.Context, params db.CreateDiscordParams) (db.ProfileDiscord, error)
+	GetOAuthMeta(ctx context.Context, userID string) ([]db.OauthMetum, error)
+	GetOAuthGoogle(ctx context.Context, userID string) ([]db.OauthGoogle, error)
+	GetOAuthTiktok(ctx context.Context, userID string) ([]db.OauthTiktok, error)
+	CreateOAuthGoogle(ctx context.Context, params db.CreateOAuthGoogleParams) (db.OauthGoogle, error)
+	CreateOAuthMeta(ctx context.Context, params db.CreateOAuthMetaParams) (db.OauthMetum, error)
+	CreateOAuthTiktok(ctx context.Context, params db.CreateOAuthTiktokParams) (db.OauthTiktok, error)
+	UpdateOAuthGoogle(ctx context.Context, params db.UpdateOAuthGoogleParams) (db.OauthGoogle, error)
+	UpdateOAuthMeta(ctx context.Context, params db.UpdateOAuthMetaParams) (db.OauthMetum, error)
+	UpdateOAuthTiktok(ctx context.Context, params db.UpdateOAuthTiktokParams) (db.OauthTiktok, error)
+	DeleteOAuthGoogle(ctx context.Context, params db.DeleteOAuthGoogleParams) error
+	DeleteOAuthMeta(ctx context.Context, params db.DeleteOAuthMetaParams) error
+	DeleteOAuthTiktok(ctx context.Context, params db.DeleteOAuthTiktokParams) error
 }
 
 type Middleware struct {
@@ -305,4 +319,109 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 
 func (a *Auth) GetUser(ctx context.Context, id string) (db.OauthUser, error) {
 	return a.db.GetOAuthUser(ctx, id)
+}
+
+func (a *Auth) CreateOAuthGoogle(ctx context.Context, userID string, accessToken string, expiresAt time.Time) (db.OauthGoogle, error) {
+	expiresAtPG := pgtype.Timestamptz{
+		Time:  expiresAt,
+		Valid: true,
+	}
+	return a.db.CreateOAuthGoogle(ctx, db.CreateOAuthGoogleParams{
+		UserID:      userID,
+		AccessToken: accessToken,
+		ExpiresAt:   expiresAtPG,
+	})
+}
+
+func (a *Auth) CreateOAuthMeta(ctx context.Context, userID string, accessToken string, expiresAt time.Time) (db.OauthMetum, error) {
+	expiresAtPG := pgtype.Timestamptz{
+		Time:  expiresAt,
+		Valid: true,
+	}
+	return a.db.CreateOAuthMeta(ctx, db.CreateOAuthMetaParams{
+		UserID:      userID,
+		AccessToken: accessToken,
+		ExpiresAt:   expiresAtPG,
+	})
+}
+
+func (a *Auth) CreateOAuthTiktok(ctx context.Context, userID string, accessToken string, expiresAt time.Time) (db.OauthTiktok, error) {
+	expiresAtPG := pgtype.Timestamptz{
+		Time:  expiresAt,
+		Valid: true,
+	}
+	return a.db.CreateOAuthTiktok(ctx, db.CreateOAuthTiktokParams{
+		UserID:      userID,
+		AccessToken: accessToken,
+		ExpiresAt:   expiresAtPG,
+	})
+}
+
+func (a *Auth) UpdateOAuthGoogle(ctx context.Context, id string, accessToken string, expiresAt time.Time) (db.OauthGoogle, error) {
+	expiresAtPG := pgtype.Timestamptz{
+		Time:  expiresAt,
+		Valid: true,
+	}
+	return a.db.UpdateOAuthGoogle(ctx, db.UpdateOAuthGoogleParams{
+		ID:          dbtype.New(id).UUID(),
+		AccessToken: accessToken,
+		ExpiresAt:   expiresAtPG,
+	})
+}
+
+func (a *Auth) UpdateOAuthMeta(ctx context.Context, id string, accessToken string, expiresAt time.Time) (db.OauthMetum, error) {
+	expiresAtPG := pgtype.Timestamptz{
+		Time:  expiresAt,
+		Valid: true,
+	}
+	return a.db.UpdateOAuthMeta(ctx, db.UpdateOAuthMetaParams{
+		ID:          dbtype.New(id).UUID(),
+		AccessToken: accessToken,
+		ExpiresAt:   expiresAtPG,
+	})
+}
+
+func (a *Auth) UpdateOAuthTiktok(ctx context.Context, id string, accessToken string, expiresAt time.Time) (db.OauthTiktok, error) {
+	expiresAtPG := pgtype.Timestamptz{
+		Time:  expiresAt,
+		Valid: true,
+	}
+	return a.db.UpdateOAuthTiktok(ctx, db.UpdateOAuthTiktokParams{
+		ID:          dbtype.New(id).UUID(),
+		AccessToken: accessToken,
+		ExpiresAt:   expiresAtPG,
+	})
+}
+
+func (a *Auth) DeleteOAuthGoogle(ctx context.Context, userID string, id string) error {
+	return a.db.DeleteOAuthGoogle(ctx, db.DeleteOAuthGoogleParams{
+		ID:     dbtype.New(id).UUID(),
+		UserID: userID,
+	})
+}
+
+func (a *Auth) DeleteOAuthMeta(ctx context.Context, userID string, id string) error {
+	return a.db.DeleteOAuthMeta(ctx, db.DeleteOAuthMetaParams{
+		ID:     dbtype.New(id).UUID(),
+		UserID: userID,
+	})
+}
+
+func (a *Auth) DeleteOAuthTiktok(ctx context.Context, userID string, id string) error {
+	return a.db.DeleteOAuthTiktok(ctx, db.DeleteOAuthTiktokParams{
+		ID:     dbtype.New(id).UUID(),
+		UserID: userID,
+	})
+}
+
+func (a *Auth) GetOAuthGoogle(ctx context.Context, userID string) ([]db.OauthGoogle, error) {
+	return a.db.GetOAuthGoogle(ctx, userID)
+}
+
+func (a *Auth) GetOAuthMeta(ctx context.Context, userID string) ([]db.OauthMetum, error) {
+	return a.db.GetOAuthMeta(ctx, userID)
+}
+
+func (a *Auth) GetOAuthTiktok(ctx context.Context, userID string) ([]db.OauthTiktok, error) {
+	return a.db.GetOAuthTiktok(ctx, userID)
 }

@@ -110,6 +110,21 @@ type CreateLinkInput struct {
 	Link string `json:"link"`
 }
 
+type CreateOAuthGoogleInput struct {
+	AccessToken string `json:"accessToken"`
+	ExpiresAt   string `json:"expiresAt"`
+}
+
+type CreateOAuthMetaInput struct {
+	AccessToken string `json:"accessToken"`
+	ExpiresAt   string `json:"expiresAt"`
+}
+
+type CreateOAuthTiktokInput struct {
+	AccessToken string `json:"accessToken"`
+	ExpiresAt   string `json:"expiresAt"`
+}
+
 type CreateProductInput struct {
 	Name             string   `json:"name"`
 	StoreID          string   `json:"storeID"`
@@ -172,6 +187,33 @@ type FundraisingContribution struct {
 }
 
 type Mutation struct {
+}
+
+type OAuthGoogle struct {
+	ID          string `json:"ID"`
+	UserID      string `json:"userID"`
+	AccessToken string `json:"accessToken"`
+	CreatedAt   string `json:"createdAt"`
+	UpdatedAt   string `json:"updatedAt"`
+	ExpiresAt   string `json:"expiresAt"`
+}
+
+type OAuthMeta struct {
+	ID          string `json:"ID"`
+	UserID      string `json:"userID"`
+	AccessToken string `json:"accessToken"`
+	CreatedAt   string `json:"createdAt"`
+	UpdatedAt   string `json:"updatedAt"`
+	ExpiresAt   string `json:"expiresAt"`
+}
+
+type OAuthTiktok struct {
+	ID          string `json:"ID"`
+	UserID      string `json:"userID"`
+	AccessToken string `json:"accessToken"`
+	CreatedAt   string `json:"createdAt"`
+	UpdatedAt   string `json:"updatedAt"`
+	ExpiresAt   string `json:"expiresAt"`
 }
 
 type Order struct {
@@ -383,6 +425,24 @@ type UpdateFundraisingCampaignInput struct {
 type UpdateLinkInput struct {
 	ProductID string `json:"productID"`
 	Link      string `json:"link"`
+}
+
+type UpdateOAuthGoogleInput struct {
+	ID          string `json:"ID"`
+	AccessToken string `json:"accessToken"`
+	ExpiresAt   string `json:"expiresAt"`
+}
+
+type UpdateOAuthMetaInput struct {
+	ID          string `json:"ID"`
+	AccessToken string `json:"accessToken"`
+	ExpiresAt   string `json:"expiresAt"`
+}
+
+type UpdateOAuthTiktokInput struct {
+	ID          string `json:"ID"`
+	AccessToken string `json:"accessToken"`
+	ExpiresAt   string `json:"expiresAt"`
 }
 
 type UpdateProductInput struct {

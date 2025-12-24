@@ -15,6 +15,9 @@ fi
 echo "Found container: $CONTAINER_ID"
 
 # Execute pg_dump to dump the schema of the database
-docker exec -t $CONTAINER_ID pg_dump -U postgres -s postgres > schema.sql
+# Remove \restrict and \unrestrict lines as sqlc doesn't understand them
+docker exec -t $CONTAINER_ID pg_dump -U postgres -s postgres | \
+  grep -v '^\\restrict' | \
+  grep -v '^\\unrestrict' > schema.sql
 
 echo "Schema dumped to schema.sql"

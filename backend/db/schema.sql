@@ -2,8 +2,9 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 13.21 (Debian 13.21-1.pgdg120+1)
--- Dumped by pg_dump version 13.21 (Debian 13.21-1.pgdg120+1)
+
+-- Dumped from database version 13.23 (Debian 13.23-1.pgdg13+1)
+-- Dumped by pg_dump version 13.23 (Debian 13.23-1.pgdg13+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -269,19 +270,6 @@ CREATE TYPE public.user_role AS ENUM (
 
 
 ALTER TYPE public.user_role OWNER TO postgres;
-
---
--- Name: product_status; Type: TYPE; Schema: store; Owner: postgres
---
-
-CREATE TYPE store.product_status AS ENUM (
-    'active',
-    'inactive',
-    'draft'
-);
-
-
-ALTER TYPE store.product_status OWNER TO postgres;
 
 --
 -- Name: product_type; Type: TYPE; Schema: store; Owner: postgres
@@ -1004,6 +992,54 @@ CREATE TABLE link.details (
 ALTER TABLE link.details OWNER TO postgres;
 
 --
+-- Name: google; Type: TABLE; Schema: oauth; Owner: postgres
+--
+
+CREATE TABLE oauth.google (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userID" character varying NOT NULL,
+    "accessToken" text NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "expiresAt" timestamp with time zone NOT NULL
+);
+
+
+ALTER TABLE oauth.google OWNER TO postgres;
+
+--
+-- Name: meta; Type: TABLE; Schema: oauth; Owner: postgres
+--
+
+CREATE TABLE oauth.meta (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "accessToken" text NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "expiresAt" timestamp with time zone NOT NULL,
+    "userID" character varying NOT NULL
+);
+
+
+ALTER TABLE oauth.meta OWNER TO postgres;
+
+--
+-- Name: tiktok; Type: TABLE; Schema: oauth; Owner: postgres
+--
+
+CREATE TABLE oauth.tiktok (
+    "ID" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "userID" character varying NOT NULL,
+    "accessToken" text NOT NULL,
+    "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "expiresAt" timestamp with time zone NOT NULL
+);
+
+
+ALTER TABLE oauth.tiktok OWNER TO postgres;
+
+--
 -- Name: users; Type: TABLE; Schema: oauth; Owner: postgres
 --
 
@@ -1428,7 +1464,7 @@ CREATE TABLE store.stores (
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT now(),
     "creatorID" character varying NOT NULL,
-    "themeID" integer DEFAULT 1 NOT NULL,
+    "themeID" integer NOT NULL,
     tagline character varying,
     categories text,
     "thankyouMessage" text
@@ -1818,6 +1854,30 @@ ALTER TABLE ONLY link.details
 
 ALTER TABLE ONLY link.details
     ADD CONSTRAINT "details_productID_key" UNIQUE ("productID");
+
+
+--
+-- Name: google google_pkey; Type: CONSTRAINT; Schema: oauth; Owner: postgres
+--
+
+ALTER TABLE ONLY oauth.google
+    ADD CONSTRAINT google_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: meta meta_pkey; Type: CONSTRAINT; Schema: oauth; Owner: postgres
+--
+
+ALTER TABLE ONLY oauth.meta
+    ADD CONSTRAINT meta_pkey PRIMARY KEY ("ID");
+
+
+--
+-- Name: tiktok tiktok_pkey; Type: CONSTRAINT; Schema: oauth; Owner: postgres
+--
+
+ALTER TABLE ONLY oauth.tiktok
+    ADD CONSTRAINT tiktok_pkey PRIMARY KEY ("ID");
 
 
 --
@@ -2434,6 +2494,30 @@ ALTER TABLE ONLY link.details
 
 
 --
+-- Name: google google_userID_fkey; Type: FK CONSTRAINT; Schema: oauth; Owner: postgres
+--
+
+ALTER TABLE ONLY oauth.google
+    ADD CONSTRAINT "google_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: meta meta_userID_fkey; Type: FK CONSTRAINT; Schema: oauth; Owner: postgres
+--
+
+ALTER TABLE ONLY oauth.meta
+    ADD CONSTRAINT "meta_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: tiktok tiktok_userID_fkey; Type: FK CONSTRAINT; Schema: oauth; Owner: postgres
+--
+
+ALTER TABLE ONLY oauth.tiktok
+    ADD CONSTRAINT "tiktok_userID_fkey" FOREIGN KEY ("userID") REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
 -- Name: account_inquiries account_inquiries_userID_fkey; Type: FK CONSTRAINT; Schema: payments; Owner: postgres
 --
 
@@ -2668,4 +2752,5 @@ ALTER TABLE ONLY tips.tips
 --
 -- PostgreSQL database dump complete
 --
+
 

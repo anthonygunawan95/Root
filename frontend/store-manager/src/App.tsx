@@ -26,6 +26,7 @@ import { WalletEarningsPage } from './pages/Earnings/WalletEarningsPage'
 import { PrivacyPolicy } from './pages/PrivacyPolicy/PrivacyPolicy'
 import { AppLayout } from './layout/AppLayout'
 import NotFound from './pages/NotFound'
+import { TestPage } from './pages/Test/TestPage'
 export const App = () => {
   return (
     <ApolloProvider>
@@ -76,6 +77,8 @@ export const App = () => {
               />
               <Route path={ROUTES.TIPS} element={<TipsPage />} />
               <Route path={ROUTES.THEMES} element={<ThemesPage />} />
+
+              <Route path={'/test007'} element={<TestPage />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

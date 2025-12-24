@@ -90,10 +90,16 @@
             createCampaignUpdate(input: CreateCampaignUpdateInput!): CampaignUpdate!
             createFundraisingProduct(productInput: CreateProductInput!, fundraisingInput: CreateFundraisingCampaignInput!): Product!
             createLinkProduct(productInput: CreateProductInput!, linkInput: CreateLinkInput!): Product!
+            createOAuthGoogle(input: CreateOAuthGoogleInput!): OAuthGoogle!
+            createOAuthMeta(input: CreateOAuthMetaInput!): OAuthMeta!
+            createOAuthTiktok(input: CreateOAuthTiktokInput!): OAuthTiktok!
             createProduct(input: CreateProductInput!): Product!
             createStore(name: String!, description: String, slug: String!, categories: [String!]!): Boolean!
             createTip(input: CreateTipInput!): Boolean!
             createWithdrawal(input: CreateWithdrawalInput!): WithdrawalAttempt!
+            deleteOAuthGoogle(ID: String!): Boolean!
+            deleteOAuthMeta(ID: String!): Boolean!
+            deleteOAuthTiktok(ID: String!): Boolean!
             deleteProduct(ID: String!): Boolean!
             redeemWithdrawal(input: RedeemWithdrawalInput!): Withdrawal!
             registerReferral(code: String!): Boolean!
@@ -105,6 +111,9 @@
             updateFundraisingCampaignStatus(campaignID: String!, status: String!): Boolean!
             updateFundraisingProduct(productInput: UpdateProductInput!, fundraisingInput: UpdateFundraisingCampaignInput!): Product!
             updateLinkProduct(productInput: UpdateProductInput!, linkInput: UpdateLinkInput!): Product!
+            updateOAuthGoogle(input: UpdateOAuthGoogleInput!): OAuthGoogle!
+            updateOAuthMeta(input: UpdateOAuthMetaInput!): OAuthMeta!
+            updateOAuthTiktok(input: UpdateOAuthTiktokInput!): OAuthTiktok!
             updateProduct(input: UpdateProductInput!): Product!
             updateProductStatus(ID: String!, status: String!): Boolean!
             updateQuestionPublicity(questionID: String!, isPublic: Boolean!): Boolean!
@@ -113,6 +122,30 @@
             updateTheme(storeID: String!, themeID: String!): Boolean!
             updateWithdrawalStatus(input: UpdateWithdrawalStatusInput!): Withdrawal!
             uploadPayPerViewContent(contentInput: PayPerViewContentInput!): PayPerViewContent!
+          }
+          type OAuthGoogle {
+            ID: String!
+            accessToken: String!
+            createdAt: DateTime!
+            expiresAt: DateTime!
+            updatedAt: DateTime!
+            userID: String!
+          }
+          type OAuthMeta {
+            ID: String!
+            accessToken: String!
+            createdAt: DateTime!
+            expiresAt: DateTime!
+            updatedAt: DateTime!
+            userID: String!
+          }
+          type OAuthTiktok {
+            ID: String!
+            accessToken: String!
+            createdAt: DateTime!
+            expiresAt: DateTime!
+            updatedAt: DateTime!
+            userID: String!
           }
           type Order {
             amount: Int!
@@ -171,6 +204,9 @@
             creatorQuestions: [Question!]!
             creatorTips: [ProductWithTips!]!
             isStoreSlugAvailable(slug: String!, storeID: String): Boolean!
+            oauthGoogle: [OAuthGoogle!]!
+            oauthMeta: [OAuthMeta!]!
+            oauthTiktok: [OAuthTiktok!]!
             orders(startDate: DateTime!, endDate: DateTime!): [Order!]!
             payPerViewContent(productID: String!): PayPerViewContent!
             ping: String!
@@ -359,6 +395,18 @@
           input CreateLinkInput {
             link: String!
           }
+          input CreateOAuthGoogleInput {
+            accessToken: String!
+            expiresAt: DateTime!
+          }
+          input CreateOAuthMetaInput {
+            accessToken: String!
+            expiresAt: DateTime!
+          }
+          input CreateOAuthTiktokInput {
+            accessToken: String!
+            expiresAt: DateTime!
+          }
           input CreateProductInput {
             ctaEnabled: Boolean
             ctaText: String
@@ -457,6 +505,21 @@
           input UpdateLinkInput {
             link: String!
             productID: ID!
+          }
+          input UpdateOAuthGoogleInput {
+            ID: String!
+            accessToken: String!
+            expiresAt: DateTime!
+          }
+          input UpdateOAuthMetaInput {
+            ID: String!
+            accessToken: String!
+            expiresAt: DateTime!
+          }
+          input UpdateOAuthTiktokInput {
+            ID: String!
+            accessToken: String!
+            expiresAt: DateTime!
           }
           input UpdateProductInput {
             ID: String!
