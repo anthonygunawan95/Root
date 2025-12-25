@@ -15,6 +15,7 @@ import { ThemeFive } from './ThemeFive'
 import { SEOHead } from '@/components/SEOHead'
 import { ThemeFour } from './themes/4/ThemeFour'
 import { ThemeThree } from './themes/3/ThemeThree'
+import NotFound from '../NotFound'
 
 export const StorePage = () => {
   const { store, storeLoading } = useStore()
@@ -90,6 +91,10 @@ export const StorePage = () => {
     if (themeId == 5) {
       return <ThemeFive store={store as Store_Stores} />
     }
+  }
+
+  if (!store && !storeLoading) {
+    return <NotFound />
   }
 
   if (storeLoading) {

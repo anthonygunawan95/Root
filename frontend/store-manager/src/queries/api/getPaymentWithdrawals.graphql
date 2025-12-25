@@ -10,3 +10,9 @@ query PaymentWithdrawals($period: Int!) {
     ...PaymentWithdrawal
   }
 }
+
+query AllPaymentWithdrawals {
+  allWithdrawals {
+    ...PaymentWithdrawal
+  }
+}

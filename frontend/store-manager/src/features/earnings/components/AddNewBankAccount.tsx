@@ -26,6 +26,7 @@ import { ChevronsUpDown, Check, Loader2 } from 'lucide-react'
 import { useFlipApi } from '../hooks/useFlipApi'
 import { useBankAccount } from '../hooks/useBankAccount'
 import { useAuthState } from '@/state'
+import { useEarningsState } from '../hooks/useEarningsState'
 
 type Bank = { code: string; name: string }
 
@@ -227,23 +228,11 @@ export default function AddBankAccountDialog({
     setSaving(true)
     setError(null)
     try {
-      const cleanAcc = accNo.replace(/\s+/g, '')
-      const payload = {
-        bankCode: bank.code,
-        accountNumber: cleanAcc,
-        accountHolder: accName, // optional if you store it
-      }
-      if (initial?.ID) {
-        await updateBankAccount({ id: initial.ID, ...payload })
-      } else {
-        await createBankAccount(payload)
-      }
-
       onSaved?.({
         ID: initial?.ID,
         bankCode: bank.code,
         bankName: bank.name,
-        accountNumber: cleanAcc,
+        accountNumber: accNo.replace(/\s+/g, ''),
         accountHolder: accName ?? undefined,
       })
 

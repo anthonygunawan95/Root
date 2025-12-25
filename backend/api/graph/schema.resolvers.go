@@ -383,7 +383,7 @@ func (r *mutationResolver) BuyMeeting(ctx context.Context, productID string, dat
 	if err != nil {
 		return false, fmt.Errorf("invalid date format: %v", err)
 	}
-	err = r.calendar.Book(ctx, email, productID, parsedDate)
+	err = r.calendar.Book(ctx, email, productID, parsedDate, nil)
 	if err != nil {
 		return false, err
 	}
@@ -584,7 +584,7 @@ func (r *mutationResolver) BuyQnA(ctx context.Context, input model.BuyQnAInput) 
 
 	// create question
 	// TODO: now `isPublic` is always false
-	_, err = r.qna.CreateQuestion(ctx, input.UserEmail, input.ProductID, input.QuestionText, false)
+	_, err = r.qna.CreateQuestion(ctx, input.UserEmail, input.ProductID, input.QuestionText, false, nil)
 	if err != nil {
 		return false, err
 	}
@@ -728,7 +728,8 @@ func (r *mutationResolver) CreateFundraisingContribution(ctx context.Context, in
 	}
 
 	// create contribution
-	contribution, err := r.fundraising.CreateFundraisingContribution(ctx, input.CampaignID, income, input.UserEmail, input.IsAnonymous, input.Message)
+	// payment order id is empty for now
+	contribution, err := r.fundraising.CreateFundraisingContribution(ctx, input.CampaignID, income, input.UserEmail, input.IsAnonymous, input.Message, nil)
 	if err != nil {
 		log.Println("error creating contribution")
 		return nil, err
@@ -844,7 +845,7 @@ func (r *mutationResolver) CreateTip(ctx context.Context, input model.CreateTipI
 	}
 
 	// create tip
-	_, err = r.tips.CreateTip(ctx, store.CreatorID, input.UserEmail, income, input.ProductID, input.Message, input.IsAnonymous)
+	err = r.tips.CreateTip(ctx, input.UserEmail, income, input.ProductID, input.Message, input.IsAnonymous, nil)
 	if err != nil {
 		log.Println("error creating tip")
 		return false, err
@@ -2054,6 +2055,39 @@ func (r *queryResolver) Withdrawals(ctx context.Context, period *int) ([]*model.
 
 	// get withdrawals
 	withdrawals, err := r.payment.GetPaymentWithdrawals(ctx, u.UserID, time.Now().AddDate(0, 0, -*period), time.Now())
+	if err != nil {
+		return nil, err
+	}
+
+	// convert withdrawals to model.Withdrawal
+	withdrawalsModel := make([]*model.Withdrawal, 0)
+	for _, v := range withdrawals {
+		amt, err := v.Amount.Int64Value()
+		if err != nil {
+			return nil, err
+		}
+
+		withdrawalsModel = append(withdrawalsModel, &model.Withdrawal{
+			ID:        UUIDToString(v.ID),
+			Amount:    int(amt.Int64),
+			Status:    v.Status, //model.WithdrawalStatus(v.Status),
+			CreatedAt: TimestampToString(v.CreatedAt),
+		})
+	}
+
+	return withdrawalsModel, nil
+}
+
+// AllWithdrawals is the resolver for the allWithdrawals field.
+func (r *queryResolver) AllWithdrawals(ctx context.Context) ([]*model.Withdrawal, error) {
+	// get user from context
+	u, err := auth.UserFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// get withdrawals
+	withdrawals, err := r.payment.GetAllPaymentWithdrawals(ctx, u.UserID)
 	if err != nil {
 		return nil, err
 	}

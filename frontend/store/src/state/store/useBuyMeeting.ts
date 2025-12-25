@@ -1,9 +1,10 @@
 import { useBuyMeetingMutation } from '@/queries/generated/graphql'
-import { storeUserEmail } from '@/utils/userEmail'
+import { getUserName, storeUserEmail } from '@/utils/userEmail'
 import { convertMonthToNumber, useToast } from '@setia/ui'
 import { selectedDateAtom, useStoreState } from './useStoreState'
 import { parse } from 'date-fns'
 import { useAtom } from 'jotai'
+import { usePaymentAPI } from './usePaymentAPI'
 
 export interface MeetingFormInterface {
   date: Date | null
@@ -16,6 +17,8 @@ export const useBuyMeeting = () => {
 
   // toast
   const { toast } = useToast()
+
+  const { createPayment, loading: paymentLoading } = usePaymentAPI()
 
   const [selectedDate, setSelectedDate] = useAtom(selectedDateAtom)
   const {
@@ -122,13 +125,23 @@ export const useBuyMeeting = () => {
       return
     }
 
-    setPaymentPopupOpen(true)
-    setProductType('calendar')
-    setBuyMeetingParams({
+    // Create payment directly
+    const result = await createPayment({
       productID: selectedProduct.ID,
-      date: formProduct.formattedDate,
       email: formProduct.email,
+      name: getUserName() || formProduct.email.split('@')[0],
+      metadata: {
+        date: formProduct.formattedDate,
+      },
     })
+
+    if (result.success && result.paymentUrl) {
+      // Redirect to payment gateway
+      window.open(result.paymentUrl, '_blank')
+
+      // Close form after successful payment creation
+      setSelectedProduct(null)
+    }
   }
 
   return {
@@ -136,7 +149,7 @@ export const useBuyMeeting = () => {
     submitBuyMeeting,
     buyMeeting,
     buyMeetingData: data,
-    buyMeetingLoading: loading,
+    buyMeetingLoading: loading || paymentLoading,
     buyMeetingError: error,
   }
 }

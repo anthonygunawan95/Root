@@ -1,0 +1,8 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- ALTER TABLE tips.tips
+-- ADD COLUMN "paymentOrderID" uuid;
+--
+-- CREATE UNIQUE INDEX tips_tips_payment_order_id_uq
+-- ON tips.tips("paymentOrderID")
+-- WHERE "paymentOrderID" IS NOT NULL;

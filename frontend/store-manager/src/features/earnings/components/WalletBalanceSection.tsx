@@ -43,6 +43,7 @@ export const WalletBalanceSection = () => {
     accountNumber: string
     accountHolder?: string
   }) => {
+    console.log('handleSaved', r)
     if (!userID) return
     if (hasBank && (bankAccount as any)?.ID) {
       await updateBankAccount({

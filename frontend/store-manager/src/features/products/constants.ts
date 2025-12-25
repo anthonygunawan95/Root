@@ -315,6 +315,14 @@ export const productFormSchema = z
           path: ['price'],
         })
       }
+
+      if (parsedPrice < 1000) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Minimum price is IDR 1,000',
+          path: ['price'],
+        })
+      }
     }
 
     // Discount validation

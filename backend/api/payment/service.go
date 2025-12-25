@@ -2,7 +2,9 @@ package payment
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
+	"time"
 
 	"github.com/RootCreatorID/monorepo/backend/api/mailer"
 	"github.com/RootCreatorID/monorepo/backend/db"
@@ -53,6 +55,7 @@ type PaymentOrderData struct {
 	CreatorID   string
 	UserEmail   string
 	UserName    string
+	Metadata    json.RawMessage
 	ItemDetails []PaymentItemDetail
 }
 
@@ -135,6 +138,7 @@ type CreatePaymentRequest struct {
 	ProductID   string              `json:"product_id"`
 	UserEmail   string              `json:"user_email"`
 	UserName    string              `json:"user_name"`
+	Metadata    json.RawMessage     `json:"metadata"`
 	ItemDetails []PaymentItemDetail `json:"item_details"`
 }
 
@@ -241,6 +245,7 @@ type SavePaymentOrderParams struct {
 	ProductType     string
 	CreatorID       string
 	UserEmail       string
+	Metadata        json.RawMessage
 }
 
 type UpdatePaymentOrderParams struct {
@@ -259,6 +264,61 @@ type PaymentConfig struct {
 	ViewerBaseURL                    string
 }
 
+type FundraisingService interface {
+	CreateFundraisingContribution(
+		ctx context.Context,
+		campaignID string,
+		amount int,
+		userEmail string,
+		isAnonymous bool,
+		message string,
+		paymentOrderID *string,
+	) (*db.FundraisingContribution, error)
+}
+
+type CalendarService interface {
+	Book(
+		ctx context.Context,
+		userEmail string, productID string, date time.Time, paymentOrderID *string,
+	) error
+}
+
+type QnaService interface {
+	CreateQuestion(
+		ctx context.Context,
+		userEmail string, productID string, questionText string, isPublic bool, paymentOrderID *string,
+	) (*db.QnaQuestion, error)
+}
+
+type TipsService interface {
+	CreateTip(
+		ctx context.Context,
+		userEmail string, amount int, productID string, message string, isAnonymous bool, paymentOrderID *string,
+	) error
+}
+
+type FundraisingPaymentMetadata struct {
+	Amount      int    `json:"amount"`
+	CampaignID  string `json:"campaignID"`
+	IsAnonymous bool   `json:"isAnonymous"`
+	Message     string `json:"message"`
+}
+
+type CalendarPaymentMetadata struct {
+	Date string    `json:"date"`
+	Time time.Time `json:"-"` // parsed result
+}
+
+type QnaPaymentMetadata struct {
+	Question string `json:"question"`
+}
+
+type TipsPaymentMetadata struct {
+	Amount      int    `json:"amount"`
+	IsAnonymous bool   `json:"isAnonymous"`
+	Message     string `json:"message"`
+}
+
 // paymentService implements PaymentService interface
 type paymentService struct {
 	repo   PaymentRepository
@@ -266,6 +326,11 @@ type paymentService struct {
 	mailer *mailer.Sendgrid
 	config *PaymentConfig
 	logger *slog.Logger
+
+	fundraising FundraisingService
+	calendar    CalendarService
+	qna         QnaService
+	tips        TipsService
 }
 
 // NewPaymentService creates a new payment service instance
@@ -275,6 +340,10 @@ func NewPaymentService(
 	mailer *mailer.Sendgrid,
 	config *PaymentConfig,
 	logger *slog.Logger,
+	fundraising FundraisingService,
+	calendar CalendarService,
+	qna QnaService,
+	tips TipsService,
 ) PaymentService {
 	return &paymentService{
 		repo:   repo,
@@ -282,5 +351,10 @@ func NewPaymentService(
 		mailer: mailer,
 		config: config,
 		logger: logger,
+
+		fundraising: fundraising,
+		calendar:    calendar,
+		qna:         qna,
+		tips:        tips,
 	}
 }

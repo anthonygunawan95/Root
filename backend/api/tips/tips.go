@@ -3,10 +3,12 @@ package tips
 import (
 	"context"
 	"log/slog"
+	"strings"
 
 	"github.com/RootCreatorID/monorepo/backend/api/mailer"
 	"github.com/RootCreatorID/monorepo/backend/db"
 	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Tip struct {
@@ -20,26 +22,51 @@ type DB interface {
 
 	CreateTip(ctx context.Context, params db.CreateTipParams) error
 	GetTips(ctx context.Context, creatorID string) ([]db.TipsTip, error)
+
+	GetProduct(ctx context.Context, id dbtype.UUID) (db.StoreProduct, error)
+	GetStoreByID(ctx context.Context, id dbtype.UUID) (db.StoreStore, error)
 }
 
-func (t *Tip) CreateTip(ctx context.Context, creatorID string, userEmail string, amount int, productID string, message string, isAnonymous bool) (bool, error) {
-	logger := t.logger.With("creatorID", creatorID, "userEmail", userEmail, "amount", amount, "productID", productID, "message", message, "isAnonymous", isAnonymous)
+func (t *Tip) CreateTip(ctx context.Context, userEmail string, amount int, productID string, message string, isAnonymous bool, paymentOrderID *string) error {
+	logger := t.logger.With("userEmail", userEmail, "amount", amount, "productID", productID, "message", message, "isAnonymous", isAnonymous)
 
 	defer logger.Info("create tip")
 
-	err := t.db.CreateTip(ctx, db.CreateTipParams{
-		CreatorID:   creatorID,
-		UserEmail:   userEmail,
-		Amount:      int32(amount),
-		ProductID:   dbtype.New(productID).UUID(),
-		Message:     message,
-		IsAnonymous: isAnonymous,
-	})
+	// get product
+	product, err := t.db.GetProduct(ctx, dbtype.New(productID).UUID())
 	if err != nil {
-		return false, err
+		*logger = *logger.With("error", err)
+		return err
 	}
 
-	return true, nil
+	// get creator id from store
+	store, err := t.db.GetStoreByID(ctx, product.StoreID)
+	if err != nil {
+		*logger = *logger.With("error", err)
+		return err
+	}
+
+	var poUUID pgtype.UUID
+	if paymentOrderID != nil && strings.TrimSpace(*paymentOrderID) != "" {
+		poUUID = dbtype.New(strings.TrimSpace(*paymentOrderID)).UUID()
+	} else {
+		poUUID = pgtype.UUID{Valid: false}
+	}
+
+	err = t.db.CreateTip(ctx, db.CreateTipParams{
+		CreatorID:      store.CreatorID,
+		UserEmail:      userEmail,
+		Amount:         int32(amount),
+		ProductID:      dbtype.New(productID).UUID(),
+		Message:        message,
+		IsAnonymous:    isAnonymous,
+		PaymentOrderID: poUUID,
+	})
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 func (t *Tip) GetTips(ctx context.Context, creatorID string) ([]db.TipsTip, error) {

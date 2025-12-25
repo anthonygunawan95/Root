@@ -566,6 +566,7 @@ export type ProductWithTips = {
 
 export type Query = {
   __typename?: 'Query';
+  allWithdrawals: Array<Withdrawal>;
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
   balance: Scalars['Int']['output'];
   bankAccounts: Array<BankAccount>;
@@ -11423,7 +11424,12 @@ export type Mutation_RootUpdate_Payments_Subscriptions_ManyArgs = {
 
 /** mutation root */
 export type Mutation_RootUpdate_Payments_WithdrawalsArgs = {
+  _append?: InputMaybe<Payments_Withdrawals_Append_Input>;
+  _delete_at_path?: InputMaybe<Payments_Withdrawals_Delete_At_Path_Input>;
+  _delete_elem?: InputMaybe<Payments_Withdrawals_Delete_Elem_Input>;
+  _delete_key?: InputMaybe<Payments_Withdrawals_Delete_Key_Input>;
   _inc?: InputMaybe<Payments_Withdrawals_Inc_Input>;
+  _prepend?: InputMaybe<Payments_Withdrawals_Prepend_Input>;
   _set?: InputMaybe<Payments_Withdrawals_Set_Input>;
   where: Payments_Withdrawals_Bool_Exp;
 };
@@ -11431,7 +11437,12 @@ export type Mutation_RootUpdate_Payments_WithdrawalsArgs = {
 
 /** mutation root */
 export type Mutation_RootUpdate_Payments_Withdrawals_By_PkArgs = {
+  _append?: InputMaybe<Payments_Withdrawals_Append_Input>;
+  _delete_at_path?: InputMaybe<Payments_Withdrawals_Delete_At_Path_Input>;
+  _delete_elem?: InputMaybe<Payments_Withdrawals_Delete_Elem_Input>;
+  _delete_key?: InputMaybe<Payments_Withdrawals_Delete_Key_Input>;
   _inc?: InputMaybe<Payments_Withdrawals_Inc_Input>;
+  _prepend?: InputMaybe<Payments_Withdrawals_Prepend_Input>;
   _set?: InputMaybe<Payments_Withdrawals_Set_Input>;
   pk_columns: Payments_Withdrawals_Pk_Columns_Input;
 };
@@ -13298,7 +13309,9 @@ export type Payments_Otps_Bool_Exp = {
 /** unique or primary key constraints on table "payments.otps" */
 export enum Payments_Otps_Constraint {
   /** unique or primary key constraint on columns "ID" */
-  OtpsPkey = 'otps_pkey'
+  OtpsPkey = 'otps_pkey',
+  /** unique or primary key constraint on columns "withdrawalRequestID" */
+  OtpsWithdrawalRequestIdKey = 'otps_withdrawalRequestID_key'
 }
 
 /** input type for incrementing numeric columns in table "payments.otps" */
@@ -13747,8 +13760,16 @@ export type Payments_Withdrawals = {
   amount: Scalars['numeric']['output'];
   bankAccountID: Scalars['uuid']['output'];
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  rawCallback?: Maybe<Scalars['jsonb']['output']>;
+  reason?: Maybe<Scalars['String']['output']>;
   status: Scalars['String']['output'];
   userID?: Maybe<Scalars['String']['output']>;
+};
+
+
+/** columns and relationships of "payments.withdrawals" */
+export type Payments_WithdrawalsRawCallbackArgs = {
+  path?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** aggregated selection of "payments.withdrawals" */
@@ -13781,6 +13802,11 @@ export type Payments_Withdrawals_Aggregate_FieldsCountArgs = {
   distinct?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type Payments_Withdrawals_Append_Input = {
+  rawCallback?: InputMaybe<Scalars['jsonb']['input']>;
+};
+
 /** aggregate avg on columns */
 export type Payments_Withdrawals_Avg_Fields = {
   __typename?: 'payments_withdrawals_avg_fields';
@@ -13796,6 +13822,8 @@ export type Payments_Withdrawals_Bool_Exp = {
   amount?: InputMaybe<Numeric_Comparison_Exp>;
   bankAccountID?: InputMaybe<Uuid_Comparison_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  rawCallback?: InputMaybe<Jsonb_Comparison_Exp>;
+  reason?: InputMaybe<String_Comparison_Exp>;
   status?: InputMaybe<String_Comparison_Exp>;
   userID?: InputMaybe<String_Comparison_Exp>;
 };
@@ -13805,6 +13833,21 @@ export enum Payments_Withdrawals_Constraint {
   /** unique or primary key constraint on columns "ID" */
   WithdrawalRequestsPkey = 'withdrawal_requests_pkey'
 }
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type Payments_Withdrawals_Delete_At_Path_Input = {
+  rawCallback?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type Payments_Withdrawals_Delete_Elem_Input = {
+  rawCallback?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type Payments_Withdrawals_Delete_Key_Input = {
+  rawCallback?: InputMaybe<Scalars['String']['input']>;
+};
 
 /** input type for incrementing numeric columns in table "payments.withdrawals" */
 export type Payments_Withdrawals_Inc_Input = {
@@ -13817,6 +13860,8 @@ export type Payments_Withdrawals_Insert_Input = {
   amount?: InputMaybe<Scalars['numeric']['input']>;
   bankAccountID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  rawCallback?: InputMaybe<Scalars['jsonb']['input']>;
+  reason?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   userID?: InputMaybe<Scalars['String']['input']>;
 };
@@ -13828,6 +13873,7 @@ export type Payments_Withdrawals_Max_Fields = {
   amount?: Maybe<Scalars['numeric']['output']>;
   bankAccountID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  reason?: Maybe<Scalars['String']['output']>;
   status?: Maybe<Scalars['String']['output']>;
   userID?: Maybe<Scalars['String']['output']>;
 };
@@ -13839,6 +13885,7 @@ export type Payments_Withdrawals_Min_Fields = {
   amount?: Maybe<Scalars['numeric']['output']>;
   bankAccountID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  reason?: Maybe<Scalars['String']['output']>;
   status?: Maybe<Scalars['String']['output']>;
   userID?: Maybe<Scalars['String']['output']>;
 };
@@ -13865,6 +13912,8 @@ export type Payments_Withdrawals_Order_By = {
   amount?: InputMaybe<Order_By>;
   bankAccountID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
+  rawCallback?: InputMaybe<Order_By>;
+  reason?: InputMaybe<Order_By>;
   status?: InputMaybe<Order_By>;
   userID?: InputMaybe<Order_By>;
 };
@@ -13872,6 +13921,11 @@ export type Payments_Withdrawals_Order_By = {
 /** primary key columns input for table: payments.withdrawals */
 export type Payments_Withdrawals_Pk_Columns_Input = {
   ID: Scalars['uuid']['input'];
+};
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type Payments_Withdrawals_Prepend_Input = {
+  rawCallback?: InputMaybe<Scalars['jsonb']['input']>;
 };
 
 /** select columns of table "payments.withdrawals" */
@@ -13885,6 +13939,10 @@ export enum Payments_Withdrawals_Select_Column {
   /** column name */
   CreatedAt = 'createdAt',
   /** column name */
+  RawCallback = 'rawCallback',
+  /** column name */
+  Reason = 'reason',
+  /** column name */
   Status = 'status',
   /** column name */
   UserId = 'userID'
@@ -13896,6 +13954,8 @@ export type Payments_Withdrawals_Set_Input = {
   amount?: InputMaybe<Scalars['numeric']['input']>;
   bankAccountID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  rawCallback?: InputMaybe<Scalars['jsonb']['input']>;
+  reason?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   userID?: InputMaybe<Scalars['String']['input']>;
 };
@@ -13932,6 +13992,8 @@ export type Payments_Withdrawals_Stream_Cursor_Value_Input = {
   amount?: InputMaybe<Scalars['numeric']['input']>;
   bankAccountID?: InputMaybe<Scalars['uuid']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  rawCallback?: InputMaybe<Scalars['jsonb']['input']>;
+  reason?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   userID?: InputMaybe<Scalars['String']['input']>;
 };
@@ -13953,14 +14015,28 @@ export enum Payments_Withdrawals_Update_Column {
   /** column name */
   CreatedAt = 'createdAt',
   /** column name */
+  RawCallback = 'rawCallback',
+  /** column name */
+  Reason = 'reason',
+  /** column name */
   Status = 'status',
   /** column name */
   UserId = 'userID'
 }
 
 export type Payments_Withdrawals_Updates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  _append?: InputMaybe<Payments_Withdrawals_Append_Input>;
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  _delete_at_path?: InputMaybe<Payments_Withdrawals_Delete_At_Path_Input>;
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  _delete_elem?: InputMaybe<Payments_Withdrawals_Delete_Elem_Input>;
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  _delete_key?: InputMaybe<Payments_Withdrawals_Delete_Key_Input>;
   /** increments the numeric columns with given value of the filtered values */
   _inc?: InputMaybe<Payments_Withdrawals_Inc_Input>;
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  _prepend?: InputMaybe<Payments_Withdrawals_Prepend_Input>;
   /** sets the columns of the filtered rows to the given values */
   _set?: InputMaybe<Payments_Withdrawals_Set_Input>;
   /** filter the rows which have to be updated */
@@ -16458,6 +16534,7 @@ export type Qna_Questions_Updates = {
 
 export type Query_Root = {
   __typename?: 'query_root';
+  allWithdrawals: Array<Withdrawal>;
   /** fetch data from the table: "analytics.daily_store_metrics" */
   analytics_daily_store_metrics: Array<Analytics_Daily_Store_Metrics>;
   /** fetch aggregated fields from the table: "analytics.daily_store_metrics" */
@@ -23437,6 +23514,11 @@ export type PaymentWithdrawalsQueryVariables = Exact<{
 
 export type PaymentWithdrawalsQuery = { __typename?: 'query_root', withdrawals: Array<{ __typename?: 'Withdrawal', id: string, amount: number, status: string, createdAt: any }> };
 
+export type AllPaymentWithdrawalsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllPaymentWithdrawalsQuery = { __typename?: 'query_root', allWithdrawals: Array<{ __typename?: 'Withdrawal', id: string, amount: number, status: string, createdAt: any }> };
+
 export type ProductFieldsFragment = { __typename?: 'store_products', ID: any, shortDescription?: string | null, description?: any | null, imageURLs: any, status: any, name: string, price?: any | null, discount?: any | null, ctaText?: string | null, index: number, type?: any | null, publishedAt?: any | null, updatedAt?: any | null, ctaEnabled: boolean, product_views_aggregate: { __typename?: 'analytics_product_views_aggregate', aggregate?: { __typename?: 'analytics_product_views_aggregate_fields', count: number } | null }, orders_aggregate: { __typename?: 'payments_orders_aggregate', aggregate?: { __typename?: 'payments_orders_aggregate_fields', count: number } | null }, availability?: { __typename?: 'calendar_availability', createdAt: any, productID: any, startDate: any, endDate: any, availabilityJson: any, slotDuration: number, timezone?: string | null } | null, campaign?: { __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, creatorID: string, deadline?: any | null, productID: any, title: string, updatedAt: any, contributions: Array<{ __typename?: 'fundraising_contributions', amount: number, createdAt: any, isAnonymous: boolean, message: string, userEmail: string }> } | null, pay_per_view_contents: Array<{ __typename?: 'content_pay_per_view_content', fileURL: string, stock?: number | null }>, detail?: { __typename?: 'link_details', id: any, url: string } | null };
 
 export type GetProductQueryVariables = Exact<{
@@ -24659,6 +24741,40 @@ export function usePaymentWithdrawalsLazyQuery(baseOptions?: Apollo.LazyQueryHoo
 export type PaymentWithdrawalsQueryHookResult = ReturnType<typeof usePaymentWithdrawalsQuery>;
 export type PaymentWithdrawalsLazyQueryHookResult = ReturnType<typeof usePaymentWithdrawalsLazyQuery>;
 export type PaymentWithdrawalsQueryResult = Apollo.QueryResult<PaymentWithdrawalsQuery, PaymentWithdrawalsQueryVariables>;
+export const AllPaymentWithdrawalsDocument = gql`
+    query AllPaymentWithdrawals {
+  allWithdrawals {
+    ...PaymentWithdrawal
+  }
+}
+    ${PaymentWithdrawalFragmentDoc}`;
+
+/**
+ * __useAllPaymentWithdrawalsQuery__
+ *
+ * To run a query within a React component, call `useAllPaymentWithdrawalsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useAllPaymentWithdrawalsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useAllPaymentWithdrawalsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useAllPaymentWithdrawalsQuery(baseOptions?: Apollo.QueryHookOptions<AllPaymentWithdrawalsQuery, AllPaymentWithdrawalsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<AllPaymentWithdrawalsQuery, AllPaymentWithdrawalsQueryVariables>(AllPaymentWithdrawalsDocument, options);
+      }
+export function useAllPaymentWithdrawalsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AllPaymentWithdrawalsQuery, AllPaymentWithdrawalsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<AllPaymentWithdrawalsQuery, AllPaymentWithdrawalsQueryVariables>(AllPaymentWithdrawalsDocument, options);
+        }
+export type AllPaymentWithdrawalsQueryHookResult = ReturnType<typeof useAllPaymentWithdrawalsQuery>;
+export type AllPaymentWithdrawalsLazyQueryHookResult = ReturnType<typeof useAllPaymentWithdrawalsLazyQuery>;
+export type AllPaymentWithdrawalsQueryResult = Apollo.QueryResult<AllPaymentWithdrawalsQuery, AllPaymentWithdrawalsQueryVariables>;
 export const GetProductDocument = gql`
     query getProduct($id: uuid!) {
   store_products(where: {ID: {_eq: $id}}) {

@@ -13,19 +13,19 @@ import (
 
 const createTip = `-- name: CreateTip :exec
 INSERT INTO tips.tips
-    ("creatorID", "userEmail", "amount", "productID", "message", "youtubeURL", "isAnonymous")
-VALUES ($1, $2, $3, $4, $5, $6, $7)
-RETURNING "ID", "userEmail", amount, "productID", message, "youtubeURL", "createdAt", "updatedAt", "isAnonymous", "creatorID"
+    ("creatorID", "userEmail", "amount", "productID", "message", "youtubeURL", "isAnonymous", "paymentOrderID")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 `
 
 type CreateTipParams struct {
-	CreatorID   string
-	UserEmail   string
-	Amount      int32
-	ProductID   pgtype.UUID
-	Message     string
-	YoutubeURL  string
-	IsAnonymous bool
+	CreatorID      string
+	UserEmail      string
+	Amount         int32
+	ProductID      pgtype.UUID
+	Message        string
+	YoutubeURL     string
+	IsAnonymous    bool
+	PaymentOrderID pgtype.UUID
 }
 
 func (q *Queries) CreateTip(ctx context.Context, arg CreateTipParams) error {
@@ -37,12 +37,13 @@ func (q *Queries) CreateTip(ctx context.Context, arg CreateTipParams) error {
 		arg.Message,
 		arg.YoutubeURL,
 		arg.IsAnonymous,
+		arg.PaymentOrderID,
 	)
 	return err
 }
 
 const getTips = `-- name: GetTips :many
-SELECT "ID", "userEmail", amount, "productID", message, "youtubeURL", "createdAt", "updatedAt", "isAnonymous", "creatorID" FROM tips.tips
+SELECT "ID", "userEmail", amount, "productID", message, "youtubeURL", "createdAt", "updatedAt", "isAnonymous", "creatorID", "paymentOrderID" FROM tips.tips
 WHERE "creatorID" = $1
 `
 
@@ -67,6 +68,7 @@ func (q *Queries) GetTips(ctx context.Context, creatorid string) ([]TipsTip, err
 			&i.UpdatedAt,
 			&i.IsAnonymous,
 			&i.CreatorID,
+			&i.PaymentOrderID,
 		); err != nil {
 			return nil, err
 		}

@@ -9,6 +9,7 @@ export interface PaymentParams {
   name?: string
   userPhone?: string
   userAddress?: string
+  metadata?: any
 }
 
 export const usePaymentAPI = () => {
@@ -16,7 +17,9 @@ export const usePaymentAPI = () => {
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null)
   const { toast } = useToast()
 
-  const createPayment = async (params: PaymentParams): Promise<{ success: boolean; paymentUrl?: string }> => {
+  const createPayment = async (
+    params: PaymentParams
+  ): Promise<{ success: boolean; paymentUrl?: string }> => {
     setLoading(true)
     setPaymentUrl(null)
 
@@ -25,19 +28,20 @@ export const usePaymentAPI = () => {
         product_id: params.productID,
         user_email: params.email,
         user_name: params.name || params.email,
+        metadata: params.metadata,
       }
 
       const response = await apiClient.createPayment(request)
 
       if (response.success && response.payment_url) {
         setPaymentUrl(response.payment_url)
-        
+
         // Store user email and name for future use
         storeUserEmail(params.email)
         if (params.name && params.name.trim() !== '') {
           storeUserName(params.name)
         }
-        
+
         toast({
           title: 'Payment Created',
           description: 'Redirecting to payment gateway...',
@@ -49,10 +53,11 @@ export const usePaymentAPI = () => {
       }
     } catch (error: any) {
       console.error('Payment creation error:', error)
-      
+
       toast({
         title: 'Payment Error',
-        description: error.message || 'Failed to create payment. Please try again.',
+        description:
+          error.message || 'Failed to create payment. Please try again.',
       })
 
       return { success: false }

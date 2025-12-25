@@ -1,121 +1,111 @@
-import {
-  CreateFundraisingCampaignInput,
-  CreateFundraisingContributionInput,
-} from '@/queries/generated/graphql'
 import { useStoreState } from '@/state'
-import { useTracking } from '@/state/analytics/useTracking'
-import { getUserEmail, isValidEmail } from '@/utils/userEmail'
-import {
-  Button,
-  Checkbox,
-  classNames,
-  formatDate,
-  formatDateDDMMYYYY,
-  formatIDR,
-  Input,
-  Progress,
-  useToast,
-} from '@setia/ui'
+import { usePaymentAPI } from '@/state/store/usePaymentAPI'
+import { getUserEmail, getUserName, isValidEmail } from '@/utils/userEmail'
+import { Button, Checkbox, Input } from '@setia/ui'
 import { XIcon } from 'lucide-react'
-import { useRef } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
 import CurrencyField from '@/components/CurrencyField'
-import { set } from 'date-fns'
 import { renderDescription } from './utils'
 import ImageCarousel from './ImageCarousel'
+import { classNames } from '@setia/ui'
 
-interface FormErrors {
+type FormErrors = {
   email: string | null
   amount: string | null
 }
 
 export const TipsForm = () => {
   const { slug } = useParams()
-  const {
-    selectedProduct,
-    setProductType,
-    setPaymentPopupOpen,
-    tipsParams,
-    setTipsParams,
-    setSelectedProduct,
-  } = useStoreState()
+  const { selectedProduct, tipsParams, setTipsParams, setSelectedProduct } =
+    useStoreState()
 
-  // prefill user email
-  useEffect(() => {
-    setTipsParams({
-      ...tipsParams,
-      userEmail: getUserEmail(),
-    })
-  }, [])
+  const { createPayment, loading: paymentLoading } = usePaymentAPI()
 
   const [amount, setAmount] = useState(tipsParams.amount)
-
   const [errors, setErrors] = useState<FormErrors>({
     email: null,
     amount: null,
   })
-
   const formRef = useRef<HTMLDivElement>(null)
 
-  const onSubmit = async () => {
-    const newErrors: FormErrors = {
-      email: tipsParams.userEmail === '' ? 'Email is required' : null,
-      amount:
-        tipsParams.amount === 0 || isNaN(Number(tipsParams.amount))
-          ? 'Amount is required'
-          : null,
+  // prefill user email (same as fundraising)
+  useEffect(() => {
+    setTipsParams((prev) => ({
+      ...prev,
+      userEmail: getUserEmail(),
+    }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  if (!selectedProduct) return null
+
+  const validate = () => {
+    const next: FormErrors = { email: null, amount: null }
+
+    const email = tipsParams.userEmail?.trim()
+    if (!email) next.email = 'Email is required'
+    else if (!isValidEmail(email))
+      next.email = 'Please enter a valid email address'
+
+    if (!tipsParams.amount || tipsParams.amount < 1000) {
+      next.amount = 'Amount must be greater than 1,000'
     }
 
-    // check email format if email is not empty
-    if (tipsParams.userEmail && !isValidEmail(tipsParams.userEmail)) {
-      newErrors.email = 'Please enter a valid email address'
-    }
+    setErrors(next)
+    return !next.email && !next.amount
+  }
 
-    setErrors(newErrors)
-
-    if (newErrors.email || newErrors.amount) {
-      // Smooth scroll to bottom
+  const scrollToBottom = () => {
+    setTimeout(() => {
       formRef.current?.scrollTo({
         top: formRef.current.scrollHeight,
         behavior: 'smooth',
       })
-      return
-    }
+    }, 100)
+  }
 
+  const onSubmit = async () => {
     try {
-      if (selectedProduct && tipsParams.userEmail !== '') {
-        // Track button click
-        tracker.track('Product Purchase', {
-          product_id: selectedProduct.ID,
-          product_name: selectedProduct.name,
-          product_type: selectedProduct.type,
-          creator_slug: slug || '',
-          is_free: false,
-        })
+      if (!selectedProduct) return
 
-        console.log('on submit', selectedProduct, tipsParams)
-        console.log('tipsParams: ', tipsParams)
-        setPaymentPopupOpen(true)
-        setProductType('tips')
+      if (!validate()) {
+        scrollToBottom()
+        return
+      }
+
+      tracker.track('Product Purchase', {
+        product_id: selectedProduct.ID,
+        product_name: selectedProduct.name,
+        product_type: selectedProduct.type,
+        creator_slug: slug || '',
+        is_free: false,
+      })
+
+      // ✅ Create payment (variable amount) via metadata.amount
+      const result = await createPayment({
+        productID: selectedProduct.ID,
+        email: tipsParams.userEmail,
+        name: getUserName() || tipsParams.userEmail.split('@')[0],
+        metadata: {
+          isAnonymous: tipsParams.isAnonymous,
+          message: tipsParams.message,
+          amount: tipsParams.amount,
+        },
+      })
+
+      if (result.success && result.paymentUrl) {
+        window.open(result.paymentUrl, '_blank')
+        setSelectedProduct(null)
       }
     } catch (e) {
       console.log(e)
     }
   }
 
-  if (!selectedProduct) return null
-
-  const totalFund =
-    selectedProduct.campaign?.contributions?.reduce(
-      (acc, val) => acc + val.amount,
-      0
-    ) || 0
-
   return (
-    <div className="bg-white rounded-t-3xl overflow-auto">
-      {/** close button */}
+    <div className="bg-white rounded-t-3xl p-4 flex flex-col gap-2">
       <Button
         className="absolute -top-12 right-1 bg-white rounded-full p-3 h-9 w-9 z-[102]"
         onClick={() => setSelectedProduct(null)}
@@ -123,39 +113,42 @@ export const TipsForm = () => {
         <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
       </Button>
 
-      <div ref={formRef} className="relative overflow-y-auto p-4 w-full">
-        {/** image  */}
-        <ImageCarousel
-          images={selectedProduct.imageURLs}
-          name={selectedProduct.name}
-        />
-
-        {/** header */}
-        <div className="p-4 pb-0 flex flex-col gap-1">
-          <p className="text-base text-black-700 font-bold">
-            {selectedProduct.name}
-          </p>
+      <div
+        ref={formRef}
+        className="relative overflow-y-auto h-[calc(90dvh)] w-full"
+      >
+        <div className="py-4 pb-0 flex flex-col gap-1 mb-6">
+          <ImageCarousel
+            images={selectedProduct.imageURLs}
+            name={selectedProduct.name}
+          />
+          <div className="flex justify-between items-center mb-2 md:mb-3 mt-3">
+            <h3 className="font-bold overflow-hidden text-ellipsis whitespace-nowrap">
+              {selectedProduct.name}
+            </h3>
+          </div>
         </div>
 
-        {/** description */}
-        <div className="h-full p-4 overflow-auto text-sm text-black-700">
+        <div className="py-4 text-sm text-black-700">
           {renderDescription(selectedProduct)}
         </div>
-        <div className="flex flex-col gap-2 px-4 bg-white bottom-0 py-4 w-full">
+
+        <div className="flex flex-col gap-2">
           <div className="flex flex-col gap-1">
             <Input
               type="email"
               value={tipsParams.userEmail}
               onChange={(e) => {
-                setTipsParams({
-                  ...tipsParams,
+                setTipsParams((prev) => ({
+                  ...prev,
                   userEmail: e.target.value,
-                })
+                }))
                 setErrors((prev) => ({ ...prev, email: null }))
               }}
               placeholder="Enter your email"
               width="full"
               inputSize="xl"
+              disabled={paymentLoading}
               className={classNames(
                 'rounded-xl !text-base !px-3',
                 errors.email && '!border-red-500'
@@ -165,15 +158,15 @@ export const TipsForm = () => {
               <p className="text-sm text-red-500">{errors.email}</p>
             )}
           </div>
+
           <div className="flex flex-col gap-1">
             <CurrencyField
               value={amount}
               onChange={setAmount}
               onChangeFieldValue={(e) => {
-                setTipsParams({
-                  ...tipsParams,
-                  amount: parseInt(e.target.value),
-                })
+                const rawValue = e.target.value.replace(/[^0-9]/g, '')
+                const numericValue = rawValue ? parseInt(rawValue, 10) : 0
+                setTipsParams((prev) => ({ ...prev, amount: numericValue }))
                 setErrors((prev) => ({ ...prev, amount: null }))
               }}
               placeholder="Enter your amount"
@@ -181,54 +174,54 @@ export const TipsForm = () => {
                 'w-full rounded-xl !text-base',
                 errors.amount && '!border-red-500'
               )}
+              // if CurrencyField supports disabled prop
+              // disabled={paymentLoading}
             />
-
             {errors.amount && (
               <p className="text-sm text-red-500">{errors.amount}</p>
             )}
           </div>
+
           <div className="flex flex-col gap-1">
             <textarea
               value={tipsParams.message}
               onChange={(e) =>
-                setTipsParams({
-                  ...tipsParams,
-                  message: e.target.value,
-                })
+                setTipsParams((prev) => ({ ...prev, message: e.target.value }))
               }
               placeholder="Enter your message"
               className="rounded-xl p-3 !text-base bg-white focus:border-black border border-neutral-300"
               rows={3}
+              disabled={paymentLoading}
             />
           </div>
+
           <div className="flex flex-row items-center gap-2 my-1">
             <Checkbox
               checked={tipsParams.isAnonymous}
               onCheckedChange={(checked) =>
-                setTipsParams({
-                  ...tipsParams,
-                  isAnonymous: checked ? true : false,
-                })
+                setTipsParams((prev) => ({ ...prev, isAnonymous: !!checked }))
               }
               className="shadow-none"
               id="tips-anonymous"
+              disabled={paymentLoading}
             />
             <label htmlFor="tips-anonymous" className="text-sm text-black-700">
               I want to remain anonymous
             </label>
           </div>
+
+          <Button
+            variant="primary"
+            width="full"
+            size="xl"
+            onClick={onSubmit}
+            disabled={paymentLoading || tipsParams.amount <= 0}
+            loading={paymentLoading}
+            className="!rounded-xl !bg-[#A27035] mb-8"
+          >
+            <p className="text-base">{selectedProduct.ctaText}</p>
+          </Button>
         </div>
-      </div>
-      <div className="flex flex-col gap-2 px-4 bg-white py-4 w-full">
-        <Button
-          variant="primary"
-          width="full"
-          size="xl"
-          onClick={() => onSubmit()}
-          className="!rounded-xl !bg-[#A27035]"
-        >
-          <p className="text-base">{selectedProduct.ctaText}</p>
-        </Button>
       </div>
     </div>
   )

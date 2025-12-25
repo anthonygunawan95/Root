@@ -38,18 +38,19 @@ func (q *Queries) CreateAnswer(ctx context.Context, arg CreateAnswerParams) (Qna
 }
 
 const createQuestion = `-- name: CreateQuestion :one
-INSERT INTO qna.questions ("creatorID", "userEmail", "productID", "questionText", "status", "isPublic")
-VALUES ($1, $2, $3, $4, $5, $6)
-RETURNING "ID", "userEmail", "creatorID", "productID", "questionText", status, "isPublic", "createdAt", "updatedAt", "expiresAt", "reasonRejected"
+INSERT INTO qna.questions ("creatorID", "userEmail", "productID", "questionText", "status", "isPublic", "paymentOrderID")
+VALUES ($1, $2, $3, $4, $5, $6, $7)
+RETURNING "ID", "userEmail", "creatorID", "productID", "questionText", status, "isPublic", "createdAt", "updatedAt", "expiresAt", "reasonRejected", "paymentOrderID"
 `
 
 type CreateQuestionParams struct {
-	CreatorID    string
-	UserEmail    string
-	ProductID    pgtype.UUID
-	QuestionText string
-	Status       string
-	IsPublic     bool
+	CreatorID      string
+	UserEmail      string
+	ProductID      pgtype.UUID
+	QuestionText   string
+	Status         string
+	IsPublic       bool
+	PaymentOrderID pgtype.UUID
 }
 
 func (q *Queries) CreateQuestion(ctx context.Context, arg CreateQuestionParams) (QnaQuestion, error) {
@@ -60,6 +61,7 @@ func (q *Queries) CreateQuestion(ctx context.Context, arg CreateQuestionParams) 
 		arg.QuestionText,
 		arg.Status,
 		arg.IsPublic,
+		arg.PaymentOrderID,
 	)
 	var i QnaQuestion
 	err := row.Scan(
@@ -74,12 +76,13 @@ func (q *Queries) CreateQuestion(ctx context.Context, arg CreateQuestionParams) 
 		&i.UpdatedAt,
 		&i.ExpiresAt,
 		&i.ReasonRejected,
+		&i.PaymentOrderID,
 	)
 	return i, err
 }
 
 const getQuestion = `-- name: GetQuestion :one
-SELECT "ID", "userEmail", "creatorID", "productID", "questionText", status, "isPublic", "createdAt", "updatedAt", "expiresAt", "reasonRejected" FROM qna.questions
+SELECT "ID", "userEmail", "creatorID", "productID", "questionText", status, "isPublic", "createdAt", "updatedAt", "expiresAt", "reasonRejected", "paymentOrderID" FROM qna.questions
 WHERE "ID" = $1 AND "creatorID" = $2
 `
 
@@ -103,6 +106,7 @@ func (q *Queries) GetQuestion(ctx context.Context, arg GetQuestionParams) (QnaQu
 		&i.UpdatedAt,
 		&i.ExpiresAt,
 		&i.ReasonRejected,
+		&i.PaymentOrderID,
 	)
 	return i, err
 }
@@ -189,7 +193,7 @@ func (q *Queries) GetQuestions(ctx context.Context, creatorid string) ([]GetQues
 }
 
 const getQuestionsByStatus = `-- name: GetQuestionsByStatus :many
-SELECT "ID", "userEmail", "creatorID", "productID", "questionText", status, "isPublic", "createdAt", "updatedAt", "expiresAt", "reasonRejected"
+SELECT "ID", "userEmail", "creatorID", "productID", "questionText", status, "isPublic", "createdAt", "updatedAt", "expiresAt", "reasonRejected", "paymentOrderID"
 FROM qna.questions
 WHERE "status" = $1
 `
@@ -215,6 +219,7 @@ func (q *Queries) GetQuestionsByStatus(ctx context.Context, status string) ([]Qn
 			&i.UpdatedAt,
 			&i.ExpiresAt,
 			&i.ReasonRejected,
+			&i.PaymentOrderID,
 		); err != nil {
 			return nil, err
 		}
@@ -230,7 +235,7 @@ const rejectQuestion = `-- name: RejectQuestion :one
 UPDATE qna.questions
 SET "status" = $2, "updatedAt" = NOW(), "reasonRejected" = $3
 WHERE "ID" = $1 AND "creatorID" = $4
-RETURNING "ID", "userEmail", "creatorID", "productID", "questionText", status, "isPublic", "createdAt", "updatedAt", "expiresAt", "reasonRejected"
+RETURNING "ID", "userEmail", "creatorID", "productID", "questionText", status, "isPublic", "createdAt", "updatedAt", "expiresAt", "reasonRejected", "paymentOrderID"
 `
 
 type RejectQuestionParams struct {
@@ -260,6 +265,7 @@ func (q *Queries) RejectQuestion(ctx context.Context, arg RejectQuestionParams) 
 		&i.UpdatedAt,
 		&i.ExpiresAt,
 		&i.ReasonRejected,
+		&i.PaymentOrderID,
 	)
 	return i, err
 }
@@ -285,7 +291,7 @@ const updateQuestionStatus = `-- name: UpdateQuestionStatus :one
 UPDATE qna.questions
 SET "status" = $2, "updatedAt" = NOW()
 WHERE "ID" = $1 AND "creatorID" = $3
-RETURNING "ID", "userEmail", "creatorID", "productID", "questionText", status, "isPublic", "createdAt", "updatedAt", "expiresAt", "reasonRejected"
+RETURNING "ID", "userEmail", "creatorID", "productID", "questionText", status, "isPublic", "createdAt", "updatedAt", "expiresAt", "reasonRejected", "paymentOrderID"
 `
 
 type UpdateQuestionStatusParams struct {
@@ -309,6 +315,7 @@ func (q *Queries) UpdateQuestionStatus(ctx context.Context, arg UpdateQuestionSt
 		&i.UpdatedAt,
 		&i.ExpiresAt,
 		&i.ReasonRejected,
+		&i.PaymentOrderID,
 	)
 	return i, err
 }

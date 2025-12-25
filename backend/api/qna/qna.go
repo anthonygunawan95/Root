@@ -3,11 +3,13 @@ package qna
 import (
 	"context"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/RootCreatorID/monorepo/backend/api/mailer"
 	"github.com/RootCreatorID/monorepo/backend/db"
 	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const (
@@ -61,7 +63,7 @@ func (q *QnA) GetCreatorQuestions(ctx context.Context, creatorID string) ([]db.G
 }
 
 // Create question
-func (q *QnA) CreateQuestion(ctx context.Context, userEmail string, productID string, questionText string, isPublic bool) (*db.QnaQuestion, error) {
+func (q *QnA) CreateQuestion(ctx context.Context, userEmail string, productID string, questionText string, isPublic bool, paymentOrderID *string) (*db.QnaQuestion, error) {
 	logger := q.logger.With("user_email", userEmail, "product_id", productID, "question_text", questionText, "is_public", isPublic)
 
 	defer logger.Info("create question")
@@ -80,14 +82,22 @@ func (q *QnA) CreateQuestion(ctx context.Context, userEmail string, productID st
 		return nil, err
 	}
 
+	var poUUID pgtype.UUID
+	if paymentOrderID != nil && strings.TrimSpace(*paymentOrderID) != "" {
+		poUUID = dbtype.New(strings.TrimSpace(*paymentOrderID)).UUID()
+	} else {
+		poUUID = pgtype.UUID{Valid: false}
+	}
+
 	// enter question entry into db
 	question, err := q.db.CreateQuestion(ctx, db.CreateQuestionParams{
-		CreatorID:    store.CreatorID,
-		UserEmail:    userEmail,
-		Status:       string(QuestionStatusPending),
-		ProductID:    dbtype.New(productID).UUID(),
-		QuestionText: questionText,
-		IsPublic:     isPublic,
+		CreatorID:      store.CreatorID,
+		UserEmail:      userEmail,
+		Status:         string(QuestionStatusPending),
+		ProductID:      dbtype.New(productID).UUID(),
+		QuestionText:   questionText,
+		IsPublic:       isPublic,
+		PaymentOrderID: poUUID,
 	})
 	if err != nil {
 		*logger = *logger.With("error", err)

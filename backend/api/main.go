@@ -432,7 +432,7 @@ func main() {
 
 	// http client should be created once and reused across all modules
 	httpClient := &http.Client{Timeout: 30 * time.Second}
-	p, paymentHandler := payment.NewPaymentComponents(db.NewPGX[payment.DB](pool), s, httpClient, sg, sl, nil, "", &paymentConfig, SendgridWithdrawalOTPTemplateID)
+	p, paymentHandler := payment.NewPaymentComponents(db.NewPGX[payment.DB](pool), s, httpClient, sg, sl, nil, "", &paymentConfig, SendgridWithdrawalOTPTemplateID, f, c, qa, t)
 
 	// link
 	l := link.New(db.NewPGX[link.DB](pool), sl)

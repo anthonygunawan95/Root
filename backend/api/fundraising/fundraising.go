@@ -3,10 +3,12 @@ package fundraising
 import (
 	"context"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/RootCreatorID/monorepo/backend/db"
 	"github.com/RootCreatorID/monorepo/backend/db/dbtype"
+	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/RootCreatorID/monorepo/backend/api/mailer"
 )
@@ -66,17 +68,25 @@ func (f *Fundraising) GetFundraisingCampaign(ctx context.Context, id string) (*d
 }
 
 // Create fundraising contribution
-func (f *Fundraising) CreateFundraisingContribution(ctx context.Context, campaignID string, amount int, userEmail string, isAnonymous bool, message string) (*db.FundraisingContribution, error) {
+func (f *Fundraising) CreateFundraisingContribution(ctx context.Context, campaignID string, amount int, userEmail string, isAnonymous bool, message string, paymentOrderID *string) (*db.FundraisingContribution, error) {
 	logger := f.logger.With("campaignID", campaignID, "amount", amount, "userEmail", userEmail, "isAnonymous", isAnonymous, "message", message)
 
 	defer logger.Info("create fundraising contribution")
 
+	var poUUID pgtype.UUID
+	if paymentOrderID != nil && strings.TrimSpace(*paymentOrderID) != "" {
+		poUUID = dbtype.New(strings.TrimSpace(*paymentOrderID)).UUID()
+	} else {
+		poUUID = pgtype.UUID{Valid: false}
+	}
+
 	contribution, err := f.db.CreateFundraisingContribution(ctx, db.CreateFundraisingContributionParams{
-		CampaignID:  dbtype.New(campaignID).UUID(),
-		Amount:      int32(amount),
-		UserEmail:   userEmail,
-		IsAnonymous: isAnonymous,
-		Message:     message,
+		CampaignID:     dbtype.New(campaignID).UUID(),
+		Amount:         int32(amount),
+		UserEmail:      userEmail,
+		IsAnonymous:    isAnonymous,
+		Message:        message,
+		PaymentOrderID: poUUID,
 	})
 	if err != nil {
 		return nil, err

@@ -51,19 +51,20 @@ func (q *Queries) CreateCalendarAvailability(ctx context.Context, arg CreateCale
 }
 
 const createCalendarBooking = `-- name: CreateCalendarBooking :one
-INSERT INTO calendar.bookings ("productID", "userID", "start", "end", "status", "googleMeetURL", "userEmail")
-VALUES ($1, $2, $3, $4, $5, $6, $7)
-RETURNING "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected"
+INSERT INTO calendar.bookings ("productID", "userID", "start", "end", "status", "googleMeetURL", "userEmail", "paymentOrderID")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+RETURNING "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected", "paymentOrderID"
 `
 
 type CreateCalendarBookingParams struct {
-	ProductID     pgtype.UUID
-	UserID        pgtype.Text
-	Start         pgtype.Timestamptz
-	End           pgtype.Timestamptz
-	Status        string
-	GoogleMeetURL pgtype.Text
-	UserEmail     string
+	ProductID      pgtype.UUID
+	UserID         pgtype.Text
+	Start          pgtype.Timestamptz
+	End            pgtype.Timestamptz
+	Status         string
+	GoogleMeetURL  pgtype.Text
+	UserEmail      string
+	PaymentOrderID pgtype.UUID
 }
 
 func (q *Queries) CreateCalendarBooking(ctx context.Context, arg CreateCalendarBookingParams) (CalendarBooking, error) {
@@ -75,6 +76,7 @@ func (q *Queries) CreateCalendarBooking(ctx context.Context, arg CreateCalendarB
 		arg.Status,
 		arg.GoogleMeetURL,
 		arg.UserEmail,
+		arg.PaymentOrderID,
 	)
 	var i CalendarBooking
 	err := row.Scan(
@@ -89,6 +91,7 @@ func (q *Queries) CreateCalendarBooking(ctx context.Context, arg CreateCalendarB
 		&i.UserEmail,
 		&i.Index,
 		&i.ReasonRejected,
+		&i.PaymentOrderID,
 	)
 	return i, err
 }
@@ -118,7 +121,7 @@ func (q *Queries) GetCalendarAvailability(ctx context.Context, productid pgtype.
 }
 
 const getCalendarBookingByID = `-- name: GetCalendarBookingByID :one
-SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected" FROM calendar.bookings
+SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected", "paymentOrderID" FROM calendar.bookings
 WHERE "ID" = $1
 `
 
@@ -137,12 +140,13 @@ func (q *Queries) GetCalendarBookingByID(ctx context.Context, id pgtype.UUID) (C
 		&i.UserEmail,
 		&i.Index,
 		&i.ReasonRejected,
+		&i.PaymentOrderID,
 	)
 	return i, err
 }
 
 const getCalendarBookings = `-- name: GetCalendarBookings :many
-SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected"
+SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected", "paymentOrderID"
 FROM calendar.bookings
 WHERE "productID" = $1
 `
@@ -168,6 +172,7 @@ func (q *Queries) GetCalendarBookings(ctx context.Context, productid pgtype.UUID
 			&i.UserEmail,
 			&i.Index,
 			&i.ReasonRejected,
+			&i.PaymentOrderID,
 		); err != nil {
 			return nil, err
 		}
@@ -180,7 +185,7 @@ func (q *Queries) GetCalendarBookings(ctx context.Context, productid pgtype.UUID
 }
 
 const getCalendarBookingsByDate = `-- name: GetCalendarBookingsByDate :many
-SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected"
+SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected", "paymentOrderID"
 FROM calendar.bookings
 WHERE "productID" = $1 AND $2::date >= "start"::date AND $2::date <= "end"::date
 `
@@ -211,6 +216,7 @@ func (q *Queries) GetCalendarBookingsByDate(ctx context.Context, arg GetCalendar
 			&i.UserEmail,
 			&i.Index,
 			&i.ReasonRejected,
+			&i.PaymentOrderID,
 		); err != nil {
 			return nil, err
 		}
@@ -223,7 +229,7 @@ func (q *Queries) GetCalendarBookingsByDate(ctx context.Context, arg GetCalendar
 }
 
 const getPendingCalendarBookingsBefore = `-- name: GetPendingCalendarBookingsBefore :many
-SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected" FROM calendar.bookings
+SELECT "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected", "paymentOrderID" FROM calendar.bookings
 WHERE "status" = 'pending'
 AND "start" < $1
 `
@@ -249,6 +255,7 @@ func (q *Queries) GetPendingCalendarBookingsBefore(ctx context.Context, start pg
 			&i.UserEmail,
 			&i.Index,
 			&i.ReasonRejected,
+			&i.PaymentOrderID,
 		); err != nil {
 			return nil, err
 		}
@@ -304,7 +311,7 @@ const updateCalendarBookingStatus = `-- name: UpdateCalendarBookingStatus :exec
 UPDATE calendar.bookings
 SET "status" = $2, "reasonRejected" = $4
 WHERE "ID" = $1 AND "userID" = $3
-RETURNING "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected"
+RETURNING "ID", "productID", "userID", start, "end", status, "createdAt", "googleMeetURL", "userEmail", index, "reasonRejected", "paymentOrderID"
 `
 
 type UpdateCalendarBookingStatusParams struct {

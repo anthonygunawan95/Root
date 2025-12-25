@@ -1,5 +1,6 @@
 import {
   Order,
+  useAllPaymentWithdrawalsLazyQuery,
   useBalanceLazyQuery,
   usePaymentOrdersLazyQuery,
   usePaymentWithdrawalsLazyQuery,
@@ -24,6 +25,14 @@ export const usePayments = () => {
       error: paymentWithdrawalsError,
     },
   ] = usePaymentWithdrawalsLazyQuery()
+  const [
+    _getAllPaymentWithdrawals,
+    {
+      data: allPaymentWithdrawalsData,
+      loading: allPaymentWithdrawalsLoading,
+      error: allPaymentWithdrawalsError,
+    },
+  ] = useAllPaymentWithdrawalsLazyQuery()
   const { setOrders, setWithdrawals, setBalance, setBankAccount } =
     useEarningsState()
   const [
@@ -104,6 +113,26 @@ export const usePayments = () => {
     }
   }
 
+  const getAllPaymentWithdrawals = async () => {
+    try {
+      const { data } = await _getAllPaymentWithdrawals()
+
+      const withdrawals = data?.allWithdrawals ?? []
+      if (withdrawals) {
+        console.log('usePayments withdrawals', withdrawals)
+        setWithdrawals(
+          withdrawals.filter(
+            (withdrawal) => withdrawal.status !== 'PENDING'
+          ) as Withdrawal[]
+        )
+      }
+      return withdrawals
+    } catch (error) {
+      console.error(error)
+      return []
+    }
+  }
+
   const getBalance = async () => {
     const { data } = await _getBalance({ fetchPolicy: 'network-only' })
     setBalance(data?.balance || 0)
@@ -116,10 +145,17 @@ export const usePayments = () => {
     paymentOrdersData,
     paymentOrdersLoading,
     paymentOrdersError,
+
     getPaymentWithdrawals,
     paymentWithdrawalsData,
     paymentWithdrawalsLoading,
     paymentWithdrawalsError,
+
+    getAllPaymentWithdrawals,
+    allPaymentWithdrawalsData,
+    allPaymentWithdrawalsLoading,
+    allPaymentWithdrawalsError,
+
     getBalance,
     balanceData,
     balanceLoading,

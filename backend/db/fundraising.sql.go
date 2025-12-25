@@ -64,18 +64,20 @@ INSERT INTO fundraising.contributions (
     "amount",
     "userEmail",
     "isAnonymous",
-    "message"
+    "message",
+    "paymentOrderID"
 )
-VALUES ($1, $2, $3, $4, $5)
-RETURNING "ID", "campaignID", "userEmail", amount, message, "isAnonymous", "createdAt", "updatedAt"
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING "ID", "campaignID", "userEmail", amount, message, "isAnonymous", "createdAt", "updatedAt", "paymentOrderID"
 `
 
 type CreateFundraisingContributionParams struct {
-	CampaignID  pgtype.UUID
-	Amount      int32
-	UserEmail   string
-	IsAnonymous bool
-	Message     string
+	CampaignID     pgtype.UUID
+	Amount         int32
+	UserEmail      string
+	IsAnonymous    bool
+	Message        string
+	PaymentOrderID pgtype.UUID
 }
 
 func (q *Queries) CreateFundraisingContribution(ctx context.Context, arg CreateFundraisingContributionParams) (FundraisingContribution, error) {
@@ -85,6 +87,7 @@ func (q *Queries) CreateFundraisingContribution(ctx context.Context, arg CreateF
 		arg.UserEmail,
 		arg.IsAnonymous,
 		arg.Message,
+		arg.PaymentOrderID,
 	)
 	var i FundraisingContribution
 	err := row.Scan(
@@ -96,6 +99,7 @@ func (q *Queries) CreateFundraisingContribution(ctx context.Context, arg CreateF
 		&i.IsAnonymous,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PaymentOrderID,
 	)
 	return i, err
 }
@@ -194,7 +198,7 @@ func (q *Queries) GetFundraisingCampaigns(ctx context.Context, creatorid string)
 }
 
 const getFundraisingContributions = `-- name: GetFundraisingContributions :many
-SELECT "ID", "campaignID", "userEmail", amount, message, "isAnonymous", "createdAt", "updatedAt" FROM fundraising.contributions
+SELECT "ID", "campaignID", "userEmail", amount, message, "isAnonymous", "createdAt", "updatedAt", "paymentOrderID" FROM fundraising.contributions
 WHERE "campaignID" = $1
 `
 
@@ -216,6 +220,7 @@ func (q *Queries) GetFundraisingContributions(ctx context.Context, campaignid pg
 			&i.IsAnonymous,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.PaymentOrderID,
 		); err != nil {
 			return nil, err
 		}

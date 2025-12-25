@@ -1,6 +1,6 @@
 -- name: CreatePaymentOrder :one
-INSERT INTO payments.orders ("productID", "amount", "paymentProvider", "paymentStatus", "paymentDetails", "productType", "creatorID", "userEmail")
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+INSERT INTO payments.orders ("productID", "amount", "paymentProvider", "paymentStatus", "paymentDetails", "productType", "creatorID", "userEmail", "metadata")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 RETURNING *;
 
 -- name: UpdatePaymentOrderStatus :exec

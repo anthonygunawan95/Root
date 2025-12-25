@@ -117,6 +117,7 @@ func (r *paymentRepository) CreateFlipPayment(ctx context.Context, req *FlipPaym
 
 // TODO: add transaction
 func (r *paymentRepository) SavePaymentOrder(ctx context.Context, params SavePaymentOrderParams) (*db.PaymentsOrder, error) {
+
 	order, err := r.db.CreatePaymentOrder(ctx, db.CreatePaymentOrderParams{
 		ProductID:       dbtype.New(params.ProductID).UUID(),
 		Amount:          dbtype.New(params.Amount).Numeric(),
@@ -126,6 +127,7 @@ func (r *paymentRepository) SavePaymentOrder(ctx context.Context, params SavePay
 		ProductType:     params.ProductType,
 		CreatorID:       params.CreatorID,
 		UserEmail:       params.UserEmail,
+		Metadata:        params.Metadata,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create payment order: %w", err)

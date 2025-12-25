@@ -964,12 +964,12 @@ func (c *Payment) ResendWithdrawalOTP(ctx context.Context, userID, withdrawalReq
 }
 
 // NewPaymentComponents creates all payment layer components
-func NewPaymentComponents(db DB, store StoreService, httpClient *http.Client, sendgrid *mailer.Sendgrid, logger *slog.Logger, xenditClient *xendit.APIClient, xenditRedirectUrl string, config *PaymentConfig, withdrawalOTPTemplateID string) (*Payment, *PaymentHandler) {
+func NewPaymentComponents(db DB, store StoreService, httpClient *http.Client, sendgrid *mailer.Sendgrid, logger *slog.Logger, xenditClient *xendit.APIClient, xenditRedirectUrl string, config *PaymentConfig, withdrawalOTPTemplateID string, fundraising FundraisingService, calendar CalendarService, qna QnaService, tips TipsService) (*Payment, *PaymentHandler) {
 	// Create repository
 	repo := NewPaymentRepository(db, httpClient, config.FlipBaseURL, config.FlipAPIKey)
 
 	// Create service
-	service := NewPaymentService(repo, store, sendgrid, config, logger)
+	service := NewPaymentService(repo, store, sendgrid, config, logger, fundraising, calendar, qna, tips)
 
 	// Create handler
 	handler := NewPaymentHandler(service, logger)

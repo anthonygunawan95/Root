@@ -45,11 +45,12 @@ type PaymentHandler struct {
 // CreatePaymentHTTPRequest represents simplified HTTP request for creating payment
 // Product information (name, type, amount) is automatically derived from product_id
 type CreatePaymentHTTPRequest struct {
-	ProductID   string `json:"product_id" validate:"required,uuid"`
-	UserEmail   string `json:"user_email" validate:"required,email"`
-	UserName    string `json:"user_name,omitempty"`
-	UserPhone   string `json:"user_phone,omitempty"`
-	UserAddress string `json:"user_address,omitempty"`
+	ProductID   string          `json:"product_id" validate:"required,uuid"`
+	UserEmail   string          `json:"user_email" validate:"required,email"`
+	UserName    string          `json:"user_name,omitempty"`
+	UserPhone   string          `json:"user_phone,omitempty"`
+	UserAddress string          `json:"user_address,omitempty"`
+	Metadata    json.RawMessage `json:"metadata,omitempty"`
 }
 
 type PaymentItemDetailHTTP struct {
@@ -171,6 +172,7 @@ func (h *PaymentHandler) CreatePayment(w http.ResponseWriter, r *http.Request) {
 		ProductID: req.ProductID,
 		UserEmail: req.UserEmail,
 		UserName:  userName,
+		Metadata:  req.Metadata,
 	}
 
 	// Call service

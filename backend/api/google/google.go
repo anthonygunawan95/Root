@@ -57,11 +57,11 @@ func (c *Client) CreateMeeting(ctx context.Context, userEmail string, start time
 		Description: "Video conference meeting",
 		Attendees:   attendees,
 		Start: &calendar.EventDateTime{
-			DateTime: start.Add(-7 * time.Hour).Format(time.RFC3339),
+			DateTime: start.Format(time.RFC3339),
 			TimeZone: "Asia/Jakarta",
 		},
 		End: &calendar.EventDateTime{
-			DateTime: end.Add(-7 * time.Hour).Format(time.RFC3339),
+			DateTime: end.Format(time.RFC3339),
 			TimeZone: "Asia/Jakarta",
 		},
 		ConferenceData: &calendar.ConferenceData{

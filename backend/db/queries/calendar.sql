@@ -25,8 +25,8 @@ SELECT * FROM calendar.bookings
 WHERE "ID" = $1;
 
 -- name: CreateCalendarBooking :one
-INSERT INTO calendar.bookings ("productID", "userID", "start", "end", "status", "googleMeetURL", "userEmail")
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO calendar.bookings ("productID", "userID", "start", "end", "status", "googleMeetURL", "userEmail", "paymentOrderID")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 RETURNING *;
 
 -- name: UpdateCalendarBookingStatus :exec

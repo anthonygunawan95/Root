@@ -45,7 +45,7 @@ export const WithdrawalPopup = () => {
     setWithdrawnBalance,
   } = useEarningsState()
 
-  const { getBalance, getPaymentWithdrawals } = usePayments()
+  const { getBalance, getAllPaymentWithdrawals } = usePayments()
 
   const [step, setStep] = useState<Step>('confirm')
   const [otp, setOtp] = useState('')
@@ -159,7 +159,7 @@ export const WithdrawalPopup = () => {
       setWithdrawnBalance(payoutAmount)
 
       await getBalance()
-      await getPaymentWithdrawals(180)
+      await getAllPaymentWithdrawals()
     } catch (e: any) {
       setError('Invalid or expired OTP. Please try again.')
     }
@@ -251,7 +251,9 @@ export const WithdrawalPopup = () => {
                 className="w-full rounded-full"
                 size="lg"
                 onClick={handleStartWithdrawal}
-                disabled={creating || !bankAccount?.ID || payoutAmount <= 0}
+                disabled={
+                  creating || !bankAccount?.accountHolder || payoutAmount === 0
+                }
               >
                 {creating ? 'Processing…' : 'Pay Out'}
               </Button>

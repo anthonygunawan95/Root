@@ -12,7 +12,8 @@ import { useEffect } from 'react'
 
 export const WalletEarningsPage = () => {
   const { firstName } = useAuthState()
-  const { getPaymentWithdrawals, getBalance, getPaymentOrders } = usePayments()
+  const { getAllPaymentWithdrawals, getBalance, getPaymentOrders } =
+    usePayments()
   const { selectedTimeframe, balance } = useEarningsState()
 
   useEffect(() => {
@@ -23,8 +24,8 @@ export const WalletEarningsPage = () => {
   console.log('balance', balance)
 
   useEffect(() => {
-    getPaymentWithdrawals(Number(selectedTimeframe))
-  }, [selectedTimeframe])
+    getAllPaymentWithdrawals()
+  }, [])
 
   return (
     <div className="p-6 flex flex-col gap-6">

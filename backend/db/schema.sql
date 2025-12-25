@@ -628,7 +628,8 @@ CREATE TABLE calendar.bookings (
     "googleMeetURL" text,
     "userEmail" character varying NOT NULL,
     index integer NOT NULL,
-    "reasonRejected" text
+    "reasonRejected" text,
+    "paymentOrderID" uuid
 );
 
 
@@ -816,7 +817,8 @@ CREATE TABLE fundraising.contributions (
     message text NOT NULL,
     "isAnonymous" boolean NOT NULL,
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
-    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL
+    "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
+    "paymentOrderID" uuid
 );
 
 
@@ -1109,7 +1111,8 @@ CREATE TABLE payments.orders (
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "creatorID" character varying NOT NULL,
     "productType" character varying NOT NULL,
-    "userEmail" character varying NOT NULL
+    "userEmail" character varying NOT NULL,
+    metadata jsonb
 );
 
 
@@ -1325,7 +1328,8 @@ CREATE TABLE qna.questions (
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
     "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
     "expiresAt" timestamp with time zone,
-    "reasonRejected" character varying
+    "reasonRejected" character varying,
+    "paymentOrderID" uuid
 );
 
 
@@ -1526,7 +1530,8 @@ CREATE TABLE tips.tips (
     "createdAt" timestamp with time zone DEFAULT now() NOT NULL,
     "updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
     "isAnonymous" boolean NOT NULL,
-    "creatorID" character varying NOT NULL
+    "creatorID" character varying NOT NULL,
+    "paymentOrderID" uuid
 );
 
 
@@ -2174,10 +2179,24 @@ CREATE INDEX product_views_date ON analytics.product_views USING btree (date);
 
 
 --
+-- Name: calendar_bookings_payment_order_id_uq; Type: INDEX; Schema: calendar; Owner: postgres
+--
+
+CREATE UNIQUE INDEX calendar_bookings_payment_order_id_uq ON calendar.bookings USING btree ("paymentOrderID") WHERE ("paymentOrderID" IS NOT NULL);
+
+
+--
 -- Name: pay_per_view_content_product_id; Type: INDEX; Schema: content; Owner: postgres
 --
 
 CREATE UNIQUE INDEX pay_per_view_content_product_id ON content.pay_per_view_content USING btree ("productID");
+
+
+--
+-- Name: fundraising_contributions_payment_order_id_uq; Type: INDEX; Schema: fundraising; Owner: postgres
+--
+
+CREATE UNIQUE INDEX fundraising_contributions_payment_order_id_uq ON fundraising.contributions USING btree ("paymentOrderID") WHERE ("paymentOrderID" IS NOT NULL);
 
 
 --
@@ -2216,6 +2235,13 @@ CREATE UNIQUE INDEX hdb_version_one_row ON hdb_catalog.hdb_version USING btree (
 
 
 --
+-- Name: qna_questions_payment_order_id_uq; Type: INDEX; Schema: qna; Owner: postgres
+--
+
+CREATE UNIQUE INDEX qna_questions_payment_order_id_uq ON qna.questions USING btree ("paymentOrderID") WHERE ("paymentOrderID" IS NOT NULL);
+
+
+--
 -- Name: category_index; Type: INDEX; Schema: store; Owner: postgres
 --
 
@@ -2227,6 +2253,13 @@ CREATE INDEX category_index ON store.store_categories USING btree (category);
 --
 
 CREATE INDEX "storeID_index" ON store.store_categories USING btree ("storeID");
+
+
+--
+-- Name: tips_tips_payment_order_id_uq; Type: INDEX; Schema: tips; Owner: postgres
+--
+
+CREATE UNIQUE INDEX tips_tips_payment_order_id_uq ON tips.tips USING btree ("paymentOrderID") WHERE ("paymentOrderID" IS NOT NULL);
 
 
 --

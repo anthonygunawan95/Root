@@ -42,9 +42,10 @@ INSERT INTO fundraising.contributions (
     "amount",
     "userEmail",
     "isAnonymous",
-    "message"
+    "message",
+    "paymentOrderID"
 )
-VALUES ($1, $2, $3, $4, $5)
+VALUES ($1, $2, $3, $4, $5, $6)
 RETURNING *;
 
 -- name: GetFundraisingContributions :many

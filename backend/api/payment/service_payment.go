@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 
@@ -22,9 +23,27 @@ func (s *paymentService) uuidToString(uuid pgtype.UUID) string {
 	return uuidValue.(string)
 }
 
+type VariableAmountMetadata struct {
+	Amount int `json:"amount"`
+}
+
+func extractAmountFromMetadataJSON(raw json.RawMessage) (int, bool) {
+	if len(raw) == 0 {
+		return 0, false
+	}
+	var m VariableAmountMetadata
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return 0, false
+	}
+	return m.Amount, m.Amount > 0
+}
+
 // convertToPaymentOrderData converts CreatePaymentRequest to PaymentOrderData
 // It automatically derives CreatorID and fetches product information from ProductID
-func (s *paymentService) convertToPaymentOrderData(ctx context.Context, req *CreatePaymentRequest) (*PaymentOrderData, error) {
+func (s *paymentService) convertToPaymentOrderData(
+	ctx context.Context,
+	req *CreatePaymentRequest,
+) (*PaymentOrderData, error) {
 	// Get product information from database
 	product, err := s.store.GetProduct(ctx, req.ProductID)
 	if err != nil {
@@ -39,19 +58,51 @@ func (s *paymentService) convertToPaymentOrderData(ctx context.Context, req *Cre
 		return nil, fmt.Errorf("failed to get store: %w", err)
 	}
 
-	// Convert product price from pgtype.Numeric to int
-	originalPrice := s.numericToInt(product.Price)
-
-	// Calculate discount if applicable
-	productAmount := originalPrice
-	if discount := s.numericToInt(product.Discount); discount > 0 && discount <= 100 {
-		productAmount = originalPrice * (100 - discount) / 100
-		s.logger.Info("Applied discount to product",
-			"product_id", req.ProductID,
-			"original_price", originalPrice,
-			"discount_percent", discount,
-			"final_price", productAmount)
+	// Convert product type from db.NullProductType to string
+	productType := ""
+	if product.Type.Valid {
+		productType = string(product.Type.ProductType)
 	}
+
+	//add log metadata
+	s.logger.Info("metadata",
+		"metadata", req.Metadata,
+	)
+
+	// --- Amount calculation ---
+	productAmount := 0
+
+	// ✅ If product price is NULL: fundraising/tips amount comes from user input (metadata)
+	if productType == string(db.ProductTypeFundraising) || productType == string(db.ProductTypeTips) {
+		amt, ok := extractAmountFromMetadataJSON(req.Metadata)
+
+		s.logger.Info("amount from metadata",
+			"amount", amt,
+		)
+		if !ok {
+			return nil, fmt.Errorf("missing or invalid metadata.amount")
+		}
+		productAmount = amt
+	} else {
+		// Normal fixed-price product flow
+		originalPrice := s.numericToInt(product.Price)
+
+		// Calculate discount if applicable
+		productAmount = originalPrice
+		if discount := s.numericToInt(product.Discount); discount > 0 && discount <= 100 {
+			productAmount = originalPrice * (100 - discount) / 100
+			s.logger.Info("Applied discount to product",
+				"product_id", req.ProductID,
+				"original_price", originalPrice,
+				"discount_percent", discount,
+				"final_price", productAmount,
+			)
+		}
+	}
+
+	s.logger.Info("amount result",
+		"amount", productAmount,
+	)
 
 	// Safely pick image URL (fallback to empty string)
 	imageURL := ""
@@ -70,14 +121,8 @@ func (s *paymentService) convertToPaymentOrderData(ctx context.Context, req *Cre
 			Price:       float64(productAmount),
 			Quantity:    1,
 			Description: s.trimDescription(product.ShortDescription.String),
-			ImageURL:    imageURL, // safe now
+			ImageURL:    imageURL,
 		},
-	}
-
-	// Convert product type from db.NullProductType to string
-	productType := ""
-	if product.Type.Valid {
-		productType = string(product.Type.ProductType)
 	}
 
 	return &PaymentOrderData{
@@ -89,6 +134,7 @@ func (s *paymentService) convertToPaymentOrderData(ctx context.Context, req *Cre
 		UserEmail:   req.UserEmail,
 		UserName:    req.UserName,
 		ItemDetails: itemDetails,
+		Metadata:    req.Metadata,
 	}, nil
 }
 
@@ -137,6 +183,7 @@ func (s *paymentService) CreatePayment(ctx context.Context, req *CreatePaymentRe
 		ProductType:     orderData.ProductType,
 		CreatorID:       orderData.CreatorID,
 		UserEmail:       orderData.UserEmail,
+		Metadata:        orderData.Metadata,
 	}
 
 	order, err := s.repo.SavePaymentOrder(ctx, saveParams)
@@ -223,12 +270,22 @@ func (s *paymentService) replaceURLHost(originalURL, configURL string) string {
 	parsedOriginal.Scheme = parsedConfig.Scheme
 	parsedOriginal.Host = parsedConfig.Host
 
-	// modifiedURL := parsedOriginal.String()
+	// on dev use modified, else originalwithscheme
+	modifiedURL := parsedOriginal.String()
 
 	//original url is flip.id/... need to add https://
 	s.logger.Info("Modified payment URL host",
 		"original_url", originalURL,
-		"modified_url", originalWithScheme)
+		"modified_url", modifiedURL,
+		"original_with_scheme", originalWithScheme)
+
+	env := strings.ToLower(strings.TrimSpace(os.Getenv("ENVIRONMENT")))
+
+	s.logger.Info("env", env)
+
+	if strings.ToLower(strings.TrimSpace(env)) == "local" {
+		return modifiedURL
+	}
 
 	return originalWithScheme
 }
@@ -311,6 +368,85 @@ func (s *paymentService) validateCallbackToken(token string) bool {
 	return isValid
 }
 
+func parseFundraisingMeta(raw json.RawMessage) (*FundraisingPaymentMetadata, error) {
+	var m FundraisingPaymentMetadata
+
+	if len(raw) == 0 {
+		return nil, fmt.Errorf("missing metadata")
+	}
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return nil, fmt.Errorf("invalid metadata: %w", err)
+	}
+	if m.CampaignID == "" {
+		return nil, fmt.Errorf("missing metadata.campaignID")
+	}
+	return &m, nil
+}
+
+func parseCalendarMeta(raw json.RawMessage) (*CalendarPaymentMetadata, error) {
+	var m CalendarPaymentMetadata
+
+	if len(raw) == 0 {
+		return nil, fmt.Errorf("missing metadata")
+	}
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return nil, fmt.Errorf("invalid metadata: %w", err)
+	}
+
+	s := strings.TrimSpace(m.Date)
+	if s == "" {
+		return nil, fmt.Errorf("missing metadata.date")
+	}
+
+	// 1) RFC3339 (works for: 2025-07-02T09:00:00+00:00, 2025-12-29T02:00:00Z)
+	if t, err := time.Parse(time.RFC3339Nano, s); err == nil {
+		m.Time = t
+		return &m, nil
+	}
+
+	// 2) No timezone (your failing case: 2025-12-29T02:00:00)
+	// Decide what you want to assume here (UTC is usually safest for servers)
+	if t, err := time.ParseInLocation("2006-01-02T15:04:05", s, time.UTC); err == nil {
+		m.Time = t
+		return &m, nil
+	}
+
+	// 3) Date only
+	if t, err := time.ParseInLocation("2006-01-02", s, time.UTC); err == nil {
+		m.Time = t
+		return &m, nil
+	}
+
+	return nil, fmt.Errorf("invalid metadata.date (expected RFC3339 like 2025-07-02T09:00:00+00:00): %q", s)
+}
+
+func parseQnaMeta(raw json.RawMessage) (*QnaPaymentMetadata, error) {
+	var m QnaPaymentMetadata
+
+	if len(raw) == 0 {
+		return nil, fmt.Errorf("missing metadata")
+	}
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return nil, fmt.Errorf("invalid metadata: %w", err)
+	}
+	if m.Question == "" {
+		return nil, fmt.Errorf("missing metadata.question")
+	}
+	return &m, nil
+}
+
+func parseTipsMeta(raw json.RawMessage) (*TipsPaymentMetadata, error) {
+	var m TipsPaymentMetadata
+
+	if len(raw) == 0 {
+		return nil, fmt.Errorf("missing metadata")
+	}
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return nil, fmt.Errorf("invalid metadata: %w", err)
+	}
+	return &m, nil
+}
+
 // handleSuccessfulPayment processes successful payment callbacks
 func (s *paymentService) handleSuccessfulPayment(ctx context.Context, referenceID string) {
 	s.logger.Info("Payment completed successfully", "reference_id", referenceID)
@@ -320,6 +456,123 @@ func (s *paymentService) handleSuccessfulPayment(ctx context.Context, referenceI
 	if err != nil {
 		s.logger.Error("Failed to get payment order for success email", "error", err, "reference_id", referenceID)
 		return
+	}
+
+	// ✅ Fulfill by product type
+	switch paymentOrder.ProductType {
+	case string(db.ProductTypeFundraising):
+		if s.fundraising == nil {
+			s.logger.Error("Fundraising service not wired", "reference_id", referenceID)
+			return
+		}
+
+		s.logger.Info("order metadata", "metadata", paymentOrder.Metadata)
+
+		meta, err := parseFundraisingMeta(paymentOrder.Metadata)
+		if err != nil {
+			s.logger.Error("Invalid fundraising metadata", "error", err, "reference_id", referenceID)
+			return
+		}
+
+		amount := s.numericToInt(paymentOrder.Amount)
+
+		_, err = s.fundraising.CreateFundraisingContribution(
+			ctx,
+			meta.CampaignID,
+			amount,
+			paymentOrder.UserEmail,
+			meta.IsAnonymous,
+			meta.Message,
+			&referenceID,
+		)
+		if err != nil {
+			s.logger.Error("Failed to create fundraising contribution", "error", err, "reference_id", referenceID)
+			return
+		}
+
+	case string(db.ProductTypeTips):
+		if s.tips == nil {
+			s.logger.Error("Tips service not wired", "reference_id", referenceID)
+			return
+		}
+
+		s.logger.Info("order metadata", "metadata", paymentOrder.Metadata)
+
+		meta, err := parseTipsMeta(paymentOrder.Metadata)
+		if err != nil {
+			s.logger.Error("Invalid tips metadata", "error", err, "reference_id", referenceID)
+			return
+		}
+
+		amount := s.numericToInt(paymentOrder.Amount)
+
+		err = s.tips.CreateTip(
+			ctx,
+			paymentOrder.UserEmail,
+			amount,
+			s.uuidToString(paymentOrder.ProductID),
+			meta.Message,
+			meta.IsAnonymous,
+			&referenceID,
+		)
+		if err != nil {
+			s.logger.Error("Failed to create tips", "error", err, "reference_id", referenceID)
+			return
+		}
+	case string(db.ProductTypeQa):
+		if s.qna == nil {
+			s.logger.Error("Qna service not wired", "reference_id", referenceID)
+			return
+		}
+
+		s.logger.Info("order metadata", "metadata", paymentOrder.Metadata)
+
+		meta, err := parseQnaMeta(paymentOrder.Metadata)
+		if err != nil {
+			s.logger.Error("Invalid qna metadata", "error", err, "reference_id", referenceID)
+			return
+		}
+
+		_, err = s.qna.CreateQuestion(
+			ctx,
+			paymentOrder.UserEmail,
+			s.uuidToString(paymentOrder.ProductID),
+			meta.Question,
+			false,
+			&referenceID,
+		)
+		if err != nil {
+			s.logger.Error("Failed to create qna questions", "error", err, "reference_id", referenceID)
+			return
+		}
+
+	case string(db.ProductTypeCalendar):
+		if s.calendar == nil {
+			s.logger.Error("Calendar service not wired", "reference_id", referenceID)
+			return
+		}
+
+		s.logger.Info("order metadata", "metadata", paymentOrder.Metadata)
+
+		meta, err := parseCalendarMeta(paymentOrder.Metadata)
+		if err != nil {
+			s.logger.Error("Invalid calendar metadata", "error", err, "reference_id", referenceID)
+			return
+		}
+
+		err = s.calendar.Book(
+			ctx,
+			paymentOrder.UserEmail,
+			s.uuidToString(paymentOrder.ProductID),
+			meta.Time,
+			&referenceID,
+		)
+		if err != nil {
+			s.logger.Error("Failed to create calendar bookings", "error", err, "reference_id", referenceID)
+			return
+		}
+	default:
+		// no-op
 	}
 
 	// Send success email notification

@@ -1,5 +1,6 @@
 import { useStoreState } from '@/state'
-import { getUserEmail } from '@/utils/userEmail'
+import { getUserEmail, getUserName, isValidEmail } from '@/utils/userEmail'
+import { usePaymentAPI } from '@/state/store/usePaymentAPI'
 import {
   Button,
   Checkbox,
@@ -9,13 +10,17 @@ import {
   Progress,
 } from '@setia/ui'
 import { XIcon } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
 import CurrencyField from '@/components/CurrencyField'
 import { renderDescription } from './utils'
 import ImageCarousel from './ImageCarousel'
+
+type FormErrors = {
+  email: string | null
+  amount: string | null
+}
 
 export const FundraisingForm = () => {
   const { slug } = useParams()
@@ -28,52 +33,98 @@ export const FundraisingForm = () => {
     setSelectedProduct,
   } = useStoreState()
 
-  // prefill user email
-  useEffect(() => {
-    setFundraisingContribution({
-      ...fundraisingContribution,
-      userEmail: getUserEmail(),
-    })
-  }, [])
+  const { createPayment, loading: paymentLoading } = usePaymentAPI()
 
   const [amount, setAmount] = useState(fundraisingContribution.amount)
+  const [errors, setErrors] = useState<FormErrors>({
+    email: null,
+    amount: null,
+  })
 
-  // update fundraising campaign id
+  const formRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
-    if (selectedProduct) {
-      setFundraisingContribution({
-        ...fundraisingContribution,
-        campaignID: selectedProduct.campaign?.ID,
-      })
+    setFundraisingContribution((prev) => ({
+      ...prev,
+      userEmail: getUserEmail(),
+    }))
+  }, [setFundraisingContribution])
+
+  useEffect(() => {
+    if (!selectedProduct) return
+    setFundraisingContribution((prev) => ({
+      ...prev,
+      campaignID: selectedProduct.campaign?.ID,
+    }))
+  }, [selectedProduct, setFundraisingContribution])
+
+  if (!selectedProduct) return null
+
+  const validate = () => {
+    const next: FormErrors = { email: null, amount: null }
+
+    const email = fundraisingContribution.userEmail?.trim()
+    if (!email) next.email = 'Email is required'
+    else if (!isValidEmail(email))
+      next.email = 'Please enter a valid email address'
+
+    if (
+      !fundraisingContribution.amount ||
+      fundraisingContribution.amount < 1000
+    ) {
+      next.amount = 'Amount must be greater than 1,000'
     }
-  }, [selectedProduct])
+
+    setErrors(next)
+    return !next.email && !next.amount
+  }
 
   const onSubmit = async () => {
     try {
-      if (selectedProduct && fundraisingContribution.userEmail !== '') {
-        // Track button click
-        tracker.track('Product Purchase', {
-          product_id: selectedProduct.ID,
-          product_name: selectedProduct.name,
-          product_type: selectedProduct.type,
-          creator_slug: slug || '',
-          is_free: false,
-        })
+      if (!selectedProduct) return
 
-        console.log('on submit', selectedProduct, fundraisingContribution)
-        console.log('fundraisingContribution: ', fundraisingContribution)
-        setPaymentPopupOpen(true)
-        setProductType('fundraising')
+      if (!validate()) {
+        setTimeout(() => {
+          formRef.current?.scrollTo({
+            top: formRef.current.scrollHeight,
+            behavior: 'smooth',
+          })
+        }, 100)
+        return
+      }
+
+      tracker.track('Product Purchase', {
+        product_id: selectedProduct.ID,
+        product_name: selectedProduct.name,
+        product_type: selectedProduct.type,
+        creator_slug: slug || '',
+        is_free: false,
+      })
+
+      // ✅ Create payment with custom amount
+      const result = await createPayment({
+        productID: selectedProduct.ID,
+        email: fundraisingContribution.userEmail,
+        name: getUserName() || fundraisingContribution.userEmail.split('@')[0],
+        metadata: {
+          campaignID: fundraisingContribution.campaignID,
+          isAnonymous: fundraisingContribution.isAnonymous,
+          message: fundraisingContribution.message,
+          amount: fundraisingContribution.amount,
+        },
+      })
+
+      if (result.success && result.paymentUrl) {
+        // redirect to payment gateway
+        window.open(result.paymentUrl, '_blank')
+
+        // Close form after successful payment creation
+        setSelectedProduct(null)
       }
     } catch (e) {
       console.log(e)
     }
   }
-  console.log('fundraising contribution: ', fundraisingContribution)
-
-  const formRef = useRef<HTMLDivElement>(null)
-
-  if (!selectedProduct) return null
 
   const totalFund =
     selectedProduct.campaign?.contributions?.reduce(
@@ -83,7 +134,6 @@ export const FundraisingForm = () => {
 
   return (
     <div className="bg-white rounded-t-3xl p-4 flex flex-col gap-2">
-      {/** close button */}
       <Button
         className="absolute -top-12 right-1 bg-white rounded-full p-3 h-9 w-9 z-[102]"
         onClick={() => setSelectedProduct(null)}
@@ -91,10 +141,11 @@ export const FundraisingForm = () => {
         <XIcon className="!w-4 !h-4 min-w-4 min-h-4" />
       </Button>
 
-      <div className="relative overflow-y-auto h-[calc(90dvh)] w-full">
-        {/** header */}
+      <div
+        ref={formRef}
+        className="relative overflow-y-auto h-[calc(90dvh)] w-full"
+      >
         <div className="py-4 pb-0 flex flex-col gap-1 mb-8">
-          {/** image  */}
           <ImageCarousel
             images={selectedProduct.imageURLs}
             name={selectedProduct.name}
@@ -135,7 +186,6 @@ export const FundraisingForm = () => {
           </div>
         </div>
 
-        {/** description */}
         <div className="py-4 text-sm text-black-700">
           {renderDescription(selectedProduct)}
         </div>
@@ -145,18 +195,26 @@ export const FundraisingForm = () => {
             <Input
               type="email"
               value={fundraisingContribution.userEmail}
-              onChange={(e) =>
-                setFundraisingContribution({
-                  ...fundraisingContribution,
+              onChange={(e) => {
+                setFundraisingContribution((prev) => ({
+                  ...prev,
                   userEmail: e.target.value,
-                })
-              }
+                }))
+                setErrors((prev) => ({ ...prev, email: null }))
+              }}
               placeholder="Enter your email"
               width="full"
               inputSize="xl"
-              className="rounded-xl !text-base !px-3"
+              disabled={paymentLoading}
+              className={`rounded-xl !text-base !px-3 ${
+                errors.email ? '!border-red-500' : ''
+              }`}
             />
+            {errors.email && (
+              <p className="text-sm text-red-500">{errors.email}</p>
+            )}
           </div>
+
           <div className="flex flex-col gap-1">
             <CurrencyField
               value={amount}
@@ -164,40 +222,50 @@ export const FundraisingForm = () => {
               onChangeFieldValue={(e) => {
                 const rawValue = e.target.value.replace(/[^0-9]/g, '')
                 const numericValue = rawValue ? parseInt(rawValue) : 0
-                setFundraisingContribution({
-                  ...fundraisingContribution,
+                setFundraisingContribution((prev) => ({
+                  ...prev,
                   amount: numericValue,
-                })
+                }))
+                setErrors((prev) => ({ ...prev, amount: null }))
               }}
               placeholder="Enter your amount"
-              className="w-full rounded-xl !text-base"
+              className={`w-full rounded-xl !text-base ${
+                errors.amount ? '!border-red-500' : ''
+              }`}
             />
+            {errors.amount && (
+              <p className="text-sm text-red-500">{errors.amount}</p>
+            )}
           </div>
+
           <div className="flex flex-col gap-1">
             <textarea
               value={fundraisingContribution.message}
               onChange={(e) =>
-                setFundraisingContribution({
-                  ...fundraisingContribution,
+                setFundraisingContribution((prev) => ({
+                  ...prev,
                   message: e.target.value,
-                })
+                }))
               }
               placeholder="Enter your message"
               className="rounded-xl p-3 !text-base bg-white focus:border-black border border-neutral-300"
               rows={3}
+              disabled={paymentLoading}
             />
           </div>
+
           <div className="flex flex-row items-center gap-2 my-1">
             <Checkbox
               checked={fundraisingContribution.isAnonymous}
               onCheckedChange={(checked) =>
-                setFundraisingContribution({
-                  ...fundraisingContribution,
+                setFundraisingContribution((prev) => ({
+                  ...prev,
                   isAnonymous: checked ? true : false,
-                })
+                }))
               }
               className="shadow-none"
               id="fundraising-anonymous"
+              disabled={paymentLoading}
             />
             <label
               htmlFor="fundraising-anonymous"
@@ -206,15 +274,14 @@ export const FundraisingForm = () => {
               I want to remain anonymous
             </label>
           </div>
+
           <Button
             variant="primary"
             width="full"
             size="xl"
-            disabled={
-              fundraisingContribution.userEmail === '' ||
-              fundraisingContribution.amount === 0
-            }
-            onClick={() => onSubmit()}
+            onClick={onSubmit}
+            disabled={paymentLoading || fundraisingContribution.amount <= 0}
+            loading={paymentLoading}
             className="!rounded-xl !bg-[#A27035] mb-8"
           >
             <p className="text-base">{selectedProduct.ctaText}</p>

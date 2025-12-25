@@ -1,7 +1,7 @@
 import { useStoreState } from '@/state'
 import { useTracking } from '@/state/analytics/useTracking'
 import { useBuyQnA } from '@/state/store/useBuyQnA'
-import { getUserEmail, isValidEmail } from '@/utils/userEmail'
+import { getUserEmail, getUserName, isValidEmail } from '@/utils/userEmail'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import { Button, classNames, formatCurrency, formatIDR, Input } from '@setia/ui'
 import { XIcon } from 'lucide-react'
@@ -10,6 +10,7 @@ import { tracker } from '@/utils/tracker'
 import { useParams } from 'react-router-dom'
 import { renderDescription } from './utils'
 import ImageCarousel from './ImageCarousel'
+import { usePaymentAPI } from '@/state/store/usePaymentAPI'
 
 interface QnAForm {
   email: string
@@ -31,6 +32,9 @@ export const QnAForm = () => {
     setProductType,
   } = useStoreState()
   const { buyQnA, loading } = useBuyQnA()
+
+  const { createPayment, loading: paymentLoading } = usePaymentAPI()
+
   const [formProduct, setFormProduct] = useState<QnAForm>({
     email: getUserEmail(), // prefill user email
     question: '',
@@ -93,13 +97,23 @@ export const QnAForm = () => {
           return
         }
 
-        setPaymentPopupOpen(true)
-        setProductType('qa')
-        setBuyQnAParams({
+        // Create payment directly
+        const result = await createPayment({
           productID: selectedProduct.ID,
           email: formProduct.email,
-          question: formProduct.question,
+          name: getUserName() || formProduct.email.split('@')[0],
+          metadata: {
+            question: formProduct.question,
+          },
         })
+
+        if (result.success && result.paymentUrl) {
+          // Redirect to payment gateway
+          window.open(result.paymentUrl, '_blank')
+
+          // Close form after successful payment creation
+          setSelectedProduct(null)
+        }
       }
     } catch (e) {
       console.log(e)
@@ -223,7 +237,12 @@ export const QnAForm = () => {
             variant="primary"
             width="full"
             size="xl"
-            disabled={loading}
+            disabled={
+              loading ||
+              !formProduct.email ||
+              !formProduct.question ||
+              paymentLoading
+            }
             loading={loading}
             onClick={() => onSubmit()}
             className="!rounded-xl !bg-[#A27035]"

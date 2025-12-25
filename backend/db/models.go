@@ -585,6 +585,7 @@ type CalendarBooking struct {
 	UserEmail      string
 	Index          int32
 	ReasonRejected pgtype.Text
+	PaymentOrderID pgtype.UUID
 }
 
 type CalendarException struct {
@@ -657,14 +658,15 @@ type FundraisingCampaignUpdate struct {
 }
 
 type FundraisingContribution struct {
-	ID          pgtype.UUID
-	CampaignID  pgtype.UUID
-	UserEmail   string
-	Amount      int32
-	Message     string
-	IsAnonymous bool
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
+	ID             pgtype.UUID
+	CampaignID     pgtype.UUID
+	UserEmail      string
+	Amount         int32
+	Message        string
+	IsAnonymous    bool
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+	PaymentOrderID pgtype.UUID
 }
 
 type HdbCatalogHdbActionLog struct {
@@ -835,6 +837,7 @@ type PaymentsOrder struct {
 	CreatorID       string
 	ProductType     string
 	UserEmail       string
+	Metadata        []byte
 }
 
 type PaymentsOtp struct {
@@ -967,6 +970,7 @@ type QnaQuestion struct {
 	UpdatedAt      pgtype.Timestamptz
 	ExpiresAt      pgtype.Timestamptz
 	ReasonRejected pgtype.Text
+	PaymentOrderID pgtype.UUID
 }
 
 type ReferralsReferral struct {
@@ -1066,14 +1070,15 @@ type StoreTheme struct {
 }
 
 type TipsTip struct {
-	ID          pgtype.UUID
-	UserEmail   string
-	Amount      int32
-	ProductID   pgtype.UUID
-	Message     string
-	YoutubeURL  string
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
-	IsAnonymous bool
-	CreatorID   string
+	ID             pgtype.UUID
+	UserEmail      string
+	Amount         int32
+	ProductID      pgtype.UUID
+	Message        string
+	YoutubeURL     string
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+	IsAnonymous    bool
+	CreatorID      string
+	PaymentOrderID pgtype.UUID
 }

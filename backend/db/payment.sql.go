@@ -98,9 +98,9 @@ func (q *Queries) CreateBankAccount(ctx context.Context, arg CreateBankAccountPa
 }
 
 const createPaymentOrder = `-- name: CreatePaymentOrder :one
-INSERT INTO payments.orders ("productID", "amount", "paymentProvider", "paymentStatus", "paymentDetails", "productType", "creatorID", "userEmail")
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-RETURNING "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail"
+INSERT INTO payments.orders ("productID", "amount", "paymentProvider", "paymentStatus", "paymentDetails", "productType", "creatorID", "userEmail", "metadata")
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+RETURNING "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail", metadata
 `
 
 type CreatePaymentOrderParams struct {
@@ -112,6 +112,7 @@ type CreatePaymentOrderParams struct {
 	ProductType     string
 	CreatorID       string
 	UserEmail       string
+	Metadata        []byte
 }
 
 func (q *Queries) CreatePaymentOrder(ctx context.Context, arg CreatePaymentOrderParams) (PaymentsOrder, error) {
@@ -124,6 +125,7 @@ func (q *Queries) CreatePaymentOrder(ctx context.Context, arg CreatePaymentOrder
 		arg.ProductType,
 		arg.CreatorID,
 		arg.UserEmail,
+		arg.Metadata,
 	)
 	var i PaymentsOrder
 	err := row.Scan(
@@ -137,6 +139,7 @@ func (q *Queries) CreatePaymentOrder(ctx context.Context, arg CreatePaymentOrder
 		&i.CreatorID,
 		&i.ProductType,
 		&i.UserEmail,
+		&i.Metadata,
 	)
 	return i, err
 }
@@ -254,7 +257,7 @@ func (q *Queries) GetAccountInquiryByKey(ctx context.Context, inquiryKey string)
 }
 
 const getAllPaymentOrders = `-- name: GetAllPaymentOrders :many
-SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail" FROM payments.orders
+SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail", metadata FROM payments.orders
 WHERE "creatorID" = $1
 ORDER BY "createdAt" DESC
 `
@@ -279,6 +282,7 @@ func (q *Queries) GetAllPaymentOrders(ctx context.Context, creatorid string) ([]
 			&i.CreatorID,
 			&i.ProductType,
 			&i.UserEmail,
+			&i.Metadata,
 		); err != nil {
 			return nil, err
 		}
@@ -379,7 +383,7 @@ func (q *Queries) GetBankAccounts(ctx context.Context, userid string) ([]Payment
 }
 
 const getPaymentOrderByID = `-- name: GetPaymentOrderByID :one
-SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail" FROM payments.orders
+SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail", metadata FROM payments.orders
 WHERE "ID" = $1
 `
 
@@ -397,12 +401,13 @@ func (q *Queries) GetPaymentOrderByID(ctx context.Context, id pgtype.UUID) (Paym
 		&i.CreatorID,
 		&i.ProductType,
 		&i.UserEmail,
+		&i.Metadata,
 	)
 	return i, err
 }
 
 const getPaymentOrders = `-- name: GetPaymentOrders :many
-SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail" FROM payments.orders
+SELECT "ID", "productID", amount, "paymentProvider", "paymentStatus", "paymentDetails", "createdAt", "creatorID", "productType", "userEmail", metadata FROM payments.orders
 WHERE "creatorID" = $1
 AND "createdAt" >= $2
 AND "createdAt" <= $3
@@ -435,6 +440,7 @@ func (q *Queries) GetPaymentOrders(ctx context.Context, arg GetPaymentOrdersPara
 			&i.CreatorID,
 			&i.ProductType,
 			&i.UserEmail,
+			&i.Metadata,
 		); err != nil {
 			return nil, err
 		}

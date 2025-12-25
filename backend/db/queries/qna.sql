@@ -43,8 +43,8 @@ SELECT * FROM qna.questions
 WHERE "ID" = $1 AND "creatorID" = $2;
 
 -- name: CreateQuestion :one
-INSERT INTO qna.questions ("creatorID", "userEmail", "productID", "questionText", "status", "isPublic")
-VALUES ($1, $2, $3, $4, $5, $6)
+INSERT INTO qna.questions ("creatorID", "userEmail", "productID", "questionText", "status", "isPublic", "paymentOrderID")
+VALUES ($1, $2, $3, $4, $5, $6, $7)
 RETURNING *;
 
 -- name: RejectQuestion :one
