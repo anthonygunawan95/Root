@@ -33,6 +33,7 @@ type Query {
 	productViews(period: Int!): [ProductView!]!
 
 	# earnings
+	allOrders: [Order!]!
 	orders(startDate: DateTime!, endDate: DateTime!): [Order!]!
 	balance: Int!
 

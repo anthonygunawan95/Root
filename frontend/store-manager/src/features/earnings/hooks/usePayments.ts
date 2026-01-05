@@ -1,5 +1,6 @@
 import {
   Order,
+  useAllPaymentOrdersLazyQuery,
   useAllPaymentWithdrawalsLazyQuery,
   useBalanceLazyQuery,
   usePaymentOrdersLazyQuery,
@@ -17,6 +18,15 @@ export const usePayments = () => {
       error: paymentOrdersError,
     },
   ] = usePaymentOrdersLazyQuery()
+
+  const [
+    _getAllPaymentOrders,
+    {
+      data: allPaymentOrdersData,
+      loading: allPaymentOrdersLoading,
+      error: allPaymentOrdersError,
+    },
+  ] = useAllPaymentOrdersLazyQuery()
   const [
     _getPaymentWithdrawals,
     {
@@ -40,12 +50,22 @@ export const usePayments = () => {
     { data: balanceData, loading: balanceLoading, error: balanceError },
   ] = useBalanceLazyQuery()
 
-  const getPaymentOrders = async (periodInDays: number) => {
+  const getPaymentOrders = async (periodInDays: number | string) => {
+    console.log('getPaymentOrders', periodInDays)
     try {
-      console.log('getPaymentOrders', periodInDays)
+      if (periodInDays === 'all') {
+        const { data } = await _getAllPaymentOrders()
+        const orders = data?.allOrders ?? []
+        if (orders) {
+          setOrders(orders as Order[])
+        }
+        return orders
+      }
 
       const now = new Date()
-      const start = new Date(now.getTime() - periodInDays * 24 * 60 * 60 * 1000)
+      const start = new Date(
+        now.getTime() - (Number(periodInDays) || 7) * 24 * 60 * 60 * 1000
+      )
 
       const { data } = await _getPaymentOrders({
         variables: {
@@ -91,10 +111,24 @@ export const usePayments = () => {
     }
   }
 
-  const getPaymentWithdrawals = async (period: number) => {
+  const getPaymentWithdrawals = async (period: number | string) => {
     try {
+      if (period === 'all') {
+        const { data } = await _getAllPaymentWithdrawals()
+        const withdrawals = data?.allWithdrawals ?? []
+        if (withdrawals) {
+          console.log('usePayments withdrawals', withdrawals)
+          setWithdrawals(
+            withdrawals.filter(
+              (withdrawal) => withdrawal.status !== 'PENDING'
+            ) as Withdrawal[]
+          )
+        }
+        return withdrawals
+      }
+
       const { data } = await _getPaymentWithdrawals({
-        variables: { period },
+        variables: { period: Number(period) || 30 },
       })
 
       const withdrawals = data?.withdrawals ?? []

@@ -194,6 +194,7 @@
             updatedAt: DateTime!
           }
           type Query {
+            allOrders: [Order!]!
             allWithdrawals: [Withdrawal!]!
             availableTimeSlots(productID: String!, date: DateTime!): [DateTime!]!
             balance: Int!

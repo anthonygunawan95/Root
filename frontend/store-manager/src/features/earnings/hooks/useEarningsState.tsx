@@ -24,7 +24,7 @@ const _instantWithdrawalFeeAtom = atom(5000)
 const _withdrawalSuccessPopupVisibleAtom = atom(false)
 
 // timeframe
-const _timeframeAtom = atom('7')
+const _timeframeAtom = atom('all')
 
 // balance
 const _balanceAtom = atom<number>(0)

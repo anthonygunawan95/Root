@@ -31,8 +31,9 @@ export const ProjectEarningsPage = () => {
 
   useEffect(() => {
     if (filterMode === 'preset') {
-      getPaymentOrders(Number(selectedTimeframe))
-      getPaymentWithdrawals(Number(selectedTimeframe))
+      console.log('asd', selectedTimeframe)
+      getPaymentOrders(selectedTimeframe)
+      getPaymentWithdrawals(selectedTimeframe)
     } else if (
       filterMode === 'custom' &&
       customDateRange?.from &&
@@ -51,7 +52,11 @@ export const ProjectEarningsPage = () => {
   // }, [orders])
 
   const supporters = useMemo(() => {
-    return orders.length || 0
+    const completedOrders = orders.filter(
+      (order) => order.paymentStatus === 'completed'
+    )
+
+    return completedOrders.length || 0
   }, [orders])
 
   const disbursement = useMemo(() => {

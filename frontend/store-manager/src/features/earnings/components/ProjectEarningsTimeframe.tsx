@@ -34,6 +34,7 @@ export const ProjectEarningsTimeframe = () => {
     { label: 'Last 7 Days', value: '7' },
     { label: 'Last 2 Weeks', value: '14' },
     { label: 'Last 30 Days', value: '30' },
+    { label: 'All Time', value: 'all' },
   ]
 
   const statuses = [

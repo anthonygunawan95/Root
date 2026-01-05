@@ -156,6 +156,21 @@ export type CreateLinkInput = {
   link: Scalars['String']['input'];
 };
 
+export type CreateOAuthGoogleInput = {
+  accessToken: Scalars['String']['input'];
+  expiresAt: Scalars['DateTime']['input'];
+};
+
+export type CreateOAuthMetaInput = {
+  accessToken: Scalars['String']['input'];
+  expiresAt: Scalars['DateTime']['input'];
+};
+
+export type CreateOAuthTiktokInput = {
+  accessToken: Scalars['String']['input'];
+  expiresAt: Scalars['DateTime']['input'];
+};
+
 export type CreateProductInput = {
   ctaEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   ctaText?: InputMaybe<Scalars['String']['input']>;
@@ -258,10 +273,16 @@ export type Mutation = {
   createFundraisingContribution: FundraisingContribution;
   createFundraisingProduct: Product;
   createLinkProduct: Product;
+  createOAuthGoogle: OAuthGoogle;
+  createOAuthMeta: OAuthMeta;
+  createOAuthTiktok: OAuthTiktok;
   createProduct: Product;
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
   createWithdrawal: WithdrawalAttempt;
+  deleteOAuthGoogle: Scalars['Boolean']['output'];
+  deleteOAuthMeta: Scalars['Boolean']['output'];
+  deleteOAuthTiktok: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   redeemWithdrawal: Withdrawal;
   registerReferral: Scalars['Boolean']['output'];
@@ -273,6 +294,9 @@ export type Mutation = {
   updateFundraisingCampaignStatus: Scalars['Boolean']['output'];
   updateFundraisingProduct: Product;
   updateLinkProduct: Product;
+  updateOAuthGoogle: OAuthGoogle;
+  updateOAuthMeta: OAuthMeta;
+  updateOAuthTiktok: OAuthTiktok;
   updateProduct: Product;
   updateProductStatus: Scalars['Boolean']['output'];
   updateQuestionPublicity: Scalars['Boolean']['output'];
@@ -340,6 +364,21 @@ export type MutationCreateLinkProductArgs = {
 };
 
 
+export type MutationCreateOAuthGoogleArgs = {
+  input: CreateOAuthGoogleInput;
+};
+
+
+export type MutationCreateOAuthMetaArgs = {
+  input: CreateOAuthMetaInput;
+};
+
+
+export type MutationCreateOAuthTiktokArgs = {
+  input: CreateOAuthTiktokInput;
+};
+
+
 export type MutationCreateProductArgs = {
   input: CreateProductInput;
 };
@@ -360,6 +399,21 @@ export type MutationCreateTipArgs = {
 
 export type MutationCreateWithdrawalArgs = {
   input: CreateWithdrawalInput;
+};
+
+
+export type MutationDeleteOAuthGoogleArgs = {
+  ID: Scalars['String']['input'];
+};
+
+
+export type MutationDeleteOAuthMetaArgs = {
+  ID: Scalars['String']['input'];
+};
+
+
+export type MutationDeleteOAuthTiktokArgs = {
+  ID: Scalars['String']['input'];
 };
 
 
@@ -424,6 +478,21 @@ export type MutationUpdateLinkProductArgs = {
 };
 
 
+export type MutationUpdateOAuthGoogleArgs = {
+  input: UpdateOAuthGoogleInput;
+};
+
+
+export type MutationUpdateOAuthMetaArgs = {
+  input: UpdateOAuthMetaInput;
+};
+
+
+export type MutationUpdateOAuthTiktokArgs = {
+  input: UpdateOAuthTiktokInput;
+};
+
+
 export type MutationUpdateProductArgs = {
   input: UpdateProductInput;
 };
@@ -473,6 +542,36 @@ export type MutationUpdateWithdrawalStatusArgs = {
 
 export type MutationUploadPayPerViewContentArgs = {
   contentInput: PayPerViewContentInput;
+};
+
+export type OAuthGoogle = {
+  __typename?: 'OAuthGoogle';
+  ID: Scalars['String']['output'];
+  accessToken: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  expiresAt: Scalars['DateTime']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  userID: Scalars['String']['output'];
+};
+
+export type OAuthMeta = {
+  __typename?: 'OAuthMeta';
+  ID: Scalars['String']['output'];
+  accessToken: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  expiresAt: Scalars['DateTime']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  userID: Scalars['String']['output'];
+};
+
+export type OAuthTiktok = {
+  __typename?: 'OAuthTiktok';
+  ID: Scalars['String']['output'];
+  accessToken: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  expiresAt: Scalars['DateTime']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  userID: Scalars['String']['output'];
 };
 
 export type Order = {
@@ -566,6 +665,7 @@ export type ProductWithTips = {
 
 export type Query = {
   __typename?: 'Query';
+  allOrders: Array<Order>;
   allWithdrawals: Array<Withdrawal>;
   availableTimeSlots: Array<Scalars['DateTime']['output']>;
   balance: Scalars['Int']['output'];
@@ -578,6 +678,9 @@ export type Query = {
   creatorQuestions: Array<Question>;
   creatorTips: Array<ProductWithTips>;
   isStoreSlugAvailable: Scalars['Boolean']['output'];
+  oauthGoogle: Array<OAuthGoogle>;
+  oauthMeta: Array<OAuthMeta>;
+  oauthTiktok: Array<OAuthTiktok>;
   orders: Array<Order>;
   payPerViewContent: PayPerViewContent;
   ping: Scalars['String']['output'];
@@ -864,6 +967,24 @@ export type UpdateFundraisingCampaignInput = {
 export type UpdateLinkInput = {
   link: Scalars['String']['input'];
   productID: Scalars['ID']['input'];
+};
+
+export type UpdateOAuthGoogleInput = {
+  ID: Scalars['String']['input'];
+  accessToken: Scalars['String']['input'];
+  expiresAt: Scalars['DateTime']['input'];
+};
+
+export type UpdateOAuthMetaInput = {
+  ID: Scalars['String']['input'];
+  accessToken: Scalars['String']['input'];
+  expiresAt: Scalars['DateTime']['input'];
+};
+
+export type UpdateOAuthTiktokInput = {
+  ID: Scalars['String']['input'];
+  accessToken: Scalars['String']['input'];
+  expiresAt: Scalars['DateTime']['input'];
 };
 
 export type UpdateProductInput = {
@@ -4996,6 +5117,7 @@ export type Calendar_Bookings = {
   end: Scalars['timestamptz']['output'];
   googleMeetURL?: Maybe<Scalars['String']['output']>;
   index: Scalars['Int']['output'];
+  paymentOrderID?: Maybe<Scalars['uuid']['output']>;
   /** An object relationship */
   product: Store_Products;
   productID: Scalars['uuid']['output'];
@@ -5090,6 +5212,7 @@ export type Calendar_Bookings_Bool_Exp = {
   end?: InputMaybe<Timestamptz_Comparison_Exp>;
   googleMeetURL?: InputMaybe<String_Comparison_Exp>;
   index?: InputMaybe<Int_Comparison_Exp>;
+  paymentOrderID?: InputMaybe<Uuid_Comparison_Exp>;
   product?: InputMaybe<Store_Products_Bool_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
   reasonRejected?: InputMaybe<String_Comparison_Exp>;
@@ -5102,7 +5225,9 @@ export type Calendar_Bookings_Bool_Exp = {
 /** unique or primary key constraints on table "calendar.bookings" */
 export enum Calendar_Bookings_Constraint {
   /** unique or primary key constraint on columns "ID" */
-  BookingsPkey = 'bookings_pkey'
+  BookingsPkey = 'bookings_pkey',
+  /** unique or primary key constraint on columns "paymentOrderID" */
+  CalendarBookingsPaymentOrderIdUq = 'calendar_bookings_payment_order_id_uq'
 }
 
 /** input type for incrementing numeric columns in table "calendar.bookings" */
@@ -5117,6 +5242,7 @@ export type Calendar_Bookings_Insert_Input = {
   end?: InputMaybe<Scalars['timestamptz']['input']>;
   googleMeetURL?: InputMaybe<Scalars['String']['input']>;
   index?: InputMaybe<Scalars['Int']['input']>;
+  paymentOrderID?: InputMaybe<Scalars['uuid']['input']>;
   product?: InputMaybe<Store_Products_Obj_Rel_Insert_Input>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   reasonRejected?: InputMaybe<Scalars['String']['input']>;
@@ -5134,6 +5260,7 @@ export type Calendar_Bookings_Max_Fields = {
   end?: Maybe<Scalars['timestamptz']['output']>;
   googleMeetURL?: Maybe<Scalars['String']['output']>;
   index?: Maybe<Scalars['Int']['output']>;
+  paymentOrderID?: Maybe<Scalars['uuid']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   reasonRejected?: Maybe<Scalars['String']['output']>;
   start?: Maybe<Scalars['timestamptz']['output']>;
@@ -5149,6 +5276,7 @@ export type Calendar_Bookings_Max_Order_By = {
   end?: InputMaybe<Order_By>;
   googleMeetURL?: InputMaybe<Order_By>;
   index?: InputMaybe<Order_By>;
+  paymentOrderID?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   reasonRejected?: InputMaybe<Order_By>;
   start?: InputMaybe<Order_By>;
@@ -5165,6 +5293,7 @@ export type Calendar_Bookings_Min_Fields = {
   end?: Maybe<Scalars['timestamptz']['output']>;
   googleMeetURL?: Maybe<Scalars['String']['output']>;
   index?: Maybe<Scalars['Int']['output']>;
+  paymentOrderID?: Maybe<Scalars['uuid']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   reasonRejected?: Maybe<Scalars['String']['output']>;
   start?: Maybe<Scalars['timestamptz']['output']>;
@@ -5180,6 +5309,7 @@ export type Calendar_Bookings_Min_Order_By = {
   end?: InputMaybe<Order_By>;
   googleMeetURL?: InputMaybe<Order_By>;
   index?: InputMaybe<Order_By>;
+  paymentOrderID?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   reasonRejected?: InputMaybe<Order_By>;
   start?: InputMaybe<Order_By>;
@@ -5211,6 +5341,7 @@ export type Calendar_Bookings_Order_By = {
   end?: InputMaybe<Order_By>;
   googleMeetURL?: InputMaybe<Order_By>;
   index?: InputMaybe<Order_By>;
+  paymentOrderID?: InputMaybe<Order_By>;
   product?: InputMaybe<Store_Products_Order_By>;
   productID?: InputMaybe<Order_By>;
   reasonRejected?: InputMaybe<Order_By>;
@@ -5238,6 +5369,8 @@ export enum Calendar_Bookings_Select_Column {
   /** column name */
   Index = 'index',
   /** column name */
+  PaymentOrderId = 'paymentOrderID',
+  /** column name */
   ProductId = 'productID',
   /** column name */
   ReasonRejected = 'reasonRejected',
@@ -5258,6 +5391,7 @@ export type Calendar_Bookings_Set_Input = {
   end?: InputMaybe<Scalars['timestamptz']['input']>;
   googleMeetURL?: InputMaybe<Scalars['String']['input']>;
   index?: InputMaybe<Scalars['Int']['input']>;
+  paymentOrderID?: InputMaybe<Scalars['uuid']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   reasonRejected?: InputMaybe<Scalars['String']['input']>;
   start?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -5314,6 +5448,7 @@ export type Calendar_Bookings_Stream_Cursor_Value_Input = {
   end?: InputMaybe<Scalars['timestamptz']['input']>;
   googleMeetURL?: InputMaybe<Scalars['String']['input']>;
   index?: InputMaybe<Scalars['Int']['input']>;
+  paymentOrderID?: InputMaybe<Scalars['uuid']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   reasonRejected?: InputMaybe<Scalars['String']['input']>;
   start?: InputMaybe<Scalars['timestamptz']['input']>;
@@ -5345,6 +5480,8 @@ export enum Calendar_Bookings_Update_Column {
   GoogleMeetUrl = 'googleMeetURL',
   /** column name */
   Index = 'index',
+  /** column name */
+  PaymentOrderId = 'paymentOrderID',
   /** column name */
   ProductId = 'productID',
   /** column name */
@@ -7714,6 +7851,7 @@ export type Fundraising_Contributions = {
   createdAt: Scalars['timestamptz']['output'];
   isAnonymous: Scalars['Boolean']['output'];
   message: Scalars['String']['output'];
+  paymentOrderID?: Maybe<Scalars['uuid']['output']>;
   updatedAt: Scalars['timestamptz']['output'];
   userEmail: Scalars['String']['output'];
 };
@@ -7820,6 +7958,7 @@ export type Fundraising_Contributions_Bool_Exp = {
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   isAnonymous?: InputMaybe<Boolean_Comparison_Exp>;
   message?: InputMaybe<String_Comparison_Exp>;
+  paymentOrderID?: InputMaybe<Uuid_Comparison_Exp>;
   updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   userEmail?: InputMaybe<String_Comparison_Exp>;
 };
@@ -7827,7 +7966,9 @@ export type Fundraising_Contributions_Bool_Exp = {
 /** unique or primary key constraints on table "fundraising.contributions" */
 export enum Fundraising_Contributions_Constraint {
   /** unique or primary key constraint on columns "ID" */
-  ContributionsPkey = 'contributions_pkey'
+  ContributionsPkey = 'contributions_pkey',
+  /** unique or primary key constraint on columns "paymentOrderID" */
+  FundraisingContributionsPaymentOrderIdUq = 'fundraising_contributions_payment_order_id_uq'
 }
 
 /** input type for incrementing numeric columns in table "fundraising.contributions" */
@@ -7844,6 +7985,7 @@ export type Fundraising_Contributions_Insert_Input = {
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
   message?: InputMaybe<Scalars['String']['input']>;
+  paymentOrderID?: InputMaybe<Scalars['uuid']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   userEmail?: InputMaybe<Scalars['String']['input']>;
 };
@@ -7856,6 +7998,7 @@ export type Fundraising_Contributions_Max_Fields = {
   campaignID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   message?: Maybe<Scalars['String']['output']>;
+  paymentOrderID?: Maybe<Scalars['uuid']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   userEmail?: Maybe<Scalars['String']['output']>;
 };
@@ -7867,6 +8010,7 @@ export type Fundraising_Contributions_Max_Order_By = {
   campaignID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   message?: InputMaybe<Order_By>;
+  paymentOrderID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
   userEmail?: InputMaybe<Order_By>;
 };
@@ -7879,6 +8023,7 @@ export type Fundraising_Contributions_Min_Fields = {
   campaignID?: Maybe<Scalars['uuid']['output']>;
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   message?: Maybe<Scalars['String']['output']>;
+  paymentOrderID?: Maybe<Scalars['uuid']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   userEmail?: Maybe<Scalars['String']['output']>;
 };
@@ -7890,6 +8035,7 @@ export type Fundraising_Contributions_Min_Order_By = {
   campaignID?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   message?: InputMaybe<Order_By>;
+  paymentOrderID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
   userEmail?: InputMaybe<Order_By>;
 };
@@ -7919,6 +8065,7 @@ export type Fundraising_Contributions_Order_By = {
   createdAt?: InputMaybe<Order_By>;
   isAnonymous?: InputMaybe<Order_By>;
   message?: InputMaybe<Order_By>;
+  paymentOrderID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
   userEmail?: InputMaybe<Order_By>;
 };
@@ -7942,6 +8089,8 @@ export enum Fundraising_Contributions_Select_Column {
   IsAnonymous = 'isAnonymous',
   /** column name */
   Message = 'message',
+  /** column name */
+  PaymentOrderId = 'paymentOrderID',
   /** column name */
   UpdatedAt = 'updatedAt',
   /** column name */
@@ -7968,6 +8117,7 @@ export type Fundraising_Contributions_Set_Input = {
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
   message?: InputMaybe<Scalars['String']['input']>;
+  paymentOrderID?: InputMaybe<Scalars['uuid']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   userEmail?: InputMaybe<Scalars['String']['input']>;
 };
@@ -8021,6 +8171,7 @@ export type Fundraising_Contributions_Stream_Cursor_Value_Input = {
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
   message?: InputMaybe<Scalars['String']['input']>;
+  paymentOrderID?: InputMaybe<Scalars['uuid']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   userEmail?: InputMaybe<Scalars['String']['input']>;
 };
@@ -8050,6 +8201,8 @@ export enum Fundraising_Contributions_Update_Column {
   IsAnonymous = 'isAnonymous',
   /** column name */
   Message = 'message',
+  /** column name */
+  PaymentOrderId = 'paymentOrderID',
   /** column name */
   UpdatedAt = 'updatedAt',
   /** column name */
@@ -8615,10 +8768,16 @@ export type Mutation_Root = {
   createFundraisingContribution: FundraisingContribution;
   createFundraisingProduct: Product;
   createLinkProduct: Product;
+  createOAuthGoogle: OAuthGoogle;
+  createOAuthMeta: OAuthMeta;
+  createOAuthTiktok: OAuthTiktok;
   createProduct: Product;
   createStore: Scalars['Boolean']['output'];
   createTip: Scalars['Boolean']['output'];
   createWithdrawal: WithdrawalAttempt;
+  deleteOAuthGoogle: Scalars['Boolean']['output'];
+  deleteOAuthMeta: Scalars['Boolean']['output'];
+  deleteOAuthTiktok: Scalars['Boolean']['output'];
   deleteProduct: Scalars['Boolean']['output'];
   /** delete data from the table: "analytics.daily_store_metrics" */
   delete_analytics_daily_store_metrics?: Maybe<Analytics_Daily_Store_Metrics_Mutation_Response>;
@@ -8708,6 +8867,18 @@ export type Mutation_Root = {
   delete_link_details?: Maybe<Link_Details_Mutation_Response>;
   /** delete single row from the table: "link.details" */
   delete_link_details_by_pk?: Maybe<Link_Details>;
+  /** delete data from the table: "oauth.google" */
+  delete_oauth_google?: Maybe<Oauth_Google_Mutation_Response>;
+  /** delete single row from the table: "oauth.google" */
+  delete_oauth_google_by_pk?: Maybe<Oauth_Google>;
+  /** delete data from the table: "oauth.meta" */
+  delete_oauth_meta?: Maybe<Oauth_Meta_Mutation_Response>;
+  /** delete single row from the table: "oauth.meta" */
+  delete_oauth_meta_by_pk?: Maybe<Oauth_Meta>;
+  /** delete data from the table: "oauth.tiktok" */
+  delete_oauth_tiktok?: Maybe<Oauth_Tiktok_Mutation_Response>;
+  /** delete single row from the table: "oauth.tiktok" */
+  delete_oauth_tiktok_by_pk?: Maybe<Oauth_Tiktok>;
   /** delete data from the table: "oauth.users" */
   delete_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** delete single row from the table: "oauth.users" */
@@ -8900,6 +9071,18 @@ export type Mutation_Root = {
   insert_link_details?: Maybe<Link_Details_Mutation_Response>;
   /** insert a single row into the table: "link.details" */
   insert_link_details_one?: Maybe<Link_Details>;
+  /** insert data into the table: "oauth.google" */
+  insert_oauth_google?: Maybe<Oauth_Google_Mutation_Response>;
+  /** insert a single row into the table: "oauth.google" */
+  insert_oauth_google_one?: Maybe<Oauth_Google>;
+  /** insert data into the table: "oauth.meta" */
+  insert_oauth_meta?: Maybe<Oauth_Meta_Mutation_Response>;
+  /** insert a single row into the table: "oauth.meta" */
+  insert_oauth_meta_one?: Maybe<Oauth_Meta>;
+  /** insert data into the table: "oauth.tiktok" */
+  insert_oauth_tiktok?: Maybe<Oauth_Tiktok_Mutation_Response>;
+  /** insert a single row into the table: "oauth.tiktok" */
+  insert_oauth_tiktok_one?: Maybe<Oauth_Tiktok>;
   /** insert data into the table: "oauth.users" */
   insert_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** insert a single row into the table: "oauth.users" */
@@ -9014,6 +9197,9 @@ export type Mutation_Root = {
   updateFundraisingCampaignStatus: Scalars['Boolean']['output'];
   updateFundraisingProduct: Product;
   updateLinkProduct: Product;
+  updateOAuthGoogle: OAuthGoogle;
+  updateOAuthMeta: OAuthMeta;
+  updateOAuthTiktok: OAuthTiktok;
   updateProduct: Product;
   updateProductStatus: Scalars['Boolean']['output'];
   updateQuestionPublicity: Scalars['Boolean']['output'];
@@ -9153,6 +9339,24 @@ export type Mutation_Root = {
   update_link_details_by_pk?: Maybe<Link_Details>;
   /** update multiples rows of table: "link.details" */
   update_link_details_many?: Maybe<Array<Maybe<Link_Details_Mutation_Response>>>;
+  /** update data of the table: "oauth.google" */
+  update_oauth_google?: Maybe<Oauth_Google_Mutation_Response>;
+  /** update single row of the table: "oauth.google" */
+  update_oauth_google_by_pk?: Maybe<Oauth_Google>;
+  /** update multiples rows of table: "oauth.google" */
+  update_oauth_google_many?: Maybe<Array<Maybe<Oauth_Google_Mutation_Response>>>;
+  /** update data of the table: "oauth.meta" */
+  update_oauth_meta?: Maybe<Oauth_Meta_Mutation_Response>;
+  /** update single row of the table: "oauth.meta" */
+  update_oauth_meta_by_pk?: Maybe<Oauth_Meta>;
+  /** update multiples rows of table: "oauth.meta" */
+  update_oauth_meta_many?: Maybe<Array<Maybe<Oauth_Meta_Mutation_Response>>>;
+  /** update data of the table: "oauth.tiktok" */
+  update_oauth_tiktok?: Maybe<Oauth_Tiktok_Mutation_Response>;
+  /** update single row of the table: "oauth.tiktok" */
+  update_oauth_tiktok_by_pk?: Maybe<Oauth_Tiktok>;
+  /** update multiples rows of table: "oauth.tiktok" */
+  update_oauth_tiktok_many?: Maybe<Array<Maybe<Oauth_Tiktok_Mutation_Response>>>;
   /** update data of the table: "oauth.users" */
   update_oauth_users?: Maybe<Oauth_Users_Mutation_Response>;
   /** update single row of the table: "oauth.users" */
@@ -9380,6 +9584,24 @@ export type Mutation_RootCreateLinkProductArgs = {
 
 
 /** mutation root */
+export type Mutation_RootCreateOAuthGoogleArgs = {
+  input: CreateOAuthGoogleInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootCreateOAuthMetaArgs = {
+  input: CreateOAuthMetaInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootCreateOAuthTiktokArgs = {
+  input: CreateOAuthTiktokInput;
+};
+
+
+/** mutation root */
 export type Mutation_RootCreateProductArgs = {
   input: CreateProductInput;
 };
@@ -9403,6 +9625,24 @@ export type Mutation_RootCreateTipArgs = {
 /** mutation root */
 export type Mutation_RootCreateWithdrawalArgs = {
   input: CreateWithdrawalInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootDeleteOAuthGoogleArgs = {
+  ID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDeleteOAuthMetaArgs = {
+  ID: Scalars['String']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDeleteOAuthTiktokArgs = {
+  ID: Scalars['String']['input'];
 };
 
 
@@ -9677,6 +9917,42 @@ export type Mutation_RootDelete_Link_DetailsArgs = {
 /** mutation root */
 export type Mutation_RootDelete_Link_Details_By_PkArgs = {
   id: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Oauth_GoogleArgs = {
+  where: Oauth_Google_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Oauth_Google_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Oauth_MetaArgs = {
+  where: Oauth_Meta_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Oauth_Meta_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Oauth_TiktokArgs = {
+  where: Oauth_Tiktok_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootDelete_Oauth_Tiktok_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
 };
 
 
@@ -10303,6 +10579,48 @@ export type Mutation_RootInsert_Link_Details_OneArgs = {
 
 
 /** mutation root */
+export type Mutation_RootInsert_Oauth_GoogleArgs = {
+  objects: Array<Oauth_Google_Insert_Input>;
+  on_conflict?: InputMaybe<Oauth_Google_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Oauth_Google_OneArgs = {
+  object: Oauth_Google_Insert_Input;
+  on_conflict?: InputMaybe<Oauth_Google_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Oauth_MetaArgs = {
+  objects: Array<Oauth_Meta_Insert_Input>;
+  on_conflict?: InputMaybe<Oauth_Meta_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Oauth_Meta_OneArgs = {
+  object: Oauth_Meta_Insert_Input;
+  on_conflict?: InputMaybe<Oauth_Meta_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Oauth_TiktokArgs = {
+  objects: Array<Oauth_Tiktok_Insert_Input>;
+  on_conflict?: InputMaybe<Oauth_Tiktok_On_Conflict>;
+};
+
+
+/** mutation root */
+export type Mutation_RootInsert_Oauth_Tiktok_OneArgs = {
+  object: Oauth_Tiktok_Insert_Input;
+  on_conflict?: InputMaybe<Oauth_Tiktok_On_Conflict>;
+};
+
+
+/** mutation root */
 export type Mutation_RootInsert_Oauth_UsersArgs = {
   objects: Array<Oauth_Users_Insert_Input>;
   on_conflict?: InputMaybe<Oauth_Users_On_Conflict>;
@@ -10729,6 +11047,24 @@ export type Mutation_RootUpdateFundraisingProductArgs = {
 export type Mutation_RootUpdateLinkProductArgs = {
   linkInput: UpdateLinkInput;
   productInput: UpdateProductInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateOAuthGoogleArgs = {
+  input: UpdateOAuthGoogleInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateOAuthMetaArgs = {
+  input: UpdateOAuthMetaInput;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdateOAuthTiktokArgs = {
+  input: UpdateOAuthTiktokInput;
 };
 
 
@@ -11275,6 +11611,66 @@ export type Mutation_RootUpdate_Link_Details_By_PkArgs = {
 /** mutation root */
 export type Mutation_RootUpdate_Link_Details_ManyArgs = {
   updates: Array<Link_Details_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Oauth_GoogleArgs = {
+  _set?: InputMaybe<Oauth_Google_Set_Input>;
+  where: Oauth_Google_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Oauth_Google_By_PkArgs = {
+  _set?: InputMaybe<Oauth_Google_Set_Input>;
+  pk_columns: Oauth_Google_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Oauth_Google_ManyArgs = {
+  updates: Array<Oauth_Google_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Oauth_MetaArgs = {
+  _set?: InputMaybe<Oauth_Meta_Set_Input>;
+  where: Oauth_Meta_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Oauth_Meta_By_PkArgs = {
+  _set?: InputMaybe<Oauth_Meta_Set_Input>;
+  pk_columns: Oauth_Meta_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Oauth_Meta_ManyArgs = {
+  updates: Array<Oauth_Meta_Updates>;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Oauth_TiktokArgs = {
+  _set?: InputMaybe<Oauth_Tiktok_Set_Input>;
+  where: Oauth_Tiktok_Bool_Exp;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Oauth_Tiktok_By_PkArgs = {
+  _set?: InputMaybe<Oauth_Tiktok_Set_Input>;
+  pk_columns: Oauth_Tiktok_Pk_Columns_Input;
+};
+
+
+/** mutation root */
+export type Mutation_RootUpdate_Oauth_Tiktok_ManyArgs = {
+  updates: Array<Oauth_Tiktok_Updates>;
 };
 
 
@@ -11882,6 +12278,552 @@ export type Numeric_Comparison_Exp = {
   _lte?: InputMaybe<Scalars['numeric']['input']>;
   _neq?: InputMaybe<Scalars['numeric']['input']>;
   _nin?: InputMaybe<Array<Scalars['numeric']['input']>>;
+};
+
+/** columns and relationships of "oauth.google" */
+export type Oauth_Google = {
+  __typename?: 'oauth_google';
+  ID: Scalars['uuid']['output'];
+  accessToken: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  expiresAt: Scalars['timestamptz']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+  userID: Scalars['String']['output'];
+};
+
+/** aggregated selection of "oauth.google" */
+export type Oauth_Google_Aggregate = {
+  __typename?: 'oauth_google_aggregate';
+  aggregate?: Maybe<Oauth_Google_Aggregate_Fields>;
+  nodes: Array<Oauth_Google>;
+};
+
+/** aggregate fields of "oauth.google" */
+export type Oauth_Google_Aggregate_Fields = {
+  __typename?: 'oauth_google_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Oauth_Google_Max_Fields>;
+  min?: Maybe<Oauth_Google_Min_Fields>;
+};
+
+
+/** aggregate fields of "oauth.google" */
+export type Oauth_Google_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Oauth_Google_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "oauth.google". All fields are combined with a logical 'AND'. */
+export type Oauth_Google_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Oauth_Google_Bool_Exp>>;
+  _not?: InputMaybe<Oauth_Google_Bool_Exp>;
+  _or?: InputMaybe<Array<Oauth_Google_Bool_Exp>>;
+  accessToken?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  expiresAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  userID?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "oauth.google" */
+export enum Oauth_Google_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  GooglePkey = 'google_pkey'
+}
+
+/** input type for inserting data into table "oauth.google" */
+export type Oauth_Google_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  accessToken?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Oauth_Google_Max_Fields = {
+  __typename?: 'oauth_google_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  accessToken?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Oauth_Google_Min_Fields = {
+  __typename?: 'oauth_google_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  accessToken?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "oauth.google" */
+export type Oauth_Google_Mutation_Response = {
+  __typename?: 'oauth_google_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Oauth_Google>;
+};
+
+/** on_conflict condition type for table "oauth.google" */
+export type Oauth_Google_On_Conflict = {
+  constraint: Oauth_Google_Constraint;
+  update_columns?: Array<Oauth_Google_Update_Column>;
+  where?: InputMaybe<Oauth_Google_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "oauth.google". */
+export type Oauth_Google_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  accessToken?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  expiresAt?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: oauth.google */
+export type Oauth_Google_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "oauth.google" */
+export enum Oauth_Google_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AccessToken = 'accessToken',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  ExpiresAt = 'expiresAt',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+/** input type for updating data in table "oauth.google" */
+export type Oauth_Google_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  accessToken?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "oauth_google" */
+export type Oauth_Google_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Oauth_Google_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Oauth_Google_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  accessToken?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "oauth.google" */
+export enum Oauth_Google_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AccessToken = 'accessToken',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  ExpiresAt = 'expiresAt',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+export type Oauth_Google_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Oauth_Google_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Oauth_Google_Bool_Exp;
+};
+
+/** columns and relationships of "oauth.meta" */
+export type Oauth_Meta = {
+  __typename?: 'oauth_meta';
+  ID: Scalars['uuid']['output'];
+  accessToken: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  expiresAt: Scalars['timestamptz']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+  userID: Scalars['String']['output'];
+};
+
+/** aggregated selection of "oauth.meta" */
+export type Oauth_Meta_Aggregate = {
+  __typename?: 'oauth_meta_aggregate';
+  aggregate?: Maybe<Oauth_Meta_Aggregate_Fields>;
+  nodes: Array<Oauth_Meta>;
+};
+
+/** aggregate fields of "oauth.meta" */
+export type Oauth_Meta_Aggregate_Fields = {
+  __typename?: 'oauth_meta_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Oauth_Meta_Max_Fields>;
+  min?: Maybe<Oauth_Meta_Min_Fields>;
+};
+
+
+/** aggregate fields of "oauth.meta" */
+export type Oauth_Meta_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Oauth_Meta_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "oauth.meta". All fields are combined with a logical 'AND'. */
+export type Oauth_Meta_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Oauth_Meta_Bool_Exp>>;
+  _not?: InputMaybe<Oauth_Meta_Bool_Exp>;
+  _or?: InputMaybe<Array<Oauth_Meta_Bool_Exp>>;
+  accessToken?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  expiresAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  userID?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "oauth.meta" */
+export enum Oauth_Meta_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  MetaPkey = 'meta_pkey'
+}
+
+/** input type for inserting data into table "oauth.meta" */
+export type Oauth_Meta_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  accessToken?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Oauth_Meta_Max_Fields = {
+  __typename?: 'oauth_meta_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  accessToken?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Oauth_Meta_Min_Fields = {
+  __typename?: 'oauth_meta_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  accessToken?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "oauth.meta" */
+export type Oauth_Meta_Mutation_Response = {
+  __typename?: 'oauth_meta_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Oauth_Meta>;
+};
+
+/** on_conflict condition type for table "oauth.meta" */
+export type Oauth_Meta_On_Conflict = {
+  constraint: Oauth_Meta_Constraint;
+  update_columns?: Array<Oauth_Meta_Update_Column>;
+  where?: InputMaybe<Oauth_Meta_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "oauth.meta". */
+export type Oauth_Meta_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  accessToken?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  expiresAt?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: oauth.meta */
+export type Oauth_Meta_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "oauth.meta" */
+export enum Oauth_Meta_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AccessToken = 'accessToken',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  ExpiresAt = 'expiresAt',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+/** input type for updating data in table "oauth.meta" */
+export type Oauth_Meta_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  accessToken?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "oauth_meta" */
+export type Oauth_Meta_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Oauth_Meta_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Oauth_Meta_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  accessToken?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "oauth.meta" */
+export enum Oauth_Meta_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AccessToken = 'accessToken',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  ExpiresAt = 'expiresAt',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+export type Oauth_Meta_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Oauth_Meta_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Oauth_Meta_Bool_Exp;
+};
+
+/** columns and relationships of "oauth.tiktok" */
+export type Oauth_Tiktok = {
+  __typename?: 'oauth_tiktok';
+  ID: Scalars['uuid']['output'];
+  accessToken: Scalars['String']['output'];
+  createdAt: Scalars['timestamptz']['output'];
+  expiresAt: Scalars['timestamptz']['output'];
+  updatedAt: Scalars['timestamptz']['output'];
+  userID: Scalars['String']['output'];
+};
+
+/** aggregated selection of "oauth.tiktok" */
+export type Oauth_Tiktok_Aggregate = {
+  __typename?: 'oauth_tiktok_aggregate';
+  aggregate?: Maybe<Oauth_Tiktok_Aggregate_Fields>;
+  nodes: Array<Oauth_Tiktok>;
+};
+
+/** aggregate fields of "oauth.tiktok" */
+export type Oauth_Tiktok_Aggregate_Fields = {
+  __typename?: 'oauth_tiktok_aggregate_fields';
+  count: Scalars['Int']['output'];
+  max?: Maybe<Oauth_Tiktok_Max_Fields>;
+  min?: Maybe<Oauth_Tiktok_Min_Fields>;
+};
+
+
+/** aggregate fields of "oauth.tiktok" */
+export type Oauth_Tiktok_Aggregate_FieldsCountArgs = {
+  columns?: InputMaybe<Array<Oauth_Tiktok_Select_Column>>;
+  distinct?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Boolean expression to filter rows from the table "oauth.tiktok". All fields are combined with a logical 'AND'. */
+export type Oauth_Tiktok_Bool_Exp = {
+  ID?: InputMaybe<Uuid_Comparison_Exp>;
+  _and?: InputMaybe<Array<Oauth_Tiktok_Bool_Exp>>;
+  _not?: InputMaybe<Oauth_Tiktok_Bool_Exp>;
+  _or?: InputMaybe<Array<Oauth_Tiktok_Bool_Exp>>;
+  accessToken?: InputMaybe<String_Comparison_Exp>;
+  createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  expiresAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
+  userID?: InputMaybe<String_Comparison_Exp>;
+};
+
+/** unique or primary key constraints on table "oauth.tiktok" */
+export enum Oauth_Tiktok_Constraint {
+  /** unique or primary key constraint on columns "ID" */
+  TiktokPkey = 'tiktok_pkey'
+}
+
+/** input type for inserting data into table "oauth.tiktok" */
+export type Oauth_Tiktok_Insert_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  accessToken?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** aggregate max on columns */
+export type Oauth_Tiktok_Max_Fields = {
+  __typename?: 'oauth_tiktok_max_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  accessToken?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** aggregate min on columns */
+export type Oauth_Tiktok_Min_Fields = {
+  __typename?: 'oauth_tiktok_min_fields';
+  ID?: Maybe<Scalars['uuid']['output']>;
+  accessToken?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['timestamptz']['output']>;
+  expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  updatedAt?: Maybe<Scalars['timestamptz']['output']>;
+  userID?: Maybe<Scalars['String']['output']>;
+};
+
+/** response of any mutation on the table "oauth.tiktok" */
+export type Oauth_Tiktok_Mutation_Response = {
+  __typename?: 'oauth_tiktok_mutation_response';
+  /** number of rows affected by the mutation */
+  affected_rows: Scalars['Int']['output'];
+  /** data from the rows affected by the mutation */
+  returning: Array<Oauth_Tiktok>;
+};
+
+/** on_conflict condition type for table "oauth.tiktok" */
+export type Oauth_Tiktok_On_Conflict = {
+  constraint: Oauth_Tiktok_Constraint;
+  update_columns?: Array<Oauth_Tiktok_Update_Column>;
+  where?: InputMaybe<Oauth_Tiktok_Bool_Exp>;
+};
+
+/** Ordering options when selecting data from "oauth.tiktok". */
+export type Oauth_Tiktok_Order_By = {
+  ID?: InputMaybe<Order_By>;
+  accessToken?: InputMaybe<Order_By>;
+  createdAt?: InputMaybe<Order_By>;
+  expiresAt?: InputMaybe<Order_By>;
+  updatedAt?: InputMaybe<Order_By>;
+  userID?: InputMaybe<Order_By>;
+};
+
+/** primary key columns input for table: oauth.tiktok */
+export type Oauth_Tiktok_Pk_Columns_Input = {
+  ID: Scalars['uuid']['input'];
+};
+
+/** select columns of table "oauth.tiktok" */
+export enum Oauth_Tiktok_Select_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AccessToken = 'accessToken',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  ExpiresAt = 'expiresAt',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+/** input type for updating data in table "oauth.tiktok" */
+export type Oauth_Tiktok_Set_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  accessToken?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Streaming cursor of the table "oauth_tiktok" */
+export type Oauth_Tiktok_Stream_Cursor_Input = {
+  /** Stream column input with initial value */
+  initial_value: Oauth_Tiktok_Stream_Cursor_Value_Input;
+  /** cursor ordering */
+  ordering?: InputMaybe<Cursor_Ordering>;
+};
+
+/** Initial value of the column from where the streaming should start */
+export type Oauth_Tiktok_Stream_Cursor_Value_Input = {
+  ID?: InputMaybe<Scalars['uuid']['input']>;
+  accessToken?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
+  userID?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** update columns of table "oauth.tiktok" */
+export enum Oauth_Tiktok_Update_Column {
+  /** column name */
+  Id = 'ID',
+  /** column name */
+  AccessToken = 'accessToken',
+  /** column name */
+  CreatedAt = 'createdAt',
+  /** column name */
+  ExpiresAt = 'expiresAt',
+  /** column name */
+  UpdatedAt = 'updatedAt',
+  /** column name */
+  UserId = 'userID'
+}
+
+export type Oauth_Tiktok_Updates = {
+  /** sets the columns of the filtered rows to the given values */
+  _set?: InputMaybe<Oauth_Tiktok_Set_Input>;
+  /** filter the rows which have to be updated */
+  where: Oauth_Tiktok_Bool_Exp;
 };
 
 /** columns and relationships of "oauth.users" */
@@ -12811,6 +13753,7 @@ export type Payments_Orders = {
   amount: Scalars['numeric']['output'];
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID: Scalars['String']['output'];
+  metadata?: Maybe<Scalars['jsonb']['output']>;
   paymentDetails?: Maybe<Scalars['jsonb']['output']>;
   paymentProvider: Scalars['String']['output'];
   paymentStatus: Scalars['payment_status']['output'];
@@ -12819,6 +13762,12 @@ export type Payments_Orders = {
   productID: Scalars['uuid']['output'];
   productType: Scalars['String']['output'];
   userEmail: Scalars['String']['output'];
+};
+
+
+/** columns and relationships of "payments.orders" */
+export type Payments_OrdersMetadataArgs = {
+  path?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -12885,6 +13834,7 @@ export type Payments_Orders_Aggregate_Order_By = {
 
 /** append existing jsonb value of filtered columns with new jsonb value */
 export type Payments_Orders_Append_Input = {
+  metadata?: InputMaybe<Scalars['jsonb']['input']>;
   paymentDetails?: InputMaybe<Scalars['jsonb']['input']>;
 };
 
@@ -12915,6 +13865,7 @@ export type Payments_Orders_Bool_Exp = {
   amount?: InputMaybe<Numeric_Comparison_Exp>;
   createdAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   creatorID?: InputMaybe<String_Comparison_Exp>;
+  metadata?: InputMaybe<Jsonb_Comparison_Exp>;
   paymentDetails?: InputMaybe<Jsonb_Comparison_Exp>;
   paymentProvider?: InputMaybe<String_Comparison_Exp>;
   paymentStatus?: InputMaybe<Payment_Status_Comparison_Exp>;
@@ -12932,16 +13883,19 @@ export enum Payments_Orders_Constraint {
 
 /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
 export type Payments_Orders_Delete_At_Path_Input = {
+  metadata?: InputMaybe<Array<Scalars['String']['input']>>;
   paymentDetails?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
 export type Payments_Orders_Delete_Elem_Input = {
+  metadata?: InputMaybe<Scalars['Int']['input']>;
   paymentDetails?: InputMaybe<Scalars['Int']['input']>;
 };
 
 /** delete key/value pair or string element. key/value pairs are matched based on their key value */
 export type Payments_Orders_Delete_Key_Input = {
+  metadata?: InputMaybe<Scalars['String']['input']>;
   paymentDetails?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -12956,6 +13910,7 @@ export type Payments_Orders_Insert_Input = {
   amount?: InputMaybe<Scalars['numeric']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
+  metadata?: InputMaybe<Scalars['jsonb']['input']>;
   paymentDetails?: InputMaybe<Scalars['jsonb']['input']>;
   paymentProvider?: InputMaybe<Scalars['String']['input']>;
   paymentStatus?: InputMaybe<Scalars['payment_status']['input']>;
@@ -13041,6 +13996,7 @@ export type Payments_Orders_Order_By = {
   amount?: InputMaybe<Order_By>;
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
+  metadata?: InputMaybe<Order_By>;
   paymentDetails?: InputMaybe<Order_By>;
   paymentProvider?: InputMaybe<Order_By>;
   paymentStatus?: InputMaybe<Order_By>;
@@ -13057,6 +14013,7 @@ export type Payments_Orders_Pk_Columns_Input = {
 
 /** prepend existing jsonb value of filtered columns with new jsonb value */
 export type Payments_Orders_Prepend_Input = {
+  metadata?: InputMaybe<Scalars['jsonb']['input']>;
   paymentDetails?: InputMaybe<Scalars['jsonb']['input']>;
 };
 
@@ -13070,6 +14027,8 @@ export enum Payments_Orders_Select_Column {
   CreatedAt = 'createdAt',
   /** column name */
   CreatorId = 'creatorID',
+  /** column name */
+  Metadata = 'metadata',
   /** column name */
   PaymentDetails = 'paymentDetails',
   /** column name */
@@ -13090,6 +14049,7 @@ export type Payments_Orders_Set_Input = {
   amount?: InputMaybe<Scalars['numeric']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
+  metadata?: InputMaybe<Scalars['jsonb']['input']>;
   paymentDetails?: InputMaybe<Scalars['jsonb']['input']>;
   paymentProvider?: InputMaybe<Scalars['String']['input']>;
   paymentStatus?: InputMaybe<Scalars['payment_status']['input']>;
@@ -13145,6 +14105,7 @@ export type Payments_Orders_Stream_Cursor_Value_Input = {
   amount?: InputMaybe<Scalars['numeric']['input']>;
   createdAt?: InputMaybe<Scalars['timestamptz']['input']>;
   creatorID?: InputMaybe<Scalars['String']['input']>;
+  metadata?: InputMaybe<Scalars['jsonb']['input']>;
   paymentDetails?: InputMaybe<Scalars['jsonb']['input']>;
   paymentProvider?: InputMaybe<Scalars['String']['input']>;
   paymentStatus?: InputMaybe<Scalars['payment_status']['input']>;
@@ -13174,6 +14135,8 @@ export enum Payments_Orders_Update_Column {
   CreatedAt = 'createdAt',
   /** column name */
   CreatorId = 'creatorID',
+  /** column name */
+  Metadata = 'metadata',
   /** column name */
   PaymentDetails = 'paymentDetails',
   /** column name */
@@ -16219,6 +17182,7 @@ export type Qna_Questions = {
   creatorID: Scalars['String']['output'];
   expiresAt?: Maybe<Scalars['timestamptz']['output']>;
   isPublic: Scalars['Boolean']['output'];
+  paymentOrderID?: Maybe<Scalars['uuid']['output']>;
   productID: Scalars['uuid']['output'];
   questionText: Scalars['String']['output'];
   reasonRejected?: Maybe<Scalars['String']['output']>;
@@ -16300,6 +17264,7 @@ export type Qna_Questions_Bool_Exp = {
   creatorID?: InputMaybe<String_Comparison_Exp>;
   expiresAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   isPublic?: InputMaybe<Boolean_Comparison_Exp>;
+  paymentOrderID?: InputMaybe<Uuid_Comparison_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
   questionText?: InputMaybe<String_Comparison_Exp>;
   reasonRejected?: InputMaybe<String_Comparison_Exp>;
@@ -16310,6 +17275,8 @@ export type Qna_Questions_Bool_Exp = {
 
 /** unique or primary key constraints on table "qna.questions" */
 export enum Qna_Questions_Constraint {
+  /** unique or primary key constraint on columns "paymentOrderID" */
+  QnaQuestionsPaymentOrderIdUq = 'qna_questions_payment_order_id_uq',
   /** unique or primary key constraint on columns "ID" */
   QuestionsPkey = 'questions_pkey'
 }
@@ -16321,6 +17288,7 @@ export type Qna_Questions_Insert_Input = {
   creatorID?: InputMaybe<Scalars['String']['input']>;
   expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
   isPublic?: InputMaybe<Scalars['Boolean']['input']>;
+  paymentOrderID?: InputMaybe<Scalars['uuid']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   questionText?: InputMaybe<Scalars['String']['input']>;
   reasonRejected?: InputMaybe<Scalars['String']['input']>;
@@ -16336,6 +17304,7 @@ export type Qna_Questions_Max_Fields = {
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID?: Maybe<Scalars['String']['output']>;
   expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  paymentOrderID?: Maybe<Scalars['uuid']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   questionText?: Maybe<Scalars['String']['output']>;
   reasonRejected?: Maybe<Scalars['String']['output']>;
@@ -16350,6 +17319,7 @@ export type Qna_Questions_Max_Order_By = {
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   expiresAt?: InputMaybe<Order_By>;
+  paymentOrderID?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   questionText?: InputMaybe<Order_By>;
   reasonRejected?: InputMaybe<Order_By>;
@@ -16365,6 +17335,7 @@ export type Qna_Questions_Min_Fields = {
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID?: Maybe<Scalars['String']['output']>;
   expiresAt?: Maybe<Scalars['timestamptz']['output']>;
+  paymentOrderID?: Maybe<Scalars['uuid']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   questionText?: Maybe<Scalars['String']['output']>;
   reasonRejected?: Maybe<Scalars['String']['output']>;
@@ -16379,6 +17350,7 @@ export type Qna_Questions_Min_Order_By = {
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   expiresAt?: InputMaybe<Order_By>;
+  paymentOrderID?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   questionText?: InputMaybe<Order_By>;
   reasonRejected?: InputMaybe<Order_By>;
@@ -16410,6 +17382,7 @@ export type Qna_Questions_Order_By = {
   creatorID?: InputMaybe<Order_By>;
   expiresAt?: InputMaybe<Order_By>;
   isPublic?: InputMaybe<Order_By>;
+  paymentOrderID?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   questionText?: InputMaybe<Order_By>;
   reasonRejected?: InputMaybe<Order_By>;
@@ -16435,6 +17408,8 @@ export enum Qna_Questions_Select_Column {
   ExpiresAt = 'expiresAt',
   /** column name */
   IsPublic = 'isPublic',
+  /** column name */
+  PaymentOrderId = 'paymentOrderID',
   /** column name */
   ProductId = 'productID',
   /** column name */
@@ -16468,6 +17443,7 @@ export type Qna_Questions_Set_Input = {
   creatorID?: InputMaybe<Scalars['String']['input']>;
   expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
   isPublic?: InputMaybe<Scalars['Boolean']['input']>;
+  paymentOrderID?: InputMaybe<Scalars['uuid']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   questionText?: InputMaybe<Scalars['String']['input']>;
   reasonRejected?: InputMaybe<Scalars['String']['input']>;
@@ -16491,6 +17467,7 @@ export type Qna_Questions_Stream_Cursor_Value_Input = {
   creatorID?: InputMaybe<Scalars['String']['input']>;
   expiresAt?: InputMaybe<Scalars['timestamptz']['input']>;
   isPublic?: InputMaybe<Scalars['Boolean']['input']>;
+  paymentOrderID?: InputMaybe<Scalars['uuid']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   questionText?: InputMaybe<Scalars['String']['input']>;
   reasonRejected?: InputMaybe<Scalars['String']['input']>;
@@ -16511,6 +17488,8 @@ export enum Qna_Questions_Update_Column {
   ExpiresAt = 'expiresAt',
   /** column name */
   IsPublic = 'isPublic',
+  /** column name */
+  PaymentOrderId = 'paymentOrderID',
   /** column name */
   ProductId = 'productID',
   /** column name */
@@ -16534,6 +17513,7 @@ export type Qna_Questions_Updates = {
 
 export type Query_Root = {
   __typename?: 'query_root';
+  allOrders: Array<Order>;
   allWithdrawals: Array<Withdrawal>;
   /** fetch data from the table: "analytics.daily_store_metrics" */
   analytics_daily_store_metrics: Array<Analytics_Daily_Store_Metrics>;
@@ -16678,6 +17658,27 @@ export type Query_Root = {
   link_details_aggregate: Link_Details_Aggregate;
   /** fetch data from the table: "link.details" using primary key columns */
   link_details_by_pk?: Maybe<Link_Details>;
+  oauthGoogle: Array<OAuthGoogle>;
+  oauthMeta: Array<OAuthMeta>;
+  oauthTiktok: Array<OAuthTiktok>;
+  /** fetch data from the table: "oauth.google" */
+  oauth_google: Array<Oauth_Google>;
+  /** fetch aggregated fields from the table: "oauth.google" */
+  oauth_google_aggregate: Oauth_Google_Aggregate;
+  /** fetch data from the table: "oauth.google" using primary key columns */
+  oauth_google_by_pk?: Maybe<Oauth_Google>;
+  /** fetch data from the table: "oauth.meta" */
+  oauth_meta: Array<Oauth_Meta>;
+  /** fetch aggregated fields from the table: "oauth.meta" */
+  oauth_meta_aggregate: Oauth_Meta_Aggregate;
+  /** fetch data from the table: "oauth.meta" using primary key columns */
+  oauth_meta_by_pk?: Maybe<Oauth_Meta>;
+  /** fetch data from the table: "oauth.tiktok" */
+  oauth_tiktok: Array<Oauth_Tiktok>;
+  /** fetch aggregated fields from the table: "oauth.tiktok" */
+  oauth_tiktok_aggregate: Oauth_Tiktok_Aggregate;
+  /** fetch data from the table: "oauth.tiktok" using primary key columns */
+  oauth_tiktok_by_pk?: Maybe<Oauth_Tiktok>;
   /** fetch data from the table: "oauth.users" */
   oauth_users: Array<Oauth_Users>;
   /** fetch aggregated fields from the table: "oauth.users" */
@@ -17376,6 +18377,75 @@ export type Query_RootLink_Details_AggregateArgs = {
 
 export type Query_RootLink_Details_By_PkArgs = {
   id: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootOauth_GoogleArgs = {
+  distinct_on?: InputMaybe<Array<Oauth_Google_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Oauth_Google_Order_By>>;
+  where?: InputMaybe<Oauth_Google_Bool_Exp>;
+};
+
+
+export type Query_RootOauth_Google_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Oauth_Google_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Oauth_Google_Order_By>>;
+  where?: InputMaybe<Oauth_Google_Bool_Exp>;
+};
+
+
+export type Query_RootOauth_Google_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootOauth_MetaArgs = {
+  distinct_on?: InputMaybe<Array<Oauth_Meta_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Oauth_Meta_Order_By>>;
+  where?: InputMaybe<Oauth_Meta_Bool_Exp>;
+};
+
+
+export type Query_RootOauth_Meta_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Oauth_Meta_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Oauth_Meta_Order_By>>;
+  where?: InputMaybe<Oauth_Meta_Bool_Exp>;
+};
+
+
+export type Query_RootOauth_Meta_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Query_RootOauth_TiktokArgs = {
+  distinct_on?: InputMaybe<Array<Oauth_Tiktok_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Oauth_Tiktok_Order_By>>;
+  where?: InputMaybe<Oauth_Tiktok_Bool_Exp>;
+};
+
+
+export type Query_RootOauth_Tiktok_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Oauth_Tiktok_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Oauth_Tiktok_Order_By>>;
+  where?: InputMaybe<Oauth_Tiktok_Bool_Exp>;
+};
+
+
+export type Query_RootOauth_Tiktok_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
 };
 
 
@@ -21223,6 +22293,30 @@ export type Subscription_Root = {
   link_details_by_pk?: Maybe<Link_Details>;
   /** fetch data from the table in a streaming manner: "link.details" */
   link_details_stream: Array<Link_Details>;
+  /** fetch data from the table: "oauth.google" */
+  oauth_google: Array<Oauth_Google>;
+  /** fetch aggregated fields from the table: "oauth.google" */
+  oauth_google_aggregate: Oauth_Google_Aggregate;
+  /** fetch data from the table: "oauth.google" using primary key columns */
+  oauth_google_by_pk?: Maybe<Oauth_Google>;
+  /** fetch data from the table in a streaming manner: "oauth.google" */
+  oauth_google_stream: Array<Oauth_Google>;
+  /** fetch data from the table: "oauth.meta" */
+  oauth_meta: Array<Oauth_Meta>;
+  /** fetch aggregated fields from the table: "oauth.meta" */
+  oauth_meta_aggregate: Oauth_Meta_Aggregate;
+  /** fetch data from the table: "oauth.meta" using primary key columns */
+  oauth_meta_by_pk?: Maybe<Oauth_Meta>;
+  /** fetch data from the table in a streaming manner: "oauth.meta" */
+  oauth_meta_stream: Array<Oauth_Meta>;
+  /** fetch data from the table: "oauth.tiktok" */
+  oauth_tiktok: Array<Oauth_Tiktok>;
+  /** fetch aggregated fields from the table: "oauth.tiktok" */
+  oauth_tiktok_aggregate: Oauth_Tiktok_Aggregate;
+  /** fetch data from the table: "oauth.tiktok" using primary key columns */
+  oauth_tiktok_by_pk?: Maybe<Oauth_Tiktok>;
+  /** fetch data from the table in a streaming manner: "oauth.tiktok" */
+  oauth_tiktok_stream: Array<Oauth_Tiktok>;
   /** fetch data from the table: "oauth.users" */
   oauth_users: Array<Oauth_Users>;
   /** fetch aggregated fields from the table: "oauth.users" */
@@ -22098,6 +23192,96 @@ export type Subscription_RootLink_Details_StreamArgs = {
 };
 
 
+export type Subscription_RootOauth_GoogleArgs = {
+  distinct_on?: InputMaybe<Array<Oauth_Google_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Oauth_Google_Order_By>>;
+  where?: InputMaybe<Oauth_Google_Bool_Exp>;
+};
+
+
+export type Subscription_RootOauth_Google_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Oauth_Google_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Oauth_Google_Order_By>>;
+  where?: InputMaybe<Oauth_Google_Bool_Exp>;
+};
+
+
+export type Subscription_RootOauth_Google_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootOauth_Google_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Oauth_Google_Stream_Cursor_Input>>;
+  where?: InputMaybe<Oauth_Google_Bool_Exp>;
+};
+
+
+export type Subscription_RootOauth_MetaArgs = {
+  distinct_on?: InputMaybe<Array<Oauth_Meta_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Oauth_Meta_Order_By>>;
+  where?: InputMaybe<Oauth_Meta_Bool_Exp>;
+};
+
+
+export type Subscription_RootOauth_Meta_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Oauth_Meta_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Oauth_Meta_Order_By>>;
+  where?: InputMaybe<Oauth_Meta_Bool_Exp>;
+};
+
+
+export type Subscription_RootOauth_Meta_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootOauth_Meta_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Oauth_Meta_Stream_Cursor_Input>>;
+  where?: InputMaybe<Oauth_Meta_Bool_Exp>;
+};
+
+
+export type Subscription_RootOauth_TiktokArgs = {
+  distinct_on?: InputMaybe<Array<Oauth_Tiktok_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Oauth_Tiktok_Order_By>>;
+  where?: InputMaybe<Oauth_Tiktok_Bool_Exp>;
+};
+
+
+export type Subscription_RootOauth_Tiktok_AggregateArgs = {
+  distinct_on?: InputMaybe<Array<Oauth_Tiktok_Select_Column>>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  order_by?: InputMaybe<Array<Oauth_Tiktok_Order_By>>;
+  where?: InputMaybe<Oauth_Tiktok_Bool_Exp>;
+};
+
+
+export type Subscription_RootOauth_Tiktok_By_PkArgs = {
+  ID: Scalars['uuid']['input'];
+};
+
+
+export type Subscription_RootOauth_Tiktok_StreamArgs = {
+  batch_size: Scalars['Int']['input'];
+  cursor: Array<InputMaybe<Oauth_Tiktok_Stream_Cursor_Input>>;
+  where?: InputMaybe<Oauth_Tiktok_Bool_Exp>;
+};
+
+
 export type Subscription_RootOauth_UsersArgs = {
   distinct_on?: InputMaybe<Array<Oauth_Users_Select_Column>>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -22914,6 +24098,7 @@ export type Tips_Tips = {
   creatorID: Scalars['String']['output'];
   isAnonymous: Scalars['Boolean']['output'];
   message: Scalars['String']['output'];
+  paymentOrderID?: Maybe<Scalars['uuid']['output']>;
   productID: Scalars['uuid']['output'];
   updatedAt: Scalars['timestamptz']['output'];
   userEmail: Scalars['String']['output'];
@@ -23021,6 +24206,7 @@ export type Tips_Tips_Bool_Exp = {
   creatorID?: InputMaybe<String_Comparison_Exp>;
   isAnonymous?: InputMaybe<Boolean_Comparison_Exp>;
   message?: InputMaybe<String_Comparison_Exp>;
+  paymentOrderID?: InputMaybe<Uuid_Comparison_Exp>;
   productID?: InputMaybe<Uuid_Comparison_Exp>;
   updatedAt?: InputMaybe<Timestamptz_Comparison_Exp>;
   userEmail?: InputMaybe<String_Comparison_Exp>;
@@ -23030,7 +24216,9 @@ export type Tips_Tips_Bool_Exp = {
 /** unique or primary key constraints on table "tips.tips" */
 export enum Tips_Tips_Constraint {
   /** unique or primary key constraint on columns "ID" */
-  TipsPkey = 'tips_pkey'
+  TipsPkey = 'tips_pkey',
+  /** unique or primary key constraint on columns "paymentOrderID" */
+  TipsTipsPaymentOrderIdUq = 'tips_tips_payment_order_id_uq'
 }
 
 /** input type for incrementing numeric columns in table "tips.tips" */
@@ -23046,6 +24234,7 @@ export type Tips_Tips_Insert_Input = {
   creatorID?: InputMaybe<Scalars['String']['input']>;
   isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
   message?: InputMaybe<Scalars['String']['input']>;
+  paymentOrderID?: InputMaybe<Scalars['uuid']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   userEmail?: InputMaybe<Scalars['String']['input']>;
@@ -23060,6 +24249,7 @@ export type Tips_Tips_Max_Fields = {
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID?: Maybe<Scalars['String']['output']>;
   message?: Maybe<Scalars['String']['output']>;
+  paymentOrderID?: Maybe<Scalars['uuid']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   userEmail?: Maybe<Scalars['String']['output']>;
@@ -23073,6 +24263,7 @@ export type Tips_Tips_Max_Order_By = {
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   message?: InputMaybe<Order_By>;
+  paymentOrderID?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
   userEmail?: InputMaybe<Order_By>;
@@ -23087,6 +24278,7 @@ export type Tips_Tips_Min_Fields = {
   createdAt?: Maybe<Scalars['timestamptz']['output']>;
   creatorID?: Maybe<Scalars['String']['output']>;
   message?: Maybe<Scalars['String']['output']>;
+  paymentOrderID?: Maybe<Scalars['uuid']['output']>;
   productID?: Maybe<Scalars['uuid']['output']>;
   updatedAt?: Maybe<Scalars['timestamptz']['output']>;
   userEmail?: Maybe<Scalars['String']['output']>;
@@ -23100,6 +24292,7 @@ export type Tips_Tips_Min_Order_By = {
   createdAt?: InputMaybe<Order_By>;
   creatorID?: InputMaybe<Order_By>;
   message?: InputMaybe<Order_By>;
+  paymentOrderID?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
   userEmail?: InputMaybe<Order_By>;
@@ -23137,6 +24330,7 @@ export type Tips_Tips_Order_By = {
   creatorID?: InputMaybe<Order_By>;
   isAnonymous?: InputMaybe<Order_By>;
   message?: InputMaybe<Order_By>;
+  paymentOrderID?: InputMaybe<Order_By>;
   productID?: InputMaybe<Order_By>;
   updatedAt?: InputMaybe<Order_By>;
   userEmail?: InputMaybe<Order_By>;
@@ -23162,6 +24356,8 @@ export enum Tips_Tips_Select_Column {
   IsAnonymous = 'isAnonymous',
   /** column name */
   Message = 'message',
+  /** column name */
+  PaymentOrderId = 'paymentOrderID',
   /** column name */
   ProductId = 'productID',
   /** column name */
@@ -23192,6 +24388,7 @@ export type Tips_Tips_Set_Input = {
   creatorID?: InputMaybe<Scalars['String']['input']>;
   isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
   message?: InputMaybe<Scalars['String']['input']>;
+  paymentOrderID?: InputMaybe<Scalars['uuid']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   userEmail?: InputMaybe<Scalars['String']['input']>;
@@ -23247,6 +24444,7 @@ export type Tips_Tips_Stream_Cursor_Value_Input = {
   creatorID?: InputMaybe<Scalars['String']['input']>;
   isAnonymous?: InputMaybe<Scalars['Boolean']['input']>;
   message?: InputMaybe<Scalars['String']['input']>;
+  paymentOrderID?: InputMaybe<Scalars['uuid']['input']>;
   productID?: InputMaybe<Scalars['uuid']['input']>;
   updatedAt?: InputMaybe<Scalars['timestamptz']['input']>;
   userEmail?: InputMaybe<Scalars['String']['input']>;
@@ -23278,6 +24476,8 @@ export enum Tips_Tips_Update_Column {
   IsAnonymous = 'isAnonymous',
   /** column name */
   Message = 'message',
+  /** column name */
+  PaymentOrderId = 'paymentOrderID',
   /** column name */
   ProductId = 'productID',
   /** column name */
@@ -23504,6 +24704,11 @@ export type PaymentOrdersQueryVariables = Exact<{
 
 
 export type PaymentOrdersQuery = { __typename?: 'query_root', orders: Array<{ __typename?: 'Order', id: string, amount: number, createdAt: any, paymentStatus: PaymentStatus, userEmail: string, product: { __typename?: 'Product', id: string, name: string, imageURLs: Array<string>, type: ProductType } }> };
+
+export type AllPaymentOrdersQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllPaymentOrdersQuery = { __typename?: 'query_root', allOrders: Array<{ __typename?: 'Order', id: string, amount: number, createdAt: any, paymentStatus: PaymentStatus, userEmail: string, product: { __typename?: 'Product', id: string, name: string, imageURLs: Array<string>, type: ProductType } }> };
 
 export type PaymentWithdrawalFragment = { __typename?: 'Withdrawal', id: string, amount: number, status: string, createdAt: any };
 
@@ -24706,6 +25911,40 @@ export function usePaymentOrdersLazyQuery(baseOptions?: Apollo.LazyQueryHookOpti
 export type PaymentOrdersQueryHookResult = ReturnType<typeof usePaymentOrdersQuery>;
 export type PaymentOrdersLazyQueryHookResult = ReturnType<typeof usePaymentOrdersLazyQuery>;
 export type PaymentOrdersQueryResult = Apollo.QueryResult<PaymentOrdersQuery, PaymentOrdersQueryVariables>;
+export const AllPaymentOrdersDocument = gql`
+    query AllPaymentOrders {
+  allOrders {
+    ...PaymentOrder
+  }
+}
+    ${PaymentOrderFragmentDoc}`;
+
+/**
+ * __useAllPaymentOrdersQuery__
+ *
+ * To run a query within a React component, call `useAllPaymentOrdersQuery` and pass it any options that fit your needs.
+ * When your component renders, `useAllPaymentOrdersQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useAllPaymentOrdersQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useAllPaymentOrdersQuery(baseOptions?: Apollo.QueryHookOptions<AllPaymentOrdersQuery, AllPaymentOrdersQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<AllPaymentOrdersQuery, AllPaymentOrdersQueryVariables>(AllPaymentOrdersDocument, options);
+      }
+export function useAllPaymentOrdersLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AllPaymentOrdersQuery, AllPaymentOrdersQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<AllPaymentOrdersQuery, AllPaymentOrdersQueryVariables>(AllPaymentOrdersDocument, options);
+        }
+export type AllPaymentOrdersQueryHookResult = ReturnType<typeof useAllPaymentOrdersQuery>;
+export type AllPaymentOrdersLazyQueryHookResult = ReturnType<typeof useAllPaymentOrdersLazyQuery>;
+export type AllPaymentOrdersQueryResult = Apollo.QueryResult<AllPaymentOrdersQuery, AllPaymentOrdersQueryVariables>;
 export const PaymentWithdrawalsDocument = gql`
     query PaymentWithdrawals($period: Int!) {
   withdrawals(period: $period) {

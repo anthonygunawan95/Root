@@ -17,3 +17,9 @@ query PaymentOrders($startDate: DateTime!, $endDate: DateTime!) {
     ...PaymentOrder
   }
 }
+
+query AllPaymentOrders {
+  allOrders {
+    ...PaymentOrder
+  }
+}

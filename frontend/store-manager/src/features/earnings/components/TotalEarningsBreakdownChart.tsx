@@ -18,8 +18,8 @@ export const TotalEarningsBreakdownChart = () => {
   const { orders, selectedTimeframe } = useEarningsState()
 
   useEffect(() => {
-    getPaymentOrders(Number(selectedTimeframe))
-    getPaymentWithdrawals(Number(selectedTimeframe))
+    getPaymentOrders(selectedTimeframe)
+    getPaymentWithdrawals(selectedTimeframe)
   }, [selectedTimeframe])
 
   //   const topOrderSources = [
