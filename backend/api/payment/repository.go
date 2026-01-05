@@ -276,6 +276,12 @@ func (r *paymentRepository) CreateFlipDisbursement(ctx context.Context, req *Fli
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
+		// todo: update withdrawal status to failed
+		_, _ = r.db.UpdateWithdrawalStatus(ctx, db.UpdateWithdrawalStatusParams{
+			ID:     dbtype.New(req.IdempotencyKey).UUID(),
+			Status: WithdrawalStatusCancelled,
+		})
+
 		return nil, fmt.Errorf("flip disbursement failed: %w", r.handleFlipAPIError(resp))
 	}
 
