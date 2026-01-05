@@ -33,8 +33,12 @@ export const TotalEarningsBreakdownChart = () => {
   const groupedOrders = useMemo(() => {
     if (!orders) return []
 
+    const completedOrders = orders.filter(
+      (order) => order.paymentStatus === 'completed'
+    )
+
     const typeToAmount: Record<string, number> = {}
-    for (const order of orders) {
+    for (const order of completedOrders) {
       const type = order.product?.type as ProductType
       if (!type) continue
       typeToAmount[type] = (typeToAmount[type] || 0) + (order.amount || 0)

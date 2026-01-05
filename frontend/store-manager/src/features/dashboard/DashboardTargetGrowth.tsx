@@ -12,10 +12,13 @@ export const DashboardTargetGrowth = () => {
   }, [])
 
   const totalIncome = useMemo(() => {
-    return paymentOrdersData?.orders?.reduce(
-      (acc, curr) => acc + curr.amount,
-      0
+    if (paymentOrdersData?.orders?.length === 0) return 0
+
+    const completedOrders = paymentOrdersData?.orders?.filter(
+      (order) => order.paymentStatus === 'completed'
     )
+
+    return completedOrders?.reduce((acc, curr) => acc + curr.amount, 0)
   }, [paymentOrdersData])
 
   return (

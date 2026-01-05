@@ -14,7 +14,11 @@ export const DashboardMostPopular = () => {
 
   const topProduct = useMemo(() => {
     // Group orders by product and sum their amounts
-    const productSales = paymentOrdersData?.orders?.reduce((acc, order) => {
+    const completedOrders = paymentOrdersData?.orders?.filter(
+      (order) => order.paymentStatus === 'completed'
+    )
+
+    const productSales = completedOrders?.reduce((acc, order) => {
       const productName = order.product.name
       if (!acc[productName]) {
         acc[productName] = {
