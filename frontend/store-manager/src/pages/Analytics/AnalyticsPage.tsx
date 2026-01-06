@@ -1,5 +1,5 @@
 import { useAnalytics } from '@/hooks/analytics/useAnalytics'
-import { useAuthState } from '@/state'
+import { useAuthState, useGoogleState } from '@/state'
 import { useEffect, useMemo } from 'react'
 import { formatIDR } from '@setia/ui'
 import AnalyticsHeading from '@/features/analytics/components/AnalyticsHeading'
@@ -12,6 +12,9 @@ import { AnalyticsMostViewedProducts } from '@/features/analytics/components/Ana
 import { AnalyticsAudienceLocations } from '@/features/analytics/components/AnalyticsAudienceLocations'
 import { AnalyticsPrimeTime } from '@/features/analytics/components/AnalyticsPrimeTime'
 import { useAnalyticsState } from '@/features/analytics/hooks/useAnalyticsState'
+import { AnalyticsYouTube } from '@/features/analytics/components/AnalyticsYouTube'
+import { AnalyticsMeta } from '@/features/analytics/components/AnalyticsMeta'
+
 export const AnalyticsPage = () => {
   const {
     getStoreViews,
@@ -123,6 +126,12 @@ export const AnalyticsPage = () => {
     <div className="h-full w-full">
       <AnalyticsHeading />
       <div className="grid grid-cols-2 gap-4 px-6 pb-6">
+        <div className='col-span-2'>
+          <AnalyticsYouTube />
+        </div>
+        <div className='col-span-2'>
+          <AnalyticsMeta />
+        </div>
         <AnalyticsDailyVisitor />
         <AnalyticsTopTrafficSources />
         <div className="grid grid-cols-2 gap-4">

@@ -18,6 +18,9 @@ export const ROUTES = {
   FUNDRAISING: '/fundraising',
   FUNDRAISING_DETAILS: '/fundraising/:fundraisingId',
   TIPS: '/tips',
+  VERIFICATION: '/verification',
+  OAUTH_META_CALLBACK_PAGE: '/oauth/meta/callback', // TODO: Remove this
+  OAUTH_GOOGLE_CALLBACK_PAGE: '/oauth/google/callback', // TODO: Remove this
 
   // Earnings
   EARNINGS: '/earnings',

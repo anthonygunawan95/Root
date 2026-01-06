@@ -1,0 +1,7 @@
+mutation CreateOAuthGoogle($input: CreateOAuthGoogleInput!) {
+  createOAuthGoogle(input: $input) {
+    ID
+    accessToken
+    userID
+  }
+}
