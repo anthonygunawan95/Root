@@ -2,6 +2,7 @@ import Fundraising from '@/pages/Themes/ThemeOne/Fundraising'
 import { ProductType } from '@/queries/generated/graphql'
 import { label } from 'motion/dist/react-client'
 import { z } from 'zod'
+import { calculateDiscountedPrice } from './functions'
 
 export const PRODUCT_TYPES = {
   content: {
@@ -224,6 +225,8 @@ export const productFormSchema = z
     discount: z.any().optional(),
     ctaText: z.string(),
     type: z.enum(Object.keys(PRODUCT_TYPES) as [string, ...string[]]),
+    discountPrice: z.any().optional(),
+    isFree: z.boolean().optional(),
 
     // optional inputs
 
@@ -316,7 +319,7 @@ export const productFormSchema = z
         })
       }
 
-      if (parsedPrice < 1000) {
+      if (!data.isFree && parsedPrice < 1000) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: 'Minimum price is IDR 1,000',
@@ -333,6 +336,28 @@ export const productFormSchema = z
           code: z.ZodIssueCode.custom,
           message: 'Discount must be a valid number between 0 and 100',
           path: ['discount'],
+        })
+      }
+    }
+
+    // discounted price validation
+    if (
+      data.price != null &&
+      data.discount != null &&
+      /^[0-9]+$/.test(data.price) &&
+      /^[0-9]+$/.test(data.discount)
+    ) {
+      const price: number = Number(data.price)
+      const discount: number = Number(data.discount)
+
+      const discountedPrice =
+        calculateDiscountedPrice(price, discount)
+
+      if (discountedPrice !== null && discountedPrice < 1000) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Discounted price must be at least IDR 1,000',
+          path: ['discountPrice']
         })
       }
     }
