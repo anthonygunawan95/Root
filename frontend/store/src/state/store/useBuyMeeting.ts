@@ -93,6 +93,8 @@ export const useBuyMeeting = () => {
   ) => {
     if (!selectedProduct || !selectedTimeSlot) return
 
+    const paymentWindow = window.open('', '_blank')
+
     console.log('formProduct: ', formProduct, selectedDate, selectedTimeSlot)
 
     // Create a base date by parsing something like "Apr 10 2025"
@@ -137,10 +139,18 @@ export const useBuyMeeting = () => {
 
     if (result.success && result.paymentUrl) {
       // Redirect to payment gateway
-      window.open(result.paymentUrl, '_blank')
+      if (paymentWindow) {
+        paymentWindow.location.replace(result.paymentUrl)
+      } else {
+        window.location.replace(result.paymentUrl)
+      }
 
       // Close form after successful payment creation
       setSelectedProduct(null)
+    }
+
+    if (!result.success && paymentWindow) {
+      paymentWindow.close()
     }
   }
 

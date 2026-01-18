@@ -50,6 +50,8 @@ export const ContentForm = () => {
   const formRef = useRef<HTMLDivElement>(null)
 
   const onSubmit = async () => {
+    const paymentWindow = window.open('', '_blank')
+
     try {
       if (selectedProduct) {
         // Track button click
@@ -108,14 +110,26 @@ export const ContentForm = () => {
 
         if (result.success && result.paymentUrl) {
           // Redirect to payment gateway
-          window.open(result.paymentUrl, '_blank')
+          if (paymentWindow) {
+            paymentWindow.location.replace(result.paymentUrl)
+          } else {
+            window.location.replace(result.paymentUrl)
+          }
 
           // Close form after successful payment creation
           setSelectedProduct(null)
         }
+
+        if (!result.success && paymentWindow) {
+          paymentWindow.close()
+        }
       }
     } catch (e) {
       console.log(e)
+
+      if (paymentWindow) {
+        paymentWindow.close()
+      }
     }
   }
 
