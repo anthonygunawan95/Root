@@ -182,7 +182,8 @@ func (p *Payment) GetFlipBanksRaw() http.HandlerFunc {
 }
 
 func (p *Payment) GetBalance(ctx context.Context, userID string) (int, error) {
-
+	cutOffDate := time.Date(2026, 1, 18, 0, 0, 0, 0, time.UTC)
+	serviceFee := 0.085
 	orders, err := p.db.GetAllPaymentOrders(ctx, userID)
 	if err != nil {
 		return 0, err
@@ -197,7 +198,11 @@ func (p *Payment) GetBalance(ctx context.Context, userID string) (int, error) {
 	for _, o := range orders {
 		if strings.EqualFold(string(o.PaymentStatus), "completed") {
 			amt, _ := o.Amount.Int64Value()
-			totalIn += int(amt.Int64)
+			amount := float64(amt.Int64)
+			if o.CreatedAt.Time.After(cutOffDate) {
+				amount = amount * (1 - serviceFee)
+			}
+			totalIn += int(amount)
 		}
 	}
 
