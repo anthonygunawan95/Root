@@ -14,3 +14,7 @@ select_permissions:
         - transaction_type
         - reference_id
       filter: {}
+delete_permissions:
+  - role: user
+    permission:
+      filter: {}

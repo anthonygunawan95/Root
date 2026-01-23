@@ -7,6 +7,7 @@
 - "!include analytics_store_metrics.yaml"
 - "!include analytics_store_views.yaml"
 - "!include analytics_weekly_store_metrics.yaml"
+- "!include balance_balance_history.yaml"
 - "!include balance_user_balance.yaml"
 - "!include calendar_availability.yaml"
 - "!include calendar_bookings.yaml"
