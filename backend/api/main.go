@@ -537,6 +537,7 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("ok"))
 	})
+	//Test agun
 
 	// cron
 	jobs := scheduler.New(ctx, qa, f, c) // qa is your QnA instance
@@ -547,6 +548,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
 }
 
 func GracefulShutdown(c *cron.Cron) {
