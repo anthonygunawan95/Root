@@ -6,6 +6,7 @@ import { reauthorizeMetaAccount } from '@/integrations/meta/auth'
 import { META_ADDITIONAL_SCOPES } from '@/integrations/meta/constants'
 import { toSentenceCase } from '@/utils/function'
 import { useUser } from '@clerk/clerk-react'
+import { UserProfile } from '@clerk/clerk-react'
 
 export const VerificationPage = () => {
   const { isLoaded, user } = useUser()
@@ -66,7 +67,29 @@ export const VerificationPage = () => {
         Let's verify your account to get more insight!
       </div>
       <div className="flex flex-col w-full justify-center items-center gap-4 bg-white mt-24">
-        {renderVerificationButton()}
+        <UserProfile
+          additionalOAuthScopes={{
+            facebook: META_ADDITIONAL_SCOPES,
+            google: GOOGLE_ADDITIONAL_SCOPES,
+          }}
+          appearance={{
+            elements: {
+              navbar: 'hidden',
+              navbarMobileMenuRow: 'hidden',
+              header: 'hidden',
+              rootBox: 'w-full',
+              cardBox: 'shadow-none w-full',
+              scrollBox: 'w-full',
+              pageScrollBox: 'p-0',
+              profileSection__profile: 'hidden',
+              profileSection__connectedAccounts: 'border-none self-center',
+              profileSectionHeader: 'hidden',
+              profileSectionContent__connectedAccounts: 'w-[24rem]',
+              profileSectionItem: 'flex w-full max-w-sm items-center justify-between bg-white rounded-lg px-4 h-11 border transition-all mb-4 [&_p]:font-semibold [&_p]:text-[15px] [&_img]:w-[24px] [&>div>div]:m-auto',
+              menuButton__connectedAccounts: 'flex w-full max-w-sm justify-between bg-white rounded-lg px-4 h-11 border transition-all [&_span]:text-[15px]',
+            },
+          }}
+        />
       </div>
     </div>
   )

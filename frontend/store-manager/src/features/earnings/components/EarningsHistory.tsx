@@ -1,12 +1,13 @@
 import SortableHeader from '@/components/SortableHeader'
 import { formatThousandSeparator } from '@/utils/function'
-import { Badge, DataTable } from '@setia/ui'
+import { Badge, DataTable, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@setia/ui'
 import { ColumnDef } from '@tanstack/react-table'
 import { format } from 'date-fns'
 import { useMemo } from 'react'
 import { usePayments } from '../hooks/usePayments'
 import { useEarningsState } from '../hooks/useEarningsState'
 import { PRODUCT_TYPES } from '@/features/products/constants'
+import { InfoIcon } from 'lucide-react'
 
 export const EarningsHistory = () => {
   const { orders, orderStatus } = useEarningsState()
@@ -95,7 +96,21 @@ export const EarningsHistory = () => {
       {
         accessorKey: 'amount',
         header: ({ column }) => (
-          <SortableHeader column={column} label="Amount (IDR)" />
+          <div className='flex gap-1 items-center'>
+            <SortableHeader column={column} label="Amount (IDR)" />
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <InfoIcon className="w-4 h-4 text-white fill-gray-500" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>
+                    FInal amount: After 5% management fee + 3.5% transaction fee
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
         ),
         cell: ({ getValue }) => (
           <span className=" text-black text-base text-left block">
