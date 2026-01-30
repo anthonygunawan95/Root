@@ -1,0 +1,3 @@
+export const PROVIDER_DATA_BASE_URL = import.meta.env.VITE_PROVIDER_DATA_URL
+
+export const PROVIDER_DATA_GRAPHQL_URL = `${PROVIDER_DATA_BASE_URL}/graphql`
