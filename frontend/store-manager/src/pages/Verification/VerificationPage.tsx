@@ -22,8 +22,6 @@ export const VerificationPage = () => {
         ? clerkVerifiedProvidersState.split(',')
         : []
 
-      if (!savedProviders.length) return
-
       const verifiedProviders =
         user.externalAccounts
           ?.filter(a => a.verification?.status === 'verified')
