@@ -876,6 +876,16 @@ func (c *Payment) RedeemWithdrawal(ctx context.Context, userID string, id string
 			Remark:       "Creator payout", // optional; customize if you want
 			// RecipientCity / BeneficiaryEmail optional
 		}); derr != nil {
+			_, _ = r.db.UpdateWithdrawalStatus(ctx, db.UpdateWithdrawalStatusParams{
+				ID:     dbtype.New(withdrawalID).UUID(),
+				Status: WithdrawalStatusCancelled,
+			})
+
+			_, _ = r.db.UpdateWithdrawalRawCallback(ctx, db.UpdateWithdrawalRawCallbackParams{
+				ID:          dbtype.New(withdrawalID).UUID(),
+				RawCallback: []byte(derr.Error()),
+			})
+
 			c.logger.Error("StartDisbursement failed", "withdrawal_id", withdrawalID, "error", derr)
 			// You may enqueue a retry job here if desired.
 		}

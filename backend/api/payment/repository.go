@@ -282,6 +282,11 @@ func (r *paymentRepository) CreateFlipDisbursement(ctx context.Context, req *Fli
 			Status: WithdrawalStatusCancelled,
 		})
 
+		_, _ = r.db.UpdateWithdrawalRawCallback(ctx, db.UpdateWithdrawalRawCallbackParams{
+			ID:          dbtype.New(req.IdempotencyKey).UUID(),
+			RawCallback: resp.error?,
+		})
+
 		return nil, fmt.Errorf("flip disbursement failed: %w", r.handleFlipAPIError(resp))
 	}
 
