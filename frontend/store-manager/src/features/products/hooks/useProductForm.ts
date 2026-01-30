@@ -49,6 +49,7 @@ export default function useProductForm({
       stock: '∞',
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       imageURLs: [],
+      isFree: false,
     },
   })
 

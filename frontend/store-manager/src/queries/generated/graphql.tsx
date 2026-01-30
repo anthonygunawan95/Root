@@ -24609,6 +24609,13 @@ export type CreateLinkProductMutationVariables = Exact<{
 
 export type CreateLinkProductMutation = { __typename?: 'mutation_root', createLinkProduct: { __typename?: 'Product', id: string, name: string, description?: any | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
 
+export type CreateOAuthGoogleMutationVariables = Exact<{
+  input: CreateOAuthGoogleInput;
+}>;
+
+
+export type CreateOAuthGoogleMutation = { __typename?: 'mutation_root', createOAuthGoogle: { __typename?: 'OAuthGoogle', ID: string, accessToken: string, userID: string } };
+
 export type ProductFragment = { __typename?: 'Product', id: string, name: string, description?: any | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus };
 
 export type CreateProductMutationVariables = Exact<{
@@ -24636,6 +24643,13 @@ export type CreateWithdrawalMutationVariables = Exact<{
 
 
 export type CreateWithdrawalMutation = { __typename?: 'mutation_root', createWithdrawal: { __typename?: 'WithdrawalAttempt', id: string, amount: number, status: string, createdAt: any, userID: string, otp: number } };
+
+export type DeleteOauthGoogleMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+
+export type DeleteOauthGoogleMutation = { __typename?: 'mutation_root', deleteOAuthGoogle: boolean };
 
 export type DeleteProductMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -24685,6 +24699,11 @@ export type GetFundraisingsQueryVariables = Exact<{
 
 
 export type GetFundraisingsQuery = { __typename?: 'query_root', fundraising_campaigns: Array<{ __typename?: 'fundraising_campaigns', ID: any, amount: any, createdAt: any, deadline?: any | null, status: any, productID: any, title: string, product: { __typename?: 'store_products', imageURLs: any }, contributions: Array<{ __typename?: 'fundraising_contributions', ID: any, amount: number, isAnonymous: boolean, message: string, userEmail: string, createdAt: any }>, contributions_aggregate: { __typename?: 'fundraising_contributions_aggregate', aggregate?: { __typename?: 'fundraising_contributions_aggregate_fields', count: number, sum?: { __typename?: 'fundraising_contributions_sum_fields', amount?: number | null } | null } | null } }> };
+
+export type GetOAuthGoogleQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetOAuthGoogleQuery = { __typename?: 'query_root', oauth_google: Array<{ __typename?: 'oauth_google', userID: string, accessToken: string, createdAt: any, expiresAt: any, updatedAt: any, ID: any }> };
 
 export type PayPerViewContentFragment = { __typename?: 'PayPerViewContent', id: string, productID: string, fileURL: string };
 
@@ -24882,6 +24901,13 @@ export type UpdateLinkProductMutationVariables = Exact<{
 
 
 export type UpdateLinkProductMutation = { __typename?: 'mutation_root', updateLinkProduct: { __typename?: 'Product', id: string, name: string, description?: any | null, shortDescription?: string | null, price?: number | null, discount?: number | null, type: ProductType, status: ProductStatus } };
+
+export type UpdateOAuthGoogleMutationVariables = Exact<{
+  input: UpdateOAuthGoogleInput;
+}>;
+
+
+export type UpdateOAuthGoogleMutation = { __typename?: 'mutation_root', updateOAuthGoogle: { __typename?: 'OAuthGoogle', ID: string, accessToken: string, userID: string } };
 
 export type UpdateProductMutationVariables = Exact<{
   input: UpdateProductInput;
@@ -25498,6 +25524,41 @@ export function useCreateLinkProductMutation(baseOptions?: Apollo.MutationHookOp
 export type CreateLinkProductMutationHookResult = ReturnType<typeof useCreateLinkProductMutation>;
 export type CreateLinkProductMutationResult = Apollo.MutationResult<CreateLinkProductMutation>;
 export type CreateLinkProductMutationOptions = Apollo.BaseMutationOptions<CreateLinkProductMutation, CreateLinkProductMutationVariables>;
+export const CreateOAuthGoogleDocument = gql`
+    mutation CreateOAuthGoogle($input: CreateOAuthGoogleInput!) {
+  createOAuthGoogle(input: $input) {
+    ID
+    accessToken
+    userID
+  }
+}
+    `;
+export type CreateOAuthGoogleMutationFn = Apollo.MutationFunction<CreateOAuthGoogleMutation, CreateOAuthGoogleMutationVariables>;
+
+/**
+ * __useCreateOAuthGoogleMutation__
+ *
+ * To run a mutation, you first call `useCreateOAuthGoogleMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateOAuthGoogleMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createOAuthGoogleMutation, { data, loading, error }] = useCreateOAuthGoogleMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCreateOAuthGoogleMutation(baseOptions?: Apollo.MutationHookOptions<CreateOAuthGoogleMutation, CreateOAuthGoogleMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateOAuthGoogleMutation, CreateOAuthGoogleMutationVariables>(CreateOAuthGoogleDocument, options);
+      }
+export type CreateOAuthGoogleMutationHookResult = ReturnType<typeof useCreateOAuthGoogleMutation>;
+export type CreateOAuthGoogleMutationResult = Apollo.MutationResult<CreateOAuthGoogleMutation>;
+export type CreateOAuthGoogleMutationOptions = Apollo.BaseMutationOptions<CreateOAuthGoogleMutation, CreateOAuthGoogleMutationVariables>;
 export const CreateProductDocument = gql`
     mutation CreateProduct($input: CreateProductInput!) {
   createProduct(input: $input) {
@@ -25603,6 +25664,37 @@ export function useCreateWithdrawalMutation(baseOptions?: Apollo.MutationHookOpt
 export type CreateWithdrawalMutationHookResult = ReturnType<typeof useCreateWithdrawalMutation>;
 export type CreateWithdrawalMutationResult = Apollo.MutationResult<CreateWithdrawalMutation>;
 export type CreateWithdrawalMutationOptions = Apollo.BaseMutationOptions<CreateWithdrawalMutation, CreateWithdrawalMutationVariables>;
+export const DeleteOauthGoogleDocument = gql`
+    mutation DeleteOauthGoogle($id: String!) {
+  deleteOAuthGoogle(ID: $id)
+}
+    `;
+export type DeleteOauthGoogleMutationFn = Apollo.MutationFunction<DeleteOauthGoogleMutation, DeleteOauthGoogleMutationVariables>;
+
+/**
+ * __useDeleteOauthGoogleMutation__
+ *
+ * To run a mutation, you first call `useDeleteOauthGoogleMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteOauthGoogleMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteOauthGoogleMutation, { data, loading, error }] = useDeleteOauthGoogleMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useDeleteOauthGoogleMutation(baseOptions?: Apollo.MutationHookOptions<DeleteOauthGoogleMutation, DeleteOauthGoogleMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeleteOauthGoogleMutation, DeleteOauthGoogleMutationVariables>(DeleteOauthGoogleDocument, options);
+      }
+export type DeleteOauthGoogleMutationHookResult = ReturnType<typeof useDeleteOauthGoogleMutation>;
+export type DeleteOauthGoogleMutationResult = Apollo.MutationResult<DeleteOauthGoogleMutation>;
+export type DeleteOauthGoogleMutationOptions = Apollo.BaseMutationOptions<DeleteOauthGoogleMutation, DeleteOauthGoogleMutationVariables>;
 export const DeleteProductDocument = gql`
     mutation DeleteProduct($id: String!) {
   deleteProduct(ID: $id)
@@ -25840,6 +25932,45 @@ export function useGetFundraisingsLazyQuery(baseOptions?: Apollo.LazyQueryHookOp
 export type GetFundraisingsQueryHookResult = ReturnType<typeof useGetFundraisingsQuery>;
 export type GetFundraisingsLazyQueryHookResult = ReturnType<typeof useGetFundraisingsLazyQuery>;
 export type GetFundraisingsQueryResult = Apollo.QueryResult<GetFundraisingsQuery, GetFundraisingsQueryVariables>;
+export const GetOAuthGoogleDocument = gql`
+    query GetOAuthGoogle {
+  oauth_google {
+    userID
+    accessToken
+    createdAt
+    expiresAt
+    updatedAt
+    ID
+  }
+}
+    `;
+
+/**
+ * __useGetOAuthGoogleQuery__
+ *
+ * To run a query within a React component, call `useGetOAuthGoogleQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetOAuthGoogleQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetOAuthGoogleQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useGetOAuthGoogleQuery(baseOptions?: Apollo.QueryHookOptions<GetOAuthGoogleQuery, GetOAuthGoogleQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetOAuthGoogleQuery, GetOAuthGoogleQueryVariables>(GetOAuthGoogleDocument, options);
+      }
+export function useGetOAuthGoogleLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetOAuthGoogleQuery, GetOAuthGoogleQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetOAuthGoogleQuery, GetOAuthGoogleQueryVariables>(GetOAuthGoogleDocument, options);
+        }
+export type GetOAuthGoogleQueryHookResult = ReturnType<typeof useGetOAuthGoogleQuery>;
+export type GetOAuthGoogleLazyQueryHookResult = ReturnType<typeof useGetOAuthGoogleLazyQuery>;
+export type GetOAuthGoogleQueryResult = Apollo.QueryResult<GetOAuthGoogleQuery, GetOAuthGoogleQueryVariables>;
 export const PayPerViewContentDocument = gql`
     query PayPerViewContent($productID: String!) {
   payPerViewContent(productID: $productID) {
@@ -26764,6 +26895,41 @@ export function useUpdateLinkProductMutation(baseOptions?: Apollo.MutationHookOp
 export type UpdateLinkProductMutationHookResult = ReturnType<typeof useUpdateLinkProductMutation>;
 export type UpdateLinkProductMutationResult = Apollo.MutationResult<UpdateLinkProductMutation>;
 export type UpdateLinkProductMutationOptions = Apollo.BaseMutationOptions<UpdateLinkProductMutation, UpdateLinkProductMutationVariables>;
+export const UpdateOAuthGoogleDocument = gql`
+    mutation UpdateOAuthGoogle($input: UpdateOAuthGoogleInput!) {
+  updateOAuthGoogle(input: $input) {
+    ID
+    accessToken
+    userID
+  }
+}
+    `;
+export type UpdateOAuthGoogleMutationFn = Apollo.MutationFunction<UpdateOAuthGoogleMutation, UpdateOAuthGoogleMutationVariables>;
+
+/**
+ * __useUpdateOAuthGoogleMutation__
+ *
+ * To run a mutation, you first call `useUpdateOAuthGoogleMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateOAuthGoogleMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateOAuthGoogleMutation, { data, loading, error }] = useUpdateOAuthGoogleMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateOAuthGoogleMutation(baseOptions?: Apollo.MutationHookOptions<UpdateOAuthGoogleMutation, UpdateOAuthGoogleMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateOAuthGoogleMutation, UpdateOAuthGoogleMutationVariables>(UpdateOAuthGoogleDocument, options);
+      }
+export type UpdateOAuthGoogleMutationHookResult = ReturnType<typeof useUpdateOAuthGoogleMutation>;
+export type UpdateOAuthGoogleMutationResult = Apollo.MutationResult<UpdateOAuthGoogleMutation>;
+export type UpdateOAuthGoogleMutationOptions = Apollo.BaseMutationOptions<UpdateOAuthGoogleMutation, UpdateOAuthGoogleMutationVariables>;
 export const UpdateProductDocument = gql`
     mutation UpdateProduct($input: UpdateProductInput!) {
   updateProduct(input: $input) {

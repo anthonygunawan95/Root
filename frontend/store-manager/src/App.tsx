@@ -10,6 +10,7 @@ import { FundraisingPage } from './pages/Fundraising/FundraisingPage'
 import { TipsPage } from './pages/Tips/TipsPage'
 import { Toaster } from '@setia/ui'
 import { AnalyticsPage } from './pages/Analytics/AnalyticsPage'
+import { VerificationPage } from './pages/Verification/VerificationPage'
 import { ThemesPage } from './pages/Themes/ThemesPage'
 import AddProductPage from './pages/Products/AddProductPage'
 import EditProductPage from './pages/Products/EditProductPage'
@@ -27,6 +28,7 @@ import { PrivacyPolicy } from './pages/PrivacyPolicy/PrivacyPolicy'
 import { AppLayout } from './layout/AppLayout'
 import NotFound from './pages/NotFound'
 import { TestPage } from './pages/Test/TestPage'
+import { OauthCallbackPage } from './pages/Auth/OauthCallbackPage'
 export const App = () => {
   return (
     <ApolloProvider>
@@ -54,6 +56,14 @@ export const App = () => {
                 path={ROUTES.ONBOARDING_SUCCESS}
                 element={<OnboardingSuccessPage />}
               />
+              <Route
+                path={ROUTES.OAUTH_GOOGLE_CALLBACK_PAGE}
+                element={<OauthCallbackPage />}
+              />
+              <Route
+                path={ROUTES.OAUTH_META_CALLBACK_PAGE}
+                element={<OauthCallbackPage />}
+              />
               <Route path={ROUTES.HOME} element={<Homepage />} />
               <Route path={ROUTES.STORE} element={<StorePage />} />
               <Route path={ROUTES.ADD_PRODUCT} element={<AddProductPage />} />
@@ -69,6 +79,7 @@ export const App = () => {
                 element={<WalletEarningsPage />}
               />
               <Route path={ROUTES.ANALYTICS} element={<AnalyticsPage />} />
+              <Route path={ROUTES.VERIFICATION} element={<VerificationPage />} />
               <Route path={ROUTES.QUESTIONS} element={<QuestionsPage />} />
               <Route path={ROUTES.FUNDRAISING} element={<FundraisingPage />} />
               <Route

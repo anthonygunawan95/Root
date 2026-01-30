@@ -11,3 +11,9 @@ export function calculatePercentage(value: number, total: number) {
 export function formatThousandSeparator(num: number) {
   return num.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,')
 }
+
+export function toSentenceCase(str: string): string {
+  const lowerCased = str.toLowerCase();
+  
+  return lowerCased.charAt(0).toUpperCase() + lowerCased.slice(1);
+}

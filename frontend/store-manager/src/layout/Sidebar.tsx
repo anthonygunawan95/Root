@@ -8,7 +8,7 @@ import {
   UserIcon,
 } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
-import { ChartBarIcon } from '@heroicons/react/24/outline'
+import { ChartBarIcon, CheckBadgeIcon } from '@heroicons/react/24/outline'
 import {
   Accordion,
   AccordionContent,
@@ -271,6 +271,17 @@ export const Sidebar = () => {
             >
               <ChartBarIcon className="h-5 w-5" />
               <span>Analytics</span>
+            </Link>
+            <Link
+              to={ROUTES.VERIFICATION}
+              className={`flex items-center gap-3 px-2 py-2 rounded-md ${
+                pathname === ROUTES.VERIFICATION
+                  ? 'bg-white/[0.15]'
+                  : 'hover:bg-white/5'
+              }`}
+            >
+              <CheckBadgeIcon className="h-5 w-5" />
+              <span>Verification</span>
             </Link>
           </Accordion>
         </nav>

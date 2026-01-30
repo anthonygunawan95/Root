@@ -67,14 +67,16 @@ export const TipsForm = () => {
   }
 
   const onSubmit = async () => {
+    if (!selectedProduct) return
+
+    if (!validate()) {
+      scrollToBottom()
+      return
+    }
+      
+    const paymentWindow = window.open('', '_blank')
+    
     try {
-      if (!selectedProduct) return
-
-      if (!validate()) {
-        scrollToBottom()
-        return
-      }
-
       tracker.track('Product Purchase', {
         product_id: selectedProduct.ID,
         product_name: selectedProduct.name,
@@ -96,11 +98,25 @@ export const TipsForm = () => {
       })
 
       if (result.success && result.paymentUrl) {
-        window.open(result.paymentUrl, '_blank')
+
+        if (paymentWindow) {
+          paymentWindow.location.replace(result.paymentUrl)
+        } else {
+          window.location.replace(result.paymentUrl)
+        }
+
         setSelectedProduct(null)
+      }
+
+      if (!result.success && paymentWindow) {
+        paymentWindow.close()
       }
     } catch (e) {
       console.log(e)
+
+      if (paymentWindow) {
+        paymentWindow.close()
+      }
     }
   }
 

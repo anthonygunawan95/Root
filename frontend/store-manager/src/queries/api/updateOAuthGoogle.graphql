@@ -1,0 +1,7 @@
+mutation UpdateOAuthGoogle($input: UpdateOAuthGoogleInput!) {
+  updateOAuthGoogle(input: $input) {
+    ID
+    accessToken
+    userID
+  }
+}

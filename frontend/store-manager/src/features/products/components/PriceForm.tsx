@@ -1,22 +1,33 @@
 import { useEffect, useState } from 'react'
-import { useFormContext, useWatch } from 'react-hook-form'
-import { Checkbox, CurrencyFormField, NumberFormField } from '@setia/ui'
+import { Checkbox, CurrencyFormField, NumberFormField, TextFormField } from '@setia/ui'
 import { PRODUCT_TYPES } from '../constants'
 import useProductForm from '../hooks/useProductForm'
+import { calculateDiscountedPrice } from '../functions'
 
 type Props = {
   type: keyof typeof PRODUCT_TYPES
   form: ReturnType<typeof useProductForm>['form']
+  formType: 'create' | 'update'
 }
 
-export default function PriceForm({ type, form }: Props) {
+export default function PriceForm({ type, form, formType }: Props) {
   const price = form.watch('price')
   const discount = form.watch('discount')
   const stock = form.watch('stock')
   const [isFree, setIsFree] = useState(false)
   const [isUnlimited, setIsUnlimited] = useState(stock === '∞')
 
+  useEffect(() => {
+    if (formType === 'update' && /^[0-9]+$/.test(price)) {
+      const isPriceFree = Number(price) === 0
+      setIsFree(isPriceFree)
+      form.setValue('isFree', isPriceFree)
+    }
+  }, [formType])
+
   const handleSetAsFreeChange = (checked: boolean) => {
+    form.setValue('isFree', checked)
+
     if (checked) {
       form.setValue('price', '0')
       form.setValue('discount', 0)
@@ -35,10 +46,8 @@ export default function PriceForm({ type, form }: Props) {
     }
   }
 
-  const discountedPrice =
-    price && discount
-      ? Math.floor(Number(price) * (1 - Number(discount) / 100))
-      : null
+  const discountedPrice = calculateDiscountedPrice(Number(price), Number(discount))
+  const discountedPriceError = form.formState.errors?.discountPrice?.message?.toString() ?? ''
 
   return (
     <div className="self-stretch p-6 bg-white rounded-3xl outline outline-1 outline-offset-[-1px] outline-gray-200 space-y-4 overflow-hidden">
@@ -92,6 +101,9 @@ export default function PriceForm({ type, form }: Props) {
           <div className="text-sm font-semibold text-zinc-800">
             {discountedPrice.toLocaleString('id-ID')}
           </div>
+          {!!discountedPriceError && (
+            <p className="text-sm font-medium text-destructive">{discountedPriceError}</p>
+          )}
         </div>
       )}
 

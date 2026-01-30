@@ -80,19 +80,21 @@ export const FundraisingForm = () => {
   }
 
   const onSubmit = async () => {
+    if (!selectedProduct) return
+
+    if (!validate()) {
+      setTimeout(() => {
+        formRef.current?.scrollTo({
+          top: formRef.current.scrollHeight,
+          behavior: 'smooth',
+        })
+      }, 100)
+      return
+    }
+    
+    const paymentWindow = window.open('', '_blank')
+
     try {
-      if (!selectedProduct) return
-
-      if (!validate()) {
-        setTimeout(() => {
-          formRef.current?.scrollTo({
-            top: formRef.current.scrollHeight,
-            behavior: 'smooth',
-          })
-        }, 100)
-        return
-      }
-
       tracker.track('Product Purchase', {
         product_id: selectedProduct.ID,
         product_name: selectedProduct.name,
@@ -116,13 +118,25 @@ export const FundraisingForm = () => {
 
       if (result.success && result.paymentUrl) {
         // redirect to payment gateway
-        window.open(result.paymentUrl, '_blank')
+        if (paymentWindow) {
+          paymentWindow.location.replace(result.paymentUrl)
+        } else {
+          window.location.replace(result.paymentUrl)
+        }
 
         // Close form after successful payment creation
         setSelectedProduct(null)
       }
+
+      if (!result.success && paymentWindow) {
+        paymentWindow.close()
+      }
     } catch (e) {
       console.log(e)
+
+      if (paymentWindow) {
+        paymentWindow.close()
+      }
     }
   }
 

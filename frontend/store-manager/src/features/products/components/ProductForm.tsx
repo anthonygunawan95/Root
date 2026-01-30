@@ -161,7 +161,7 @@ export default function ProductForm({ form, formType }: Props) {
               {(type === ProductType.Content ||
                 type === ProductType.Qa ||
                 type === ProductType.Calendar) && (
-                <PriceForm form={form} type={type} />
+                <PriceForm form={form} type={type} formType={formType} />
               )}
               {type === ProductType.Link && <LinkForm />}
               {type === ProductType.Fundraising && (

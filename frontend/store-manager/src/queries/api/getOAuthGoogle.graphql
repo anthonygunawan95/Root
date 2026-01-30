@@ -1,0 +1,11 @@
+query GetOAuthGoogle {
+  oauth_google {
+    userID
+    accessToken
+    createdAt
+    expiresAt
+    updatedAt
+    ID
+  }
+}
+    

@@ -67,3 +67,11 @@ export const getFilenameFromURL = (url: string) => {
   const filename = parts[parts.length - 1]
   return filename
 }
+
+export const calculateDiscountedPrice = (price: number, discountInPercent: number): number | null => {
+  if (Math.abs(discountInPercent) > 100 || price === 0) {
+    return null
+  }
+
+  return Math.floor(price * (1 - (discountInPercent / 100)))
+}

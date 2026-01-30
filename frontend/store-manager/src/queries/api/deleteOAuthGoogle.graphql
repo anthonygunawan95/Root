@@ -1,0 +1,3 @@
+mutation DeleteOauthGoogle($id: String!) {
+  deleteOAuthGoogle(ID: $id)
+}
