@@ -44,6 +44,8 @@ type DB interface {
 	DeleteOAuthGoogle(ctx context.Context, params db.DeleteOAuthGoogleParams) error
 	DeleteOAuthMeta(ctx context.Context, params db.DeleteOAuthMetaParams) error
 	DeleteOAuthTiktok(ctx context.Context, params db.DeleteOAuthTiktokParams) error
+
+	UpsertUserBalance(ctx context.Context, params db.UpsertUserBalanceParams) (db.BalanceUserBalance, error)
 }
 
 type Middleware struct {
@@ -312,6 +314,16 @@ func (a *Auth) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			log.Printf("\n\nFailed to create user profile: %v\n\n", err)
 		}
+	}
+
+	// create user balance
+	_, err = a.db.UpsertUserBalance(r.Context(), db.UpsertUserBalanceParams{
+		UserID:         event.Data.ID,
+		Amount:         0,
+		IsWithdrawable: true,
+	})
+	if err != nil {
+		log.Printf("\n\nFailed to create user balance: %v\n\n", err)
 	}
 
 	w.WriteHeader(http.StatusOK)

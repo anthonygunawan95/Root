@@ -979,19 +979,19 @@ func (r *mutationResolver) CreateWithdrawal(ctx context.Context, input model.Cre
 	}
 
 	// validate amount
-	if balance < 10000 {
+	if balance.Amount < 10000 {
 		return nil, fmt.Errorf("amount must be at least 10000")
 	}
 
 	// create withdrawal
-	withdrawal, err := r.payment.CreateWithdrawal(ctx, u.UserID, balance, input.Status, input.BankAccountID)
+	withdrawal, err := r.payment.CreateWithdrawal(ctx, u.UserID, int(balance.Amount), input.Status, input.BankAccountID)
 	if err != nil {
 		return nil, err
 	}
 	amount, _ := withdrawal.Amount.Int64Value()
 
 	// create withdrawal OTP
-	otp, err := r.payment.CreateWithdrawalOTP(ctx, u.UserID, UUIDToString(withdrawal.ID), balance, "email")
+	otp, err := r.payment.CreateWithdrawalOTP(ctx, u.UserID, UUIDToString(withdrawal.ID), int(balance.Amount), "email")
 	if err != nil {
 		return nil, err
 	}
@@ -2098,7 +2098,7 @@ func (r *queryResolver) Balance(ctx context.Context) (int, error) {
 		return 0, err
 	}
 
-	return balance, nil
+	return int(balance.Amount), nil
 }
 
 // BankAccounts is the resolver for the bankAccounts field.

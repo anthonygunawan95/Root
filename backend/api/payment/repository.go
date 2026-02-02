@@ -179,6 +179,32 @@ func (r *paymentRepository) GetWithdrawal(ctx context.Context, withdrawalID stri
 	return &w, nil
 }
 
+func (r *paymentRepository) GetUserBalance(ctx context.Context, userID string) (db.BalanceUserBalance, error) {
+	balance, err := r.db.GetUserBalance(ctx, userID)
+	if err != nil {
+		return db.BalanceUserBalance{}, fmt.Errorf("get user balance: %w", err)
+	}
+	return balance, nil
+}
+
+func (r *paymentRepository) UpsertUserBalance(ctx context.Context, params db.UpsertUserBalanceParams) (db.BalanceUserBalance, error) {
+	user_balance, err := r.db.UpsertUserBalance(ctx, params)
+	if err != nil {
+		return db.BalanceUserBalance{}, fmt.Errorf("upsert user balance: %w", err)
+	}
+
+	return user_balance, nil
+}
+
+func (r *paymentRepository) CreateBalanceHistory(ctx context.Context, params db.CreateBalanceHistoryParams) (db.BalanceBalanceHistory, error) {
+	balance_history, err := r.db.CreateBalanceHistory(ctx, params)
+	if err != nil {
+		return db.BalanceBalanceHistory{}, fmt.Errorf("create balance history: %w", err)
+	}
+
+	return balance_history, nil
+}
+
 func (r *paymentRepository) GetBankAccount(ctx context.Context, bankAccountID string) (*db.PaymentsBankAccount, error) {
 	ba, err := r.db.GetBankAccount(ctx, dbtype.New(bankAccountID).UUID())
 	if err != nil {

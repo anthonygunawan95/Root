@@ -17,6 +17,18 @@ const (
 	FlipStatusCancelled  = "CANCELLED"
 )
 
+const (
+	// Flip disbursement statuses
+	BalanceHistoryTypeDebit                 = "DEBIT"
+	BalanceHistoryTypeCredit                = "CREDIT"
+	BalanceHistoryTransactionTypeWithdrawal = "WITHDRAWAL"
+	BalanceHistoryTransactionTypeOrder      = "ORDER"
+	BalanceHistoryTransactionTypeServiceFee = "SERVICE_FEE"
+	ServiceFeePercentage                    = 85
+	ServiceFeeDivisor                       = 1000
+	ServiceFeeConstant                      = 0
+)
+
 // PaymentRepository interface defines what the service needs from the repository
 type PaymentRepository interface {
 	// API calls to payment gateways
@@ -38,6 +50,12 @@ type PaymentRepository interface {
 	// NEW: update withdrawal status (used in callback)
 	UpdateWithdrawalStatus(ctx context.Context, withdrawalID string, status string, reason *string) error
 	UpdateWithdrawalRawCallback(ctx context.Context, withdrawalID string, rawCallback []byte) error
+
+	//balance
+
+	GetUserBalance(ctx context.Context, userID string) (db.BalanceUserBalance, error)
+	UpsertUserBalance(ctx context.Context, params db.UpsertUserBalanceParams) (db.BalanceUserBalance, error)
+	CreateBalanceHistory(ctx context.Context, params db.CreateBalanceHistoryParams) (db.BalanceBalanceHistory, error)
 }
 
 // StoreService interface defines what the service needs from the store

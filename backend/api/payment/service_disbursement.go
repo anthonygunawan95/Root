@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/RootCreatorID/monorepo/backend/db"
 )
 
 // StartDisbursement is called by the handler after OTP success (withdrawal already set to PROCESSED)
@@ -156,6 +158,43 @@ func (s *paymentService) handleSuccessfulDisbursement(ctx context.Context, req *
 	s.logger.Info("Withdrawal marked DONE", "withdrawal_id", withdrawalID)
 
 	// TODO: Trigger any post-disbursement workflows
+
+	withdrawal, err := s.repo.GetWithdrawal(ctx, withdrawalID)
+	if err != nil {
+		return
+	}
+
+	userID := withdrawal.UserID.String
+
+	// create balance history order
+	_, err = s.repo.CreateBalanceHistory(ctx, db.CreateBalanceHistoryParams{
+		UserID:          userID,
+		Amount:          req.FlipData.Amount,
+		Type:            BalanceHistoryTypeDebit,
+		TransactionType: BalanceHistoryTransactionTypeWithdrawal,
+		ReferenceID:     withdrawalID,
+	})
+	if err != nil {
+		s.logger.Error("Failed to create balance history order", "error", err, "reference_id", withdrawalID)
+		return
+	}
+
+	//get user balance
+	currentBalance, err := s.repo.GetUserBalance(ctx, userID)
+	if err != nil {
+		s.logger.Error("Failed to get user balance", "error", err, "reference_id", withdrawalID)
+		return
+	}
+
+	_, err = s.repo.UpsertUserBalance(ctx, db.UpsertUserBalanceParams{
+		UserID:         userID,
+		Amount:         currentBalance.Amount - req.FlipData.Amount,
+		IsWithdrawable: true,
+	})
+	if err != nil {
+		s.logger.Error("Failed to update user balance", "error", err, "reference_id", withdrawalID)
+		return
+	}
 }
 
 // handleFailedDisbursement processes failed disbursement callbacks

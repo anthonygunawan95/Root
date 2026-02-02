@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math/big"
 	"math/rand"
 	"net/http"
 	"net/url"
@@ -53,6 +54,10 @@ const (
 
 type DB interface {
 	db.TxCreator[DB]
+
+	GetUserBalance(ctx context.Context, userID string) (db.BalanceUserBalance, error)
+	UpsertUserBalance(ctx context.Context, params db.UpsertUserBalanceParams) (db.BalanceUserBalance, error)
+	CreateBalanceHistory(ctx context.Context, params db.CreateBalanceHistoryParams) (db.BalanceBalanceHistory, error)
 
 	CreatePaymentOrder(ctx context.Context, params db.CreatePaymentOrderParams) (db.PaymentsOrder, error)
 	GetPaymentOrderByID(ctx context.Context, id pgtype.UUID) (db.PaymentsOrder, error)
@@ -181,42 +186,8 @@ func (p *Payment) GetFlipBanksRaw() http.HandlerFunc {
 	}
 }
 
-func (p *Payment) GetBalance(ctx context.Context, userID string) (int, error) {
-	cutOffDate := time.Date(2026, 1, 18, 0, 0, 0, 0, time.UTC)
-	serviceFee := 0.085
-	orders, err := p.db.GetAllPaymentOrders(ctx, userID)
-	if err != nil {
-		return 0, err
-	}
-
-	withdrawals, err := p.db.GetAllPaymentWithdrawals(ctx, dbtype.New(userID).Text())
-	if err != nil {
-		return 0, err
-	}
-
-	totalIn := 0
-	for _, o := range orders {
-		if strings.EqualFold(string(o.PaymentStatus), "completed") {
-			amt, _ := o.Amount.Int64Value()
-			amount := float64(amt.Int64)
-			if o.CreatedAt.Time.After(cutOffDate) {
-				amount = amount * (1 - serviceFee)
-			}
-			totalIn += int(amount)
-		}
-	}
-
-	// subtract only money that’s actually on the way / sent
-	totalOut := 0
-	for _, w := range withdrawals {
-		switch w.Status {
-		case WithdrawalStatusProcessed, WithdrawalStatusDone:
-			amt, _ := w.Amount.Int64Value()
-			totalOut += int(amt.Int64)
-		}
-	}
-
-	return totalIn - totalOut, nil
+func (p *Payment) GetBalance(ctx context.Context, userID string) (db.BalanceUserBalance, error) {
+	return p.db.GetUserBalance(ctx, userID)
 }
 
 func (p *Payment) InquireAccount() http.HandlerFunc {
@@ -812,6 +783,45 @@ func formatAmount(amount int64) string {
 	return result.String()
 }
 
+func numericToInt64(n pgtype.Numeric) (int64, error) {
+	if !n.Valid {
+		return 0, fmt.Errorf("numeric is NULL")
+	}
+	if n.NaN {
+		return 0, fmt.Errorf("numeric is NaN")
+	}
+	if n.InfinityModifier != pgtype.Finite {
+		return 0, fmt.Errorf("numeric is infinite")
+	}
+	if n.Int == nil {
+		return 0, fmt.Errorf("numeric has nil Int")
+	}
+
+	i := new(big.Int).Set(n.Int)
+
+	switch {
+	case n.Exp == 0:
+		// nothing
+	case n.Exp > 0:
+		// i = i * 10^Exp
+		pow := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(n.Exp)), nil)
+		i.Mul(i, pow)
+	case n.Exp < 0:
+		// i = i / 10^(-Exp) (must divide evenly)
+		pow := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(-n.Exp)), nil)
+		q, r := new(big.Int).QuoRem(i, pow, new(big.Int))
+		if r.Sign() != 0 {
+			return 0, fmt.Errorf("numeric has fractional part (exp=%d)", n.Exp)
+		}
+		i = q
+	}
+
+	if !i.IsInt64() {
+		return 0, fmt.Errorf("numeric out of int64 range")
+	}
+	return i.Int64(), nil
+}
+
 func (c *Payment) RedeemWithdrawal(ctx context.Context, userID string, id string, otp int) (*db.PaymentsWithdrawal, error) {
 	sl := c.logger.With("function", "RedeemWithdrawal", "userID", userID, "id", id, "otp", otp)
 	defer sl.Info("redeem withdrawal")
@@ -950,12 +960,12 @@ func (c *Payment) ResendWithdrawalOTP(ctx context.Context, userID, withdrawalReq
 	}
 
 	// get balance
-	balance, err := c.GetBalance(ctx, userID)
+	balance, err := c.db.GetUserBalance(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
 
-	famt := formatAmount(int64(balance)) // if you store amount on withdrawal instead; otherwise fetch it
+	famt := formatAmount(balance.Amount)
 	data := mailer.TemplateData{
 		"otp": string(codeBytes), "name": oauthUser.FullName, "amount": famt,
 		"time": time.Now().Format("Monday, 2 Jan 2006 at 15:04"),

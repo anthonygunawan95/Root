@@ -458,6 +458,58 @@ func (s *paymentService) handleSuccessfulPayment(ctx context.Context, referenceI
 		return
 	}
 
+	s.logger.Info("Payment amount", "paymentOrderAmount", paymentOrder.Amount)
+	paymentOrderAmount, err := numericToInt64(paymentOrder.Amount)
+	if err != nil {
+		s.logger.Error("Failed to convert amount to int64", "error", err, "reference_id", referenceID)
+		return
+	}
+
+	// create balance history order
+	_, err = s.repo.CreateBalanceHistory(ctx, db.CreateBalanceHistoryParams{
+		UserID:          paymentOrder.CreatorID,
+		Amount:          paymentOrderAmount,
+		Type:            BalanceHistoryTypeCredit,
+		TransactionType: BalanceHistoryTransactionTypeOrder,
+		ReferenceID:     referenceID,
+	})
+	if err != nil {
+		s.logger.Error("Failed to create balance history order", "error", err, "reference_id", referenceID)
+		return
+	}
+
+	serviceFee := (ServiceFeePercentage * paymentOrderAmount / ServiceFeeDivisor) + ServiceFeeConstant
+
+	//create balance history service fee
+	_, err = s.repo.CreateBalanceHistory(ctx, db.CreateBalanceHistoryParams{
+		UserID:          paymentOrder.CreatorID,
+		Amount:          -serviceFee,
+		Type:            BalanceHistoryTypeDebit,
+		TransactionType: BalanceHistoryTransactionTypeServiceFee,
+		ReferenceID:     referenceID,
+	})
+	if err != nil {
+		s.logger.Error("Failed to create balance history service fee", "error", err, "reference_id", referenceID)
+		return
+	}
+	//get user balance
+	currentBalance, err := s.repo.GetUserBalance(ctx, paymentOrder.CreatorID)
+	if err != nil {
+		s.logger.Error("Failed to get user balance", "error", err, "reference_id", referenceID)
+		return
+	}
+
+	//update user balance
+	_, err = s.repo.UpsertUserBalance(ctx, db.UpsertUserBalanceParams{
+		UserID:         paymentOrder.CreatorID,
+		Amount:         currentBalance.Amount + paymentOrderAmount - serviceFee,
+		IsWithdrawable: true,
+	})
+	if err != nil {
+		s.logger.Error("Failed to update user balance", "error", err, "reference_id", referenceID)
+		return
+	}
+
 	// ✅ Fulfill by product type
 	switch paymentOrder.ProductType {
 	case string(db.ProductTypeFundraising):

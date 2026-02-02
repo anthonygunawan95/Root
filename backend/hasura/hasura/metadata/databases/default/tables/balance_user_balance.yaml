@@ -5,14 +5,11 @@ select_permissions:
   - role: user
     permission:
       columns:
-        - id
-        - user_id
-        - created_at
-        - updated_at
         - amount
-        - type
-        - transaction_type
-        - reference_id
+        - created_at
+        - id
+        - updated_at
+        - user_id
       filter: {}
 delete_permissions:
   - role: user

@@ -2,9 +2,8 @@
 -- PostgreSQL database dump
 --
 
-
--- Dumped from database version 13.23 (Debian 13.23-1.pgdg13+1)
--- Dumped by pg_dump version 13.23 (Debian 13.23-1.pgdg13+1)
+-- Dumped from database version 13.21 (Debian 13.21-1.pgdg120+1)
+-- Dumped by pg_dump version 13.21 (Debian 13.21-1.pgdg120+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -25,6 +24,15 @@ CREATE SCHEMA analytics;
 
 
 ALTER SCHEMA analytics OWNER TO postgres;
+
+--
+-- Name: balance; Type: SCHEMA; Schema: -; Owner: postgres
+--
+
+CREATE SCHEMA balance;
+
+
+ALTER SCHEMA balance OWNER TO postgres;
 
 --
 -- Name: calendar; Type: SCHEMA; Schema: -; Owner: postgres
@@ -270,6 +278,19 @@ CREATE TYPE public.user_role AS ENUM (
 
 
 ALTER TYPE public.user_role OWNER TO postgres;
+
+--
+-- Name: product_status; Type: TYPE; Schema: store; Owner: postgres
+--
+
+CREATE TYPE store.product_status AS ENUM (
+    'active',
+    'inactive',
+    'draft'
+);
+
+
+ALTER TYPE store.product_status OWNER TO postgres;
 
 --
 -- Name: product_type; Type: TYPE; Schema: store; Owner: postgres
@@ -593,6 +614,91 @@ CREATE TABLE analytics.weekly_store_metrics (
 
 
 ALTER TABLE analytics.weekly_store_metrics OWNER TO postgres;
+
+--
+-- Name: balance_history; Type: TABLE; Schema: balance; Owner: postgres
+--
+
+CREATE TABLE balance.balance_history (
+    id integer NOT NULL,
+    user_id text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    amount bigint NOT NULL,
+    type text NOT NULL,
+    transaction_type text NOT NULL,
+    reference_id text NOT NULL
+);
+
+
+ALTER TABLE balance.balance_history OWNER TO postgres;
+
+--
+-- Name: TABLE balance_history; Type: COMMENT; Schema: balance; Owner: postgres
+--
+
+COMMENT ON TABLE balance.balance_history IS 'To record balance history of a user';
+
+
+--
+-- Name: balance_history_id_seq; Type: SEQUENCE; Schema: balance; Owner: postgres
+--
+
+CREATE SEQUENCE balance.balance_history_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE balance.balance_history_id_seq OWNER TO postgres;
+
+--
+-- Name: balance_history_id_seq; Type: SEQUENCE OWNED BY; Schema: balance; Owner: postgres
+--
+
+ALTER SEQUENCE balance.balance_history_id_seq OWNED BY balance.balance_history.id;
+
+
+--
+-- Name: user_balance; Type: TABLE; Schema: balance; Owner: postgres
+--
+
+CREATE TABLE balance.user_balance (
+    id integer NOT NULL,
+    user_id text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    amount bigint NOT NULL,
+    is_withdrawable boolean DEFAULT true NOT NULL
+);
+
+
+ALTER TABLE balance.user_balance OWNER TO postgres;
+
+--
+-- Name: user_balance_id_seq; Type: SEQUENCE; Schema: balance; Owner: postgres
+--
+
+CREATE SEQUENCE balance.user_balance_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE balance.user_balance_id_seq OWNER TO postgres;
+
+--
+-- Name: user_balance_id_seq; Type: SEQUENCE OWNED BY; Schema: balance; Owner: postgres
+--
+
+ALTER SEQUENCE balance.user_balance_id_seq OWNED BY balance.user_balance.id;
+
 
 --
 -- Name: availability; Type: TABLE; Schema: calendar; Owner: postgres
@@ -1468,7 +1574,7 @@ CREATE TABLE store.stores (
     "createdAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" timestamp with time zone DEFAULT now(),
     "creatorID" character varying NOT NULL,
-    "themeID" integer NOT NULL,
+    "themeID" integer DEFAULT 1 NOT NULL,
     tagline character varying,
     categories text,
     "thankyouMessage" text
@@ -1542,6 +1648,20 @@ ALTER TABLE tips.tips OWNER TO postgres;
 --
 
 ALTER TABLE ONLY analytics.mixpanel_export_jobs ALTER COLUMN "ID" SET DEFAULT nextval('analytics."mixpanel_exporter_run_ID_seq"'::regclass);
+
+
+--
+-- Name: balance_history id; Type: DEFAULT; Schema: balance; Owner: postgres
+--
+
+ALTER TABLE ONLY balance.balance_history ALTER COLUMN id SET DEFAULT nextval('balance.balance_history_id_seq'::regclass);
+
+
+--
+-- Name: user_balance id; Type: DEFAULT; Schema: balance; Owner: postgres
+--
+
+ALTER TABLE ONLY balance.user_balance ALTER COLUMN id SET DEFAULT nextval('balance.user_balance_id_seq'::regclass);
 
 
 --
@@ -1667,6 +1787,30 @@ ALTER TABLE ONLY analytics.weekly_store_metrics
 
 ALTER TABLE ONLY analytics.weekly_store_metrics
     ADD CONSTRAINT weekly_store_metrics_pkey PRIMARY KEY ("ID", "creatorID");
+
+
+--
+-- Name: balance_history balance_history_pkey; Type: CONSTRAINT; Schema: balance; Owner: postgres
+--
+
+ALTER TABLE ONLY balance.balance_history
+    ADD CONSTRAINT balance_history_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: user_balance user_balance_pkey; Type: CONSTRAINT; Schema: balance; Owner: postgres
+--
+
+ALTER TABLE ONLY balance.user_balance
+    ADD CONSTRAINT user_balance_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: user_balance user_balance_user_id_key; Type: CONSTRAINT; Schema: balance; Owner: postgres
+--
+
+ALTER TABLE ONLY balance.user_balance
+    ADD CONSTRAINT user_balance_user_id_key UNIQUE (user_id);
 
 
 --
@@ -2383,6 +2527,22 @@ ALTER TABLE ONLY analytics.weekly_store_metrics
 
 
 --
+-- Name: balance_history balance_history_user_id_fkey; Type: FK CONSTRAINT; Schema: balance; Owner: postgres
+--
+
+ALTER TABLE ONLY balance.balance_history
+    ADD CONSTRAINT balance_history_user_id_fkey FOREIGN KEY (user_id) REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: user_balance user_balance_user_id_fkey; Type: FK CONSTRAINT; Schema: balance; Owner: postgres
+--
+
+ALTER TABLE ONLY balance.user_balance
+    ADD CONSTRAINT user_balance_user_id_fkey FOREIGN KEY (user_id) REFERENCES oauth.users("ID") ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
 -- Name: availability availability_productID_fkey; Type: FK CONSTRAINT; Schema: calendar; Owner: postgres
 --
 
@@ -2785,5 +2945,4 @@ ALTER TABLE ONLY tips.tips
 --
 -- PostgreSQL database dump complete
 --
-
 
