@@ -1,62 +1,57 @@
 import { LoadingSpinner } from '@/components/LoadingSpinner'
-import { BASE_REDIRECT_URL } from '@/constants'
-import { reauthorizeGoogleAccount } from '@/integrations/google/auth/oauth'
+import { useProviderData } from '@/features/verification/hooks/useProviderData'
 import { GOOGLE_ADDITIONAL_SCOPES } from '@/integrations/google/constants'
-import { reauthorizeMetaAccount } from '@/integrations/meta/auth'
 import { META_ADDITIONAL_SCOPES } from '@/integrations/meta/constants'
-import { toSentenceCase } from '@/utils/function'
-import { useUser } from '@clerk/clerk-react'
-import { UserProfile } from '@clerk/clerk-react'
+import { ProviderDataPlatform } from '@/integrations/providerData/types'
+import { useClerkState } from '@/state/clerk'
+import { useUser, UserProfile } from '@clerk/clerk-react'
+import { useEffect, useRef } from 'react'
 
 export const VerificationPage = () => {
+  const { setClerkVerifiedProvidersState, clerkVerifiedProvidersState } = useClerkState()
   const { isLoaded, user } = useUser()
+  const { refreshProvider } = useProviderData()
 
-  type AccountResource = NonNullable<typeof user>['externalAccounts'][number]
+  const handledRef = useRef(false)
 
-  /** For demo purpose reauthorize using each service login dialog */
-  const reauthorizeAccount = async (account: AccountResource) => {
-    try {
-      if (account.provider === 'facebook') {
-        reauthorizeMetaAccount()
+  useEffect(() => {
+    if (!isLoaded || !user) return
+
+    const run = async () => {
+      let savedProviders = clerkVerifiedProvidersState
+        ? clerkVerifiedProvidersState.split(',')
+        : []
+
+      const verifiedProviders =
+        user.externalAccounts
+          ?.filter(a => a.verification?.status === 'verified')
+          .map(a => ({ id: a.id, provider: a.provider })) ?? []
+
+      for (const account of verifiedProviders) {
+        const key = `${account.provider}:${account.id}`
+
+        if (!savedProviders.includes(key)) {
+          await refreshProvider(
+            user.id,
+            account.provider as ProviderDataPlatform
+          )
+          savedProviders = [...savedProviders, key]
+        }
       }
 
-      if (account.provider === 'google') {
-        reauthorizeGoogleAccount()
+      if (savedProviders.length > verifiedProviders.length) {
+        savedProviders = verifiedProviders.map(
+          a => `${a.provider}:${a.id}`
+        )
       }
-    } catch (err) {
-      console.error("Reauthorization failed", err);
+
+      setClerkVerifiedProvidersState(savedProviders.join(','))
     }
-  }
+
+    run()
+  }, [isLoaded, user, clerkVerifiedProvidersState])
 
   if (!isLoaded) (<LoadingSpinner />)
-
-  const renderVerificationButton = () => {
-    if (!user) return null
-  
-    return user.externalAccounts.map(account => {
-      let buttonIcon = ''
-      switch (account.provider) {
-        case 'facebook':
-          buttonIcon = '/facebook.svg'
-          break
-        case 'google':
-          buttonIcon = '/google.svg'
-          break
-        case 'tiktok':
-          buttonIcon = '/tiktok.svg'
-          break
-      }
-
-      return (
-        <button key={account.id} className='flex w-full max-w-sm items-center justify-start bg-white rounded-lg px-4 h-11 border transition-all' onClick={() => reauthorizeAccount(account)}>
-          <img src={buttonIcon} className="w-6 h-6" />
-          <div className='flex w-full items-center justify-center'>
-            <span className="self-center font-semibold text-[15px] tracking-wide">{`Connect ${toSentenceCase(account.provider)} to see more insight`}</span>
-          </div>
-        </button>
-      )
-    })
-  }
 
   return (
     <div className='box-border w-full h-full p-6'>
@@ -85,8 +80,8 @@ export const VerificationPage = () => {
               profileSection__connectedAccounts: 'border-none self-center',
               profileSectionHeader: 'hidden',
               profileSectionContent__connectedAccounts: 'w-[24rem]',
-              profileSectionItem: 'flex w-full max-w-sm items-center justify-between bg-white rounded-lg px-4 h-11 border transition-all mb-4 [&_p]:font-semibold [&_p]:text-[15px] [&_img]:w-[24px] [&>div>div]:m-auto',
-              menuButton__connectedAccounts: 'flex w-full max-w-sm justify-between bg-white rounded-lg px-4 h-11 border transition-all [&_span]:text-[15px]',
+              profileSectionItem: 'flex w-full max-w-sm items-center justify-between bg-white rounded-lg px-4 h-11 border transition-all mt-4 [&_p]:font-semibold [&_p]:text-[15px] [&_img]:w-[24px] [&>div>div]:m-auto',
+              menuButton__connectedAccounts: 'flex w-full max-w-sm justify-between bg-white rounded-lg px-4 mt-6 h-11 border transition-all [&_span]:text-[15px]',
             },
           }}
         />
